@@ -9,7 +9,7 @@ type AboutPageProps = ComponentProps<typeof AboutPageHeader> &
 const About: React.FC<AboutPageProps> = ({ children }) => (
   <article>
     <AboutPageHeader />
-    <PageConstraints>{children}</PageConstraints>
+    <PageConstraints width="content">{children}</PageConstraints>
   </article>
 );
 

@@ -10,6 +10,7 @@ const AboutPageHeader: React.FC = () => {
   const showTabs = isEnabled('ABOUT_ASAP_TABS');
   return (
     <PageInfoContainer
+      width="content"
       nav={
         showTabs && (
           <TabNav>
