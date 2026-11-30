@@ -1,4 +1,4 @@
-import type { Entry } from 'contentful-management';
+import type { Entry, Environment } from 'contentful-management';
 import {
   describeError,
   linksChange,
@@ -11,7 +11,15 @@ import {
   UserPlan,
   UserRecord,
   verify,
+  writeUser,
 } from '../../scripts/migrate-user-labs';
+
+// the script's rate limiter would make the write tests wait
+jest.mock('limiter', () => ({
+  RateLimiter: class {
+    removeTokens = async () => 0;
+  },
+}));
 
 const RUN_DATE = '2026-11-26';
 
@@ -211,6 +219,80 @@ describe('planUser', () => {
     expect(plan(user(['lab-1'], ['missing'])).anomalies).toEqual([
       'membership missing is missing or has no lab',
     ]);
+  });
+});
+
+describe('writeUser', () => {
+  const entry = (id: string) => {
+    const item = {
+      sys: { id },
+      fields: {},
+      isPublished: () => true,
+      isUpdated: () => false,
+      update: jest.fn(),
+      publish: jest.fn(),
+      delete: jest.fn(),
+    };
+    item.update.mockResolvedValue(item);
+    return item;
+  };
+  type MockEntry = ReturnType<typeof entry>;
+
+  const environmentWith = (created: MockEntry, ...entries: MockEntry[]) =>
+    ({
+      getEntry: jest.fn(async (id: string) =>
+        entries.find((item) => item.sys.id === id),
+      ),
+      createEntry: jest.fn().mockResolvedValue(created),
+    }) as unknown as Environment;
+
+  const planWithNewLab: UserPlan = {
+    ...emptyPlan,
+    updates: [{ id: 'm1', fields: { startDate: '2024-12-10' } }],
+    creates: [{ labId: 'lab-2', startDate: ROLLBACK_DATE }],
+  };
+
+  test('leaves the memberships undated when the user cannot be saved', async () => {
+    const userEntry = entry('user-1');
+    userEntry.update.mockRejectedValue(new Error('conflict'));
+    const membershipEntry = entry('m1');
+    const created = entry('new');
+
+    const result = await writeUser(
+      environmentWith(created, userEntry, membershipEntry),
+      'user-1',
+      planWithNewLab,
+    );
+
+    expect(result).toEqual({
+      userId: 'user-1',
+      reason: 'update-failed',
+      message: 'Error: conflict',
+    });
+    expect(created.delete).toHaveBeenCalled();
+    expect(membershipEntry.update).not.toHaveBeenCalled();
+  });
+
+  test('dates the memberships only after publishing the user', async () => {
+    const calls: string[] = [];
+    const userEntry = entry('user-1');
+    userEntry.publish.mockImplementation(async () =>
+      calls.push('publish user'),
+    );
+    const membershipEntry = entry('m1');
+    membershipEntry.update.mockImplementation(async () => {
+      calls.push('update m1');
+      return membershipEntry;
+    });
+
+    const result = await writeUser(
+      environmentWith(entry('new'), userEntry, membershipEntry),
+      'user-1',
+      planWithNewLab,
+    );
+
+    expect(result).toBeNull();
+    expect(calls).toEqual(['publish user', 'update m1']);
   });
 });
 

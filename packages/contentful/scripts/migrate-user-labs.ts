@@ -330,27 +330,30 @@ export const describeError = (error: unknown) => {
 
 type Skipped = { userId: string; reason: string; message?: string };
 
-const writeUser = async (
+const failureReasons = ['update-failed', 'publish-failed', 'error'];
+
+export const writeUser = async (
   environment: Environment,
   userId: string,
   plan: UserPlan,
 ): Promise<Skipped | null> => {
-  const userEntry = linksChange(plan)
-    ? await callContentful(() => environment.getEntry(userId))
-    : null;
-  if (userEntry && !isPublishedWithoutDraft(userEntry)) {
-    return { userId, reason: 'draft' };
-  }
+  const updateMemberships = async () => {
+    for (const { id, fields } of plan.updates) {
+      const entry = await callContentful(() => environment.getEntry(id));
+      updateEntryFields(entry, fields);
+      const updated = await callContentful(() => entry.update());
+      await callContentful(() => updated.publish());
+    }
+  };
 
-  for (const { id, fields } of plan.updates) {
-    const entry = await callContentful(() => environment.getEntry(id));
-    updateEntryFields(entry, fields);
-    const updated = await callContentful(() => entry.update());
-    await callContentful(() => updated.publish());
-  }
-
-  if (!userEntry) {
+  if (!linksChange(plan)) {
+    await updateMemberships();
     return null;
+  }
+
+  const userEntry = await callContentful(() => environment.getEntry(userId));
+  if (!isPublishedWithoutDraft(userEntry)) {
+    return { userId, reason: 'draft' };
   }
 
   const created: Entry[] = [];
@@ -385,6 +388,9 @@ const writeUser = async (
   } catch (error) {
     return { userId, reason: 'publish-failed', message: describeError(error) };
   }
+
+  // last, so a user that failed leaves no dates for processedBefore to find
+  await updateMemberships();
   return null;
 };
 
@@ -550,6 +556,9 @@ const main = async () => {
     return name.filter(Boolean).join(' ') || null;
   };
   const skippedIds = new Set(skipped.map(({ userId }) => userId));
+  const failed = skipped.filter(({ reason }) =>
+    failureReasons.includes(reason),
+  );
   const differences = verify(finalState.users, finalState.membershipsById)
     .filter(({ userId }) => !skippedIds.has(userId))
     .map((difference) => ({
@@ -590,7 +599,8 @@ const main = async () => {
     ),
     usersToRepublish: republished.length,
     usersToRepublishWithoutConnections: republishedWithoutConnections.length,
-    usersSkipped: skipped.length,
+    usersSkipped: skipped.length - failed.length,
+    usersFailed: failed.length,
     differences: differences.length,
   };
 
@@ -649,6 +659,12 @@ const main = async () => {
   if (differences.length) {
     console.error(
       `${differences.length} users still have open memberships that differ from their Labs field.`,
+    );
+    process.exitCode = 1;
+  }
+  if (failed.length) {
+    console.error(
+      `${failed.length} users could not be written. The report lists each one with its reason.`,
     );
     process.exitCode = 1;
   }
