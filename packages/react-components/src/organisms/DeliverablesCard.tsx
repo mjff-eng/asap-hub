@@ -6,7 +6,6 @@ import { Button, Card, Headline3, Headline5, Paragraph, Pill } from '../atoms';
 import { rem } from '../pixels';
 import { mediaFrom } from '../layout';
 import { colour } from '../colors';
-import { paddingStyles } from '../card';
 
 const statusToAccent: Record<
   WorkingGroupResponse['deliverables'][number]['status'],
@@ -18,6 +17,11 @@ const statusToAccent: Record<
   Complete: 'green',
   Pending: 'neutral',
 };
+
+const descriptionStyles = css({
+  marginTop: rem(16),
+  marginBottom: rem(16),
+});
 
 const deliverablesRowStyles = css({
   [mediaFrom.tablet]: {
@@ -65,36 +69,34 @@ const DeliverablesCard: React.FC<DeliverablesCardProps> = ({
 }) => {
   const [expanded, setExpanded] = useState(false);
   return (
-    <Card padding={false}>
-      <div css={paddingStyles}>
-        <Headline3 styleAsHeading={5}>Purpose</Headline3>
-        <Paragraph accent="tertiary">
-          The deliverables of this working group are:
-        </Paragraph>
-        <div css={[deliverablesRowStyles, desktopTitles]}>
-          <Headline5>Deliverables</Headline5>
-          <Headline5>Status</Headline5>
-        </div>
-        {deliverables
-          .slice(0, expanded ? undefined : limit)
-          .map(({ description, status }, index) => (
-            <div
-              css={[deliverablesRowStyles, deliverablesRowSeperatorStyles]}
-              key={`deliverable-${index}`}
-            >
-              <div css={mobileTitle}>
-                <Headline5>Deliverables</Headline5>
-              </div>
-              <Paragraph accent="tertiary">{description}</Paragraph>
-              <div css={mobileTitle}>
-                <Headline5>Status</Headline5>
-              </div>
-              <div css={{ display: 'inline-block' }}>
-                <Pill accent={statusToAccent[status]}>{status}</Pill>
-              </div>
-            </div>
-          ))}
+    <Card>
+      <Headline3 styleAsHeading={5}>Purpose</Headline3>
+      <Paragraph accent="tertiary" noMargin styles={descriptionStyles}>
+        The deliverables of this working group are:
+      </Paragraph>
+      <div css={[deliverablesRowStyles, desktopTitles]}>
+        <Headline5 legacyMargin>Deliverables</Headline5>
+        <Headline5 legacyMargin>Status</Headline5>
       </div>
+      {deliverables
+        .slice(0, expanded ? undefined : limit)
+        .map(({ description, status }, index) => (
+          <div
+            css={[deliverablesRowStyles, deliverablesRowSeperatorStyles]}
+            key={`deliverable-${index}`}
+          >
+            <div css={mobileTitle}>
+              <Headline5 legacyMargin>Deliverables</Headline5>
+            </div>
+            <Paragraph accent="tertiary">{description}</Paragraph>
+            <div css={mobileTitle}>
+              <Headline5 legacyMargin>Status</Headline5>
+            </div>
+            <div css={{ display: 'inline-block' }}>
+              <Pill accent={statusToAccent[status]}>{status}</Pill>
+            </div>
+          </div>
+        ))}
       {deliverables.length > limit && (
         <div css={showMoreStyles}>
           <Button linkStyle onClick={() => setExpanded(!expanded)}>

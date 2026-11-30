@@ -26,7 +26,7 @@ const headerStyles = css({
   width: '100%',
   gridColumnGap: rem(15),
   gridTemplateColumns: 'min-content 1fr min-content',
-  padding: `0 ${rem(15)}`,
+  padding: `${rem(12)} ${rem(15)}`,
 });
 
 const iconStyles = css({

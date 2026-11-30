@@ -143,7 +143,7 @@ const TeamProjectsCard: React.FC<TeamProjectsCardProps> = ({
             </div>
 
             <div css={titleStyles}>
-              <LinkHeadline href={projectRoute} level={4} noMargin>
+              <LinkHeadline href={projectRoute} level={4}>
                 {project.projectTitle}
               </LinkHeadline>
             </div>

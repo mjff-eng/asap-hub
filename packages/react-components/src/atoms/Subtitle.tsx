@@ -12,7 +12,11 @@ interface SubtitleProps {
   readonly styleAsHeading?: keyof typeof headlineStyles;
   readonly bold?: boolean;
   readonly accent?: AccentColorName;
-  readonly noMargin?: boolean;
+  /**
+   * @deprecated Temporary flag that keeps the old 12px top and bottom
+   * margin. Set the spacing in the parent (for example with gap) instead.
+   */
+  readonly legacyMargin?: boolean;
 }
 const Subtitle: React.FC<SubtitleProps> = ({
   children,
@@ -20,12 +24,12 @@ const Subtitle: React.FC<SubtitleProps> = ({
   bold,
   id,
   accent,
-  noMargin = false,
+  legacyMargin = false,
   ...props
 }) => (
   <h5
     css={[
-      noMargin ? { margin: 0 } : layoutStyles,
+      legacyMargin ? layoutStyles : { margin: 0 },
       headlineStyles[styleAsHeading],
       bold ? { fontWeight: 'bold' } : null,
       accent ? { color: colour.foreground[accent] } : null,

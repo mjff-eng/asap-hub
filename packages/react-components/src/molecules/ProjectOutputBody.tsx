@@ -75,10 +75,8 @@ const mobilePillStyles = css({
 });
 
 const mobilePillListStyles = css({
-  '& > ul': {
-    marginTop: rem(8),
-    marginBottom: 0,
-  },
+  paddingTop: rem(8),
+  paddingBottom: rem(12),
 });
 
 const desktopOnlyStyles = css({
@@ -425,6 +423,7 @@ const ProjectOutputBody: React.FC<ProjectOutputBodyProps> = ({
       <div css={titleStyles}>
         {variant === 'card' ? (
           <LinkHeadline
+            legacyMargin
             level={2}
             styleAsHeading={5}
             href={sharedResearch({}).researchOutput({ researchOutputId }).$}
@@ -435,9 +434,7 @@ const ProjectOutputBody: React.FC<ProjectOutputBodyProps> = ({
           <Anchor
             href={sharedResearch({}).researchOutput({ researchOutputId }).$}
           >
-            <Headline2 styleAsHeading="body/bold" noMargin>
-              {title}
-            </Headline2>
+            <Headline2 styleAsHeading="body/bold">{title}</Headline2>
           </Anchor>
         )}
         {!published && (

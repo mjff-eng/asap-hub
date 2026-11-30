@@ -41,7 +41,6 @@ const containerStyles = css({
   display: 'flex',
   flexDirection: 'column',
   gap: rem(32),
-  padding: `0 0 ${rem(48)}`,
 });
 
 const columnStyles = css({

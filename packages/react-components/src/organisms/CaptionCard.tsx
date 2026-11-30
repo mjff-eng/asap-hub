@@ -9,7 +9,6 @@ import { PercentageIcon } from '../icons';
 const cardStyles = css({ marginBottom: rem(32) });
 
 const containerStyles = css({
-  padding: rem(24),
   display: 'grid',
   gridTemplateColumns: '1fr',
   [mediaFrom.desktopXL]: {
@@ -20,7 +19,7 @@ const containerStyles = css({
 });
 
 const captionLegend = css({
-  padding: `0 ${rem(24)} ${rem(24)}`,
+  paddingTop: rem(24),
   display: 'grid',
   gridColumn: '1 / span 2',
   gridTemplateColumns: `${rem(20)} auto`,
@@ -39,7 +38,7 @@ interface CaptionCardProps {
   legend?: string;
 }
 const CaptionCard: React.FC<CaptionCardProps> = ({ children, legend }) => (
-  <Card padding={false} overrideStyles={cardStyles}>
+  <Card overrideStyles={cardStyles}>
     <div css={containerStyles}>{children}</div>
     {legend && (
       <div css={captionLegend}>

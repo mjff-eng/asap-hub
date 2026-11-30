@@ -148,7 +148,7 @@ const CookiesModal: React.FC<CookiesModalProps> = ({
             <header css={headerStyles}>{logo}</header>
             <div css={modalContentStyles}>
               <div css={sectionStyles}>
-                <Headline3 styleAsHeading={5} noMargin>
+                <Headline3 styleAsHeading={5}>
                   Privacy Preference Center
                 </Headline3>
 
@@ -162,7 +162,7 @@ const CookiesModal: React.FC<CookiesModalProps> = ({
                 </Paragraph>
               </div>
               <div css={sectionStyles}>
-                <Headline3 styleAsHeading={6} noMargin>
+                <Headline3 styleAsHeading={6}>
                   Manage Consent Preferences by Category
                 </Headline3>
                 <div css={consentCategoryStyles}>

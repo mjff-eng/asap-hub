@@ -22,11 +22,11 @@ import { EligibilityModal, ToolCard } from '../organisms';
 import type DiscussionCard from '../organisms/DiscussionCard';
 import ManuscriptCard from '../organisms/ManuscriptCard';
 import { rem } from '../pixels';
-import { mediaBelow, mediaFrom } from '../layout';
+import { mediaBelow, mediaFrom, pageSectionGap } from '../layout';
 
 const containerStyles = css({
   display: 'grid',
-  gridRowGap: rem(36),
+  gridRowGap: pageSectionGap,
 });
 
 const desktopOnlyStyles = css({
@@ -42,7 +42,6 @@ const mobileOnlyStyles = css({
 });
 
 const mobileContainerStyles = css({
-  padding: rem(18),
   textAlign: 'center',
   display: 'flex',
 });
@@ -215,7 +214,7 @@ const ProjectProfileWorkspace: React.FC<ProjectProfileWorkspaceProps> = ({
         <Card>
           <header css={mobileContainerStyles}>
             <div>{deskTopIcon}</div>
-            <Headline3>
+            <Headline3 legacyMargin>
               <span>
                 Compliance area is only available on the desktop version.
               </span>
@@ -231,7 +230,9 @@ const ProjectProfileWorkspace: React.FC<ProjectProfileWorkspaceProps> = ({
         <Card overrideStyles={complianceCardContainerStyles}>
           <div css={complianceContainerStyles}>
             <div css={complianceHeaderStyles}>
-              <Display styleAsHeading={5}>Compliance Review</Display>
+              <Display legacyMargin styleAsHeading={5}>
+                Compliance Review
+              </Display>
               {isActiveProject && isProjectMember && (
                 <div css={css(manuscriptButtonStyles)}>
                   <Button
@@ -255,7 +256,7 @@ const ProjectProfileWorkspace: React.FC<ProjectProfileWorkspaceProps> = ({
           (manuscripts.length > 0 || !!collaborationManuscripts?.length) ? (
             <>
               <div data-testid="team-manuscripts" css={manuscriptsGroupStyles}>
-                <Subtitle noMargin>Team Submission</Subtitle>
+                <Subtitle>Team Submission</Subtitle>
                 {manuscripts.length ? (
                   <>
                     <Paragraph noMargin accent="tertiary">
@@ -301,7 +302,7 @@ const ProjectProfileWorkspace: React.FC<ProjectProfileWorkspaceProps> = ({
                 data-testid="collaboration-manuscripts"
                 css={manuscriptsGroupStyles}
               >
-                <Subtitle noMargin>Collaborator Submission</Subtitle>
+                <Subtitle>Collaborator Submission</Subtitle>
                 {collaborationManuscripts?.length ? (
                   <>
                     <Paragraph noMargin accent="tertiary">
@@ -379,7 +380,7 @@ const ProjectProfileWorkspace: React.FC<ProjectProfileWorkspaceProps> = ({
       {isProjectMember && (
         <div id="collaboration-tools">
           <Card>
-            <Display styleAsHeading={5}>
+            <Display legacyMargin styleAsHeading={5}>
               Collaboration Tools (Project Only)
             </Display>
             <Paragraph accent="tertiary">
@@ -425,7 +426,9 @@ const ProjectProfileWorkspace: React.FC<ProjectProfileWorkspaceProps> = ({
 
       {isProjectMember && contactEmail && (
         <Card>
-          <Headline2 styleAsHeading={5}>Project Contact Email</Headline2>
+          <Headline2 legacyMargin styleAsHeading={5}>
+            Project Contact Email
+          </Headline2>
           <Paragraph accent="tertiary">
             Members across the Hub can reach your project through the designated
             contact email,{' '}

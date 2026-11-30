@@ -16,7 +16,6 @@ const { rem } = pixels;
 
 const container = css({
   display: 'grid',
-  padding: `${rem(32)} ${rem(24)}`,
 });
 
 const descriptionStyles = css({
@@ -74,11 +73,9 @@ type OutputCohortsCardProps = Pick<
 const OutputCohortsCard: React.FC<OutputCohortsCardProps> = ({
   contributingCohorts,
 }) => (
-  <Card padding={false}>
+  <Card>
     <div css={[container]}>
-      <Headline2 styleAsHeading={5} noMargin>
-        Contributing Cohort Studies
-      </Headline2>
+      <Headline2 styleAsHeading={5}>Contributing Cohort Studies</Headline2>
       <div css={descriptionStyles}>
         <Paragraph noMargin accent="tertiary">
           Find out all cohort studies that contributed to this output.

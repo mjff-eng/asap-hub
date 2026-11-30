@@ -1,16 +1,18 @@
-import { ComponentProps } from 'react';
-
+import EventsPageControls, {
+  EventsPageControlsProps,
+} from './EventsPageControls';
 import EventsPageHeader from './EventsPageHeader';
 import PageConstraints from './PageConstraints';
 
-type EventsPageProps = ComponentProps<typeof EventsPageHeader> & {
+type EventsPageProps = EventsPageControlsProps & {
   children?: React.ReactNode;
 };
 
 const EventsPage: React.FC<EventsPageProps> = ({ children, ...props }) => (
   <article>
-    <EventsPageHeader {...props} />
+    <EventsPageHeader searchQuery={props.searchQuery} />
     <PageConstraints width="content" as="main">
+      <EventsPageControls {...props} />
       {children}
     </PageConstraints>
   </article>

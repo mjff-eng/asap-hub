@@ -3,15 +3,14 @@ import { PageResponse } from '@asap-hub/model';
 import { css } from '@emotion/react';
 
 import { Display } from '../atoms';
-import { pageContainerStyles } from '../layout';
+import {
+  pageContainerStyles,
+  pageContentVerticalPaddingStyles,
+} from '../layout';
 import { RichText } from '../organisms';
-import { rem } from '../pixels';
 import { useScrollToHash } from '../routing';
 
-const styles = css(pageContainerStyles.crn, {
-  paddingTop: rem(36),
-  paddingBottom: rem(36),
-});
+const styles = css(pageContainerStyles.crn, pageContentVerticalPaddingStyles);
 
 type ContentPageProps = Pick<PageResponse, 'text' | 'title'>;
 const ContentPage: React.FC<ContentPageProps> = ({ text, title }) => {
@@ -23,7 +22,9 @@ const ContentPage: React.FC<ContentPageProps> = ({ text, title }) => {
       // in media queries that a plain override would not reach.
       css={({ components }) => components?.ContentPage?.styles ?? styles}
     >
-      <Display styleAsHeading={4}>{title}</Display>
+      <Display legacyMargin styleAsHeading={4}>
+        {title}
+      </Display>
       <RichText toc text={text} />
     </article>
   );

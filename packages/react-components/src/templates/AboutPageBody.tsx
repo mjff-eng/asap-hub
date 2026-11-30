@@ -3,14 +3,13 @@ import { DiscoverResponse } from '@asap-hub/model';
 import { network } from '@asap-hub/routing';
 
 import { HelpSection, RichText, TeamMembersSection } from '../organisms';
-import { rem } from '../pixels';
 import { Card, Link } from '../atoms';
 import { ExternalLinkIcon } from '../icons';
+import { pageSectionGap } from '../layout';
 
 const styles = css({
   display: 'grid',
-  gridRowGap: rem(33),
-  paddingBottom: rem(57),
+  gridRowGap: pageSectionGap,
 });
 
 type AboutPageBodyProps = Pick<

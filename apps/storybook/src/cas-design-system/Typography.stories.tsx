@@ -128,43 +128,55 @@ const hubComponents: {
     name: 'Display',
     role: 'List page and Dashboard title',
     figmaStyle: 'heading/2/bold',
-    sample: <Display>Shared Research</Display>,
+    sample: <Display legacyMargin>Shared Research</Display>,
   },
   {
     name: 'Headline2',
     role: 'Stat number',
     figmaStyle: 'heading/3/bold',
-    sample: <Headline2>128</Headline2>,
+    sample: <Headline2 legacyMargin>128</Headline2>,
   },
   {
     name: 'Display styleAsHeading={4}',
     role: 'Detail page title, 404, page without a design, editor drawer',
     figmaStyle: 'heading/4/bold',
-    sample: <Display styleAsHeading={4}>Team Profile</Display>,
+    sample: (
+      <Display legacyMargin styleAsHeading={4}>
+        Team Profile
+      </Display>
+    ),
   },
   {
     name: 'Headline2 styleAsHeading={5}',
     role: 'Component header: card, event card title, dialog, form section',
     figmaStyle: 'heading/5/bold',
-    sample: <Headline2 styleAsHeading={5}>Speakers</Headline2>,
+    sample: (
+      <Headline2 legacyMargin styleAsHeading={5}>
+        Speakers
+      </Headline2>
+    ),
   },
   {
     name: 'Headline3 styleAsHeading={6}',
     role: 'Title inside a component',
     figmaStyle: 'heading/6/bold',
-    sample: <Headline3 styleAsHeading={6}>Team Name</Headline3>,
+    sample: (
+      <Headline3 legacyMargin styleAsHeading={6}>
+        Team Name
+      </Headline3>
+    ),
   },
   {
     name: 'Subtitle, Headline5',
     role: 'Label, column header, small title inside a card',
     figmaStyle: 'body/bold',
-    sample: <Subtitle>Version #1</Subtitle>,
+    sample: <Subtitle legacyMargin>Version #1</Subtitle>,
   },
   {
     name: 'Headline6',
     role: 'Smallest heading in Contentful text',
     figmaStyle: 'body/regular',
-    sample: <Headline6>Shared Research</Headline6>,
+    sample: <Headline6 legacyMargin>Shared Research</Headline6>,
   },
   {
     name: 'Paragraph',

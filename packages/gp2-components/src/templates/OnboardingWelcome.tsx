@@ -41,10 +41,8 @@ const buttonWrapperStyle = css({
 const OnboardingWelcome: React.FC<Record<string, never>> = () => (
   <div css={containerStyles}>
     <header>
-      <Headline2 styleAsHeading={4} noMargin>
-        Welcome to the GP2 Hub
-      </Headline2>
-      <Subtitle accent="tertiary">
+      <Headline2 styleAsHeading={4}>Welcome to the GP2 Hub</Headline2>
+      <Subtitle legacyMargin accent="tertiary">
         The internal platform for those within the Global Parkinson's Genetics
         Program
       </Subtitle>

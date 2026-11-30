@@ -149,12 +149,11 @@ const EventInfo: React.FC<EventInfoProps> = ({
                 level={3}
                 styleAsHeading={titleStyleAsHeading}
                 href={link}
-                noMargin
               >
                 {displayTitle}
               </LinkHeadline>
             ) : (
-              <Headline3 styleAsHeading={titleStyleAsHeading} noMargin>
+              <Headline3 styleAsHeading={titleStyleAsHeading}>
                 {displayTitle}
               </Headline3>
             )}

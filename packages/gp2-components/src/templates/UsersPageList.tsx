@@ -1,13 +1,9 @@
 import { gp2 as gp2Model } from '@asap-hub/model';
-import { pixels } from '@asap-hub/react-components';
 import { gp2 as gp2Routing } from '@asap-hub/routing';
-import { css } from '@emotion/react';
 import { ComponentProps } from 'react';
 import { FiltersModal } from '../organisms';
 import FilterPills from '../organisms/FilterPills';
 import FilterSearchExport from '../organisms/FilterSearchExport';
-
-const { rem } = pixels;
 
 type UsersPageListProps = ComponentProps<typeof FilterSearchExport> & {
   displayFilters?: boolean;
@@ -24,10 +20,6 @@ type UsersPageListProps = ComponentProps<typeof FilterSearchExport> & {
 
 type FiltersType = ComponentProps<typeof FilterPills>['filters'];
 type FilterType = keyof FiltersType;
-
-const containerStyles = css({
-  marginTop: rem(48),
-});
 
 const UsersPageList: React.FC<UsersPageListProps> = ({
   children,
@@ -60,7 +52,7 @@ const UsersPageList: React.FC<UsersPageListProps> = ({
 
   return (
     <>
-      <div css={containerStyles}>
+      <div>
         <FilterSearchExport
           searchQuery={searchQuery}
           onSearchQueryChange={onSearchQueryChange}

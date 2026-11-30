@@ -37,14 +37,10 @@ const containerStyles = css({
   display: 'flex',
   flexDirection: 'column',
   gap: rem(32),
-  padding: `0 0 ${rem(48)}`,
 });
 
 const contentStyles = css({
   marginTop: rem(32),
-});
-const cardStyles = css({
-  padding: rem(24),
 });
 const columnStyles = css({
   display: 'grid',
@@ -78,10 +74,8 @@ const WorkingGroupOverview: React.FC<WorkingGroupOverviewProps> = ({
 
   return (
     <div css={containerStyles}>
-      <Card overrideStyles={cardStyles}>
-        <Headline3 styleAsHeading={5} noMargin>
-          Description
-        </Headline3>
+      <Card>
+        <Headline3 styleAsHeading={5}>Description</Headline3>
         <div css={contentStyles}>
           <ExpandableText>
             <RichText text={description} />
@@ -89,10 +83,8 @@ const WorkingGroupOverview: React.FC<WorkingGroupOverviewProps> = ({
         </div>
       </Card>
       <div css={columnStyles}>
-        <Card overrideStyles={cardStyles}>
-          <Headline3 styleAsHeading={5} noMargin>
-            Contact Details
-          </Headline3>
+        <Card>
+          <Headline3 styleAsHeading={5}>Contact Details</Headline3>
           <div css={contentStyles}>
             <EmailSection
               contactEmails={[
@@ -103,10 +95,8 @@ const WorkingGroupOverview: React.FC<WorkingGroupOverviewProps> = ({
           </div>
         </Card>
         {calendar ? (
-          <Card overrideStyles={cardStyles}>
-            <Headline3 styleAsHeading={5} noMargin>
-              Events
-            </Headline3>
+          <Card>
+            <Headline3 styleAsHeading={5}>Events</Headline3>
             <Events
               calendarId={calendar.id}
               paragraph={
@@ -117,10 +107,8 @@ const WorkingGroupOverview: React.FC<WorkingGroupOverviewProps> = ({
         ) : undefined}
       </div>
       {tags.length ? (
-        <Card overrideStyles={cardStyles}>
-          <Headline3 styleAsHeading={5} noMargin>
-            Tags
-          </Headline3>
+        <Card>
+          <Headline3 styleAsHeading={5}>Tags</Headline3>
           <Paragraph accent="tertiary">
             Explore keywords related to skills, techniques, resources, and
             tools.
@@ -138,10 +126,9 @@ const WorkingGroupOverview: React.FC<WorkingGroupOverviewProps> = ({
           isComplete={false}
         />
       ) : (
-        <Card overrideStyles={cardStyles}>
+        <Card>
           <Headline3
             styleAsHeading={5}
-            noMargin
           >{`Working Group Members (${members.length})`}</Headline3>
           <div css={contentStyles}>
             <MembersList
@@ -170,7 +157,7 @@ const WorkingGroupOverview: React.FC<WorkingGroupOverviewProps> = ({
           </div>
         </Card>
       )}
-      <Card overrideStyles={cardStyles}>
+      <Card>
         <Milestones
           milestones={milestones}
           title="Working Group Milestones"

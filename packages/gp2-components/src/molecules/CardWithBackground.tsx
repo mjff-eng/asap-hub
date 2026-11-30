@@ -16,6 +16,11 @@ const containerStyles = (image: string) =>
     padding: rem(16),
     border: `1px solid ${colour.border.tertiary}`,
     filter: `drop-shadow(0px 2px 4px ${colour.neutral[100]})`,
+    // The filter creates a stacking context, so a dropdown menu inside the
+    // card cannot rise above the page content after it on its own. Lift the
+    // whole card above that content instead.
+    position: 'relative',
+    zIndex: 1,
   });
 
 const CardWithBackground: React.FC<CardWithBackgroundProps> = ({

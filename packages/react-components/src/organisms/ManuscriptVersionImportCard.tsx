@@ -10,7 +10,6 @@ import { mediaBelow, contentWidthStyles, pageMarginStyles } from '../layout';
 
 const container = css({
   display: 'grid',
-  padding: `${rem(32)} ${rem(24)}`,
 });
 
 const descriptionStyles = css({
@@ -77,11 +76,9 @@ const ManuscriptVersionImportCard: React.FC<
 > = ({ version }) => (
   <div css={mainStyles}>
     <div css={wrapperStyles}>
-      <Card padding={false} overrideStyles={cardStyles}>
+      <Card overrideStyles={cardStyles}>
         <div css={container}>
-          <Headline3 styleAsHeading={5} noMargin>
-            Imported Manuscript Version
-          </Headline3>
+          <Headline3 styleAsHeading={5}>Imported Manuscript Version</Headline3>
           <div css={descriptionStyles}>
             <Paragraph noMargin>
               The details in the form below have been imported from the

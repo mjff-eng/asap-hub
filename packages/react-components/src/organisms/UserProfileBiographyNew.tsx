@@ -44,9 +44,7 @@ const UserProfileBiographyNew: React.FC<Props> = ({
   <Card padding={false} title="Biography">
     <div css={cardContentStyles}>
       <div css={cardHeaderStyles}>
-        <Headline2 styleAsHeading={3} noMargin>
-          Biography
-        </Headline2>
+        <Headline2 styleAsHeading={3}>Biography</Headline2>
         {editHref && (
           <div>
             <Link
@@ -71,9 +69,7 @@ const UserProfileBiographyNew: React.FC<Props> = ({
     </div>
     {questions.length > 0 && (
       <div css={[cardSectionStyles, cardContentStyles]}>
-        <Headline2 styleAsHeading={3} noMargin>
-          Open Questions
-        </Headline2>
+        <Headline2 styleAsHeading={3}>Open Questions</Headline2>
         <p css={bodyTextStyles}>
           This member is interested in answering the following questions within
           their work.

@@ -86,10 +86,6 @@ type CardWrapperProps = {
   readonly isTeamCard?: boolean;
 };
 
-const containerStyles = css({
-  padding: `${rem(32)} ${rem(24)}`,
-});
-
 const EntityCard: React.FC<CardWrapperProps> = ({
   active = true,
   footer,
@@ -106,11 +102,7 @@ const EntityCard: React.FC<CardWrapperProps> = ({
   textHref,
   isTeamCard,
 }) => (
-  <Card
-    accent={active ? 'default' : 'inactive'}
-    padding={false}
-    overrideStyles={containerStyles}
-  >
+  <Card accent={active ? 'default' : 'inactive'}>
     <div css={gap24Styles}>
       <div css={gap16Styles}>
         {(teamType || researchTheme || resourceType) && (
@@ -122,7 +114,7 @@ const EntityCard: React.FC<CardWrapperProps> = ({
         )}
         <div css={titleContainerStyles}>
           <div css={titleStyle}>
-            <LinkHeadline level={2} styleAsHeading={5} href={href} noMargin>
+            <LinkHeadline level={2} styleAsHeading={5} href={href}>
               {title}
             </LinkHeadline>
             {!active && inactiveBadge}

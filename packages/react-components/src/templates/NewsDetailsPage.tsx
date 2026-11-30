@@ -8,16 +8,12 @@ import { rem } from '../pixels';
 import { formatDate } from '../date';
 import { Breadcrumbs, ExternalLink, TagList } from '../molecules';
 import { PageConstraints } from '..';
+import { pageSectionGap } from '../layout';
 
 const containerStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: rem(32),
-});
-
-const breadcrumbsContainerStyles = css({
-  paddingTop: rem(12),
-  paddingBottom: rem(48),
+  gap: pageSectionGap,
 });
 
 const descriptionStyles = css({
@@ -69,13 +65,14 @@ const NewsDetailsPage: React.FC<NewsDetailsPageProps> = ({
   );
 
   return (
-    <PageConstraints noPaddingTop>
-      <div css={breadcrumbsContainerStyles}>
+    <PageConstraints
+      nav={
         <Breadcrumbs
           homeHref={dashboard({}).$}
           items={[{ label: 'News', href: news({}).$ }, { label: title }]}
         />
-      </div>
+      }
+    >
       <div css={containerStyles}>
         <Card>
           <Pill>{type}</Pill>
@@ -89,9 +86,7 @@ const NewsDetailsPage: React.FC<NewsDetailsPageProps> = ({
         </Card>
         {!!tags.length && (
           <Card>
-            <Headline3 styleAsHeading={5} noMargin>
-              Tags
-            </Headline3>
+            <Headline3 styleAsHeading={5}>Tags</Headline3>
             <div css={descriptionStyles}>
               <Paragraph accent="tertiary">
                 Explore keywords related to skills, techniques, resources, and

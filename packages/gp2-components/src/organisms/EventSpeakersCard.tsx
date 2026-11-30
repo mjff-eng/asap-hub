@@ -99,9 +99,7 @@ type EventSpeakersCardProps = {
 
 const EventSpeakersCard: React.FC<EventSpeakersCardProps> = ({ speakers }) => (
   <Card>
-    <Headline3 styleAsHeading={5} noMargin>
-      Speakers
-    </Headline3>
+    <Headline3 styleAsHeading={5}>Speakers</Headline3>
     <div css={tableStyles}>
       {speakers.length === 0 ? (
         <Paragraph noMargin accent="primary" styles={emptyStateStyles}>

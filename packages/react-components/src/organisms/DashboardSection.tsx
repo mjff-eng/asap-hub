@@ -33,7 +33,9 @@ const DashboardSection: React.FC<DashboardSectionProps> = ({
   viewAllTestId,
 }) => (
   <div>
-    <Headline2 styleAsHeading={5}>{title}</Headline2>
+    <Headline2 legacyMargin styleAsHeading={5}>
+      {title}
+    </Headline2>
     <div css={infoStyles}>{description}</div>
     {children}
     {viewAllHref && (

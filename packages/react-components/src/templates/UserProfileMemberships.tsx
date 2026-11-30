@@ -7,11 +7,11 @@ import {
   UserTeamsMembershipCard,
   UserWorkingGroupsMembershipCard,
 } from '../organisms';
-import { rem } from '../pixels';
+import { pageSectionGap } from '../layout';
 
 const containerStyles = css({
   display: 'grid',
-  rowGap: rem(40),
+  rowGap: pageSectionGap,
 });
 
 type UserProfileMembershipsProps = Pick<

@@ -24,7 +24,9 @@ const associationStyles = css({
 const titleStyles = css({
   display: 'flex',
   columnGap: rem(15),
+  rowGap: rem(12),
   flexWrap: 'wrap',
+  padding: `${rem(12)} 0`,
   marginBottom: rem(12),
 });
 
@@ -101,7 +103,7 @@ const SharedResearchCard: React.FC<SharedResearchCardProps> = ({
           {title}
         </LinkHeadline>
         {!published && (
-          <div css={{ margin: `auto 0 ${rem(12)} 0` }}>
+          <div css={{ marginTop: 'auto' }}>
             <StateTag
               label={isInReview ? 'In Review' : 'Draft'}
               accent={isInReview ? 'blue' : undefined}

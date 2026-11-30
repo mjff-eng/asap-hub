@@ -33,13 +33,11 @@ const UserProfileRole: React.FC<UserProfileRoleProps> = ({
   const { isOwnProfile } = useContext(UserProfileContext);
   return (
     <Card>
-      <Headline2 styleAsHeading={5} noMargin>
-        Role
-      </Headline2>
+      <Headline2 styleAsHeading={5}>Role</Headline2>
       <div css={[gapperStyles, css({ marginTop: rem(32) })]}>
         {(researchInterests || isOwnProfile) && role !== 'Staff' && (
           <div>
-            <Headline3 styleAsHeading="body/bold" noMargin>
+            <Headline3 styleAsHeading="body/bold">
               Main Research Interests
             </Headline3>
             {researchInterests ? (
@@ -54,9 +52,7 @@ const UserProfileRole: React.FC<UserProfileRoleProps> = ({
         )}
         {(responsibilities || isOwnProfile) && (
           <div>
-            <Headline3 styleAsHeading="body/bold" noMargin>
-              Responsibilities
-            </Headline3>
+            <Headline3 styleAsHeading="body/bold">Responsibilities</Headline3>
             {responsibilities ? (
               <p css={textStyle}>{responsibilities}</p>
             ) : (
@@ -69,7 +65,7 @@ const UserProfileRole: React.FC<UserProfileRoleProps> = ({
         )}
         {(reachOut || isOwnProfile) && role === 'Staff' && (
           <div>
-            <Headline3 styleAsHeading="body/bold" noMargin>
+            <Headline3 styleAsHeading="body/bold">
               Reach out to {firstName} for help with...
             </Headline3>
             {reachOut ? (

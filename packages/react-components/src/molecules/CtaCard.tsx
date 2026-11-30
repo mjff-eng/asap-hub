@@ -13,7 +13,6 @@ const getInTouchStyles = css({
   alignItems: 'center',
   gap: rem(24),
   color: colour.foreground.brand,
-  padding: `${rem(32)} ${rem(24)}`,
   [mediaFrom.tablet]: {
     gridTemplateColumns: 'auto max-content',
   },
@@ -32,7 +31,7 @@ const CtaCard: React.FC<CtaCardProps> = ({
   children,
   displayCopy = false,
 }) => (
-  <Card padding={false} accent="brand">
+  <Card accent="brand">
     <div css={getInTouchStyles}>
       <Paragraph noMargin>{children}</Paragraph>
       <CtaContactSection

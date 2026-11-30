@@ -46,19 +46,15 @@ import {
 } from '../utils';
 import PageConstraints from './PageConstraints';
 import PageInfoContainer from './PageInfoContainer';
+import { pageSectionGap } from '../layout';
 
 const cardsStyles = css({
   display: 'grid',
-  rowGap: rem(36),
+  rowGap: pageSectionGap,
 });
 
 const grantCardsStyles = css({
-  rowGap: rem(32),
-});
-
-const breadcrumbsContainerStyles = css({
-  paddingTop: rem(12),
-  paddingBottom: rem(48),
+  rowGap: pageSectionGap,
 });
 
 type SharedResearchOutputProps = Pick<
@@ -322,7 +318,7 @@ const SharedResearchOutput: React.FC<SharedResearchOutputProps> = ({
       />
       {grantDocument && (
         <header>
-          <PageInfoContainer breadcrumbs={breadcrumbs} noPaddingBottom>
+          <PageInfoContainer breadcrumbs={breadcrumbs}>
             <GrantDocumentHeaderCard
               title={props.title}
               documentType={props.documentType}
@@ -336,10 +332,7 @@ const SharedResearchOutput: React.FC<SharedResearchOutputProps> = ({
           </PageInfoContainer>
         </header>
       )}
-      <PageConstraints noPaddingTop={!grantDocument}>
-        {!grantDocument && (
-          <div css={breadcrumbsContainerStyles}>{breadcrumbs}</div>
-        )}
+      <PageConstraints nav={!grantDocument && breadcrumbs}>
         {!isGrantDocument && (
           <SharedResearchOutputButtons
             id={id}
@@ -442,7 +435,9 @@ const SharedResearchOutput: React.FC<SharedResearchOutputProps> = ({
           {!isGrantDocument && hasUsageNotes && (
             <Card>
               <div css={{ paddingBottom: rem(12) }}>
-                <Headline2 styleAsHeading={5}>Usage Notes</Headline2>
+                <Headline2 legacyMargin styleAsHeading={5}>
+                  Usage Notes
+                </Headline2>
                 <Markdown value={usageNotesMD}></Markdown>
                 {!usageNotesMD && <RichText poorText text={usageNotes} />}
               </div>

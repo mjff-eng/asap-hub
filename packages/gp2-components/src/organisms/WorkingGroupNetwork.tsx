@@ -1,6 +1,7 @@
 import { gp2 } from '@asap-hub/model';
 import { Paragraph, pixels, Subtitle } from '@asap-hub/react-components';
 import { css } from '@emotion/react';
+import { sectionsStyles } from '../layout';
 import WorkingGroupCard from './WorkingGroupCard';
 
 export type WorkingGroupsNetworkProps = {
@@ -9,16 +10,13 @@ export type WorkingGroupsNetworkProps = {
 };
 
 const { rem } = pixels;
-const styles = css({
-  marginTop: rem(48),
+
+// The title and the description of the list, 16px apart
+const headerStyles = css({
+  display: 'grid',
+  rowGap: rem(16),
 });
 
-const container = css({
-  marginTop: rem(24),
-  '& > *': {
-    marginBottom: rem(32),
-  },
-});
 const WorkingGroupNetwork: React.FC<WorkingGroupsNetworkProps> = ({
   role,
   workingGroupNetwork,
@@ -54,12 +52,14 @@ const WorkingGroupNetwork: React.FC<WorkingGroupsNetworkProps> = ({
   };
 
   return (
-    <div css={styles}>
-      <Subtitle noMargin>{descriptions[role].subtitle}</Subtitle>
-      <Paragraph noMargin accent="tertiary">
-        {descriptions[role].paragraph}
-      </Paragraph>
-      <article css={container}>
+    <div css={sectionsStyles}>
+      <div css={headerStyles}>
+        <Subtitle>{descriptions[role].subtitle}</Subtitle>
+        <Paragraph noMargin accent="tertiary">
+          {descriptions[role].paragraph}
+        </Paragraph>
+      </div>
+      <article css={sectionsStyles}>
         {complexDiseaseWorkingGroups.map((workingGroup) => (
           <WorkingGroupCard key={workingGroup.id} {...workingGroup} />
         ))}

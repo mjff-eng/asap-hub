@@ -40,9 +40,7 @@ const Milestone: React.FC<ProjectMilestoneProps> = ({ milestone }) => (
         </div>
       )}
     </div>
-    <Subtitle styleAsHeading={6} noMargin>
-      {milestone.title}
-    </Subtitle>
+    <Subtitle styleAsHeading={6}>{milestone.title}</Subtitle>
     <div css={css({ padding: `${rem(8)} 0` })}>
       <Paragraph noMargin accent="tertiary">
         {milestone.description}

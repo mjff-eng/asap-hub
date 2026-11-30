@@ -231,7 +231,7 @@ const AnalyticsControls: React.FC<AnalyticsControlsProps> = ({
       <div css={searchSelectContainerStyles}>
         {metricOption && (
           <div css={[searchContainerStyles, searchStyles]}>
-            <Subtitle>{searchTexts[metricOption].label}:</Subtitle>
+            <Subtitle legacyMargin>{searchTexts[metricOption].label}:</Subtitle>
             <span role="search" css={searchStyles}>
               <MultiSelect
                 noMargin
@@ -285,7 +285,7 @@ const AnalyticsControls: React.FC<AnalyticsControlsProps> = ({
         )}
         {outputType && (
           <div css={[selectContainerStyles, filterContainerStyles]}>
-            <Subtitle>Type:</Subtitle>
+            <Subtitle legacyMargin>Type:</Subtitle>
             <DropdownButton
               noMargin
               buttonChildren={() => (

@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { isEnabled } from '@asap-hub/flags';
 import { analytics } from '@asap-hub/routing';
-import { Button, Display, Paragraph, TabLink } from '../atoms';
+import { Button, TabLink } from '../atoms';
 import TabNav from '../molecules/TabNav';
 import {
   AwardsIcon,
@@ -13,18 +13,7 @@ import {
   TeamIcon,
   downloadIcon,
 } from '../icons';
-import PageInfoContainer from './PageInfoContainer';
-import { pageHeaderTextStyles } from '../layout';
-
-const containerStyles = css({
-  display: 'flex',
-  flexDirection: 'row',
-  justifyContent: 'space-between',
-});
-
-const buttonsStyles = css({
-  alignContent: 'center',
-});
+import PageHeader from './PageHeader';
 
 type AnalyticsPageHeaderProps = {
   onExportAnalytics: () => void;
@@ -34,63 +23,51 @@ type AnalyticsPageHeaderProps = {
 const AnalyticsPageHeader: React.FC<AnalyticsPageHeaderProps> = ({
   onExportAnalytics,
 }) => (
-  <header>
-    <PageInfoContainer
-      nav={
-        <TabNav>
-          <TabLink
-            href={analytics({}).productivity({}).$}
-            Icon={ProductivityIcon}
-          >
-            Resource & Data Sharing
+  <PageHeader
+    title="Analytics"
+    description="Explore dashboards related to CRN activities."
+    actions={
+      <Button
+        onClick={onExportAnalytics}
+        primary
+        noMargin
+        small
+        overrideStyles={css({ whiteSpace: 'nowrap' })}
+      >
+        {downloadIcon} Multiple XLSX
+      </Button>
+    }
+    nav={
+      <TabNav>
+        <TabLink
+          href={analytics({}).productivity({}).$}
+          Icon={ProductivityIcon}
+        >
+          Resource & Data Sharing
+        </TabLink>
+        <TabLink href={analytics({}).collaboration({}).$} Icon={TeamIcon}>
+          Collaboration
+        </TabLink>
+        <TabLink
+          href={analytics({}).leadership({}).$}
+          Icon={isEnabled('AWARDS_TAB') ? OrgChartIcon : LeadershipIcon}
+        >
+          Leadership & Membership
+        </TabLink>
+        {isEnabled('AWARDS_TAB') && (
+          <TabLink href={analytics({}).awards({}).$} Icon={AwardsIcon}>
+            Awards
           </TabLink>
-          <TabLink href={analytics({}).collaboration({}).$} Icon={TeamIcon}>
-            Collaboration
-          </TabLink>
-          <TabLink
-            href={analytics({}).leadership({}).$}
-            Icon={isEnabled('AWARDS_TAB') ? OrgChartIcon : LeadershipIcon}
-          >
-            Leadership & Membership
-          </TabLink>
-          {isEnabled('AWARDS_TAB') && (
-            <TabLink href={analytics({}).awards({}).$} Icon={AwardsIcon}>
-              Awards
-            </TabLink>
-          )}
-          <TabLink href={analytics({}).engagement({}).$} Icon={EngagementIcon}>
-            Engagement
-          </TabLink>
-          <TabLink
-            href={analytics({}).openScience({}).$}
-            Icon={OpenScienceIcon}
-          >
-            Open Science
-          </TabLink>
-        </TabNav>
-      }
-    >
-      <Display>Analytics</Display>
-      <div css={containerStyles}>
-        <div css={pageHeaderTextStyles}>
-          <Paragraph accent="tertiary">
-            Explore dashboards related to CRN activities.
-          </Paragraph>
-        </div>
-        <div css={buttonsStyles}>
-          <Button
-            onClick={onExportAnalytics}
-            primary
-            noMargin
-            small
-            overrideStyles={css({ whiteSpace: 'nowrap' })}
-          >
-            {downloadIcon} Multiple XLSX
-          </Button>
-        </div>
-      </div>
-    </PageInfoContainer>
-  </header>
+        )}
+        <TabLink href={analytics({}).engagement({}).$} Icon={EngagementIcon}>
+          Engagement
+        </TabLink>
+        <TabLink href={analytics({}).openScience({}).$} Icon={OpenScienceIcon}>
+          Open Science
+        </TabLink>
+      </TabNav>
+    }
+  />
 );
 
 export default AnalyticsPageHeader;

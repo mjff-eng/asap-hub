@@ -1,6 +1,6 @@
 import { pixels } from '@asap-hub/react-components';
 import DashboardHeader from '../organisms/DashboardHeader';
-import { layoutContentStyles, mainStyles } from '../layout';
+import { layoutWithHeaderStyles, mainStyles } from '../layout';
 
 import PageNotifications from './PageNotifications';
 
@@ -11,7 +11,7 @@ const Dashboard: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
     {(notification) => (
       <article
         css={[
-          layoutContentStyles,
+          layoutWithHeaderStyles,
           notification ? { position: 'relative', marginTop: rem(48) } : {},
         ]}
       >

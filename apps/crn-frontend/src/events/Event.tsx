@@ -16,7 +16,6 @@ import {
   SpeakerList,
   useDateHasPassed,
   considerEndedAfter,
-  PageConstraints,
 } from '@asap-hub/react-components';
 import { useCurrentUserCRN, useFlags } from '@asap-hub/react-context';
 import { events, useRouteParams } from '@asap-hub/routing';
@@ -209,27 +208,25 @@ const Event: React.FC = () => {
 
     return (
       <Frame title={event.title}>
-        <PageConstraints>
-          <EventPage
-            {...event}
-            thumbnail={resolveEventThumbnail(event)}
-            hasFinished={hasFinished}
-            tags={event.tags.map((tag) => tag.name)}
-            backHref={backHref}
-            onRefresh={refreshEvent}
-            getIconForDocumentType={getIconForDocumentType}
-            displayCalendar={displayCalendar}
-            eventConversation={<EventConversation {...event} />}
-            eventOwner={
-              <EventOwner
-                interestGroup={event.interestGroup}
-                workingGroup={event.workingGroup}
-              />
-            }
-          >
-            {!!event.speakers.length && <SpeakerList {...event} />}
-          </EventPage>
-        </PageConstraints>
+        <EventPage
+          {...event}
+          thumbnail={resolveEventThumbnail(event)}
+          hasFinished={hasFinished}
+          tags={event.tags.map((tag) => tag.name)}
+          backHref={backHref}
+          onRefresh={refreshEvent}
+          getIconForDocumentType={getIconForDocumentType}
+          displayCalendar={displayCalendar}
+          eventConversation={<EventConversation {...event} />}
+          eventOwner={
+            <EventOwner
+              interestGroup={event.interestGroup}
+              workingGroup={event.workingGroup}
+            />
+          }
+        >
+          {!!event.speakers.length && <SpeakerList {...event} />}
+        </EventPage>
       </Frame>
     );
   }

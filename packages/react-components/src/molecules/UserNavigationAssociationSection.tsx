@@ -74,7 +74,7 @@ const UserNavigationAssociationSection: React.FC<
       </span>
       <div>
         <span css={headlineStyle}>
-          <Headline5 noMargin>{title}</Headline5>
+          <Headline5>{title}</Headline5>
         </span>
         {association.map(
           ({ name, href, active = true, icon }) =>

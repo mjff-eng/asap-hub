@@ -85,7 +85,6 @@ const metadataStyles = css({
   display: 'flex',
   flexDirection: 'column',
   gap: rem(16),
-  marginBottom: rem(12),
 });
 
 const metadataRowStyles = css({
@@ -273,7 +272,9 @@ const ProjectDetailHeader = (project: ProjectDetailHeaderProps) => {
 
           {/* Title */}
           <div css={titleStyles}>
-            <Display styleAsHeading={4}>{project.title}</Display>
+            <Display legacyMargin styleAsHeading={4}>
+              {project.title}
+            </Display>
           </div>
 
           {/* Action Buttons */}

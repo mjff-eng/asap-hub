@@ -6,10 +6,11 @@ import { ResultList, EventCard } from '../organisms';
 import AlgoliaHit from '../atoms/AlgoliaHit';
 import { CircleInfoIcon, EventIcon } from '../icons';
 import { colour } from '../colors';
+import { pageSectionGap } from '../layout';
 
 const containerStyles = css({
   display: 'grid',
-  gridRowGap: rem(36),
+  gridRowGap: pageSectionGap,
 });
 
 const noticeStyles = css({

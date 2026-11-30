@@ -6,6 +6,7 @@ import { createMailTo } from '../mail';
 import { Collapsible, CtaCard, CtaContactSection, TagList } from '../molecules';
 import { DeliverablesCard, WorkingGroupMembers, RichText } from '../organisms';
 import { rem } from '../pixels';
+import { pageSectionGap } from '../layout';
 
 type WorkingGroupAboutProps = {
   readonly showCollaborationCard: boolean;
@@ -23,7 +24,7 @@ type WorkingGroupAboutProps = {
 const containerStyles = css({
   display: 'flex',
   flexFlow: 'column',
-  gap: rem(33),
+  gap: pageSectionGap,
 });
 
 const tagListStyle = css({
@@ -44,7 +45,9 @@ const WorkingGroupAbout: React.FC<WorkingGroupAboutProps> = ({
 }) => (
   <div css={containerStyles}>
     <Card>
-      <Headline3 styleAsHeading={5}>Working Group Description</Headline3>
+      <Headline3 legacyMargin styleAsHeading={5}>
+        Working Group Description
+      </Headline3>
       <Collapsible>
         <RichText text={description} />
       </Collapsible>
@@ -52,7 +55,9 @@ const WorkingGroupAbout: React.FC<WorkingGroupAboutProps> = ({
     <DeliverablesCard deliverables={deliverables} />
     {!!tags.length && (
       <Card>
-        <Headline3 styleAsHeading={5}>Tags</Headline3>
+        <Headline3 legacyMargin styleAsHeading={5}>
+          Tags
+        </Headline3>
         <div css={tagListStyle}>
           <Paragraph accent="tertiary">
             Explore keywords related to skills, techniques, resources, and
@@ -64,7 +69,7 @@ const WorkingGroupAbout: React.FC<WorkingGroupAboutProps> = ({
     )}
     {showCollaborationCard && (
       <Card accent="green">
-        <Headline3 styleAsHeading={5}>
+        <Headline3 legacyMargin styleAsHeading={5}>
           <span css={{ color: colour.foreground.primary }}>
             Would you like to collaborate with this Working Group?
           </span>

@@ -33,7 +33,6 @@ const containerStyles = css({
   display: 'flex',
   flexDirection: 'column',
   gap: rem(32),
-  padding: `0 0 ${rem(48)}`,
 });
 const rowStyles = css({
   display: 'flex',
@@ -95,12 +94,11 @@ const Resources: React.FC<ResourcesProps> = ({
 
   return (
     <div css={containerStyles}>
-      <Card padding={false} accent={'warning'}>
+      <Card accent={'warning'}>
         <div
           css={{
             display: 'flex',
             gap: rem(16),
-            padding: `${rem(32)} ${rem(24)}`,
           }}
         >
           {infoCircleYellowIcon}
@@ -114,9 +112,7 @@ const Resources: React.FC<ResourcesProps> = ({
 
       <Card>
         <div css={[rowStyles, buttonStyles]}>
-          <Headline3 styleAsHeading={5} noMargin>
-            Workspace Resources
-          </Headline3>
+          <Headline3 styleAsHeading={5}>Workspace Resources</Headline3>
           {add && (
             <div css={editButtonStyles}>
               <Link href={add} fullWidth buttonStyle noMargin small>
@@ -169,20 +165,14 @@ const Resources: React.FC<ResourcesProps> = ({
                 </div>
                 <div css={resourceTitleContainerStyles}>
                   {resource.type === 'Link' ? (
-                    <LinkHeadline
-                      noMargin
-                      level={4}
-                      href={resource.externalLink}
-                    >
+                    <LinkHeadline level={4} href={resource.externalLink}>
                       <span css={resourceLinkStyles}>
                         {resource.title}
                         <ExternalLinkIcon />
                       </span>
                     </LinkHeadline>
                   ) : (
-                    <Subtitle styleAsHeading={6} noMargin>
-                      {resource.title}
-                    </Subtitle>
+                    <Subtitle styleAsHeading={6}>{resource.title}</Subtitle>
                   )}
                 </div>
                 <Paragraph noMargin accent="tertiary">

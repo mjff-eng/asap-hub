@@ -38,12 +38,8 @@ import {
 import { Controller, useForm } from 'react-hook-form';
 import { colour, LabeledDateInput } from '..';
 import { Button, Link, MultiSelectOptionsType, Paragraph } from '../atoms';
-import {
-  mediaBelow,
-  defaultContentTopPadding,
-  contentWidthStyles,
-  pageMarginStyles,
-} from '../layout';
+import { mediaBelow, pageSectionGap } from '../layout';
+import PageConstraints from './PageConstraints';
 import { rem } from '../pixels';
 import { ExternalLinkIcon, GlobeIcon } from '../icons';
 import { LabeledDropdownType } from '../molecules/LabeledDropdown';
@@ -103,18 +99,11 @@ const LabeledTextArea = lazy(() => import('../molecules/LabeledTextArea'));
 const MAX_FILE_SIZE = 100_000_000;
 const KRT_GUIDANCE_FILE =
   'https://docs.google.com/document/d/1FCnqC3VpvLFPLcshLSkmGPtRIFfh70MR7KkrXi7IMX4/edit?usp=sharing';
-const mainStyles = css(pageMarginStyles.crn, {
-  display: 'flex',
-  justifyContent: 'center',
-  paddingTop: defaultContentTopPadding,
-  paddingBottom: defaultContentTopPadding,
-});
-
-const contentStyles = css(contentWidthStyles, {
+const contentStyles = css({
   display: 'grid',
   gridTemplateColumns: '1fr',
   justifyContent: 'center',
-  rowGap: rem(32),
+  rowGap: pageSectionGap,
 });
 
 const buttonsOuterContainerStyles = css({
@@ -1041,7 +1030,7 @@ const ManuscriptForm: React.FC<ManuscriptFormProps> = ({
           isEditMode={isEditMode}
         />
       </Suspense>
-      <main css={mainStyles}>
+      <PageConstraints as="main" width="content">
         <div css={contentStyles}>
           <FormCard title="What are you sharing?">
             <Controller
@@ -2150,7 +2139,7 @@ const ManuscriptForm: React.FC<ManuscriptFormProps> = ({
             </div>
           </div>
         </div>
-      </main>
+      </PageConstraints>
     </form>
   );
 };

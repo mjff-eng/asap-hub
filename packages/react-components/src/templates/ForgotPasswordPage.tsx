@@ -62,7 +62,9 @@ const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({
   return (
     <div css={(theme) => [themedPageMarginStyles(theme), styles]}>
       <div css={textStyles}>
-        <Display styleAsHeading={4}>Forgot Password</Display>
+        <Display legacyMargin styleAsHeading={4}>
+          Forgot Password
+        </Display>
         <Paragraph primary>
           <strong>We’ll send you a password reset link</strong>
           <br />

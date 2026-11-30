@@ -4,7 +4,7 @@ import { css } from '@emotion/react';
 import { ExportButton, ListControls, PageControls } from '../molecules';
 import { Headline3, Paragraph } from '../atoms';
 import { rem } from '../pixels';
-import { mediaBelow } from '../layout';
+import { mediaBelow, pageSectionGap } from '../layout';
 import { colour } from '../colors';
 
 const headerStyles = css({
@@ -13,7 +13,7 @@ const headerStyles = css({
   columnGap: rem(12),
   justifyContent: 'space-between',
   alignItems: 'center',
-  marginBottom: rem(32),
+  marginBottom: pageSectionGap,
 });
 
 const resultsHeaderStyles = css({
@@ -43,7 +43,7 @@ const mainStyles = css({
   justifySelf: 'stretch',
   display: 'flex',
   flexFlow: 'column',
-  gap: rem(32),
+  gap: pageSectionGap,
   boxSizing: 'border-box',
   maxWidth: '100%',
   // clip only horizontally so upward-opening tooltips are not cropped
@@ -65,7 +65,7 @@ const iconStyles = css({
 const resultsPaginatorSeparationStyles = css({
   display: 'flex',
   flexFlow: 'column',
-  gap: rem(48),
+  gap: pageSectionGap,
 });
 
 type ResultListProps = ComponentProps<typeof PageControls> & {
@@ -129,7 +129,7 @@ const ResultList: React.FC<ResultListProps> = ({
         noResultsComponent ?? (
           <main css={{ textAlign: 'center' }}>
             {icon && <span css={iconStyles}>{icon}</span>}
-            <Headline3>No results have been found.</Headline3>
+            <Headline3 legacyMargin>No results have been found.</Headline3>
             <Paragraph accent="tertiary">
               Please double-check your search for any typos or try a different
               search term.

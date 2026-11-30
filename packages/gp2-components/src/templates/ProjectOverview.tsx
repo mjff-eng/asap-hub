@@ -36,7 +36,6 @@ const containerStyles = css({
   display: 'flex',
   flexDirection: 'column',
   gap: rem(32),
-  padding: `0 0 ${rem(48)}`,
 });
 
 const contentStyles = css({
@@ -51,9 +50,6 @@ const columnStyles = css({
     gridTemplateColumns: '1fr 1fr',
     rowGap: rem(32),
   },
-});
-const cardStyles = css({
-  padding: rem(24),
 });
 
 const LEADER_ROLES: ReadonlySet<gp2.ProjectMemberRole> = new Set([
@@ -81,20 +77,16 @@ const ProjectOverview: React.FC<ProjectOverviewProps> = ({
   return (
     <div css={containerStyles}>
       {!!description && (
-        <Card overrideStyles={cardStyles}>
-          <Headline3 styleAsHeading={5} noMargin>
-            Description
-          </Headline3>
+        <Card>
+          <Headline3 styleAsHeading={5}>Description</Headline3>
           <div css={contentStyles}>
             <ExpandableText>{description}</ExpandableText>
           </div>
         </Card>
       )}
       <div css={columnStyles}>
-        <Card overrideStyles={cardStyles}>
-          <Headline3 styleAsHeading={5} noMargin>
-            Contact Details
-          </Headline3>
+        <Card>
+          <Headline3 styleAsHeading={5}>Contact Details</Headline3>
           <div css={contentStyles}>
             <EmailSection
               contactEmails={[
@@ -105,10 +97,8 @@ const ProjectOverview: React.FC<ProjectOverviewProps> = ({
           </div>
         </Card>
         {calendar && status !== 'Completed' ? (
-          <Card overrideStyles={cardStyles}>
-            <Headline3 styleAsHeading={5} noMargin>
-              Events
-            </Headline3>
+          <Card>
+            <Headline3 styleAsHeading={5}>Events</Headline3>
             <Events
               calendarId={calendar.id}
               paragraph={
@@ -120,10 +110,8 @@ const ProjectOverview: React.FC<ProjectOverviewProps> = ({
       </div>
 
       {tags.length ? (
-        <Card overrideStyles={cardStyles}>
-          <Headline3 styleAsHeading={5} noMargin>
-            Tags
-          </Headline3>
+        <Card>
+          <Headline3 styleAsHeading={5}>Tags</Headline3>
           <Paragraph accent="tertiary">
             Explore keywords related to skills, techniques, resources, and
             tools.
@@ -144,7 +132,6 @@ const ProjectOverview: React.FC<ProjectOverviewProps> = ({
         <Card>
           <Headline3
             styleAsHeading={5}
-            noMargin
           >{`Project Members (${members.length})`}</Headline3>
           <div css={contentStyles}>
             <MembersList
@@ -173,7 +160,7 @@ const ProjectOverview: React.FC<ProjectOverviewProps> = ({
           </div>
         </Card>
       )}
-      <Card padding={false} overrideStyles={cardStyles}>
+      <Card>
         <Milestones
           milestones={milestones}
           title="Project Milestones"

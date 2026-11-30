@@ -163,7 +163,7 @@ const MilestoneStatusConfirmationModal: React.FC<
               {crossIcon}
             </Button>
           </div>
-          <Headline3 styleAsHeading={5} noMargin>
+          <Headline3 styleAsHeading={5}>
             {`Set status to ${status}? This action is irreversible.`}
           </Headline3>
         </header>

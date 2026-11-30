@@ -20,7 +20,6 @@ import { pluralize } from '../utils';
 
 import {
   actionsStyles,
-  contentStyles,
   editIconButtonStyles,
   emptyStateStyles,
   headerStyles,
@@ -208,9 +207,7 @@ const EventSpeakers: React.FC<EventSpeakersProps> = ({
     return (
       <Card>
         <div css={emptyStateStyles}>
-          <Headline3 styleAsHeading={5} noMargin>
-            Speakers
-          </Headline3>
+          <Headline3 styleAsHeading={5}>Speakers</Headline3>
           {onAddSpeaker ? (
             <>
               <Paragraph noMargin accent="tertiary">
@@ -259,12 +256,10 @@ const EventSpeakers: React.FC<EventSpeakersProps> = ({
   );
 
   return (
-    <Card padding={false}>
-      <div css={contentStyles}>
+    <Card>
+      <div>
         <div css={headerStyles}>
-          <Headline3 styleAsHeading={5} noMargin>
-            Speakers
-          </Headline3>
+          <Headline3 styleAsHeading={5}>Speakers</Headline3>
           <div css={actionsStyles}>
             {onExport && (
               <Button

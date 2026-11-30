@@ -199,18 +199,14 @@ const HubResearchOutputsCard: React.FC<HubResearchOutputsCardProps> = ({
     <ExpandableText variant="arrow" expandOnce>
       <div css={detailsStyles}>
         <div css={detailsBlockStyles}>
-          <Subtitle accent="tertiary" noMargin>
-            ASAP Philosophy:
-          </Subtitle>
+          <Subtitle accent="tertiary">ASAP Philosophy:</Subtitle>
           <Paragraph noMargin accent="tertiary">
             ASAP's goal is for all ASAP-generated CRN outputs to be well-curated
             and shared within the ASAP research community through the CRN Hub.
           </Paragraph>
         </div>
         <div css={detailsBlockStyles}>
-          <Subtitle accent="tertiary" noMargin>
-            Metric Definition:
-          </Subtitle>
+          <Subtitle accent="tertiary">Metric Definition:</Subtitle>
           <Paragraph noMargin accent="tertiary">
             The Hub Research Outputs Metric provides a high-level overview of
             ASAP-funded outputs that are listed on the Hub, along with their

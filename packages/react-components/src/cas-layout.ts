@@ -106,3 +106,15 @@ export const casHeader: Record<Product, CasHeader> = {
   crn: { height: 80, accentBar: 0 },
   gp2: { height: 80, accentBar: 4 },
 };
+
+export const casPageContentVerticalPadding = {
+  mobile: 40,
+  tablet: 48,
+  laptop: 64,
+} as const;
+
+export const casPageSectionGap = 32;
+
+export const casPageHeaderVerticalPadding = 24;
+
+export const casPageHeaderGap = 32;

@@ -9,10 +9,6 @@ import TabNav from './TabNav';
 
 const PADDING = 24;
 
-const headerStyles = css({
-  padding: PADDING,
-});
-
 const descriptionStyles = css({
   marginTop: rem(16),
 });
@@ -110,13 +106,11 @@ const MembershipCard = <T,>({
   const hasTabs = tabs !== undefined;
 
   return (
-    <Card padding={false} title={title}>
-      <div css={headerStyles}>
-        <Headline3 noMargin>{title}</Headline3>
-        <Paragraph noMargin accent="tertiary" styles={descriptionStyles}>
-          {description}
-        </Paragraph>
-      </div>
+    <Card title={title}>
+      <Headline3>{title}</Headline3>
+      <Paragraph noMargin accent="tertiary" styles={descriptionStyles}>
+        {description}
+      </Paragraph>
       {tabs && (
         <div css={tabsStyles}>
           <TabNav>

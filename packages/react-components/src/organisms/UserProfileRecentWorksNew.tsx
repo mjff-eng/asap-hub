@@ -11,7 +11,7 @@ import { rem } from '../pixels';
 import { mediaBelow } from '../layout';
 import {
   bodyTextStyles,
-  cardContentStyles,
+  cardContentLayoutStyles,
   cardHeaderStyles,
   emptyStateTextStyles,
 } from './shared-user-profile-card-styles';
@@ -100,10 +100,10 @@ const UserProfileRecentWorksNew: React.FC<Props> = ({
   const { isOwnProfile } = useUserProfileContext();
 
   return (
-    <Card padding={false} title="Recent Publications">
-      <div css={cardContentStyles}>
+    <Card title="Recent Publications">
+      <div css={cardContentLayoutStyles}>
         <div css={[cardHeaderStyles, worksHeaderStyles]}>
-          <Headline2 styleAsHeading={3} noMargin>
+          <Headline2 styleAsHeading={3}>
             Recent Publications ({orcidWorks.length})
           </Headline2>
           <p css={viaOrcidStyles}>
@@ -136,18 +136,11 @@ const UserProfileRecentWorksNew: React.FC<Props> = ({
                 <li key={id} css={workStyles}>
                   <Pill noMargin>{orcidWorkTypeLabels[type]}</Pill>
                   {doi ? (
-                    <LinkHeadline
-                      level={3}
-                      styleAsHeading={4}
-                      noMargin
-                      href={doi}
-                    >
+                    <LinkHeadline level={3} styleAsHeading={4} href={doi}>
                       {title}
                     </LinkHeadline>
                   ) : (
-                    <Headline3 styleAsHeading={4} noMargin>
-                      {title}
-                    </Headline3>
+                    <Headline3 styleAsHeading={4}>{title}</Headline3>
                   )}
                   {publishedDate && (
                     <p css={bodyTextStyles}>

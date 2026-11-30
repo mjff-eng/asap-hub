@@ -36,6 +36,7 @@ const titleStyle = css({
   flexFlow: 'row',
   gap: rem(15),
   alignItems: 'center',
+  marginBottom: rem(12),
   [mediaBelow.tablet]: {
     flexFlow: 'column',
     gap: 3,

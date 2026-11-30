@@ -3,11 +3,11 @@ import { BasicCalendarResponse } from '@asap-hub/model';
 
 import { InterestGroupsIcon, WorkingGroupsIcon } from '../icons';
 import { CalendarHubUpdates, CalendarList, EventSupport } from '../organisms';
-import { rem } from '../pixels';
+import { pageSectionGap } from '../layout';
 
 const containerStyles = css({
   display: 'grid',
-  gridRowGap: rem(32),
+  gridRowGap: pageSectionGap,
 });
 
 type CalendarWithLink = BasicCalendarResponse & { href?: string };

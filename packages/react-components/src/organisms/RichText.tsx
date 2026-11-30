@@ -10,6 +10,7 @@ import rehypeReact from 'rehype-react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import githubSanitizationSchema from 'hast-util-sanitize/lib/github';
 
+import { legacyMarginStyles } from '../text';
 import { parseComponents, parseTagNames } from '../utils/parsing';
 import { Headline2 } from '../atoms';
 import { rem } from '../pixels';
@@ -29,6 +30,9 @@ interface PoorTextProps {
 
 const styles = css({
   color: colour.foreground.tertiary,
+  'h4, h5, h6': legacyMarginStyles,
+  '& > :first-child': { marginTop: 0 },
+  '& > :last-child': { marginBottom: 0 },
   '.toc-level': {
     listStyle: 'none',
   },
@@ -95,7 +99,9 @@ const RichText: React.FC<RichTextProps | PoorTextProps> = ({
       <div css={styles}>
         {toc && hasTocItems && (
           <span css={tableOfContentsStyles}>
-            <Headline2 styleAsHeading={6}>Contents</Headline2>
+            <Headline2 legacyMargin styleAsHeading={6}>
+              Contents
+            </Headline2>
           </span>
         )}
         <>{result}</>

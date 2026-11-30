@@ -1,11 +1,17 @@
 import { createListReminderResponse, gp2 } from '@asap-hub/fixtures';
 import { DashboardPageBody } from '@asap-hub/gp2-components';
+import { StaticRouter } from 'react-router';
 
 import { number } from '../knobs';
 
 export default {
   title: 'GP2 / Templates / Dashboard / Dashboard Page Body',
   component: DashboardPageBody,
+  decorators: [
+    (story: () => React.ReactNode) => (
+      <StaticRouter location="/">{story()}</StaticRouter>
+    ),
+  ],
 };
 
 const mockedDashboardStats = {

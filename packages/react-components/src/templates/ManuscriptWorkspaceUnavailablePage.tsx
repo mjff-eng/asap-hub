@@ -3,13 +3,14 @@ import { css } from '@emotion/react';
 import { Display, Link, Paragraph } from '../atoms';
 import { colour } from '../colors';
 import { LockIcon } from '../icons';
-import { mediaFrom, pageMarginStyles } from '../layout';
+import {
+  mediaFrom,
+  pageContentVerticalPaddingStyles,
+  pageMarginStyles,
+} from '../layout';
 import { rem, remUnit } from '../pixels';
 
-const styles = css(pageMarginStyles.crn, {
-  paddingTop: remUnit(36),
-  paddingBottom: remUnit(36),
-
+const styles = css(pageMarginStyles.crn, pageContentVerticalPaddingStyles, {
   display: 'grid',
   gridRowGap: rem(12),
   textAlign: 'center',
@@ -17,8 +18,6 @@ const styles = css(pageMarginStyles.crn, {
   margin: '0 auto',
 
   [mediaFrom.tablet]: {
-    paddingTop: remUnit(72),
-    paddingBottom: remUnit(72),
     justifyItems: 'center',
   },
 });
@@ -35,7 +34,9 @@ const ManuscriptWorkspaceUnavailablePage: React.FC<
       <LockIcon color={colour.neutral[900]} />
     </span>
     <div>
-      <Display styleAsHeading={4}>You can't access this manuscript.</Display>
+      <Display legacyMargin styleAsHeading={4}>
+        You can't access this manuscript.
+      </Display>
       <Paragraph accent="tertiary" noMargin>
         Access to a manuscript comes from being part of the project that owns
         it, or from a project of yours that is collaborating on it. Neither

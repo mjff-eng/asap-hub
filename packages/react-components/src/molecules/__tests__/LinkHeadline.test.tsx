@@ -12,7 +12,7 @@ describe.each<ComponentProps<typeof LinkHeadline>['level']>([1, 2, 3, 4, 5, 6])(
   (level) => {
     it(`renders the text in an <h${level}>`, () => {
       render(
-        <LinkHeadline {...props} level={level}>
+        <LinkHeadline legacyMargin {...props} level={level}>
           text
         </LinkHeadline>,
       );
@@ -20,7 +20,12 @@ describe.each<ComponentProps<typeof LinkHeadline>['level']>([1, 2, 3, 4, 5, 6])(
     });
     it(`renders the href`, () => {
       render(
-        <LinkHeadline {...props} level={level} href="http://example.com">
+        <LinkHeadline
+          legacyMargin
+          {...props}
+          level={level}
+          href="http://example.com"
+        >
           text
         </LinkHeadline>,
       );
@@ -32,7 +37,7 @@ describe.each<ComponentProps<typeof LinkHeadline>['level']>([1, 2, 3, 4, 5, 6])(
 
     it('removes the text margin', () => {
       const { getByRole } = render(
-        <LinkHeadline {...props} level={3} noMargin>
+        <LinkHeadline {...props} level={3}>
           Title
         </LinkHeadline>,
       );
@@ -56,6 +61,7 @@ describe.each<ComponentProps<typeof LinkHeadline>['level']>([1, 2, 3, 4, 5, 6])(
       (styleAsHeading) => {
         render(
           <LinkHeadline
+            legacyMargin
             {...props}
             level={level}
             styleAsHeading={styleAsHeading}
@@ -69,7 +75,12 @@ describe.each<ComponentProps<typeof LinkHeadline>['level']>([1, 2, 3, 4, 5, 6])(
     );
     it('varies the headline font weight for body/bold', () => {
       render(
-        <LinkHeadline {...props} level={level} styleAsHeading="body/bold">
+        <LinkHeadline
+          legacyMargin
+          {...props}
+          level={level}
+          styleAsHeading="body/bold"
+        >
           Example
         </LinkHeadline>,
       );

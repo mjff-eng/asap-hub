@@ -63,7 +63,6 @@ const infoContainerStyles = css({
 const opportunitiesCardStyles = css({
   display: 'flex',
   gap: rem(16),
-  margin: `${rem(32)} ${rem(24)}`,
 });
 const cardTextContainerStyles = css({
   display: 'flex',
@@ -121,11 +120,11 @@ const ProjectDetailHeader: React.FC<ProjectDetailHeaderProps> = ({
   return (
     <header css={detailHeaderStyles}>
       {opportunitiesAvailable && pmEmail && (
-        <Card accent="information" padding={false}>
+        <Card accent="information">
           <div css={opportunitiesCardStyles}>
             <div>{informationIcon}</div>
             <div css={cardTextContainerStyles}>
-              <Subtitle noMargin>Opportunities Available</Subtitle>
+              <Subtitle>Opportunities Available</Subtitle>
               <Paragraph noMargin>
                 {opportunitiesShortText ??
                   'This project is currently looking for additional team members.'}
@@ -174,7 +173,7 @@ const ProjectDetailHeader: React.FC<ProjectDetailHeaderProps> = ({
           traineeProject={traineeProject}
           opportunitiesAvailable={opportunitiesAvailable}
         />
-        <Subtitle>Project</Subtitle>
+        <Subtitle legacyMargin>Project</Subtitle>
         <h2 css={text.headlineStyles[4]}>{title}</h2>
         <div css={infoContainerStyles}>
           <ProjectSummaryFooter

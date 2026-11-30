@@ -14,7 +14,6 @@ const cardStyles = css({
 const containerStyles = css({
   display: 'grid',
   gridRowGap: rem(16),
-  padding: rem(24),
 });
 
 const rowStyles = css({
@@ -43,11 +42,9 @@ const CalendarHubUpdates: FC<CalendarHubUpdatesProps> = ({
   }
 
   return (
-    <Card padding={false} accent="brand" overrideStyles={cardStyles}>
+    <Card accent="brand" overrideStyles={cardStyles}>
       <div css={containerStyles}>
-        <Headline3 styleAsHeading={5} noMargin>
-          {title}
-        </Headline3>
+        <Headline3 styleAsHeading={5}>{title}</Headline3>
         <div css={rowStyles}>
           <Paragraph accent="secondary" noMargin>
             {description}

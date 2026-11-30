@@ -308,7 +308,7 @@ const UserProfileHeaderNew: React.FC<UserProfileHeaderNewProps> = ({
             </div>
 
             <div css={nameStyles}>
-              <Display styleAsHeading={2} noMargin>
+              <Display styleAsHeading={2}>
                 {fullDisplayName}
                 {degree ? (
                   <span css={degreeStyles}>, {degree}</span>

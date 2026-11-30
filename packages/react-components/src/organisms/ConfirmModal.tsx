@@ -121,7 +121,9 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
             )}
           </div>
         )}
-        <Headline3 styleAsHeading={5}>{title}</Headline3>
+        <Headline3 legacyMargin styleAsHeading={5}>
+          {title}
+        </Headline3>
       </header>
       <div css={[paddingStyles, { paddingTop: 0 }]}>
         <Paragraph accent="tertiary">{description}</Paragraph>

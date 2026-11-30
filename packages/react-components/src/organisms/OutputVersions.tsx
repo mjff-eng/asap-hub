@@ -13,7 +13,7 @@ import { ThemeVariant } from '../theme';
 
 const container = css({
   display: 'grid',
-  padding: `${rem(32)} ${rem(24)}`,
+  padding: rem(24),
 });
 
 const descriptionStyles = css({
@@ -147,9 +147,7 @@ const OutputVersions: React.FC<OutputVersionsProps> = ({
               ...(displayShowMoreButton ? [{ paddingBottom: 0 }] : []),
             ]}
           >
-            <Headline2 styleAsHeading={5} noMargin>
-              Version History
-            </Headline2>
+            <Headline2 styleAsHeading={5}>Version History</Headline2>
             <div css={descriptionStyles}>
               {versionAction ? (
                 <Paragraph noMargin>

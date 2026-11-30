@@ -61,7 +61,6 @@ const DashboardRecommendedUsers: React.FC<DashboardRecommendedUsersProps> = ({
             styleAsHeading={5}
             href={network({}).users({}).user({ userId: user.id }).$}
             level={3}
-            noMargin
             title={`${user.displayName}${
               (user.degree && `, ${user.degree}`) || ''
             }`}

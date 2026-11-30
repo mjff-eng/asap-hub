@@ -26,7 +26,6 @@ const cardStyles = css({
   display: 'flex',
   flexDirection: 'column',
   gap: rem(40),
-  padding: rem(24),
 });
 
 const introStyles = css({
@@ -136,11 +135,11 @@ const ResponsiveImage: React.FC<{
 
 const AboutInitiative: React.FC = () => (
   <div css={containerStyles}>
-    <Card shadow={false} padding={false} overrideStyles={cardStyles}>
+    <Card shadow={false} overrideStyles={cardStyles}>
       <div css={introStyles}>
         <div css={titleStyles}>
           <p css={eyebrowStyles}>The initiative</p>
-          <Headline2 styleAsHeading={4} noMargin>
+          <Headline2 styleAsHeading={4}>
             Changing the way science is typically done
           </Headline2>
         </div>
@@ -182,11 +181,9 @@ const AboutInitiative: React.FC = () => (
         </div>
       </div>
     </Card>
-    <Card shadow={false} padding={false} overrideStyles={cardStyles}>
+    <Card shadow={false} overrideStyles={cardStyles}>
       <div css={titleStyles}>
-        <Headline2 styleAsHeading={4} noMargin>
-          Management and Implementation
-        </Headline2>
+        <Headline2 styleAsHeading={4}>Management and Implementation</Headline2>
         <Paragraph accent="secondary" noMargin>
           ASAP is structured to ensure both strategic oversight and operational
           excellence.

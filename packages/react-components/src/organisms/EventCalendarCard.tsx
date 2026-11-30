@@ -6,10 +6,6 @@ import { CalendarLink } from '../molecules';
 import { mediaBelow } from '../layout';
 import { rem } from '../pixels';
 
-const containerStyles = css({
-  padding: `${rem(32)} ${rem(24)}`,
-});
-
 const descriptionStyles = css({
   marginTop: rem(16),
   marginBottom: rem(24),
@@ -59,9 +55,9 @@ const EventCalendarCard: React.FC<EventCalendarCardProps> = ({
   calendarId,
   owner: { name, href, icon },
 }) => (
-  <Card padding={false}>
-    <div css={containerStyles}>
-      <Headline3 styleAsHeading={5} noMargin>
+  <Card>
+    <div>
+      <Headline3 styleAsHeading={5}>
         Subscribe to this group’s calendar
       </Headline3>
       <div css={descriptionStyles}>

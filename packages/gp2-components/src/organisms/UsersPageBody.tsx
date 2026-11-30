@@ -41,7 +41,7 @@ const UsersPageBody: React.FC<UsersPageBodyProps> = ({
         />
       ) : (
         <>
-          <Subtitle styleAsHeading="body/regular" bold>
+          <Subtitle legacyMargin styleAsHeading="body/regular" bold>
             Showing {firstItem}-{lastItem} of {users.total} results
           </Subtitle>
           {users.items.map((user) => (

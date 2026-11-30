@@ -103,3 +103,79 @@ it('uses the page grid of the theme when it sets one', () => {
     media: '(min-width: 64.0625em)',
   });
 });
+
+describe('vertical padding', () => {
+  const tablet = { media: '(min-width: 40.0625em)' };
+  const laptop = { media: '(min-width: 64.0625em)' };
+
+  it('follows the page content spacing at each breakpoint', () => {
+    const { container } = render(
+      <PageConstraints>Test Content</PageConstraints>,
+    );
+    const element = container.firstChild;
+    expect(element).toHaveStyleRule('padding-top', '2.5rem');
+    expect(element).toHaveStyleRule('padding-bottom', '2.5rem');
+    expect(element).toHaveStyleRule('padding-top', '3rem', tablet);
+    expect(element).toHaveStyleRule('padding-bottom', '3rem', tablet);
+    expect(element).toHaveStyleRule('padding-top', '4rem', laptop);
+    expect(element).toHaveStyleRule('padding-bottom', '4rem', laptop);
+  });
+
+  it('has no top padding at any breakpoint with noPaddingTop', () => {
+    const { container } = render(
+      <PageConstraints noPaddingTop>Test Content</PageConstraints>,
+    );
+    const element = container.firstChild;
+    expect(element).not.toHaveStyleRule('padding-top', expect.anything());
+    expect(element).not.toHaveStyleRule(
+      'padding-top',
+      expect.anything(),
+      laptop,
+    );
+    expect(element).toHaveStyleRule('padding-bottom', '4rem', laptop);
+  });
+
+  it('has the 24px of a page header above a nav at every breakpoint', () => {
+    const { container, getByText } = render(
+      <PageConstraints nav={<nav>Back</nav>}>Test Content</PageConstraints>,
+    );
+    const element = container.firstChild;
+    expect(element).toHaveStyleRule('padding-top', '1.5rem');
+    expect(element).not.toHaveStyleRule(
+      'padding-top',
+      expect.anything(),
+      tablet,
+    );
+    expect(element).not.toHaveStyleRule(
+      'padding-top',
+      expect.anything(),
+      laptop,
+    );
+    expect(element).toHaveStyleRule('padding-bottom', '4rem', laptop);
+    expect(getByText('Back').parentElement).toHaveStyleRule(
+      'margin-bottom',
+      '2rem',
+    );
+  });
+
+  it('renders the nav before the content', () => {
+    const { container } = render(
+      <PageConstraints nav={<nav>Back</nav>}>Test Content</PageConstraints>,
+    );
+    expect(container.textContent).toBe('BackTest Content');
+  });
+
+  it('has no bottom padding at any breakpoint with noPaddingBottom', () => {
+    const { container } = render(
+      <PageConstraints noPaddingBottom>Test Content</PageConstraints>,
+    );
+    const element = container.firstChild;
+    expect(element).not.toHaveStyleRule('padding-bottom', expect.anything());
+    expect(element).not.toHaveStyleRule(
+      'padding-bottom',
+      expect.anything(),
+      laptop,
+    );
+    expect(element).toHaveStyleRule('padding-top', '4rem', laptop);
+  });
+});

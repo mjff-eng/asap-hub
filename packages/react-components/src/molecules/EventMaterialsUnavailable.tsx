@@ -33,7 +33,7 @@ const EventMaterialUnavailable: React.FC<Record<string, never>> = () => {
         ]}
       >
         {paperClipIcon}
-        <Headline3>No meeting materials available.</Headline3>
+        <Headline3 legacyMargin>No meeting materials available.</Headline3>
         <Paragraph accent="tertiary">
           Nothing was shared for this event.{' '}
           <Link href={createMailTo('hub@asap.science')}>Contact ASAP</Link> if
@@ -45,7 +45,7 @@ const EventMaterialUnavailable: React.FC<Record<string, never>> = () => {
 
   return (
     <Card accent="placeholder">
-      <Headline2 styleAsHeading={4}>
+      <Headline2 legacyMargin styleAsHeading={4}>
         No additional meeting materials available for this event
       </Headline2>
       <Paragraph accent="tertiary">

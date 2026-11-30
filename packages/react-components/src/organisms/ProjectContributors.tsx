@@ -12,10 +12,6 @@ import {
 } from '../molecules';
 import { rem } from '../pixels';
 
-const cardContentStyles = css({
-  padding: `${rem(32)} ${rem(24)}`,
-});
-
 const subtitleStyles = css({
   marginTop: rem(24),
   marginBottom: rem(40),
@@ -78,11 +74,9 @@ const ProjectContributors: React.FC<ProjectContributorsProps> = ({
 
   if (projectMembers) {
     return (
-      <Card padding={false}>
-        <div css={cardContentStyles}>
-          <Headline3 styleAsHeading={5} noMargin>
-            Contributors
-          </Headline3>
+      <Card>
+        <div>
+          <Headline3 styleAsHeading={5}>Contributors</Headline3>
           <Paragraph noMargin accent="tertiary" styles={subtitleStyles}>
             View the people contributing to this project.
           </Paragraph>
@@ -101,11 +95,9 @@ const ProjectContributors: React.FC<ProjectContributorsProps> = ({
   const collaboratorsCount = collaboratingTeams?.length ?? 0;
 
   return (
-    <Card padding={false}>
-      <div css={cardContentStyles}>
-        <Headline3 styleAsHeading={5} noMargin>
-          Contributors
-        </Headline3>
+    <Card>
+      <div>
+        <Headline3 styleAsHeading={5}>Contributors</Headline3>
         <Paragraph noMargin accent="tertiary" styles={subtitleStyles}>
           View the funded team leading this project and the teams that have
           collaborated on its articles.
@@ -140,7 +132,6 @@ const ProjectContributors: React.FC<ProjectContributorsProps> = ({
                 href={`/network/teams/${fundedTeam.id}`}
                 level={3}
                 styleAsHeading={6}
-                noMargin
               >
                 {fundedTeam.displayName}
               </LinkHeadline>

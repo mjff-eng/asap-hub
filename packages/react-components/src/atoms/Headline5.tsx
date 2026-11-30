@@ -1,22 +1,31 @@
-import { AllowedChildren, layoutStyles, headlineStyles } from '../text';
+import {
+  AllowedChildren,
+  headingLayoutStyles,
+  headlineStyles,
+  legacyMarginStyles,
+} from '../text';
 
 interface Headline5Props {
   readonly children: AllowedChildren;
   readonly id?: string;
   readonly styleAsHeading?: keyof typeof headlineStyles;
-  readonly noMargin?: boolean;
+  /**
+   * @deprecated Temporary flag that keeps the old 12px top and bottom
+   * margin. Set the spacing in the parent (for example with gap) instead.
+   */
+  readonly legacyMargin?: boolean;
 }
 const Headline5: React.FC<Headline5Props> = ({
   children,
   styleAsHeading = 'body/bold',
   id,
-  noMargin = false,
+  legacyMargin = false,
 }) => (
   <h5
     css={[
-      layoutStyles,
+      headingLayoutStyles,
       headlineStyles[styleAsHeading],
-      noMargin && { margin: 0 },
+      legacyMargin && legacyMarginStyles,
     ]}
     id={id}
   >

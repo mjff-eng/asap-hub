@@ -36,7 +36,9 @@ const ProjectDetailOverviewContent: React.FC<
   ProjectDetailOverviewContentProps
 > = ({ title, description, proposalURL }) => (
   <>
-    <Display styleAsHeading={6}>{title}</Display>
+    <Display legacyMargin styleAsHeading={6}>
+      {title}
+    </Display>
     <Paragraph accent="tertiary">{description}</Paragraph>
     {proposalURL ? (
       <div css={buttonContainerStyles}>
@@ -66,7 +68,9 @@ const ProjectDetailOverview: React.FC<ProjectDetailOverviewProps> = ({
   return (
     <Card>
       <div>
-        <Display styleAsHeading={5}>Overview</Display>
+        <Display legacyMargin styleAsHeading={5}>
+          Overview
+        </Display>
 
         {supplementGrant?.grantTitle ? (
           <>

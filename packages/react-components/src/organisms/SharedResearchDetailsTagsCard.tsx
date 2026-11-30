@@ -32,7 +32,6 @@ const SharedResearchDetailsTagsCard: React.FC<
 }) => (
   <Card
     overrideStyles={css({
-      padding: `${rem(32)} ${rem(24)}`,
       display: 'flex',
       flexDirection: 'column',
       gap: rem(24),
@@ -41,9 +40,7 @@ const SharedResearchDetailsTagsCard: React.FC<
     {shortDescription && (
       <div>
         <div css={{ marginBottom: rem(16) }}>
-          <Headline3 styleAsHeading={5} noMargin>
-            Short Description
-          </Headline3>
+          <Headline3 styleAsHeading={5}>Short Description</Headline3>
         </div>
         <Paragraph noMargin accent="tertiary">
           {shortDescription}
@@ -55,9 +52,7 @@ const SharedResearchDetailsTagsCard: React.FC<
     {displayDescription && (
       <div>
         <div css={{ marginBottom: rem(16) }}>
-          <Headline3 styleAsHeading={5} noMargin>
-            Description
-          </Headline3>
+          <Headline3 styleAsHeading={5}>Description</Headline3>
         </div>
         <TextEditor
           id="description"
@@ -80,9 +75,7 @@ const SharedResearchDetailsTagsCard: React.FC<
     {changelog && (
       <div>
         <div css={{ marginBottom: rem(16) }}>
-          <Headline3 styleAsHeading={5} noMargin>
-            Changelog
-          </Headline3>
+          <Headline3 styleAsHeading={5}>Changelog</Headline3>
         </div>
         <Paragraph noMargin accent="tertiary">
           {changelog}
@@ -92,7 +85,9 @@ const SharedResearchDetailsTagsCard: React.FC<
     {displayDescription && !!tags.length && <Divider />}
     {!!tags.length && (
       <>
-        <Headline2 styleAsHeading={5}>Tags</Headline2>
+        <Headline2 legacyMargin styleAsHeading={5}>
+          Tags
+        </Headline2>
         <div
           css={{
             marginTop: rem(12),

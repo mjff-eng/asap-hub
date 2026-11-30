@@ -45,7 +45,8 @@ export type LinkHeadlineProps = (
 ) &
   ComponentProps<typeof Anchor> & {
     level: keyof typeof headlineMap;
-    noMargin?: boolean;
+    /** @deprecated See legacyMargin on the heading atoms. */
+    legacyMargin?: boolean;
   };
 
 const LinkHeadline: React.FC<LinkHeadlineProps> = ({
@@ -53,12 +54,16 @@ const LinkHeadline: React.FC<LinkHeadlineProps> = ({
   children,
   styleAsHeading,
   id,
-  noMargin,
+  legacyMargin,
   ...anchorProps
 }) => {
   const Heading = headlineMap[level];
   return (
-    <Heading noMargin={noMargin} styleAsHeading={styleAsHeading} id={id}>
+    <Heading
+      legacyMargin={legacyMargin}
+      styleAsHeading={styleAsHeading}
+      id={id}
+    >
       <Anchor {...anchorProps} css={[styles, hover]}>
         {children}
       </Anchor>

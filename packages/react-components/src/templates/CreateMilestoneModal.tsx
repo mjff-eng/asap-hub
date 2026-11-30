@@ -163,7 +163,7 @@ const CreateMilestoneModal: React.FC<CreateMilestoneModalProps> = ({
           }
         >
           <div css={grantTypeStyles}>
-            <Subtitle noMargin>Grant Type</Subtitle>
+            <Subtitle>Grant Type</Subtitle>
             <Paragraph noMargin accent="tertiary">
               {titleCase(grantType)}
             </Paragraph>

@@ -29,7 +29,6 @@ type MembersTabbedCardProps = {
 
 const { rem } = pixels;
 
-const cardStyles = css({ padding: rem(24) });
 const memberListStyles = css({ paddingTop: rem(24) });
 const tabDescriptionStyles = css({ fontWeight: 'bold', marginTop: rem(8) });
 const labelSpacingStyles = css({ marginBottom: rem(16) });
@@ -83,7 +82,7 @@ const MembersTabbedCard: React.FC<MembersTabbedCardProps> = ({
   );
 
   return (
-    <Card overrideStyles={cardStyles}>
+    <Card>
       <TabbedContent
         title={title}
         description={
