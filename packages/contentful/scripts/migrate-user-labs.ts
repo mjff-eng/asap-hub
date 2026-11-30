@@ -77,6 +77,15 @@ export const planUser = (
   };
   const labIds = new Set(user.labIds);
 
+  const repeatedIds = new Set(
+    user.membershipIds.filter(
+      (id, index) => user.membershipIds.indexOf(id) !== index,
+    ),
+  );
+  repeatedIds.forEach((id) =>
+    plan.anomalies.push(`membership ${id} is linked more than once`),
+  );
+
   const linked = [...new Set(user.membershipIds)].flatMap((id) => {
     const membership = membershipsById.get(id);
     if (!membership?.labId) {

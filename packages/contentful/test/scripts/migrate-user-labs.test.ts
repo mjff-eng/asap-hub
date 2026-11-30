@@ -112,13 +112,16 @@ describe('planUser', () => {
     });
   });
 
-  test('does not treat the same membership linked twice as a duplicate', () => {
+  test('reports the same membership linked twice instead of treating it as a duplicate', () => {
     const result = plan(
       user(['lab-1'], ['m1', 'm1']),
       byId(membership({ id: 'm1' })),
     );
 
     expect(result.unlink).toEqual([]);
+    expect(result.anomalies).toEqual([
+      'membership m1 is linked more than once',
+    ]);
   });
 
   test('changes nothing when the memberships already have their dates', () => {
