@@ -35,7 +35,12 @@ export const getPerformanceIcon = (
 export const getPerformanceText = (
   value: number,
   performanceMetrics: PerformanceMetrics,
+  isLimitedData: boolean = false,
 ) => {
+  if (isLimitedData) {
+    return 'Limited Data';
+  }
+
   if (value <= performanceMetrics.belowAverageMax) {
     return 'Below';
   }

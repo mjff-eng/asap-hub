@@ -59,6 +59,14 @@ describe('getPerformanceText', () => {
   it('returns "Above" when value is above average', () => {
     expect(getPerformanceText(15, performanceMetrics)).toBe('Above');
   });
+  it('returns "Limited Data" when isLimitedData is true', () => {
+    expect(getPerformanceText(0, performanceMetrics, true)).toBe(
+      'Limited Data',
+    );
+    expect(getPerformanceText(15, performanceMetrics, true)).toBe(
+      'Limited Data',
+    );
+  });
 
   it('getPerformanceIcon returns correct icons for different percentages', () => {
     expect(getPerformanceMoodIcon(95, false)).toBe(happyFaceIcon);
