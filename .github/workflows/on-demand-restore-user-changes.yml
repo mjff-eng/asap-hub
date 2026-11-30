@@ -1,0 +1,119 @@
+name: Restore User Changes
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment-name:
+        required: true
+        type: choice
+        description: GitHub environment whose Contentful token is used
+        default: Production
+        options:
+          - Branch
+          - Development
+          - Production
+      contentful-environment-id:
+        required: true
+        type: string
+        description: 'Contentful environment to restore, e.g. "Production" or "crn-xyz"'
+      apply:
+        required: true
+        type: boolean
+        description: Write the changes (unticked runs a dry run)
+        default: false
+      history-environment-id:
+        required: true
+        type: string
+        description: Contentful environment whose version history is read
+        default: Production
+      author-id:
+        required: true
+        type: string
+        description: Contentful user ID whose edits are undone
+        default: 263ED57J2Y7s1NXcU2CC4w
+      from:
+        required: true
+        type: string
+        description: Start of the edit window (UTC)
+        default: '2026-10-02T21:00:00Z'
+      to:
+        required: true
+        type: string
+        description: End of the edit window (UTC)
+        default: '2026-10-03T05:00:00Z'
+
+jobs:
+  restore-user-changes:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment-name }}
+    container:
+      image: ghcr.io/mjff-eng/asap-hub/node-python-sq:d3833b1f3c7b1ab66ac2446cc61175fddedcee9e
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Check target
+        if: ${{ (inputs.contentful-environment-id == 'Production' || inputs.contentful-environment-id == 'master') && inputs.environment-name != 'Production' }}
+        run: |
+          echo "Writing to ${{ inputs.contentful-environment-id }} needs the Production GitHub environment"
+          exit 1
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup
+        id: setup
+        uses: ./.github/actions/setup-environment
+        with:
+          environment-name: ${{ inputs.environment-name }}
+
+      - name: Build
+        run: |
+          yarn install --immutable
+          yarn exec "yarn workspaces foreach -vptR --from '{@asap-hub/model,@asap-hub/contentful,@asap-hub/server-common,@asap-hub/crn-server}' run build:babel"
+          yarn build:typecheck
+
+      - name: Plan
+        env:
+          CONTENTFUL_MANAGEMENT_ACCESS_TOKEN: ${{ secrets.CONTENTFUL_MANAGEMENT_TOKEN }}
+          CONTENTFUL_SPACE_ID: ${{ steps.setup.outputs.crn-contentful-space-id }}
+        run: |
+          yarn workspace @asap-hub/crn-server restore:user-changes plan \
+            --history-env="${{ inputs.history-environment-id }}" \
+            --author="${{ inputs.author-id }}" \
+            --from="${{ inputs.from }}" \
+            --to="${{ inputs.to }}" \
+            --out="$GITHUB_WORKSPACE/restore-output"
+
+      - name: Apply
+        env:
+          CONTENTFUL_MANAGEMENT_ACCESS_TOKEN: ${{ secrets.CONTENTFUL_MANAGEMENT_TOKEN }}
+          CONTENTFUL_SPACE_ID: ${{ steps.setup.outputs.crn-contentful-space-id }}
+          CONTENTFUL_ENV_ID: ${{ inputs.contentful-environment-id }}
+        run: |
+          yarn workspace @asap-hub/crn-server restore:user-changes apply \
+            --plan="$GITHUB_WORKSPACE/restore-output/plan.json" \
+            --out="$GITHUB_WORKSPACE/restore-output" \
+            ${{ inputs.apply && '--apply' || '' }}
+
+      - name: Upload results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: restore-user-changes-${{ github.run_number }}
+          path: restore-output
+          retention-days: 30
+
+      - name: Summary
+        if: ${{ always() }}
+        run: |
+          {
+            echo "## Restore User Changes"
+            echo ""
+            echo "- Mode: ${{ inputs.apply && 'APPLY' || 'dry run' }}"
+            echo "- Contentful environment written: \`${{ inputs.contentful-environment-id }}\`"
+            echo "- History read from: \`${{ inputs.history-environment-id }}\`"
+            echo "- Author: \`${{ inputs.author-id }}\`, window ${{ inputs.from }} to ${{ inputs.to }}"
+            echo ""
+            echo "Plan, results, backups and undo plan: artifact \`restore-user-changes-${{ github.run_number }}\` on this run (kept for 30 days, contains personal data)"
+          } >> "$GITHUB_STEP_SUMMARY"
