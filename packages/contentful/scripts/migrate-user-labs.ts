@@ -137,9 +137,12 @@ export const planUser = (
       return;
     }
     const leftBefore = linked.some((membership) => membership.labId === labId);
+    // an earlier run dated this user, so the lab was added after that run
+    const processedBefore = linked.some((membership) => membership.startDate);
     plan.creates.push({
       labId,
-      startDate: leftBefore ? runDate : inferStartDate(labCreatedAt),
+      startDate:
+        leftBefore || processedBefore ? runDate : inferStartDate(labCreatedAt),
     });
   });
 

@@ -149,6 +149,27 @@ describe('planUser', () => {
     ]);
   });
 
+  test('opens a new membership on the run date for a lab added after a previous run dated the user', () => {
+    const memberships = byId(
+      membership({ id: 'm1', startDate: ROLLBACK_DATE }),
+    );
+
+    const result = plan(user(['lab-1', 'lab-2'], ['m1']), memberships);
+
+    expect(result.creates).toEqual([{ labId: 'lab-2', startDate: RUN_DATE }]);
+  });
+
+  test('keeps the rollback date for a new lab of a user no previous run dated', () => {
+    const result = plan(
+      user(['lab-1', 'lab-2'], ['m1']),
+      byId(membership({ id: 'm1' })),
+    );
+
+    expect(result.creates).toEqual([
+      { labId: 'lab-2', startDate: ROLLBACK_DATE },
+    ]);
+  });
+
   test('reports a 2024 membership created after the rollback date instead of ending it before it starts', () => {
     const memberships = byId(
       membership({ id: 'm1', createdAt: '2026-01-09T09:00:00.000Z' }),
