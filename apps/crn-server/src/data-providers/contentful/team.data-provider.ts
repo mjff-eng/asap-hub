@@ -57,6 +57,7 @@ import { parseAwardsCollection, sortMembers } from '../transformers';
 import { TeamDataProvider } from '../types/teams.data-provider.types';
 import { parseResearchTags } from './research-tag.data-provider';
 import { getCleanTools } from '../../utils/team';
+import { getCurrentLabs } from '../../utils/lab-membership';
 
 export type TeamByIdItem = NonNullable<
   NonNullable<FetchTeamByIdQuery['teams']>
@@ -417,12 +418,9 @@ export const parseContentfulGraphQlTeamListItem = (
       const userId = user?.sys?.id;
 
       if (isPIRole(membership.role) && userId) {
-        const memberLabIds = user?.labsCollection?.items
-          .filter((labItem) => labItem?.labPi?.sys?.id === userId)
-          .map((labItem) => labItem?.sys.id)
-          .filter((x): x is string => x !== undefined);
-
-        memberLabIds?.forEach((labId) => labIdsSet.add(labId));
+        getCurrentLabs(user?.labMembershipsCollection)
+          .filter((lab) => lab.labPi?.sys?.id === userId)
+          .forEach((lab) => labIdsSet.add(lab.sys.id));
       }
 
       if (userId) {
@@ -602,27 +600,17 @@ export const parseContentfulGraphQlTeam = (
         lastName,
         email,
         avatar,
-        labsCollection,
+        labMembershipsCollection,
         alumniSinceDate,
         teamsCollection,
       } = membership.linkedFrom?.usersCollection?.items[0] || {};
 
-      const labs: LabResponse[] = (labsCollection?.items || []).reduce(
-        (userLabs: LabResponse[], lab): LabResponse[] => {
-          if (!lab) {
-            return userLabs;
-          }
-
-          return [
-            ...userLabs,
-            {
-              id: lab.sys.id,
-              name: lab.name || '',
-              labPrincipalInvestigatorId: lab.labPi?.sys.id,
-            },
-          ];
-        },
-        [],
+      const labs: LabResponse[] = getCurrentLabs(labMembershipsCollection).map(
+        (lab) => ({
+          id: lab.sys.id,
+          name: lab.name || '',
+          labPrincipalInvestigatorId: lab.labPi?.sys.id,
+        }),
       );
 
       const memberAwards = cleanArray(teamsCollection?.items).map(

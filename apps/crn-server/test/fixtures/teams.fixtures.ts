@@ -1,3 +1,4 @@
+import { getCurrentLabMemberships } from './lab-memberships.fixtures';
 import {
   ContentfulWebhookPayload,
   ContentfulWebhookPublishPayload,
@@ -38,7 +39,8 @@ export const getContentfulGraphql = (teamById = false, teamId?: string) => ({
   TeamMembershipCollection: () => getContentfulGraphqlTeamMemberships(),
   Users: () => getContentfulGraphqlTeamMembers(),
   UsersTeamsCollection: () => getUsersTeamsCollection(),
-  UsersLabsCollection: () => getContentfulGraphqlTeamMemberLabs(),
+  UsersLabMembershipsCollection: () =>
+    getCurrentLabMemberships(getContentfulGraphqlTeamMemberLabs()),
   ManuscriptsVersionsCollection: () => getContentfulGraphqlManuscriptVersions(),
   ManuscriptVersionsTeamsCollection: () =>
     getContentfulGraphqlManuscriptVersions(teamId).items[0]?.teamsCollection,
@@ -88,7 +90,9 @@ export const getContentfulGraphqlTeamById = (
               items: [
                 {
                   ...getContentfulGraphqlTeamMembers(),
-                  labsCollection: getContentfulGraphqlTeamMemberLabs(),
+                  labMembershipsCollection: getCurrentLabMemberships(
+                    getContentfulGraphqlTeamMemberLabs(),
+                  ),
                 },
               ],
             },
@@ -166,7 +170,9 @@ export const getContentfulGraphqlTeam = (): NonNullable<
               items: [
                 {
                   ...getContentfulGraphqlTeamMembers(),
-                  labsCollection: getContentfulGraphqlTeamMemberLabs(),
+                  labMembershipsCollection: getCurrentLabMemberships(
+                    getContentfulGraphqlTeamMemberLabs(),
+                  ),
                 },
               ],
             },

@@ -1,3 +1,4 @@
+import { getCurrentLabMemberships } from './lab-memberships.fixtures';
 import {
   FetchAnalyticsTeamLeadershipQuery,
   FetchAttendanceQuery,
@@ -476,13 +477,13 @@ export const getUserTotalResearchOutputsItem = ({
   lastName: 'Doe',
   nickname: 'Johnny',
   alumniSinceDate: null,
-  labsCollection: {
+  labMembershipsCollection: getCurrentLabMemberships({
     items: labIds.map((labId) => ({
       sys: {
         id: labId,
       },
     })),
-  },
+  }),
   teamsCollection: {
     items: teams.map(
       ({ id, name, role, teamInactiveSince, teamMembershipInactiveSince }) => ({
