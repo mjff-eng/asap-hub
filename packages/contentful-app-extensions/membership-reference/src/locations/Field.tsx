@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   MultipleEntryReferenceEditor,
   CustomEntityCardProps,
@@ -23,6 +23,43 @@ import { useSDK, useAutoResizer } from '@contentful/react-apps-toolkit';
 const capitalizeFirstLetter = (str: string) =>
   str.slice(0, 1).toUpperCase() + str.slice(1);
 
+const toDateOnly = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(
+    2,
+    '0',
+  )}-${String(date.getDate()).padStart(2, '0')}`;
+
+export const isEnded = (
+  endDate?: string | null,
+  today: string = toDateOnly(new Date()),
+) => !!endDate && endDate.slice(0, 10) <= today;
+
+const formatDateOnly = (date: string) =>
+  new Date(`${date.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-US', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+
+type EntryLink = { sys: { id: string } };
+type EndDates = Record<string, string | undefined>;
+
+export const sortEndedLast = <T extends EntryLink | null | undefined>(
+  links: T[] | undefined,
+  endDates: EndDates,
+  today?: string,
+): T[] | undefined => {
+  if (!links) {
+    return links;
+  }
+  const ended = (link: T) => isEnded(link && endDates[link.sys.id], today);
+  return [
+    ...links.filter((link) => !ended(link)),
+    ...links.filter((link) => ended(link)),
+  ];
+};
+
 type CustomEntryCardProps = CustomEntityCardProps & { entity: Entry };
 type CardProps = {
   actions: EntryCardProps['actions'];
@@ -37,6 +74,8 @@ type MembershipCardProps = {
   role?: string;
   workstreamRole?: string;
   inactiveSince?: string;
+  startDate?: string;
+  endDate?: string;
 } & CardProps;
 
 const MembershipCard = ({
@@ -46,6 +85,8 @@ const MembershipCard = ({
   id,
   actions,
   inactiveSince,
+  startDate,
+  endDate,
   role,
   workstreamRole,
   onClick,
@@ -111,6 +152,21 @@ const MembershipCard = ({
           </Badge>
         </Box>
       )}
+      {startDate && (
+        <Paragraph marginBottom="none">
+          Start Date: {formatDateOnly(startDate)}
+        </Paragraph>
+      )}
+      {endDate && (
+        <Paragraph marginBottom="none">
+          End Date: {formatDateOnly(endDate)}
+        </Paragraph>
+      )}
+      {isEnded(endDate) && (
+        <Box display="inline">
+          <Badge variant="secondary">Ended</Badge>
+        </Box>
+      )}
     </EntryCard>
   );
 };
@@ -147,6 +203,9 @@ const Card = ({ entity, onEdit, onRemove }: CustomEntryCardProps) => {
   const workstreamRole = fields.workstreamRole?.['en-US'];
   const inactiveSince = fields.inactiveSinceDate?.['en-US'];
   const booleanField = fields[booleanFieldName]?.['en-US'];
+  const isLab = entityName === 'lab';
+  const startDate = isLab ? fields.startDate?.['en-US'] : undefined;
+  const endDate = isLab ? fields.endDate?.['en-US'] : undefined;
   const removeMembership = async () => {
     if (sys.publishedVersion) {
       await sdk.space.unpublishEntry(entity);
@@ -180,6 +239,8 @@ const Card = ({ entity, onEdit, onRemove }: CustomEntryCardProps) => {
       role={role}
       workstreamRole={workstreamRole}
       inactiveSince={inactiveSince}
+      startDate={startDate}
+      endDate={endDate}
     />
   ) : (
     <MissingMembershipCard entityName={entityName} {...defaultProps} />
@@ -190,12 +251,107 @@ export const CustomCard = ({ entity, ...props }: CustomEntityCardProps) => (
   <Card {...props} entity={entity as Entry} />
 );
 
+const useEndedLastSdk = (sdk: FieldExtensionSDK, enabled: boolean) => {
+  const [endDates, setEndDates] = useState<EndDates>();
+
+  const load = useCallback(async () => {
+    const ids = ((sdk.field.getValue() as (EntryLink | null)[]) ?? [])
+      .filter((link): link is EntryLink => !!link)
+      .map((link) => link.sys.id);
+    if (!ids.length) {
+      setEndDates({});
+      return;
+    }
+    try {
+      const { items } = await sdk.cma.entry.getMany({
+        query: {
+          'sys.id[in]': ids.join(','),
+          limit: ids.length,
+        },
+      });
+      setEndDates(
+        Object.fromEntries(
+          items.map((entry) => [
+            entry.sys.id,
+            entry.fields?.endDate?.['en-US'],
+          ]),
+        ),
+      );
+    } catch (error) {
+      // Without the dates the list keeps the stored order.
+      // eslint-disable-next-line no-console
+      console.error('Could not load lab membership end dates', error);
+      setEndDates((current) => current ?? {});
+    }
+  }, [sdk]);
+
+  useEffect(() => {
+    if (!enabled) {
+      return undefined;
+    }
+    load();
+    const offValueChanged = sdk.field.onValueChanged(() => {
+      load();
+    });
+    const offSlideIn = sdk.navigator.onSlideInNavigation(
+      ({ oldSlideLevel, newSlideLevel }) => {
+        // the admin came back from editing a membership
+        if (newSlideLevel < oldSlideLevel) {
+          load();
+        }
+      },
+    );
+    return () => {
+      offValueChanged();
+      offSlideIn();
+    };
+  }, [enabled, load, sdk]);
+
+  return useMemo(() => {
+    if (!enabled) {
+      return { editorSdk: sdk, order: 'default' };
+    }
+    if (!endDates) {
+      return { editorSdk: undefined, order: 'loading' };
+    }
+    const field = new Proxy(sdk.field, {
+      get(target, prop) {
+        if (prop === 'getValue') {
+          return () => sortEndedLast(target.getValue(), endDates);
+        }
+        if (prop === 'onValueChanged') {
+          return (callback: (value: EntryLink[] | undefined) => void) =>
+            target.onValueChanged((value: EntryLink[] | undefined) =>
+              callback(sortEndedLast(value, endDates)),
+            );
+        }
+        const value = Reflect.get(target, prop);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+    const order = (
+      sortEndedLast(sdk.field.getValue() as (EntryLink | null)[], endDates) ??
+      []
+    )
+      .map((link) => link?.sys.id)
+      .join(',');
+    return { editorSdk: { ...sdk, field } as FieldExtensionSDK, order };
+  }, [enabled, endDates, sdk]);
+};
+
 const Field = () => {
   const sdk = useSDK<FieldExtensionSDK>();
+  const { entityName } = sdk.parameters.instance as ParameterInstance;
+  const { editorSdk, order } = useEndedLastSdk(sdk, entityName === 'lab');
   useAutoResizer();
+
+  if (!editorSdk) {
+    return <EntryCard isLoading />;
+  }
 
   return (
     <MultipleEntryReferenceEditor
+      key={order}
       isInitiallyDisabled={false}
       hasCardEditActions={true}
       renderCustomCard={CustomCard}
@@ -207,7 +363,7 @@ const Field = () => {
         },
       }}
       viewType="link"
-      sdk={sdk}
+      sdk={editorSdk}
       actionLabels={{
         createNew: () => 'Add',
       }}
