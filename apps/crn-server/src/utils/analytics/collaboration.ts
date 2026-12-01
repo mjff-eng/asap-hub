@@ -16,6 +16,7 @@ import {
   UserCollaborationTeam,
 } from '@asap-hub/model';
 import { cleanArray, parseUserDisplayName } from '@asap-hub/server-common';
+import { getCurrentLabs } from '../lab-membership';
 import {
   getFilterOutputByDocumentCategory,
   getFilterOutputByRange,
@@ -84,9 +85,9 @@ export const getUserDataById = (
             teamMembershipInactiveSince:
               teamItem?.inactiveSinceDate ?? undefined,
           })) || [],
-        labIds:
-          item?.labsCollection?.items.map((labItem) => labItem?.sys.id || '') ||
-          [],
+        labIds: getCurrentLabs(item?.labMembershipsCollection).map(
+          (lab) => lab.sys.id,
+        ),
         teamIds:
           item?.teamsCollection?.items.map(
             (teamItem) => teamItem?.team?.sys.id || '',

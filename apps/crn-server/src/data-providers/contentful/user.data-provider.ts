@@ -67,6 +67,10 @@ import {
 import { UserDataProvider } from '../types';
 import { parseResearchTags } from './research-tag.data-provider';
 import logger from '../../utils/logger';
+import {
+  getCurrentLabs,
+  isCurrentLabMembership,
+} from '../../utils/lab-membership';
 
 export type QueryUserListItem = NonNullable<
   NonNullable<FetchUsersQuery['usersCollection']>['items'][number]
@@ -93,7 +97,7 @@ export type GroupLeaderItemPublic = NonNullable<
   >['items'][number]
 >;
 
-export type LabsCollection = UserItem['labsCollection'];
+export type LabMembershipsCollection = UserItem['labMembershipsCollection'];
 
 export type TeamsCollection = UserItem['teamsCollection'];
 
@@ -246,10 +250,12 @@ export class UserContentfulDataProvider implements UserDataProvider {
       return labMembershipCollection
         ? {
             total: labMembershipCollection.total,
-            items: labMembershipCollection.items.map(
-              (labMembership) =>
-                labMembership?.linkedFrom?.usersCollection?.items[0],
-            ),
+            items: labMembershipCollection.items
+              .filter((labMembership) => isCurrentLabMembership(labMembership))
+              .map(
+                (labMembership) =>
+                  labMembership?.linkedFrom?.usersCollection?.items[0],
+              ),
           }
         : { total: 0, items: [] };
     }
@@ -609,10 +615,10 @@ export const parseContentfulGraphQlPublicUsers = (
     role: teamItem?.role as TeamRole,
   }));
 
-  const labs: LabResponse[] = cleanArray(item.labsCollection?.items).map(
-    (labItem) => ({
-      id: labItem?.sys.id || '',
-      name: labItem?.name || '',
+  const labs: LabResponse[] = getCurrentLabs(item.labMembershipsCollection).map(
+    (lab) => ({
+      id: lab.sys.id,
+      name: lab.name || '',
     }),
   );
 
@@ -706,7 +712,9 @@ export const parseContentfulGraphQlUsers = (item: UserItem): UserDataObject => {
     item.degree && isUserDegree(item.degree) ? item.degree : undefined;
 
   const teams: UserTeam[] = parseTeamsCollection(item.teamsCollection);
-  const labs: LabResponse[] = parseLabsCollection(item.labsCollection);
+  const labs: LabResponse[] = parseLabMembershipsCollection(
+    item.labMembershipsCollection,
+  );
 
   const orcidWorks: OrcidWork[] = parseOrcidWorksContentful(
     item.orcidWorks || [],
@@ -879,7 +887,7 @@ export const parseContentfulGraphQlUserListItem = (
     id: item.sys.id,
     institution: item.institution ?? undefined,
     jobTitle: item.jobTitle ?? undefined,
-    labs: parseLabsCollection(item.labsCollection),
+    labs: parseLabMembershipsCollection(item.labMembershipsCollection),
     lastName: userLastName,
     membershipStatus: [
       item.alumniSinceDate
@@ -940,12 +948,27 @@ const parseOrcidWorksContentful = (
   }
 };
 
-export const parseLabsCollection = (
-  labsCollection: LabsCollection,
+type CurrentLabItem = {
+  sys: { id: string };
+  name?: string | null;
+  labPi?: { sys: { id: string } } | null;
+};
+
+export const parseLabMembershipsCollection = (
+  labMembershipsCollection:
+    | {
+        items: Array<{
+          startDate?: string | null;
+          endDate?: string | null;
+          lab?: CurrentLabItem | null;
+        } | null>;
+      }
+    | null
+    | undefined,
 ): LabResponse[] =>
-  (labsCollection?.items || []).reduce(
+  getCurrentLabs(labMembershipsCollection).reduce(
     (userLabs: LabResponse[], lab): LabResponse[] => {
-      if (!lab || !lab.name) {
+      if (!lab.name) {
         return userLabs;
       }
 

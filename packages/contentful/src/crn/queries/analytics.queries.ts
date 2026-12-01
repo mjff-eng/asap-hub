@@ -185,10 +185,14 @@ export const FETCH_USER_TOTAL_RESEARCH_OUTPUTS = gql`
         lastName
         nickname
         alumniSinceDate
-        labsCollection(limit: 5) {
+        labMembershipsCollection(limit: 5) {
           items {
-            sys {
-              id
+            startDate
+            endDate
+            lab {
+              sys {
+                id
+              }
             }
           }
         }
