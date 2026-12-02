@@ -264,6 +264,12 @@ const emailLinkStyles = css(text(casTextStyles.button.default), {
   backgroundColor: colour.background.primary,
   color: colour.foreground.secondary,
   textDecoration: 'none',
+  ':hover, :focus': {
+    borderColor: colour.border.button.secondary.hover,
+  },
+  ':active': {
+    borderColor: colour.border.button.secondary.default,
+  },
   svg: {
     flexShrink: 0,
   },
@@ -726,7 +732,7 @@ const MeetAsapTeam: React.FC<MeetAsapTeamProps> = ({ areas }) => {
   };
 
   return (
-    <Card padding={false} overrideStyles={cardStyles}>
+    <Card shadow={false} padding={false} overrideStyles={cardStyles}>
       <div css={introStyles}>
         <Headline2 styleAsHeading={5} noMargin>
           Meet the ASAP team
