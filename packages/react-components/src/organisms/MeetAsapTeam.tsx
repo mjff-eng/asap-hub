@@ -264,6 +264,12 @@ const emailLinkStyles = css(text(casTextStyles.button.default), {
   backgroundColor: colour.background.primary,
   color: colour.foreground.secondary,
   textDecoration: 'none',
+  ':hover, :focus': {
+    borderColor: colour.border.button.secondary.hover,
+  },
+  ':active': {
+    borderColor: colour.border.button.secondary.default,
+  },
   svg: {
     flexShrink: 0,
   },
