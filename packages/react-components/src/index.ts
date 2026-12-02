@@ -136,6 +136,7 @@ export {
   LabsList,
   MembersList,
   MenuButton,
+  Drawer,
   Modal,
   OrcidSigninButton,
   PageControls,

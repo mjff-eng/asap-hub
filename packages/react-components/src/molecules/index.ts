@@ -16,6 +16,7 @@ export { default as ComplianceControls } from './ComplianceControls';
 export { default as ConfirmableModalFooter } from './ConfirmableModalFooter';
 export { default as CtaCard } from './CtaCard';
 export { default as CtaContactSection } from './CtaContactSection';
+export { default as Drawer } from './Drawer';
 export { default as DropdownButton } from './DropdownButton';
 export { default as EditUserAvatar } from './EditUserAvatar';
 export { default as ErrorCard } from './ErrorCard';
