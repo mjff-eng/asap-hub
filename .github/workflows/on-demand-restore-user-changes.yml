@@ -102,7 +102,7 @@ jobs:
         with:
           name: restore-user-changes-${{ github.run_number }}
           path: restore-output
-          retention-days: 30
+          retention-days: 3
 
       - name: Summary
         if: ${{ always() }}
@@ -115,5 +115,5 @@ jobs:
             echo "- History read from: \`${{ inputs.history-environment-id }}\`"
             echo "- Author: \`${{ inputs.author-id }}\`, window ${{ inputs.from }} to ${{ inputs.to }}"
             echo ""
-            echo "Plan, results, backups and undo plan: artifact \`restore-user-changes-${{ github.run_number }}\` on this run (kept for 30 days, contains personal data)"
+            echo "Plan, results, backups and undo plan: artifact \`restore-user-changes-${{ github.run_number }}\` on this run (kept for 3 days, contains personal data)"
           } >> "$GITHUB_STEP_SUMMARY"
