@@ -47,7 +47,7 @@ const toggleStyles = css(
     border: 'none',
     background: 'none',
     cursor: 'pointer',
-    ...textStyle(casTextStyles.button.default),
+    ...textStyle(casTextStyles.body.regular),
   },
   {
     color: colour.foreground.brand,
@@ -57,9 +57,9 @@ const toggleStyles = css(
     svg: {
       width: rem(16),
       height: rem(16),
-    },
-    path: {
-      stroke: colour.foreground.brand,
+      g: {
+        stroke: colour.foreground.brand,
+      },
     },
   },
 );

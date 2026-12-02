@@ -47,7 +47,7 @@ const detailsStyles = css({
 });
 
 const nameStyles = css(
-  { margin: 0, ...textStyle({ ...casTextStyles.body.regular, fontSize: 17 }) },
+  { margin: 0, ...textStyle(casTextStyles.body.regular) },
   {
     color: colour.foreground.brand,
     textDecoration: 'none',
