@@ -2,6 +2,10 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 
+import {
+  NavigationBlockerProvider,
+  useNavigationWarning,
+} from '../../navigation';
 import ManuscriptFormModals from '../ManuscriptFormModals';
 
 // Mock useNavigate
@@ -273,6 +277,56 @@ describe('ManuscriptFormModals', () => {
       );
       await user.click(screen.getByRole('button', { name: /Keep Editing/i }));
       expect(setModal).toHaveBeenCalledWith(null);
+    });
+
+    describe('when the form has unsaved changes', () => {
+      let confirmSpy: jest.SpyInstance;
+      let goSpy: jest.SpyInstance;
+      let pushStateSpy: jest.SpyInstance;
+      beforeEach(() => {
+        confirmSpy = jest.spyOn(window, 'confirm').mockReturnValue(false);
+        goSpy = jest.spyOn(window.history, 'go').mockImplementation(() => {});
+        pushStateSpy = jest
+          .spyOn(window.history, 'pushState')
+          .mockImplementation(() => {});
+      });
+      afterEach(() => {
+        confirmSpy.mockRestore();
+        goSpy.mockRestore();
+        pushStateSpy.mockRestore();
+      });
+
+      const DirtyForm = () => {
+        useNavigationWarning({ shouldBlock: true });
+        return null;
+      };
+
+      it('leaves without asking a second time once the user confirms', async () => {
+        const user = userEvent.setup();
+        render(
+          <MemoryRouter>
+            <NavigationBlockerProvider>
+              <DirtyForm />
+              <ManuscriptFormModals
+                modal={'cancel'}
+                setModal={jest.fn()}
+                handleSubmit={jest.fn}
+                isSubmitting={false}
+              />
+            </NavigationBlockerProvider>
+          </MemoryRouter>,
+        );
+
+        await user.click(
+          screen.getByRole('button', { name: /Cancel Manuscript Submission/i }),
+        );
+        expect(mockNavigate).toHaveBeenCalledWith(-1);
+
+        // The browser back that navigate(-1) does onto the form's guard entry
+        window.dispatchEvent(new PopStateEvent('popstate'));
+        expect(confirmSpy).not.toHaveBeenCalled();
+        expect(goSpy).toHaveBeenCalledWith(-2);
+      });
     });
   });
 });

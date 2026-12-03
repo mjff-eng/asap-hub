@@ -60,6 +60,7 @@ import {
 import ManuscriptFormModals from '../organisms/ManuscriptFormModals';
 import LabeledFileField from '../molecules/LabeledFileField';
 import { mailToSupport, TECH_SUPPORT_EMAIL } from '../mail';
+import { useNavigationWarning } from '../navigation';
 
 const loadManuscriptAuthors = () =>
   import(
@@ -578,7 +579,10 @@ const ManuscriptForm: React.FC<ManuscriptFormProps> = ({
     clearErrors,
     resetField,
     trigger,
+    formState: { isDirty },
   } = methods;
+
+  useNavigationWarning({ shouldBlock: isDirty || isSubmitting });
 
   const watchType = watch('versions.0.type');
   const watchLifecycle = watch('versions.0.lifecycle');
