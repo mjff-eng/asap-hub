@@ -1,6 +1,7 @@
 export { default as AboutPage } from './AboutPage';
 export { default as AboutPageBody } from './AboutPageBody';
 export { default as AboutPageHeader } from './AboutPageHeader';
+export { default as AboutWhosInvolved } from './AboutWhosInvolved';
 export { default as AnalyticsAwardsPageBody } from './AnalyticsAwardsPageBody';
 export { default as AnalyticsMobilePage } from './AnalyticsMobilePage';
 export { default as AnalyticsPage } from './AnalyticsPage';
