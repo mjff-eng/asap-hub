@@ -41,6 +41,7 @@ import {
   useTeamOutputPermissions,
 } from './state';
 import { isGrantEnded } from './util';
+import { getLastVisitedOwnerId } from './visited-owner';
 
 const ProjectOutputPermissionsGate: React.FC<{
   projectId: string;
@@ -266,6 +267,7 @@ const ResearchOutput: React.FC = () => {
             })
           }
           toast={toast}
+          originId={getLastVisitedOwnerId()}
           checkForNewVersion={checkForNewVersion}
         />
       </Frame>
