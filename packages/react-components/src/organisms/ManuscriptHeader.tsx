@@ -1,19 +1,16 @@
 import React from 'react';
-import { dashboard } from '@asap-hub/routing';
 
-import { Breadcrumbs, BreadcrumbItem } from '../molecules';
 import PageHeader from '../templates/PageHeader';
+import FormBackButton from './FormBackButton';
 
 type ManuscriptHeaderProps = {
   resubmitManuscript?: boolean;
   isEditMode?: boolean;
-  breadcrumbs?: ReadonlyArray<BreadcrumbItem>;
 };
 
 const ManuscriptHeader: React.FC<ManuscriptHeaderProps> = ({
   resubmitManuscript = false,
   isEditMode = false,
-  breadcrumbs = [],
 }) => {
   const title = isEditMode
     ? 'Edit Manuscript'
@@ -35,14 +32,7 @@ const ManuscriptHeader: React.FC<ManuscriptHeaderProps> = ({
       titleStyleAsHeading={4}
       title={title}
       description={getDescription()}
-      breadcrumbs={
-        breadcrumbs.length > 0 && (
-          <Breadcrumbs
-            homeHref={dashboard({}).$}
-            items={[...breadcrumbs, { label: title }]}
-          />
-        )
-      }
+      breadcrumbs={<FormBackButton />}
     />
   );
 };
