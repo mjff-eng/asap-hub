@@ -2,6 +2,7 @@ import { css } from '@emotion/react';
 import { useEffect, useId, useRef } from 'react';
 
 import { Button, Headline2, Paragraph } from '../atoms';
+import { borderRadius } from '../card';
 import { colour } from '../colors';
 import { mediaBelow } from '../layout';
 import { rem } from '../pixels';
@@ -9,10 +10,11 @@ import { rem } from '../pixels';
 const styles = {
   dialog: css({
     boxSizing: 'border-box',
-    width: rem(560),
+    width: rem(555),
     maxWidth: '100%',
     padding: 0,
     border: 'none',
+    borderRadius: rem(borderRadius),
     backgroundColor: colour.background.primary,
     color: 'inherit',
 
@@ -28,14 +30,18 @@ const styles = {
   content: css({
     display: 'flex',
     flexDirection: 'column',
-    gap: rem(12),
+    gap: rem(32),
     padding: rem(32),
+  }),
+  text: css({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: rem(16),
   }),
   buttons: css({
     display: 'flex',
     justifyContent: 'flex-end',
     gap: rem(16),
-    marginTop: rem(20),
 
     [mediaBelow.tablet]: {
       flexDirection: 'column-reverse',
@@ -103,11 +109,13 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       onClick={onClick}
     >
       <div css={styles.content}>
-        <Headline2 id={titleID} styleAsHeading={4} noMargin>
-          {title}
-        </Headline2>
-        <div id={descriptionID}>
-          <Paragraph noMargin>{description}</Paragraph>
+        <div css={styles.text}>
+          <Headline2 id={titleID} styleAsHeading={4} noMargin>
+            {title}
+          </Headline2>
+          <div id={descriptionID}>
+            <Paragraph noMargin>{description}</Paragraph>
+          </div>
         </div>
         <div css={styles.buttons}>
           <Button noMargin onClick={onCancel}>
