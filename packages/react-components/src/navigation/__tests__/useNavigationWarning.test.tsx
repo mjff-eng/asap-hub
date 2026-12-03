@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router';
 import { useEffect, useState } from 'react';
@@ -385,6 +385,61 @@ describe('useNavigationWarning', () => {
       await userEvent.click(screen.getByText('Go Back'));
 
       expect(window.confirm).toHaveBeenCalledWith('Custom warning');
+    });
+
+    describe("with the page's discard dialog", () => {
+      let discard: (() => void) | undefined;
+      const DiscardDialog = () => {
+        const { setDiscardDialog } = useNavigationBlocker();
+        useEffect(() => {
+          setDiscardDialog((onDiscard) => {
+            discard = onDiscard;
+          });
+          return () => setDiscardDialog(null);
+        }, [setDiscardDialog]);
+        return null;
+      };
+
+      beforeEach(() => {
+        discard = undefined;
+      });
+
+      it('asks with the dialog and navigates when the user discards', async () => {
+        renderWithProviders(
+          <>
+            <TestComponent shouldBlock={true} />
+            <DiscardDialog />
+          </>,
+        );
+
+        await userEvent.click(screen.getByText('Go Home'));
+        expect(window.confirm).not.toHaveBeenCalled();
+        expect(screen.getByTestId('location')).toHaveTextContent('/test');
+
+        act(() => discard?.());
+        await waitFor(() => {
+          expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/);
+        });
+      });
+
+      it('goes back past the guard entry on discard without asking again', async () => {
+        const goSpy = jest.spyOn(window.history, 'go');
+        renderWithProviders(
+          <>
+            <TestComponent shouldBlock={true} />
+            <DiscardDialog />
+          </>,
+        );
+
+        await userEvent.click(screen.getByText('Go Back'));
+        act(() => discard?.());
+        expect(goSpy).toHaveBeenCalledWith(-2);
+
+        const openedDialog = discard;
+        window.dispatchEvent(new PopStateEvent('popstate'));
+        expect(discard).toBe(openedDialog);
+        expect(window.confirm).not.toHaveBeenCalled();
+      });
     });
 
     it('shows confirm only once when using blockedNavigate with history navigation', async () => {

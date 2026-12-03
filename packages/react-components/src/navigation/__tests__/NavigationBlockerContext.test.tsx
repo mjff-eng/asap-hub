@@ -1,4 +1,10 @@
-import { render, renderHook, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useEffect, useState } from 'react';
 import {
@@ -182,6 +188,66 @@ describe('NavigationBlockerContext', () => {
     expect(screen.getByTestId('message')).toHaveTextContent(
       'Are you sure you want to leave? Unsaved changes will be lost.',
     );
+  });
+
+  describe("with the page's discard dialog", () => {
+    const renderBlocked = () => {
+      const { result } = renderHook(() => useNavigationBlocker(), {
+        wrapper: NavigationBlockerProvider,
+      });
+      act(() => {
+        result.current.register('Leave?');
+      });
+      const openDialog = jest.fn();
+      result.current.setDiscardDialog(openDialog);
+      const discard = () => {
+        const onDiscard = openDialog.mock.calls.at(-1)?.[0];
+        act(() => onDiscard());
+      };
+      return { result, openDialog, discard };
+    };
+
+    it('opens the dialog instead of the confirm when given a retry', () => {
+      const { result, openDialog } = renderBlocked();
+
+      expect(result.current.requestNavigation(jest.fn())).toBe(false);
+      expect(openDialog).toHaveBeenCalledWith(expect.any(Function));
+      expect(window.confirm).not.toHaveBeenCalled();
+    });
+
+    it('lets the retry through without asking again when the user discards', () => {
+      const { result, discard } = renderBlocked();
+      let retried: boolean | undefined;
+
+      result.current.requestNavigation(() => {
+        retried = result.current.requestNavigation();
+      });
+      discard();
+
+      expect(retried).toBe(true);
+      expect(window.confirm).not.toHaveBeenCalled();
+    });
+
+    it('asks again on the next navigation after a retry that did not ask', () => {
+      const { result, openDialog, discard } = renderBlocked();
+      const retry = jest.fn();
+
+      result.current.requestNavigation(retry);
+      discard();
+
+      expect(retry).toHaveBeenCalledTimes(1);
+      expect(result.current.consumeAllowedNavigation()).toBe(false);
+      expect(result.current.requestNavigation(jest.fn())).toBe(false);
+      expect(openDialog).toHaveBeenCalledTimes(2);
+    });
+
+    it('uses the confirm when no retry is given', () => {
+      const { result, openDialog } = renderBlocked();
+
+      expect(result.current.requestNavigation()).toBe(true);
+      expect(window.confirm).toHaveBeenCalledWith('Leave?');
+      expect(openDialog).not.toHaveBeenCalled();
+    });
   });
 
   it('allows no navigation and opens no discard dialog without a provider', () => {

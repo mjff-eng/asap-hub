@@ -38,9 +38,13 @@ const FormBackButton: React.FC = () => {
   const { key } = useLocation();
   const { isBlocked, allowNextNavigation, setDiscardDialog } =
     useNavigationBlocker();
-  const [confirmingDiscard, setConfirmingDiscard] = useState(false);
+  // Set while the dialog is open: what Discard does instead of going back,
+  // like following the link the user clicked
+  const [confirmingDiscard, setConfirmingDiscard] = useState<{
+    onDiscard?: () => void;
+  } | null>(null);
   useEffect(() => {
-    setDiscardDialog(() => setConfirmingDiscard(true));
+    setDiscardDialog((onDiscard) => setConfirmingDiscard({ onDiscard }));
     return () => setDiscardDialog(null);
   }, [setDiscardDialog]);
   // The sign-in redirect replaces a deep link under a new key, but React
@@ -66,7 +70,7 @@ const FormBackButton: React.FC = () => {
       <Button
         linkStyle
         overrideStyles={backStyles}
-        onClick={() => (isBlocked ? setConfirmingDiscard(true) : goBack())}
+        onClick={() => (isBlocked ? setConfirmingDiscard({}) : goBack())}
       >
         <>
           {arrowLeftIcon}
@@ -80,10 +84,10 @@ const FormBackButton: React.FC = () => {
           description="All the information you've entered will be lost."
           cancelText="Keep editing"
           confirmText="Discard"
-          onCancel={() => setConfirmingDiscard(false)}
+          onCancel={() => setConfirmingDiscard(null)}
           onSave={() => {
-            setConfirmingDiscard(false);
-            goBack();
+            setConfirmingDiscard(null);
+            (confirmingDiscard.onDiscard ?? goBack)();
           }}
         />
       )}

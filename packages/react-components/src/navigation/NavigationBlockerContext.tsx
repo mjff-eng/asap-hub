@@ -14,21 +14,26 @@ type NavigationBlockerContextType = {
   isBlocked: boolean;
   message: string;
   /**
-   * Shows the confirm window (window.confirm) and returns user choice
+   * Returns whether the navigation can go ahead now. When it is blocked, asks
+   * with the page's discard dialog if there is one and `retry` is given (the
+   * dialog runs `retry` if the user discards), or else with the confirm window
+   * (window.confirm)
    */
-  requestNavigation: () => boolean;
+  requestNavigation: (retry?: () => void) => boolean;
   /**
-   * Lets the next browser back go through without the confirm window,
-   * for callers that already asked the user with their own dialog
+   * Lets the next navigation go through without asking, for callers that
+   * already asked the user with their own dialog
    */
   allowNextNavigation: () => void;
   consumeAllowedNavigation: () => boolean;
   /**
-   * Lets a page show its own discard dialog on browser back, instead of the
-   * confirm window
+   * Lets a page show its own discard dialog instead of the confirm window. The
+   * dialog runs `onDiscard`, when given, if the user discards
    */
-  setDiscardDialog: (open: (() => void) | null) => void;
-  openDiscardDialog: () => boolean;
+  setDiscardDialog: (
+    open: ((onDiscard?: () => void) => void) | null,
+  ) => void;
+  openDiscardDialog: (onDiscard?: () => void) => boolean;
 };
 
 const defaultMessage =
@@ -73,13 +78,6 @@ export const NavigationBlockerProvider: React.FC<
     };
   }, []);
 
-  const requestNavigation = useCallback(() => {
-    if (!blockerMessage) {
-      return true;
-    }
-    return window.confirm(blockerMessage);
-  }, [blockerMessage]);
-
   const allowedNavigationRef = useRef(false);
   const allowNextNavigation = useCallback(() => {
     allowedNavigationRef.current = true;
@@ -90,15 +88,47 @@ export const NavigationBlockerProvider: React.FC<
     return allowed;
   }, []);
 
-  const discardDialogRef = useRef<(() => void) | null>(null);
-  const setDiscardDialog = useCallback((open: (() => void) | null) => {
-    discardDialogRef.current = open;
-  }, []);
-  const openDiscardDialog = useCallback(() => {
+  const discardDialogRef = useRef<
+    ((onDiscard?: () => void) => void) | null
+  >(null);
+  const setDiscardDialog = useCallback(
+    (open: ((onDiscard?: () => void) => void) | null) => {
+      discardDialogRef.current = open;
+    },
+    [],
+  );
+  const openDiscardDialog = useCallback((onDiscard?: () => void) => {
     if (!discardDialogRef.current) return false;
-    discardDialogRef.current();
+    discardDialogRef.current(onDiscard);
     return true;
   }, []);
+
+  const requestNavigation = useCallback(
+    (retry?: () => void) => {
+      if (!blockerMessage || consumeAllowedNavigation()) {
+        return true;
+      }
+      if (
+        retry &&
+        openDiscardDialog(() => {
+          allowNextNavigation();
+          retry();
+          // Clears the allowance if retry left without asking again, so a later
+          // navigation still asks
+          consumeAllowedNavigation();
+        })
+      ) {
+        return false;
+      }
+      return window.confirm(blockerMessage);
+    },
+    [
+      blockerMessage,
+      allowNextNavigation,
+      consumeAllowedNavigation,
+      openDiscardDialog,
+    ],
+  );
 
   const value: NavigationBlockerContextType = {
     register,

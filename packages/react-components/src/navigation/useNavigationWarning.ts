@@ -101,19 +101,21 @@ export const useNavigationWarning = ({
 
   const blockedNavigate: NavigateFunction = useCallback(
     (to, options?) => {
-      if (!requestNavigation()) {
-        return;
-      }
-      if (typeof to === 'number') {
-        intentionalNavigationRef.current = true;
+      const go = () => {
+        if (typeof to === 'number') {
+          intentionalNavigationRef.current = true;
 
-        if (hasDummyEntryRef.current) {
-          window.history.go(to - 1);
+          if (hasDummyEntryRef.current) {
+            window.history.go(to - 1);
+          } else {
+            void navigate(to);
+          }
         } else {
-          void navigate(to);
+          void navigate(to, options as NavigateOptions);
         }
-      } else {
-        void navigate(to, options as NavigateOptions);
+      };
+      if (requestNavigation(go)) {
+        go();
       }
     },
     [navigate, requestNavigation],
