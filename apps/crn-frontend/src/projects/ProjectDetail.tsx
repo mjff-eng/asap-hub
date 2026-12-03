@@ -15,6 +15,7 @@ import {
   useResearchOutputs,
 } from '../shared-research/state';
 import { getProjectResearchOutputListScope } from './projectResearchOutputScope';
+import { useRememberVisitedOwner } from '../shared-research/visited-owner';
 import { useFetchAimArticles } from './articles-state';
 import { ManuscriptToastProvider } from '../network/teams/ManuscriptToastProvider';
 import { EligibilityReasonProvider } from './EligibilityReasonProvider';
@@ -163,6 +164,7 @@ const DuplicateOutput: FC<{ projectId: string; teamId?: string }> = ({
 const ProjectDetail: FC<Props> = ({ config }) => {
   const { projectId: rawProjectId } = useParams<{ projectId: string }>();
   const projectId = rawProjectId ?? '';
+  useRememberVisitedOwner(projectId);
   const projectDetail = useProjectById(projectId);
   const fetchArticles = useFetchAimArticles();
   const user = useCurrentUserCRN();

@@ -580,6 +580,80 @@ describe('Not Grant Documents', () => {
         ['Title', undefined],
       ]);
     });
+
+    describe('opened from one of its projects', () => {
+      const contributingProject = {
+        id: 'contributing-project-id',
+        title: 'Contributing project',
+        projectType: 'Resource Project' as const,
+        projectId: 'RP-1',
+      };
+      const teams = [
+        { id: 'team-without-project', displayName: 'Team' },
+        {
+          id: 'contributing-team-id',
+          displayName: 'Contributing Team',
+          project: contributingProject,
+        },
+      ];
+
+      it('go through that project instead of the owning one', () => {
+        renderWithRouter(
+          <SharedResearchOutput
+            {...props}
+            published={false}
+            publishingEntity="Project"
+            workingGroups={undefined}
+            project={project}
+            teams={teams}
+            originId="contributing-project-id"
+            title="Title"
+          />,
+        );
+        expect(crumbs()).toEqual([
+          ['Home', '/'],
+          ['Resource Projects', '/projects/resource'],
+          [
+            'Contributing project',
+            '/projects/resource/contributing-project-id/about',
+          ],
+          ['Title', undefined],
+        ]);
+      });
+
+      it('go through that project instead of the owning working group, and highlight Projects', () => {
+        const setHighlightedHref = jest.fn();
+        renderWithRouter(
+          <HighlightedNavigationContext.Provider value={{ setHighlightedHref }}>
+            <SharedResearchOutput
+              {...props}
+              published={false}
+              teams={teams}
+              originId="contributing-project-id"
+              title="Title"
+            />
+          </HighlightedNavigationContext.Provider>,
+        );
+        expect(crumbs()[1]).toEqual(['Resource Projects', '/projects/resource']);
+        expect(setHighlightedHref).toHaveBeenCalledWith('/projects/resource');
+      });
+
+      it('keep the owner when the page the user came from is not one of its owners', () => {
+        renderWithRouter(
+          <SharedResearchOutput
+            {...props}
+            published={false}
+            teams={teams}
+            originId="unrelated-project-id"
+            title="Title"
+          />,
+        );
+        expect(crumbs()[1]).toEqual([
+          'Working Groups',
+          '/network/working-groups',
+        ]);
+      });
+    });
   });
 
   it('displays access instructions when data provided', () => {

@@ -1,5 +1,11 @@
 import { Suspense } from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import {
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router';
 import { sharedResearch } from '@asap-hub/routing';
@@ -34,6 +40,7 @@ import {
 } from '../../network/teams/api';
 import { getProject } from '../../projects/api';
 import { getImpacts } from '../../shared-api/impact';
+import { useRememberVisitedOwner } from '../visited-owner';
 
 jest.setTimeout(30000);
 jest.mock('../../network/teams/api');
@@ -104,6 +111,10 @@ const project: TraineeProjectDetail = {
   originalGrantProposalId: 'proposal-1',
   contactEmail: 'contact@example.com',
 };
+
+afterEach(() => {
+  sessionStorage.clear();
+});
 
 beforeEach(() => {
   mockGetImpacts.mockResolvedValue({
@@ -557,6 +568,36 @@ describe('a project research output', () => {
     );
 
     expect(getByText(/sorry.+page/i)).toBeVisible();
+  });
+
+  it('shows the breadcrumbs of the project the user came from', async () => {
+    renderHook(() => useRememberVisitedOwner('contributing-project-id'));
+    mockGetResearchOutput.mockResolvedValue({
+      ...projectOutput,
+      teams: [
+        {
+          id: 'contributing-team-id',
+          displayName: 'Contributing Team',
+          project: {
+            id: 'contributing-project-id',
+            title: 'Contributing project',
+            projectType: 'Discovery Project',
+            projectId: 'DP1',
+          },
+        },
+      ],
+    });
+
+    await renderComponent(researchOutputRoute.$, projectMember);
+
+    expect(
+      within(
+        screen.getByRole('navigation', { name: 'breadcrumbs' }),
+      ).getByRole('link', { name: 'Contributing project' }),
+    ).toHaveAttribute(
+      'href',
+      '/projects/discovery/contributing-project-id/about',
+    );
   });
 
   it('lets a member publish a draft when the project has no lead', async () => {
