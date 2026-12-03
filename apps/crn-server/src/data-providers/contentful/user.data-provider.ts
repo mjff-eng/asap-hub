@@ -97,8 +97,6 @@ export type GroupLeaderItemPublic = NonNullable<
   >['items'][number]
 >;
 
-export type LabMembershipsCollection = UserItem['labMembershipsCollection'];
-
 export type TeamsCollection = UserItem['teamsCollection'];
 
 export type ResearchOutputsCollection = NonNullable<
