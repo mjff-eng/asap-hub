@@ -1,7 +1,11 @@
-import { render, screen, within } from '@testing-library/react';
-import { dashboard } from '@asap-hub/routing';
+import { render as renderInDom, screen } from '@testing-library/react';
+import { ReactElement } from 'react';
+import { MemoryRouter } from 'react-router';
 
 import ManuscriptHeader from '../ManuscriptHeader';
+
+const render = (ui: ReactElement) =>
+  renderInDom(<MemoryRouter>{ui}</MemoryRouter>);
 
 it('renders the manuscript header content when creating a new manuscript', () => {
   render(<ManuscriptHeader />);
@@ -45,31 +49,13 @@ it.each`
   ${{ resubmitManuscript: true }} | ${'Submit Revised Manuscript'}
   ${{ isEditMode: true }}         | ${'Edit Manuscript'}
 `(
-  'renders breadcrumbs ending with the current page for "$pageTitle"',
-  ({ props, pageTitle }) => {
-    render(
-      <ManuscriptHeader
-        {...props}
-        breadcrumbs={[
-          { label: 'Discovery Projects', href: '/projects/discovery' },
-          { label: 'Alpha-Synuclein Origins', href: '/projects/discovery/1' },
-        ]}
-      />,
-    );
+  'renders a Back button and no breadcrumbs for "$pageTitle"',
+  ({ props }) => {
+    render(<ManuscriptHeader {...props} />);
 
-    const breadcrumbs = within(
-      screen.getByRole('navigation', { name: 'breadcrumbs' }),
-    );
-    expect(breadcrumbs.getByRole('link', { name: 'Home' })).toHaveAttribute(
-      'href',
-      dashboard({}).$,
-    );
+    expect(screen.getByRole('button', { name: 'Back' })).toBeVisible();
     expect(
-      breadcrumbs.getByRole('link', { name: 'Discovery Projects' }),
-    ).toHaveAttribute('href', '/projects/discovery');
-    expect(
-      breadcrumbs.getByRole('link', { name: 'Alpha-Synuclein Origins' }),
-    ).toHaveAttribute('href', '/projects/discovery/1');
-    expect(breadcrumbs.getByText(pageTitle)).toBeVisible();
+      screen.queryByRole('navigation', { name: 'breadcrumbs' }),
+    ).not.toBeInTheDocument();
   },
 );
