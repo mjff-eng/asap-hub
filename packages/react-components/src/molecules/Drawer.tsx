@@ -133,8 +133,16 @@ const Drawer: React.FC<DrawerProps> = ({
     };
   }, [open]);
 
-  function onCancel(event: React.FormEvent<HTMLDialogElement>) {
-    // Esc: animate out through the parent instead of the instant close.
+  function onKeyDown(event: React.KeyboardEvent<HTMLDialogElement>) {
+    // Handle Esc here so it never becomes a close request:
+    // Browsers ignore preventDefault on a second cancel without user activation in between.
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    onClose();
+  }
+
+  function onCancel(event: React.SyntheticEvent<HTMLDialogElement>) {
+    // Other close requests (e.g. Android back): go through the parent too.
     event.preventDefault();
     onClose();
   }
@@ -150,6 +158,7 @@ const Drawer: React.FC<DrawerProps> = ({
       aria-labelledby={titleID}
       css={[styles.dialog, shown && styles.shown]}
       onCancel={onCancel}
+      onKeyDown={onKeyDown}
       onClick={onClick}
     >
       <div css={styles.container}>

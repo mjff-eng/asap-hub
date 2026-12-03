@@ -57,7 +57,31 @@ describe('closing', () => {
     expect(props.onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('calls onClose on Escape instead of closing straight away', () => {
+  it('calls onClose on Escape and stops it becoming a close request', () => {
+    render(<Drawer {...props} />);
+    const dialog = screen.getByRole('dialog');
+    const escape = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    });
+
+    fireEvent(screen.getByRole('button', { name: 'Back' }), escape);
+
+    expect(props.onClose).toHaveBeenCalledTimes(1);
+    expect(escape.defaultPrevented).toBe(true);
+    expect(dialog).toHaveAttribute('open');
+  });
+
+  it('ignores other keys', async () => {
+    render(<Drawer {...props} />);
+
+    await userEvent.keyboard('{Enter}');
+
+    expect(props.onClose).not.toHaveBeenCalled();
+  });
+
+  it('calls onClose on other close requests instead of closing straight away', () => {
     render(<Drawer {...props} />);
     const dialog = screen.getByRole('dialog');
     const cancel = new Event('cancel', { cancelable: true });
