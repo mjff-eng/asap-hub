@@ -77,14 +77,45 @@ describe('getUserCollaborationItems', () => {
       );
     });
 
-    it('handles null labsCollection', () => {
+    it('handles null labMembershipsCollection', () => {
       const userItems = getUserItems();
-      userItems[0]!.labsCollection = null;
+      userItems[0]!.labMembershipsCollection = null;
 
       expect(getUserDataById(userItems)).toEqual(
         expect.objectContaining({
           'user-1': expect.objectContaining({
             labIds: [],
+          }),
+        }),
+      );
+    });
+
+    it('uses only the labs with a current membership', () => {
+      const userItems = getUserItems();
+      userItems[0]!.labMembershipsCollection = {
+        items: [
+          {
+            startDate: '2020-01-01T00:00:00.000Z',
+            endDate: null,
+            lab: { sys: { id: 'lab-current' } },
+          },
+          {
+            startDate: '2020-01-01T00:00:00.000Z',
+            endDate: '2021-01-01T00:00:00.000Z',
+            lab: { sys: { id: 'lab-ended' } },
+          },
+          {
+            startDate: '2999-01-01T00:00:00.000Z',
+            endDate: null,
+            lab: { sys: { id: 'lab-future' } },
+          },
+        ],
+      };
+
+      expect(getUserDataById(userItems)).toEqual(
+        expect.objectContaining({
+          'user-1': expect.objectContaining({
+            labIds: ['lab-current'],
           }),
         }),
       );

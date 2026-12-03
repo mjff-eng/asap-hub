@@ -1,3 +1,4 @@
+import { getCurrentLabMemberships } from '../../fixtures/lab-memberships.fixtures';
 import {
   Asset,
   Entry,
@@ -303,7 +304,7 @@ describe('User data provider', () => {
     test('should remove labs without a name', async () => {
       contentfulGraphqlClientMock.request.mockResolvedValueOnce({
         users: getContentfulGraphqlUser({
-          labsCollection: {
+          labMembershipsCollection: getCurrentLabMemberships({
             items: [
               {
                 sys: {
@@ -318,7 +319,7 @@ describe('User data provider', () => {
                 name: null,
               },
             ],
-          },
+          }),
         }),
       });
 
@@ -327,10 +328,42 @@ describe('User data provider', () => {
       expect(result!.labs[0]!.name).toEqual('My lab');
     });
 
+    test('should return only the labs with a current membership', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        users: getContentfulGraphqlUser({
+          labMembershipsCollection: {
+            items: [
+              {
+                startDate: '2020-01-01T00:00:00.000Z',
+                endDate: null,
+                lab: { sys: { id: '1' }, name: 'Current' },
+              },
+              {
+                startDate: '2020-01-01T00:00:00.000Z',
+                endDate: '2021-01-01T00:00:00.000Z',
+                lab: { sys: { id: '2' }, name: 'Ended' },
+              },
+              {
+                startDate: '2999-01-01T00:00:00.000Z',
+                endDate: null,
+                lab: { sys: { id: '3' }, name: 'Future' },
+              },
+            ],
+          },
+        }),
+      });
+
+      const result = await userDataProvider.fetchById('123');
+
+      expect(result!.labs).toEqual([
+        { id: '1', name: 'Current', labPrincipalInvestigatorId: undefined },
+      ]);
+    });
+
     test('should map labPrincipalInvestigatorId when present', async () => {
       contentfulGraphqlClientMock.request.mockResolvedValueOnce({
         users: getContentfulGraphqlUser({
-          labsCollection: {
+          labMembershipsCollection: getCurrentLabMemberships({
             items: [
               {
                 sys: {
@@ -344,7 +377,7 @@ describe('User data provider', () => {
                 },
               } as any,
             ],
-          },
+          }),
         }),
       });
 
@@ -907,6 +940,8 @@ describe('User data provider', () => {
                 total: 1,
                 items: [
                   {
+                    startDate: '2020-01-01T00:00:00.000Z',
+                    endDate: null,
                     linkedFrom: {
                       usersCollection: {
                         items: [contentfulGraphqlUser],
@@ -937,6 +972,48 @@ describe('User data provider', () => {
           total: 1,
           items: [userResponse],
         });
+      });
+
+      test('should return only the users with a current membership of the lab', async () => {
+        const linkedFrom = {
+          usersCollection: {
+            items: [getContentfulGraphqlUser()],
+          },
+        };
+
+        contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+          labs: {
+            linkedFrom: {
+              labMembershipCollection: {
+                total: 3,
+                items: [
+                  {
+                    startDate: '2020-01-01T00:00:00.000Z',
+                    endDate: null,
+                    linkedFrom,
+                  },
+                  {
+                    startDate: '2020-01-01T00:00:00.000Z',
+                    endDate: '2021-01-01T00:00:00.000Z',
+                    linkedFrom,
+                  },
+                  {
+                    startDate: '2999-01-01T00:00:00.000Z',
+                    endDate: null,
+                    linkedFrom,
+                  },
+                ],
+              },
+            },
+          },
+        });
+
+        const result = await userDataProvider.fetch({
+          filter: { labId: '1234567' },
+        });
+
+        expect(result.total).toBe(3);
+        expect(result.items).toHaveLength(1);
       });
     });
 
