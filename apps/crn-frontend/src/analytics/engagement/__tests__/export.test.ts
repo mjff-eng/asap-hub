@@ -52,6 +52,23 @@ describe('engagementToCSV', () => {
       'Unique Speakers (Key Personnel): Average': 'Above',
     });
   });
+  it.each`
+    description     | override
+    ${'no events'}  | ${{ eventCount: 0 }}
+    ${'no members'} | ${{ memberCount: 0 }}
+  `(
+    'exports Limited Data averages for teams with $description',
+    ({ override }) => {
+      expect(engagementToCSV(performance)({ ...data, ...override })).toEqual(
+        expect.objectContaining({
+          'Events: Average': 'Limited Data',
+          'Total Speakers: Average': 'Limited Data',
+          'Unique Speakers (All Roles): Average': 'Limited Data',
+          'Unique Speakers (Key Personnel): Average': 'Limited Data',
+        }),
+      );
+    },
+  );
   it('handles inactiveSince', () => {
     expect(
       engagementToCSV(performance)({ ...data, inactiveSince: 'dateT000' }),

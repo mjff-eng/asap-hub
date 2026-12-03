@@ -388,43 +388,54 @@ const RepresentationOfPresentersTable: React.FC<
               />
             </span>
           </div>
-          {data.map((row) => (
-            <div key={row.id} css={[rowStyles]}>
-              <p css={iconStyles}>
-                <Link href={network({}).teams({}).team({ teamId: row.id }).$}>
-                  {row.name}
-                </Link>
+          {data.map((row) => {
+            const isLimitedData = row.eventCount === 0 || row.memberCount === 0;
 
-                {row.inactiveSince && <InactiveBadgeIcon />}
-              </p>
-              <p css={rowValueStyles}>{row.memberCount} </p>
-              <p css={rowValueStyles}>
-                {row.eventCount}{' '}
-                {getPerformanceIcon(row.eventCount, performance.events)}
-              </p>
-              <p css={rowValueStyles}>
-                {row.totalSpeakerCount}{' '}
-                {getPerformanceIcon(
-                  row.totalSpeakerCount,
-                  performance.totalSpeakers,
-                )}
-              </p>
-              <p css={rowValueStyles}>
-                {`${row.uniqueAllRolesCount} (${row.uniqueAllRolesCountPercentage}%)`}{' '}
-                {getPerformanceIcon(
-                  row.uniqueAllRolesCountPercentage,
-                  performance.uniqueAllRoles,
-                )}
-              </p>
-              <p css={rowValueStyles}>
-                {`${row.uniqueKeyPersonnelCount} (${row.uniqueKeyPersonnelCountPercentage}%)`}{' '}
-                {getPerformanceIcon(
-                  row.uniqueKeyPersonnelCountPercentage,
-                  performance.uniqueKeyPersonnel,
-                )}
-              </p>
-            </div>
-          ))}
+            return (
+              <div key={row.id} css={[rowStyles]}>
+                <p css={iconStyles}>
+                  <Link href={network({}).teams({}).team({ teamId: row.id }).$}>
+                    {row.name}
+                  </Link>
+
+                  {row.inactiveSince && <InactiveBadgeIcon />}
+                </p>
+                <p css={rowValueStyles}>{row.memberCount} </p>
+                <p css={rowValueStyles}>
+                  {row.eventCount}{' '}
+                  {getPerformanceIcon(
+                    row.eventCount,
+                    performance.events,
+                    isLimitedData,
+                  )}
+                </p>
+                <p css={rowValueStyles}>
+                  {row.totalSpeakerCount}{' '}
+                  {getPerformanceIcon(
+                    row.totalSpeakerCount,
+                    performance.totalSpeakers,
+                    isLimitedData,
+                  )}
+                </p>
+                <p css={rowValueStyles}>
+                  {`${row.uniqueAllRolesCount} (${row.uniqueAllRolesCountPercentage}%)`}{' '}
+                  {getPerformanceIcon(
+                    row.uniqueAllRolesCountPercentage,
+                    performance.uniqueAllRoles,
+                    isLimitedData,
+                  )}
+                </p>
+                <p css={rowValueStyles}>
+                  {`${row.uniqueKeyPersonnelCount} (${row.uniqueKeyPersonnelCountPercentage}%)`}{' '}
+                  {getPerformanceIcon(
+                    row.uniqueKeyPersonnelCountPercentage,
+                    performance.uniqueKeyPersonnel,
+                    isLimitedData,
+                  )}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </Card>
       <section css={pageControlsStyles}>
