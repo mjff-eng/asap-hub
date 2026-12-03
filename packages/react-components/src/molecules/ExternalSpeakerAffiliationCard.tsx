@@ -182,9 +182,9 @@ const ExternalSpeakerAffiliationCard: React.FC<
     </div>
     <div css={messageStyles}>
       <Paragraph noMargin styles={bodyStyles}>
-        This speaker is not a member on any CRN team or project. Select the team
-        or individual project they represented for this meeting or choose
-        &quot;External Guest&quot; to proceed without an affiliation.
+        This speaker isn’t a member of any CRN team or project. If they
+        represented a team or project at this event, select it below. Otherwise,
+        keep them as an External Guest.
       </Paragraph>
       <Paragraph noMargin styles={disclaimerStyles}>
         This does not add them to a team or project.
