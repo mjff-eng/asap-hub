@@ -95,6 +95,7 @@ export {
   Collapsible,
   ComplianceControls,
   ConfirmableModalFooter,
+  ConfirmDialog,
   CtaCard,
   DropdownButton,
   ErrorCard,

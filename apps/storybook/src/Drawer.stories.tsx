@@ -1,5 +1,11 @@
 import { ComponentProps, useEffect, useState } from 'react';
-import { Button, Drawer, Paragraph } from '@asap-hub/react-components';
+import {
+  Button,
+  ConfirmDialog,
+  Drawer,
+  LabeledTextField,
+  Paragraph,
+} from '@asap-hub/react-components';
 
 export default {
   title: 'Molecules / Drawer',
@@ -90,45 +96,82 @@ export const NoFooter = () => (
   </DrawerStory>
 );
 
-export const ConfirmBeforeClosing = () => {
+const DiscardConfirm = (
+  props: Pick<
+    ComponentProps<typeof ConfirmDialog>,
+    'open' | 'onConfirm' | 'onCancel'
+  >,
+) => (
+  <ConfirmDialog
+    {...props}
+    title="Discard changes?"
+    description="All the information you’ve entered will be lost."
+    confirmText="Discard"
+    cancelText="Keep editing"
+  />
+);
+
+export const UnsavedChanges = () => {
   const [open, setOpen] = useState(true);
+  const [confirming, setConfirming] = useState(false);
+  const [name, setName] = useState('Jane');
+
+  const close = () => {
+    setConfirming(false);
+    setOpen(false);
+    setName('Jane');
+  };
+
   return (
     <>
       <Button onClick={() => setOpen(true)}>Open drawer</Button>
       <Drawer
         open={open}
         title="Main details"
-        onClose={() => {
-          if (
-            window.confirm(
-              'Discard changes? All the information you’ve entered will be lost.',
-            )
-          ) {
-            setOpen(false);
-          }
-        }}
+        onClose={() => (name !== 'Jane' ? setConfirming(true) : close())}
         action={{ label: 'Save', onClick: () => setOpen(false) }}
       >
-        <Paragraph>{lorem}</Paragraph>
+        <Paragraph accent="warning">Edit the name, then close.</Paragraph>
+        <LabeledTextField
+          title="First name"
+          description={name === 'Jane' ? 'No changes' : 'Changed'}
+          value={name}
+          onChange={setName}
+        />
       </Drawer>
+      <DiscardConfirm
+        open={confirming}
+        onConfirm={close}
+        onCancel={() => setConfirming(false)}
+      />
     </>
   );
 };
 
 export const AsyncSave = () => {
   const [open, setOpen] = useState(true);
+  const [confirming, setConfirming] = useState(false);
+  const [savedName, setSavedName] = useState('Jane');
+  const [name, setName] = useState(savedName);
   const [secondsLeft, setSecondsLeft] = useState<number>();
 
   useEffect(() => {
     if (secondsLeft === undefined) return undefined;
     if (secondsLeft === 0) {
       setSecondsLeft(undefined);
+      setSavedName(name);
       setOpen(false);
       return undefined;
     }
     const timeout = setTimeout(() => setSecondsLeft(secondsLeft - 1), 1000);
     return () => clearTimeout(timeout);
-  }, [secondsLeft]);
+  }, [secondsLeft, name]);
+
+  const close = () => {
+    setConfirming(false);
+    setOpen(false);
+    setName(savedName);
+  };
 
   return (
     <>
@@ -136,15 +179,29 @@ export const AsyncSave = () => {
       <Drawer
         open={open}
         title="Main details"
-        onClose={() => setOpen(false)}
+        onClose={() => (name !== savedName ? setConfirming(true) : close())}
         action={{
           label: secondsLeft ? `Closing in ${secondsLeft}...` : 'Save',
           onClick: () => setSecondsLeft(2),
           loading: secondsLeft !== undefined,
         }}
       >
-        <Paragraph>{lorem}</Paragraph>
+        <Paragraph accent="warning">
+          Edit the name, then save or close.
+        </Paragraph>
+        <LabeledTextField
+          title="First name"
+          description={name === savedName ? 'No changes' : 'Changed'}
+          value={name}
+          onChange={setName}
+          enabled={secondsLeft === undefined}
+        />
       </Drawer>
+      <DiscardConfirm
+        open={confirming}
+        onConfirm={close}
+        onCancel={() => setConfirming(false)}
+      />
     </>
   );
 };
