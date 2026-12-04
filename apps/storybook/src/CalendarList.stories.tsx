@@ -74,3 +74,29 @@ export const WithoutColour = () => (
     ]}
   />
 );
+
+export const WithShowMore = () => (
+  <CalendarList
+    title={text('Title', 'Working Groups')}
+    description={text(
+      'Description',
+      'Below you can find a list of all the Working Groups that will present in the future. Hitting subscribe will allow you to add them to your own personal calendar.',
+    )}
+    icon={<InterestGroupsIcon />}
+    hideCalendarColour
+    hideSupportText
+    calendars={[
+      'Monogenic Disease Data Analysis Monthly Meetup',
+      'Portal Development Working Group Calendar',
+      'Town Hall Meetings',
+      'Trainee Network',
+      'Complex Disease Network',
+      'Underrepresented Populations',
+    ].map((name, index) => ({
+      color: '#B1365F' as const,
+      id: `${index}`,
+      name,
+      href: '#',
+    }))}
+  />
+);

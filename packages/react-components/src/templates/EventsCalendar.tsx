@@ -1,12 +1,12 @@
 import { css } from '@emotion/react';
 import { BasicCalendarResponse } from '@asap-hub/model';
 
-import { rem } from '../pixels';
 import { GoogleCalendar } from '../organisms';
+import { pageSectionGap } from '../layout';
 
 const containerStyles = css({
   display: 'grid',
-  gridRowGap: rem(36),
+  gridRowGap: pageSectionGap,
 });
 
 type EventsCalendarPageProps = {

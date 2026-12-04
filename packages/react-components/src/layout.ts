@@ -4,12 +4,16 @@ import {
   casBreakpoints,
   casContentMaxWidth,
   CasGrid,
+  casPageContentVerticalPadding,
+  casPageHeaderGap,
+  casPageHeaderVerticalPadding,
+  casPageSectionGap,
   casTextMaxWidth,
   casTileMinWidth,
   casGrid,
 } from './cas-layout';
 import type { Product } from './theme';
-import { perRem, rem, remUnit } from './pixels';
+import { perRem, remUnit } from './pixels';
 
 export type MediaBreakpoint = Exclude<CasBreakpoint, 'mobile'>;
 
@@ -167,5 +171,52 @@ export const shortViewportQuery = `@media ${mediaCondition.from.laptop} and (max
 // Collapse/expand width animation; shared by the grid transition and JS timer.
 export const menuTransitionMs = 250;
 
-export const networkContentTopPadding = rem(48);
-export const defaultContentTopPadding = rem(36);
+const pageContentEdgeStyles = (
+  property: 'paddingTop' | 'paddingBottom' | 'marginTop',
+  sign: 1 | -1 = 1,
+) => ({
+  [property]: remUnit(sign * casPageContentVerticalPadding.mobile),
+  [mediaFrom.tablet]: {
+    [property]: remUnit(sign * casPageContentVerticalPadding.tablet),
+  },
+  [mediaFrom.laptop]: {
+    [property]: remUnit(sign * casPageContentVerticalPadding.laptop),
+  },
+});
+
+// The space above the first section of the page content
+export const pageContentPaddingTopStyles = css(
+  pageContentEdgeStyles('paddingTop'),
+);
+
+// The space below the last section of the page content
+export const pageContentPaddingBottomStyles = css(
+  pageContentEdgeStyles('paddingBottom'),
+);
+
+export const pageContentVerticalPaddingStyles = css(
+  pageContentPaddingTopStyles,
+  pageContentPaddingBottomStyles,
+);
+
+// Pulls an element up over the space above the page content, for a banner
+// that sits flush against the page header.
+export const pageContentTopBleedStyles = css(
+  pageContentEdgeStyles('marginTop', -1),
+);
+
+// The space between the sections (cards) of the page content
+export const pageSectionGap = remUnit(casPageSectionGap);
+
+// The description, search and filters above a list: the first sections of the
+// page content, 32px apart and 32px above the list.
+export const pageContentControlsStyles = css({
+  display: 'grid',
+  rowGap: pageSectionGap,
+  marginBottom: pageSectionGap,
+});
+
+export const pageHeaderVerticalPadding = remUnit(casPageHeaderVerticalPadding);
+
+// The space between the title, the description and the tabs of a page header
+export const pageHeaderGap = remUnit(casPageHeaderGap);

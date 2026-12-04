@@ -37,12 +37,12 @@ it('uses the CAS error colours for the red accent', () => {
   );
 });
 
-it('omits the padding if requested', () => {
+it('has 24px padding on every side, unless told otherwise', () => {
   const { getByText, rerender } = render(<Card>text</Card>);
-  expect(getByText('text')).toHaveStyleRule('padding-top', /em/);
+  expect(getByText('text')).toHaveStyleRule('padding', '1.5em');
 
   rerender(<Card padding={false}>text</Card>);
-  expect(getByText('text')).not.toHaveStyleRule('padding-top', /.*/);
+  expect(getByText('text')).not.toHaveStyleRule('padding', /.*/);
 });
 
 it('omits the shadow if requested', () => {

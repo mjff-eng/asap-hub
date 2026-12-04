@@ -16,12 +16,8 @@ import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import { Button, Card, Paragraph } from '../atoms';
 import { GlobeIcon } from '../icons';
-import {
-  mediaBelow,
-  defaultContentTopPadding,
-  contentWidthStyles,
-  pageMarginStyles,
-} from '../layout';
+import { mediaBelow, pageSectionGap } from '../layout';
+import PageConstraints from './PageConstraints';
 import {
   LabeledDropdown,
   LabeledTextEditor,
@@ -32,23 +28,12 @@ import { ConfirmModal } from '../organisms';
 import { rem } from '../pixels';
 import { Option } from '../select';
 
-const mainStyles = css(pageMarginStyles.crn, {
-  display: 'flex',
-  justifyContent: 'center',
-  paddingTop: defaultContentTopPadding,
-  paddingBottom: defaultContentTopPadding,
-});
-
-const cardStyles = css({
-  padding: `${rem(32)} ${rem(24)}`,
-});
-
-const contentStyles = css(contentWidthStyles, {
+const contentStyles = css({
   display: 'grid',
   gridTemplateColumns: '1fr',
   justifyContent: 'center',
   gridAutoFlow: 'row',
-  rowGap: rem(36),
+  rowGap: pageSectionGap,
 });
 
 const buttonsOuterContainerStyles = css({
@@ -215,7 +200,7 @@ const ComplianceReportForm: React.FC<ComplianceReportFormProps> = ({
 
   return (
     <form>
-      <main css={mainStyles}>
+      <PageConstraints as="main" width="content">
         {complianceReportFormAction && (
           <ConfirmModal
             title={title}
@@ -232,7 +217,7 @@ const ComplianceReportForm: React.FC<ComplianceReportFormProps> = ({
           />
         )}
         <div css={contentStyles}>
-          <Card overrideStyles={cardStyles}>
+          <Card>
             <Paragraph noMargin>
               <strong>Title of Manuscript</strong>
             </Paragraph>
@@ -377,7 +362,7 @@ const ComplianceReportForm: React.FC<ComplianceReportFormProps> = ({
             </div>
           </div>
         </div>
-      </main>
+      </PageConstraints>
     </form>
   );
 };

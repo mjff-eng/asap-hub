@@ -270,7 +270,7 @@ const ManuscriptVersionCard: React.FC<ManuscriptVersionCardProps> = ({
             </span>
             <span css={iconStyles}>{article}</span>
             <div css={titleContainerStyles}>
-              <Subtitle noMargin>Version #{version.count}</Subtitle>
+              <Subtitle>Version #{version.count}</Subtitle>
 
               <div css={updatedByAndEditContainerStyles}>
                 <Caption accent="tertiary" noMargin>
@@ -404,7 +404,7 @@ const ManuscriptVersionCard: React.FC<ManuscriptVersionCardProps> = ({
                   <div css={quickCheckContainerStyles}>
                     {quickCheckDetails.map(({ field, question }) => (
                       <div css={quickCheckStyles} key={field}>
-                        <Subtitle noMargin>{question}</Subtitle>
+                        <Subtitle>{question}</Subtitle>
                         {version[field] && (
                           <Pill accent="gray" noMargin>
                             {version[field]}
@@ -439,7 +439,7 @@ const ManuscriptVersionCard: React.FC<ManuscriptVersionCardProps> = ({
                       display: 'block',
                     }}
                   >
-                    <Subtitle>Additional Information</Subtitle>
+                    <Subtitle legacyMargin>Additional Information</Subtitle>
                   </span>
 
                   <ol css={additionalInformationListStyles}>

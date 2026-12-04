@@ -28,11 +28,8 @@ import { Controller, FieldPath, FormProvider, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 
 import { MultiSelectOptionsType } from '../atoms';
-import {
-  defaultContentTopPadding,
-  contentWidthStyles,
-  pageMarginStyles,
-} from '../layout';
+import { pageSectionGap } from '../layout';
+import PageConstraints from './PageConstraints';
 import { useNavigationWarning } from '../navigation';
 import {
   ResearchOutputConfirmModal,
@@ -47,7 +44,6 @@ import ResearchOutputContributorsCard, {
   AuthorRestriction,
 } from '../organisms/ResearchOutputContributorsCard';
 import ResearchOutputRelatedResearchCard from '../organisms/ResearchOutputRelatedResearchCard';
-import { rem } from '../pixels';
 
 import {
   getIconForDocumentType,
@@ -105,11 +101,6 @@ type ResearchOutputFormProps = Pick<
     availableActions: ResearchOutputAvailableActions;
   };
 
-const mainStyles = css(pageMarginStyles.crn, {
-  paddingTop: defaultContentTopPadding,
-  paddingBottom: defaultContentTopPadding,
-});
-
 const serverErrorMessages: Record<
   string,
   { name: FieldPath<ResearchOutputFormValues>; message: string }
@@ -131,13 +122,12 @@ const formErrorMessage =
 const saveErrorMessage =
   'There was an error and we were unable to save your changes. Please try again.';
 
-const contentStyles = css(contentWidthStyles, {
+const contentStyles = css({
   display: 'grid',
   gridTemplateColumns: '1fr',
   justifyContent: 'center',
   gridAutoFlow: 'row',
-  rowGap: rem(32),
-  margin: 'auto',
+  rowGap: pageSectionGap,
 });
 
 const ResearchOutputForm: React.FC<ResearchOutputFormProps> = ({
@@ -443,7 +433,7 @@ const ResearchOutputForm: React.FC<ResearchOutputFormProps> = ({
   return (
     <FormProvider {...methods}>
       <form ref={formRef} onSubmit={handleFormSubmit} noValidate>
-        <main css={mainStyles}>
+        <PageConstraints as="main" width="content">
           {modal && (
             <ResearchOutputConfirmModal
               modal={modal}
@@ -527,7 +517,7 @@ const ResearchOutputForm: React.FC<ResearchOutputFormProps> = ({
               onPublish={() => requestAction('publish')}
             />
           </div>
-        </main>
+        </PageConstraints>
       </form>
     </FormProvider>
   );

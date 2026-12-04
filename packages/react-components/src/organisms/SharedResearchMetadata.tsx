@@ -9,6 +9,7 @@ const styles = css({
   justifyContent: 'space-between',
   alignItems: 'center',
   columnGap: rem(12),
+  marginBottom: rem(16),
 });
 
 type SharedResearchMetadataProps = {
@@ -23,10 +24,8 @@ const SharedResearchMetadata: React.FC<SharedResearchMetadataProps> = ({
   small = true,
 }) => (
   <div css={styles}>
-    <div css={css({ padding: `${rem(4)} 0` })}>
-      <PillList small={small} pills={pills} />
-    </div>
-    {link ? <ExternalLink href={link} label="Access Output" /> : null}
+    <PillList small={small} pills={pills} />
+    {link ? <ExternalLink href={link} label="Access Output" noMargin /> : null}
   </div>
 );
 

@@ -41,9 +41,7 @@ const EmailItem: React.FC<{ email: string; contact: string }> = ({
       flexDirection: 'column',
     })}
   >
-    <Subtitle noMargin accent="tertiary">
-      {contact}
-    </Subtitle>
+    <Subtitle accent="tertiary">{contact}</Subtitle>
     <div css={itemStyles} key={contact}>
       <Link href={createMailTo(email)}>{email}</Link>
       <CopyButton

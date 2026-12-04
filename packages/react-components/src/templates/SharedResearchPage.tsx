@@ -1,28 +1,34 @@
-import { ComponentProps } from 'react';
-
+import { pageContentControlsStyles } from '../layout';
+import { noop } from '../utils';
 import SharedResearchPageHeader from './SharedResearchPageHeader';
 import PageConstraints from './PageConstraints';
+import ResearchOutputsSearch from './ResearchOutputsSearch';
 
-type SharedResearchPageProps = ComponentProps<
-  typeof SharedResearchPageHeader
-> & {
+type SharedResearchPageProps = {
+  onChangeSearch?: (newQuery: string) => void;
+  searchQuery: string;
+  onChangeFilter?: (filters: string) => void;
+  filters: Set<string>;
   children?: React.ReactNode;
 };
 const SharedResearchPage: React.FC<SharedResearchPageProps> = ({
-  onChangeSearch,
+  onChangeSearch = noop,
   searchQuery,
   children,
-  onChangeFilter,
+  onChangeFilter = noop,
   filters,
 }) => (
   <article>
-    <SharedResearchPageHeader
-      onChangeSearch={onChangeSearch}
-      searchQuery={searchQuery}
-      onChangeFilter={onChangeFilter}
-      filters={filters}
-    />
+    <SharedResearchPageHeader />
     <PageConstraints width="content" as="main">
+      <div css={pageContentControlsStyles}>
+        <ResearchOutputsSearch
+          onChangeSearch={onChangeSearch}
+          searchQuery={searchQuery}
+          onChangeFilter={onChangeFilter}
+          filters={filters}
+        />
+      </div>
       {children}
     </PageConstraints>
   </article>

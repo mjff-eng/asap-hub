@@ -9,17 +9,17 @@ import {
 import { CtaCard } from '../molecules';
 
 import { createMailTo } from '../mail';
-import { rem } from '../pixels';
+import { pageSectionGap } from '../layout';
 
 const styles = css({
   display: 'grid',
-  gridRowGap: rem(36),
+  gridRowGap: pageSectionGap,
 });
 
 const membersSectionStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: rem(36),
+  gap: pageSectionGap,
 });
 
 type InterestGroupProfileAboutProps = Pick<

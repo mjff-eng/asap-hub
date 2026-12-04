@@ -17,6 +17,7 @@ import { mediaFrom } from '../layout';
 import { colour } from '../colors';
 
 const SIDE_PADDING = 24;
+const BANNER_SIDE_PADDING = 16;
 
 const buttonResetStyles = css({
   padding: 0,
@@ -50,6 +51,20 @@ const crossIconStyles = css(iconStyles, alignIconWithParagraphStyles, {
   right: SIDE_PADDING, // right is from border box, not content box
   cursor: 'pointer',
 });
+// The alert banner of a page in the CAS Design System: 16px at the sides and
+// 56px tall with one line of text (4px of padding, 12px of margin around the
+// text and its 24px line), at every breakpoint.
+const bannerStyles = css({
+  padding: `${remUnit(4)} ${rem(BANNER_SIDE_PADDING)}`,
+  [mediaFrom.tablet]: {
+    paddingTop: remUnit(4),
+    paddingBottom: remUnit(4),
+  },
+});
+const bannerCrossIconStyles = css({
+  right: BANNER_SIDE_PADDING,
+});
+
 const crossPlaceholderStyles = css(iconStyles, {
   display: 'inline-block',
   height: 0,
@@ -109,6 +124,8 @@ interface ToastProps {
   onClose?: () => void;
   accent?: ToastAccents;
   rounded?: boolean;
+  /** Renders the toast as the alert banner of a page. */
+  banner?: boolean;
   icon?: ReactNode;
 }
 const Toast: React.FC<ToastProps> = ({
@@ -116,14 +133,26 @@ const Toast: React.FC<ToastProps> = ({
   onClose,
   accent = 'error',
   rounded,
+  banner,
   icon = accentIcons[accent],
 }) => (
-  <section css={[styles, accentStyles[accent], rounded && roundedStyles]}>
+  <section
+    css={[
+      styles,
+      accentStyles[accent],
+      rounded && roundedStyles,
+      banner && bannerStyles,
+    ]}
+  >
     {onClose && (
       <button
         aria-label="Close"
         onClick={onClose}
-        css={[buttonResetStyles, crossIconStyles]}
+        css={[
+          buttonResetStyles,
+          crossIconStyles,
+          banner && bannerCrossIconStyles,
+        ]}
       >
         {crossIcon}
       </button>

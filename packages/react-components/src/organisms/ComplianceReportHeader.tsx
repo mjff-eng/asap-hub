@@ -1,32 +1,8 @@
 import React from 'react';
-import { css } from '@emotion/react';
 import { dashboard } from '@asap-hub/routing';
 
-import { Display, Paragraph } from '../atoms';
-import { rem } from '../pixels';
-import { colour } from '../colors';
-import { contentWidthStyles, pageMarginStyles } from '../layout';
 import { Breadcrumbs, BreadcrumbItem } from '../molecules';
-
-const headerStyles = css(pageMarginStyles.crn, {
-  paddingTop: rem(12),
-  paddingBottom: rem(60),
-  background: colour.background.primary,
-  boxShadow: `0 2px 4px -2px ${colour.neutral[100]}`,
-  marginBottom: rem(30),
-  display: 'flex',
-  justifyContent: 'center',
-});
-
-const contentStyles = css(contentWidthStyles, {
-  display: 'flex',
-  flexDirection: 'column',
-  justifyContent: 'center',
-});
-
-const breadcrumbsStyles = css({
-  marginBottom: rem(36),
-});
+import PageHeader from '../templates/PageHeader';
 
 const title = 'Share a Compliance Report';
 
@@ -37,24 +13,20 @@ type ComplianceReportHeaderProps = {
 const ComplianceReportHeader: React.FC<ComplianceReportHeaderProps> = ({
   breadcrumbs = [],
 }) => (
-  <header css={headerStyles}>
-    <div css={contentStyles}>
-      {breadcrumbs.length > 0 && (
-        <div css={breadcrumbsStyles}>
-          <Breadcrumbs
-            homeHref={dashboard({}).$}
-            items={[...breadcrumbs, { label: title }]}
-          />
-        </div>
-      )}
-      <Display styleAsHeading={4}>{title}</Display>
-      <div>
-        <Paragraph noMargin accent="tertiary">
-          Share the compliance report associated with this manuscript.
-        </Paragraph>
-      </div>
-    </div>
-  </header>
+  <PageHeader
+    width="content"
+    titleStyleAsHeading={4}
+    title={title}
+    description="Share the compliance report associated with this manuscript."
+    breadcrumbs={
+      breadcrumbs.length > 0 && (
+        <Breadcrumbs
+          homeHref={dashboard({}).$}
+          items={[...breadcrumbs, { label: title }]}
+        />
+      )
+    }
+  />
 );
 
 export default ComplianceReportHeader;

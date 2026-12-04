@@ -59,6 +59,14 @@ const pointOfContactStyles = css({
   flexFlow: 'row',
   gap: rem(8),
   margin: `${rem(12)} 0`,
+  // Stacked, the contact can be the last element of the header, and the page
+  // header sets the space below it. From tablet up it shares a row with the
+  // members, which are as tall as the contact with its margin.
+  [mediaBelow.tablet]: {
+    '&:last-child': {
+      marginBottom: 0,
+    },
+  },
 });
 
 const buttonStyles = css({
@@ -72,7 +80,7 @@ const labCountStyles = css({
   gridArea: 'lab',
   display: 'flex',
   alignItems: 'center',
-  padding: `${rem(12)} 0`,
+  paddingTop: rem(12),
   color: colour.foreground.tertiary,
 });
 const projectNameStyles = css({
@@ -175,7 +183,9 @@ const TeamProfileHeader: React.FC<TeamProfileHeaderProps> = ({
           {resourceType && <Pill noMargin>{resourceType}</Pill>}
         </div>
         <div css={titleStyle}>
-          <Display styleAsHeading={4}>Team {displayName}</Display>
+          <Display legacyMargin styleAsHeading={4}>
+            Team {displayName}
+          </Display>
           {!isActive && (
             <StateTag icon={<InactiveBadgeIcon />} label="Inactive" />
           )}

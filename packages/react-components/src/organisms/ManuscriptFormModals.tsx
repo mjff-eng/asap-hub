@@ -85,7 +85,9 @@ const ManuscriptFormModals: React.FC<ManuscriptFormModalsProps> = ({
                 {crossIcon}
               </Button>
             </div>
-            <Headline3 styleAsHeading={5}>Submit manuscript?</Headline3>
+            <Headline3 legacyMargin styleAsHeading={5}>
+              Submit manuscript?
+            </Headline3>
           </header>
 
           <Paragraph>
@@ -121,7 +123,7 @@ const ManuscriptFormModals: React.FC<ManuscriptFormModalsProps> = ({
                 {crossIcon}
               </Button>
             </div>
-            <Headline3 styleAsHeading={5}>
+            <Headline3 legacyMargin styleAsHeading={5}>
               Cancel manuscript {isEditMode ? 'edits' : 'submission'}?
             </Headline3>
           </header>

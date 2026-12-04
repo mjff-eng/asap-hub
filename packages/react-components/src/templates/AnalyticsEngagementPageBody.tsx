@@ -66,7 +66,7 @@ const AnalyticsEngagementPageBody: React.FC<
   return (
     <article>
       <div css={metricDropdownStyles}>
-        <Subtitle>Metric</Subtitle>
+        <Subtitle legacyMargin>Metric</Subtitle>
         <Dropdown
           options={metricOptionList}
           value={metric}
@@ -75,7 +75,9 @@ const AnalyticsEngagementPageBody: React.FC<
         />
       </div>
       <div css={tableHeaderStyles}>
-        <Headline3 styleAsHeading={5}>{header}</Headline3>
+        <Headline3 legacyMargin styleAsHeading={5}>
+          {header}
+        </Headline3>
         <Paragraph>{description}</Paragraph>
       </div>
       <AnalyticsControls

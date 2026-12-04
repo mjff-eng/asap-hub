@@ -8,10 +8,15 @@ const props: ComponentProps<typeof SharedResearchPage> = {
   filters: new Set(),
 };
 it('renders the header', () => {
-  const { getByRole } = render(
-    <SharedResearchPage {...props}>Content</SharedResearchPage>,
-  );
+  const { getByRole } = render(<SharedResearchPage {...props} />);
   expect(getByRole('heading')).toBeVisible();
+});
+
+it('Passes query correctly', () => {
+  const { getByRole } = render(
+    <SharedResearchPage {...props} searchQuery={'test123'} />,
+  );
+  expect(getByRole('searchbox')).toHaveValue('test123');
 });
 
 it('renders the children', () => {
@@ -19,4 +24,9 @@ it('renders the children', () => {
     <SharedResearchPage {...props}>Content</SharedResearchPage>,
   );
   expect(getByText('Content')).toBeVisible();
+});
+
+it('renders the search inside the main content', () => {
+  const { getByRole } = render(<SharedResearchPage {...props} />);
+  expect(getByRole('main')).toContainElement(getByRole('searchbox'));
 });

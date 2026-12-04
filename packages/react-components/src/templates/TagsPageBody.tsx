@@ -47,7 +47,7 @@ const MessageBody: React.FC<{ title: string; body: string }> = ({
 }) => (
   <main css={wrapperStyle}>
     <span css={iconStyles}>{tagsIcon}</span>
-    <Headline3>{title}</Headline3>
+    <Headline3 legacyMargin>{title}</Headline3>
     <Paragraph accent="tertiary">{body}</Paragraph>
   </main>
 );

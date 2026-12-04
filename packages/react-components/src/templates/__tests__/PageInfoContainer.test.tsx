@@ -1,3 +1,4 @@
+import '@emotion/jest';
 import { render } from '@testing-library/react';
 
 import PageInfoContainer from '../PageInfoContainer';
@@ -55,24 +56,55 @@ it('applies container styles', () => {
   expect(styles.display).toBe('flex');
 });
 
-it('applies noPaddingBottom when nav is provided', () => {
-  const { container } = render(
-    <PageInfoContainer nav={<nav>Nav</nav>}>Test Content</PageInfoContainer>,
-  );
-  const outerDiv = container.firstChild as HTMLElement;
-  const styles = window.getComputedStyle(outerDiv);
-
-  // When nav is present, noPaddingBottom should be applied
-  expect(styles.paddingBottom).toBe('0px');
-});
-
-it('does not apply noPaddingBottom when nav is not provided', () => {
+it('has 24px above and below the content at every breakpoint', () => {
   const { container } = render(
     <PageInfoContainer>Test Content</PageInfoContainer>,
   );
-  const outerDiv = container.firstChild as HTMLElement;
-  const styles = window.getComputedStyle(outerDiv);
+  const outerDiv = container.firstChild;
+  expect(outerDiv).toHaveStyleRule('padding-top', '1.5rem');
+  expect(outerDiv).toHaveStyleRule('padding-bottom', '1.5rem');
+  expect(outerDiv).not.toHaveStyleRule('padding-top', expect.anything(), {
+    media: '(min-width: 64.0625em)',
+  });
+  expect(outerDiv).not.toHaveStyleRule('padding-bottom', expect.anything(), {
+    media: '(min-width: 64.0625em)',
+  });
+});
 
-  // Without nav, padding bottom should be present (default padding from PageConstraints)
-  expect(styles.paddingBottom).not.toBe('0px');
+it('has no space below the navigation', () => {
+  const { container } = render(
+    <PageInfoContainer nav={<nav>Nav</nav>}>Test Content</PageInfoContainer>,
+  );
+  const outerDiv = container.firstChild;
+  expect(outerDiv).toHaveStyleRule('padding-top', '1.5rem');
+  expect(outerDiv).not.toHaveStyleRule('padding-bottom', expect.anything());
+});
+
+it('does not render a navigation container without navigation', () => {
+  const { getByText } = render(
+    <PageInfoContainer>Test Content</PageInfoContainer>,
+  );
+  expect(getByText('Test Content').childElementCount).toBe(0);
+});
+
+it('has 32px between the breadcrumbs and the content', () => {
+  const { getByText } = render(
+    <PageInfoContainer breadcrumbs={<span>Breadcrumbs</span>}>
+      Test Content
+    </PageInfoContainer>,
+  );
+  expect(getByText('Breadcrumbs').parentElement).toHaveStyleRule(
+    'padding-bottom',
+    '2rem',
+  );
+});
+
+it('has 32px between the content and the navigation', () => {
+  const { getByRole } = render(
+    <PageInfoContainer nav={<nav>Nav</nav>}>Test Content</PageInfoContainer>,
+  );
+  expect(getByRole('navigation').parentElement).toHaveStyleRule(
+    'margin-top',
+    '2rem',
+  );
 });

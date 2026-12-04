@@ -14,9 +14,7 @@ const EventMaterialUnavailable: React.FC<EventMaterialUnavailableProps> = ({
   materialType,
 }) => (
   <Card>
-    <Headline2 noMargin styleAsHeading={5}>
-      {materialType}
-    </Headline2>
+    <Headline2 styleAsHeading={5}>{materialType}</Headline2>
     <div css={css({ marginTop: rem(24) })} />
     <Paragraph noMargin accent="tertiary">
       No {materialType.toLowerCase()} was shared for this event.

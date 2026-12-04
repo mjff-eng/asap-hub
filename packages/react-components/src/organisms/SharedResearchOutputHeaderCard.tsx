@@ -34,7 +34,8 @@ const headerStyle = css({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'flex-start',
-  paddingBottom: rem(24),
+  rowGap: rem(12),
+  padding: `${rem(12)} 0 ${rem(36)}`,
   [mediaFrom.tablet]: {
     display: 'flex',
     flexDirection: 'row',

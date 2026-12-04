@@ -40,7 +40,9 @@ const AdditionalMaterials: React.FC<AdditionalMaterialsProps> = ({
       <ul css={orderList}>
         {meetingMaterials.map(({ title, url }, index) => (
           <li key={`material-${index}`} css={listElement}>
-            <Headline3 styleAsHeading="body/bold">{title}</Headline3>
+            <Headline3 legacyMargin styleAsHeading="body/bold">
+              {title}
+            </Headline3>
             <ExternalLink href={url} />
           </li>
         ))}

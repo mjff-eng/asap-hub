@@ -55,7 +55,7 @@ const Milestones: React.FC<MilestonesProps> = ({
   };
   return (
     <>
-      <Headline3 styleAsHeading={5} noMargin>
+      <Headline3 styleAsHeading={5}>
         {title} ({milestones.length})
       </Headline3>
       <div css={[contentStyles]}>

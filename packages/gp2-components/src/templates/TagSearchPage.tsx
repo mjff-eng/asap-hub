@@ -1,5 +1,5 @@
 import { workingGroupsImage } from '../images';
-import { layoutContentStyles, mainStyles } from '../layout';
+import { layoutWithHeaderStyles, mainStyles } from '../layout';
 import { PageBanner } from '../organisms';
 
 const bannerProps = {
@@ -13,7 +13,7 @@ const bannerProps = {
 const TagSearchPage: React.FC<{ children?: React.ReactNode }> = ({
   children,
 }) => (
-  <div css={layoutContentStyles}>
+  <div css={layoutWithHeaderStyles}>
     <PageBanner {...bannerProps}></PageBanner>
     <main css={mainStyles}>{children}</main>
   </div>

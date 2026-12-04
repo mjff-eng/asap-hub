@@ -14,22 +14,16 @@ const rowGap = 40;
 // than this, so show two rows there
 const MIN_COLLAPSED = 4;
 
-const containerStyles = css({
-  padding: `${rem(32)} 0 0`,
-});
+const paragraphStyles = css({ marginTop: rem(24), marginBottom: rem(32) });
 
-const headerStyles = css({
-  paddingInline: rem(16),
-});
 const listStyles = css({
   display: 'flex',
   flexWrap: 'wrap',
   gap: rem(rowGap),
-  paddingInline: rem(24),
-  marginBottom: rem(32),
   marginTop: 0,
-  // marginBottom: rem(32),
   marginInline: 0,
+  paddingInline: 0,
+  marginBlock: 0,
   listStyle: 'none',
 });
 
@@ -74,7 +68,6 @@ const showMoreButtonTextStyles = css({
   height: rem(24),
   display: 'flex',
   alignItems: 'center',
-  marginBottom: rem(16),
 });
 
 type UserProfileBadgesProps = {
@@ -132,15 +125,9 @@ const UserProfileBadges: React.FC<UserProfileBadgesProps> = ({ badges }) => {
 
   return (
     <div id={badgesAnchorId}>
-      <Card padding={false} overrideStyles={containerStyles}>
-        <Headline2 styleAsHeading={5} noMargin overrideStyles={headerStyles}>
-          Badges
-        </Headline2>
-        <Paragraph
-          accent="tertiary"
-          noMargin
-          styles={css({ margin: `${rem(24)} ${rem(24)} ${rem(32)}` })}
-        >
+      <Card>
+        <Headline2 styleAsHeading={5}>Badges</Headline2>
+        <Paragraph accent="tertiary" noMargin styles={paragraphStyles}>
           Explore all badges this member has achieved.
         </Paragraph>
         <ul ref={listRef} css={listStyles}>

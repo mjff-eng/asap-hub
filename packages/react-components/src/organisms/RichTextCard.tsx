@@ -27,9 +27,7 @@ const RichTextCard: React.FC<RichTextCardProps> = ({
   collapsible = false,
 }) => (
   <Card>
-    <Headline2 noMargin styleAsHeading={5}>
-      {title}
-    </Headline2>
+    <Headline2 styleAsHeading={5}>{title}</Headline2>
     <Content>
       {collapsible ? (
         <ExpandableText toggleMarginTop={22} variant="arrow">

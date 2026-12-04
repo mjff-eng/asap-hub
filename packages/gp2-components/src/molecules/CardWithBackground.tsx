@@ -15,7 +15,7 @@ const containerStyles = (image: string) =>
     backgroundSize: 'cover',
     padding: rem(16),
     border: `1px solid ${colour.border.tertiary}`,
-    filter: `drop-shadow(0px 2px 4px ${colour.neutral[100]})`,
+    boxShadow: `0px 2px 4px ${colour.neutral[100]}`,
   });
 
 const CardWithBackground: React.FC<CardWithBackgroundProps> = ({

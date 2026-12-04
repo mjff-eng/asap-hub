@@ -7,7 +7,7 @@ import { editSquareIcon } from '../icons';
 import { rem } from '../pixels';
 import {
   bodyTextStyles,
-  cardContentStyles,
+  cardContentLayoutStyles,
   cardHeaderStyles,
   emptyStateTextStyles,
 } from './shared-user-profile-card-styles';
@@ -59,12 +59,10 @@ const UserProfileRoleNew: React.FC<Props> = ({
   ].filter(({ text }) => text);
 
   return (
-    <Card padding={false} title={title}>
-      <div css={cardContentStyles}>
+    <Card title={title}>
+      <div css={cardContentLayoutStyles}>
         <div css={cardHeaderStyles}>
-          <Headline2 styleAsHeading={3} noMargin>
-            {title}
-          </Headline2>
+          <Headline2 styleAsHeading={3}>{title}</Headline2>
           {editHref && (
             <div>
               <Link

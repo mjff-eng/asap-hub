@@ -259,7 +259,7 @@ const UserDetailHeaderCard: React.FC<UserDetailHeaderCardProps> = ({
                 flexWrap: 'wrap',
               }}
             >
-              <Headline3 noMargin>
+              <Headline3>
                 {fullDisplayName}
                 {degrees && !!degrees.length && `, ${degrees.join(', ')}`}
               </Headline3>

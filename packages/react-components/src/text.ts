@@ -86,6 +86,22 @@ export const captionRegularStyles = {
   ...captionStyles,
   lineHeight: unitlessLineHeight(14, 24),
 } as const;
+
+// Headings have no margin by default. legacyMarginStyles keeps the old
+// 12px top and bottom margin for call sites that still rely on it.
+export const headingLayoutStyles = {
+  margin: 0,
+
+  ':empty': {
+    display: 'none',
+  },
+};
+
+export const legacyMarginStyles = {
+  marginTop: '12px',
+  marginBottom: '12px',
+};
+
 export const layoutStyles = {
   marginTop: '12px',
   marginBottom: '12px',

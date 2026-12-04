@@ -227,7 +227,7 @@ const ProjectMilestonesTable: FC<ProjectMilestonesProps> = ({
             {searchIcon}
           </div>
           <div>
-            <Headline3 noMargin>No results found.</Headline3>
+            <Headline3>No results found.</Headline3>
           </div>
           <Paragraph noMargin accent="tertiary">
             Please double-check your search for any typos or try a different

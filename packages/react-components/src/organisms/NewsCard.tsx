@@ -44,7 +44,6 @@ const titleStyles = css({
 const cardStyle = css({
   display: 'flex',
   flexDirection: 'row',
-  padding: `${rem(32)} ${rem(24)}`,
 });
 
 const containerStyle = css({
@@ -90,13 +89,11 @@ const NewsCard: React.FC<
       ? discover({}).tutorials({}).tutorial({ tutorialId: id }).$
       : news({}).article({ articleId: id }).$;
   const titleComponent = text ? (
-    <LinkHeadline styleAsHeading={5} href={href} level={4} noMargin>
+    <LinkHeadline styleAsHeading={5} href={href} level={4}>
       {title}
     </LinkHeadline>
   ) : (
-    <Headline4 styleAsHeading={5} noMargin>
-      {title}
-    </Headline4>
+    <Headline4 styleAsHeading={5}>{title}</Headline4>
   );
   const newsLink = text && href;
 
@@ -115,7 +112,7 @@ const NewsCard: React.FC<
   );
 
   return (
-    <Card padding={false}>
+    <Card>
       <div css={cardStyle}>
         <div css={imageContainerStyle}>
           {newsLink ? (

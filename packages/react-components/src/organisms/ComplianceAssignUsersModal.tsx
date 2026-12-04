@@ -82,7 +82,7 @@ const InformationRow: React.FC<{
   children?: React.ReactNode;
 }> = ({ title, value, children }) => (
   <div css={informationRowStyles}>
-    <Subtitle noMargin>{title}</Subtitle>
+    <Subtitle>{title}</Subtitle>
     {value && (
       <Paragraph noMargin accent="tertiary">
         {value}
@@ -150,7 +150,9 @@ const ComplianceAssignUsersModal: React.FC<ComplianceAssignUsersModalProps> = ({
               {crossIcon}
             </Button>
           </div>
-          <Headline3 styleAsHeading={5}>Assign User</Headline3>
+          <Headline3 legacyMargin styleAsHeading={5}>
+            Assign User
+          </Headline3>
         </header>
 
         <div css={modalContentStyles}>

@@ -1,3 +1,4 @@
+import { css } from '@emotion/react';
 import { createElement } from 'react';
 
 import unified, { Transformer } from 'unified';
@@ -9,6 +10,7 @@ import rehypeSlug from 'rehype-slug';
 import rehypeToc from 'rehype-toc';
 import visit from 'unist-util-visit';
 import type { Literal, Node, Parent } from 'unist';
+import { legacyMarginStyles } from '../text';
 import { parseComponents, parseTagNames } from '../utils/parsing';
 
 interface MarkdownProps {
@@ -53,6 +55,12 @@ const superSubPlugin = (): Transformer => (tree) => {
   visit(tree, 'text', visitor('subscript'));
 };
 
+const containerStyles = css({
+  'h4, h5, h6': legacyMarginStyles,
+  '& > :first-child': { marginTop: 0 },
+  '& > :last-child': { marginBottom: 0 },
+});
+
 const Markdown = ({ value, toc = false }: MarkdownProps) => {
   let processor = unified()
     .use(markdown)
@@ -76,7 +84,7 @@ const Markdown = ({ value, toc = false }: MarkdownProps) => {
   const { result } = processor.processSync(value);
 
   return (
-    <div>
+    <div css={containerStyles}>
       <>{result}</>
     </div>
   );

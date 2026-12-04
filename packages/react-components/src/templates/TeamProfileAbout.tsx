@@ -2,7 +2,6 @@ import React, { ComponentProps } from 'react';
 import { css } from '@emotion/react';
 import { TeamResponse } from '@asap-hub/model';
 
-import { rem } from '../pixels';
 import {
   ProfileExpertiseAndResources,
   TeamLabsCard,
@@ -13,10 +12,11 @@ import {
 } from '../organisms';
 import { CtaCard } from '../molecules';
 import { createMailTo } from '../mail';
+import { pageSectionGap } from '../layout';
 
 const styles = css({
   display: 'grid',
-  gridRowGap: rem(36),
+  gridRowGap: pageSectionGap,
 });
 
 const membersCardStyles = css({

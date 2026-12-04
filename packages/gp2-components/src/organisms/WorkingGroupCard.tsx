@@ -26,7 +26,6 @@ type WorkingGroupCardProps = Pick<
 const containerStyles = css({
   display: 'flex',
   gap: rem(16),
-  margin: rem(24),
   flexGrow: 1,
   flexWrap: 'wrap',
   justifyContent: 'space-between',
@@ -63,7 +62,7 @@ const WorkingGroupCard: React.FC<WorkingGroupCardProps> = ({
     workingGroupId: id,
   }).$;
   return (
-    <Card padding={false}>
+    <Card>
       <div css={containerStyles}>
         <div>
           <LinkHeadline
@@ -71,7 +70,6 @@ const WorkingGroupCard: React.FC<WorkingGroupCardProps> = ({
             href={workingGroupHref}
             level={3}
             css={titleStyles}
-            noMargin
           >
             {title}
           </LinkHeadline>
@@ -82,9 +80,7 @@ const WorkingGroupCard: React.FC<WorkingGroupCardProps> = ({
             {getCounterString(members.length, 'Member')}
           </IconWithLabel>
         </span>
-        <Subtitle noMargin accent="tertiary">
-          {shortDescription}
-        </Subtitle>
+        <Subtitle accent="tertiary">{shortDescription}</Subtitle>
         {tags.length > 0 && (
           <div css={tagListContainerStyles}>
             <TagList max={3} tags={tags.map((tag) => tag.name)} />

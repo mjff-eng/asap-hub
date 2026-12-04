@@ -13,10 +13,6 @@ const gridTemplateColumns = `${rem(24)} minmax(0, 1fr) ${rem(64)}`;
 
 const CARD_INLINE_PADDING = 24;
 
-const cardStyles = css({
-  padding: `${rem(32)} ${rem(CARD_INLINE_PADDING)}`,
-});
-
 const headerStyles = css({
   display: 'none',
   [mediaFrom.tablet]: {
@@ -173,17 +169,13 @@ const MetricDetails: React.FC<Pick<Metric, 'philosophy' | 'definition'>> = ({
 }) => (
   <div css={detailsContentStyles}>
     <div css={detailsBlockStyles}>
-      <Subtitle accent="tertiary" noMargin>
-        ASAP Philosophy
-      </Subtitle>
+      <Subtitle accent="tertiary">ASAP Philosophy</Subtitle>
       <Paragraph noMargin accent="tertiary">
         {philosophy}
       </Paragraph>
     </div>
     <div css={detailsBlockStyles}>
-      <Subtitle accent="tertiary" noMargin>
-        Metric Definition
-      </Subtitle>
+      <Subtitle accent="tertiary">Metric Definition</Subtitle>
       <Paragraph noMargin accent="tertiary">
         {definition}
       </Paragraph>
@@ -244,12 +236,12 @@ export type MetricsCardProps = {
 };
 
 const MetricsCard: React.FC<MetricsCardProps> = ({ metrics }) => (
-  <Card overrideStyles={cardStyles}>
+  <Card>
     <div css={headerStyles}>
       <div css={headerMetricStyles}>
-        <Subtitle noMargin>Metric</Subtitle>
+        <Subtitle>Metric</Subtitle>
       </div>
-      <Subtitle noMargin>Status</Subtitle>
+      <Subtitle>Status</Subtitle>
     </div>
     {metrics.map((metric) => (
       <MetricRow key={metric.id} {...metric} />

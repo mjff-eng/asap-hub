@@ -183,7 +183,9 @@ const APCCoverageModal: React.FC<APCCoverageModalProps> = ({
               {crossIcon}
             </Button>
           </div>
-          <Headline3 styleAsHeading={5}>APC Coverage</Headline3>
+          <Headline3 legacyMargin styleAsHeading={5}>
+            APC Coverage
+          </Headline3>
         </header>
 
         <div css={modalContentStyles}>

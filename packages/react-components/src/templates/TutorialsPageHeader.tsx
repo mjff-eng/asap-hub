@@ -10,6 +10,10 @@ const styles = css({
   gridRowGap: rem(57),
 });
 
+const introStyles = css({
+  paddingTop: rem(12),
+});
+
 type TutorialsPageHeaderProps = {
   searchQuery: ComponentProps<typeof SearchField>['value'];
   onSearchQueryChange: ComponentProps<typeof SearchField>['onChange'];
@@ -20,7 +24,7 @@ const TutorialsPageHeader: React.FC<TutorialsPageHeaderProps> = ({
   searchQuery,
 }) => (
   <div css={styles}>
-    <section>
+    <section css={introStyles}>
       <Headline2 styleAsHeading={5}>Tutorials</Headline2>
       <Paragraph accent="tertiary">
         Explore our tutorials to understand how you can use the Hub and work

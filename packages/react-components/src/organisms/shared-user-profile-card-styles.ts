@@ -3,10 +3,16 @@ import { css } from '@emotion/react';
 import { colour } from '../colors';
 import { rem } from '../pixels';
 
-export const cardContentStyles = css({
+// The layout of a profile card's content, for a card that keeps its own
+// padding.
+export const cardContentLayoutStyles = css({
   display: 'flex',
   flexDirection: 'column',
   gap: rem(24),
+});
+
+// The same layout with the card padding, for a card with padding={false}.
+export const cardContentStyles = css(cardContentLayoutStyles, {
   padding: rem(24),
 });
 

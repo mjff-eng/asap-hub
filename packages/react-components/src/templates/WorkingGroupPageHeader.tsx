@@ -43,12 +43,15 @@ const titleStyle = css({
   flexFlow: 'column',
   gap: rem(3),
   alignItems: 'flex-start',
-  paddingBottom: rem(12),
+  paddingBottom: rem(24),
 });
 
+// The last row of the header: its elements have no margin of their own, so
+// that the page header sets the space below it.
 const rowStyles = css({
   display: 'flex',
   flexFlow: 'column',
+  marginTop: rem(12),
   [mediaFrom.tablet]: {
     flexFlow: 'row',
     justifyContent: 'space-between',
@@ -66,10 +69,9 @@ const toolsStyles = css({
     justifyContent: 'space-between',
   },
   [mediaBelow.tablet]: {
-    '> a': {
-      marginBottom: 0,
+    ':not(:empty)': {
+      marginBottom: rem(12),
     },
-    gap: 0,
   },
 });
 
@@ -320,12 +322,12 @@ const WorkingGroupPageHeader: React.FC<WorkingGroupPageHeaderProps> = ({
         <div css={rowStyles}>
           <div css={toolsStyles}>
             {externalLink && (
-              <Link href={externalLink} buttonStyle small>
+              <Link href={externalLink} buttonStyle small noMargin>
                 {googleDriveIcon} Access Drive
               </Link>
             )}
             {calendars[0]?.id && !complete && (
-              <CalendarLink id={calendars[0]?.id}>
+              <CalendarLink id={calendars[0]?.id} noMargin>
                 <span css={{ display: 'flex', gap: '8px' }}>
                   {systemCalendarIcon}Subscribe
                 </span>
@@ -333,7 +335,7 @@ const WorkingGroupPageHeader: React.FC<WorkingGroupPageHeaderProps> = ({
             )}
           </div>
           <div css={lastUpdatedStyles}>
-            <Caption asParagraph accent="tertiary">
+            <Caption asParagraph accent="tertiary" noMargin>
               Last updated:{' '}
               {formatDistance(new Date(), new Date(lastModifiedDate))} ago
             </Caption>

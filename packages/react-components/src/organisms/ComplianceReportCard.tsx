@@ -144,7 +144,7 @@ const ComplianceReportCard: React.FC<ComplianceReportCardProps> = ({
           </span>
           <span css={[iconStyles]}>{crnReportIcon}</span>
           <div css={titleContainerStyles}>
-            <Subtitle noMargin>Compliance Report #{count}</Subtitle>
+            <Subtitle>Compliance Report #{count}</Subtitle>
             <div css={addedByContainerStyles}>
               <Caption accent="tertiary" noMargin>
                 <div css={addedByStyles}>

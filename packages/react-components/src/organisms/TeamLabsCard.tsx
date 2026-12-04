@@ -45,44 +45,38 @@ const buttonWrapperStyle = css({
   borderTop: `1px solid ${colour.border.tertiary}`,
 });
 
-const contentStyles = css({
-  padding: `${rem(24)} ${rem(24)} 2rem`,
-});
-
 const TeamLabsCard: React.FC<TeamLabsCardProps> = ({ labs, isTeamActive }) => {
   const [showMore, setShowMore] = React.useState(false);
   const displayLabs = showMore ? labs : labs.slice(0, 8);
 
   return (
-    <Card padding={false}>
-      <div css={contentStyles}>
-        <Headline3 styleAsHeading={5}>Labs</Headline3>
-        <div css={descriptionStyles}>
-          <Paragraph accent="tertiary">
-            {isTeamActive
-              ? 'View the labs within this team and connect directly with their principal investigators.'
-              : 'View the labs that were part of this team.'}
-          </Paragraph>
-        </div>
-        <ul css={containerStyles}>
-          {displayLabs.map((lab) => (
-            <li key={lab.id} css={itemStyles}>
-              <LabIcon />
-              <Ellipsis>
-                {lab.labPrincipalInvestigatorId ? (
-                  <Link
-                    href={`/network/users/${lab.labPrincipalInvestigatorId}`}
-                  >
-                    {lab.name}
-                  </Link>
-                ) : (
-                  lab.name
-                )}
-              </Ellipsis>
-            </li>
-          ))}
-        </ul>
+    <Card>
+      <Headline3 legacyMargin styleAsHeading={5}>
+        Labs
+      </Headline3>
+      <div css={descriptionStyles}>
+        <Paragraph accent="tertiary">
+          {isTeamActive
+            ? 'View the labs within this team and connect directly with their principal investigators.'
+            : 'View the labs that were part of this team.'}
+        </Paragraph>
       </div>
+      <ul css={containerStyles}>
+        {displayLabs.map((lab) => (
+          <li key={lab.id} css={itemStyles}>
+            <LabIcon />
+            <Ellipsis>
+              {lab.labPrincipalInvestigatorId ? (
+                <Link href={`/network/users/${lab.labPrincipalInvestigatorId}`}>
+                  {lab.name}
+                </Link>
+              ) : (
+                lab.name
+              )}
+            </Ellipsis>
+          </li>
+        ))}
+      </ul>
       {!showMore && labs.length > 8 && (
         <div css={buttonWrapperStyle}>
           <Button linkStyle onClick={() => setShowMore(true)}>

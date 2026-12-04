@@ -3,7 +3,7 @@ import { gp2 } from '@asap-hub/routing';
 import { css } from '@emotion/react';
 
 import { workingGroupsImage } from '../images';
-import { layoutContentStyles, mainStyles } from '../layout';
+import { layoutWithHeaderStyles, mainStyles } from '../layout';
 import { PageBanner } from '../organisms';
 
 const { rem } = pixels;
@@ -21,7 +21,7 @@ const navStyles = css({
 });
 
 const EventsPage: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
-  <article css={layoutContentStyles}>
+  <article css={layoutWithHeaderStyles}>
     <PageBanner {...bannerProps} noMarginBottom>
       <div css={navStyles}>
         <TabNav>

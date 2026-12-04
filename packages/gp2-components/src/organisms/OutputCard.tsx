@@ -18,14 +18,6 @@ import { AssociationList } from '../molecules';
 
 const { rem } = pixels;
 
-const cardContainerStyles = css({
-  padding: rem(24),
-});
-
-const detailedViewContainerStyles = css({
-  padding: `${rem(32)} ${rem(24)}`,
-});
-
 const titleStyles = css({
   display: 'flex',
   marginBottom: rem(12),
@@ -97,8 +89,8 @@ const OutputCard: React.FC<OutputCardProps> = ({
   showTags = false,
   tags,
 }) => (
-  <Card padding={false}>
-    <div css={detailedView ? detailedViewContainerStyles : cardContainerStyles}>
+  <Card>
+    <div>
       <div css={css({ display: 'flex', gap: rem(24) })}>
         <SharedResearchMetadata
           pills={
@@ -115,11 +107,14 @@ const OutputCard: React.FC<OutputCardProps> = ({
       </div>
       {detailedView ? (
         <span css={titleStyles}>
-          <Display styleAsHeading={4}>{title}</Display>
+          <Display legacyMargin styleAsHeading={4}>
+            {title}
+          </Display>
         </span>
       ) : (
         <div css={css({ margin: `${rem(12)} 0 ${rem(24)}` })}>
           <LinkHeadline
+            legacyMargin
             level={2}
             styleAsHeading={5}
             href={gp2Routing.outputs({}).output({ outputId: id }).$}

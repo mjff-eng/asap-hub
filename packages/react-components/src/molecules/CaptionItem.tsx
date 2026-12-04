@@ -57,7 +57,7 @@ const CaptionItem: React.FC<CaptionItemProps> = ({
 
   return (
     <div css={containerStyles}>
-      <Subtitle noMargin>{label}:</Subtitle>
+      <Subtitle>{label}:</Subtitle>
       <div css={dataContainerStyles}>
         <span css={dataTextStyles}>
           {getCaption(belowAverageMin, belowAverageMax)}
@@ -81,7 +81,7 @@ const CaptionItem: React.FC<CaptionItemProps> = ({
 export const LimitedDataCaptionItem: React.FC = () => (
   <div css={dataContainerStyles}>
     {informationInverseIcon}
-    <Subtitle noMargin>Limited data</Subtitle>
+    <Subtitle>Limited data</Subtitle>
   </div>
 );
 

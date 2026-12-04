@@ -63,7 +63,7 @@ const AnalyticsOpenSciencePageBody: React.FC<OpenScienceAnalyticsProps> = ({
   return (
     <article>
       <div css={metricDropdownStyles}>
-        <Subtitle>Metric</Subtitle>
+        <Subtitle legacyMargin>Metric</Subtitle>
         <Dropdown
           options={metricOptionList}
           value={metric}
@@ -72,7 +72,9 @@ const AnalyticsOpenSciencePageBody: React.FC<OpenScienceAnalyticsProps> = ({
         />
       </div>
       <div css={tableHeaderStyles}>
-        <Headline3 styleAsHeading={5}>{metricOptions[metric]}</Headline3>
+        <Headline3 legacyMargin styleAsHeading={5}>
+          {metricOptions[metric]}
+        </Headline3>
         <Paragraph styles={css({ color: colour.foreground.tertiary })}>
           {metricDescription[metric]}.
         </Paragraph>

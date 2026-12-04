@@ -250,7 +250,7 @@ const CollapsedView = ({
 
   return (
     <div css={collapsedViewContainerStyles}>
-      <Subtitle noMargin>{discussion.title}</Subtitle>
+      <Subtitle>{discussion.title}</Subtitle>
       <span css={userInfoStyles}>
         Started by:
         <UserTeamInfo
@@ -324,7 +324,7 @@ const ExpandedView = ({
         />
       )}
       <div css={expandedViewContainerStyles}>
-        <Subtitle noMargin>{discussion.title}</Subtitle>
+        <Subtitle>{discussion.title}</Subtitle>
         <div css={userHeaderStyles}>
           <Anchor href={userHref}>
             <Avatar

@@ -26,7 +26,7 @@ import { getPerformanceIcon } from '../utils';
 
 const container = css({
   display: 'grid',
-  paddingTop: rem(32),
+  paddingTop: rem(24),
 });
 
 const gridTitleStyles = css({
@@ -48,7 +48,7 @@ const rowStyles = css({
   ':last-child': {
     borderBottom: 'none',
     marginBottom: 0,
-    paddingBottom: rem(15),
+    paddingBottom: rem(8),
     borderRadius: rem(borderRadius),
   },
 });

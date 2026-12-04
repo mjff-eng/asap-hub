@@ -7,8 +7,7 @@ import formatDistance from 'date-fns/formatDistance';
 import type { EmotionJSX } from '@emotion/react/types/jsx-namespace';
 import { EventInfo, BackLink } from '../molecules';
 import { Card, Paragraph } from '../atoms';
-import { rem } from '../pixels';
-import { mediaFrom } from '../layout';
+import { mediaFrom, pageSectionGap } from '../layout';
 import {
   EventMaterials,
   JoinEvent,
@@ -19,11 +18,11 @@ import {
   EventSupport,
 } from '../organisms';
 import { useScrollToHash } from '../routing';
+import PageConstraints from './PageConstraints';
 
 const cardsStyles = css({
   display: 'grid',
-  rowGap: rem(33),
-  marginBottom: rem(24),
+  rowGap: pageSectionGap,
 });
 const updatedParagraphStyles = css({
   display: 'flex',
@@ -93,8 +92,7 @@ const EventPage = <
   useScrollToHash();
 
   return (
-    <div css={({ components }) => [components?.EventPage?.containerStyles]}>
-      {backHref && <BackLink href={backHref} />}
+    <PageConstraints nav={backHref && <BackLink href={backHref} />}>
       <div css={cardsStyles}>
         <Card>
           <EventInfo
@@ -140,7 +138,7 @@ const EventPage = <
         )}
         {!hasFinished && <EventSupport email={supportEmail} />}
       </div>
-    </div>
+    </PageConstraints>
   );
 };
 

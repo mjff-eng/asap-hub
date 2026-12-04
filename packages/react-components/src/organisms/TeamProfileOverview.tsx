@@ -1,13 +1,8 @@
-import { css } from '@emotion/react';
 import { TeamResponse } from '@asap-hub/model';
 import React from 'react';
 import { Headline2, Paragraph, Card } from '../atoms';
 import { ExpandableText, TeamProfileTags } from '../molecules';
 import { rem } from '../pixels';
-
-const cardStyles = {
-  padding: `${rem(32)} ${rem(24)}`,
-};
 
 type TeamProfileOverviewProps = Pick<TeamResponse, 'tags' | 'teamDescription'> &
   Partial<Pick<TeamResponse, 'teamType' | 'researchTheme' | 'resourceType'>>;
@@ -29,9 +24,7 @@ const TeamProfileOverviewContent: React.FC<TeamProfileOverviewContentProps> = ({
   description,
 }) => (
   <div css={overviewStyles}>
-    <Headline2 styleAsHeading={5} noMargin>
-      Team Description
-    </Headline2>
+    <Headline2 styleAsHeading={5}>Team Description</Headline2>
     <ExpandableText variant="arrow">
       <Paragraph accent="tertiary" noMargin>
         {description}
@@ -47,7 +40,7 @@ const TeamProfileOverview: React.FC<TeamProfileOverviewProps> = ({
   researchTheme,
   resourceType,
 }) => (
-  <Card overrideStyles={css(cardStyles)}>
+  <Card>
     <TeamProfileOverviewContent
       description={teamDescription}
       teamType={teamType}

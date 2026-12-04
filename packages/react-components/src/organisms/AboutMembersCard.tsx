@@ -87,9 +87,7 @@ const AboutMembersCard: React.FC<AboutMembersCardProps> = ({
     <Card shadow={false} padding={false}>
       <div css={contentStyles}>
         <div css={introStyles}>
-          <Headline2 styleAsHeading={5} noMargin>
-            {title}
-          </Headline2>
+          <Headline2 styleAsHeading={5}>{title}</Headline2>
           <p css={descriptionStyles}>{description}</p>
         </div>
         <ul css={aboutMembersGridStyles}>

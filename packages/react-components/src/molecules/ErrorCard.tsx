@@ -9,7 +9,6 @@ import { mailToSupport } from '../mail';
 const styles = css({
   boxSizing: 'border-box',
   maxHeight: '100%',
-  padding: rem(24),
   display: 'grid',
   gridColumnGap: rem(12),
   gridTemplateColumns: 'min-content auto',
@@ -55,7 +54,7 @@ const ErrorCard: React.FC<ErrorCardProps> = ({
   refreshLink = false,
   mailto = mailtoDefault,
 }) => (
-  <Card padding={false} accent="red">
+  <Card accent="red">
     <div css={styles}>
       {errorIcon}
       <span>

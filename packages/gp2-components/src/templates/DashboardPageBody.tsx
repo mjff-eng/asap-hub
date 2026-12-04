@@ -19,7 +19,7 @@ import {
   colour,
 } from '@asap-hub/react-components';
 import { css } from '@emotion/react';
-import { ComponentProps } from 'react';
+import { ComponentProps, ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { ArticleIcon } from '../icons';
 import { mobileQuery } from '../layout';
@@ -29,14 +29,31 @@ import { DashboardUserCard } from '../organisms';
 import { getIconForDocumentType } from '../utils';
 
 const { rem } = pixels;
-const infoStyles = css({
-  color: colour.foreground.tertiary,
-  padding: `${rem(3)} 0 ${rem(24)}`,
-  lineHeight: rem(24),
+const sectionHeaderStyles = css({
+  display: 'grid',
+  rowGap: rem(16),
 });
 
+const SectionHeader: React.FC<{ title: string; children: ReactNode }> = ({
+  title,
+  children,
+}) => (
+  <div css={sectionHeaderStyles}>
+    <Headline2 styleAsHeading={5}>{title}</Headline2>
+    <Paragraph accent="tertiary" noMargin>
+      {children}
+    </Paragraph>
+  </div>
+);
+
+const eventsHeaderStyles = css({
+  paddingBottom: rem(24),
+});
+
+// The button has no margin of its own: 24px above it and none below, so the
+// page sets the space to the next section.
 const viewAllStyles = css({
-  marginTop: rem(24),
+  margin: `${rem(24)} 0 0`,
   textAlign: 'center',
 });
 
@@ -53,7 +70,7 @@ const contentCardsStyles = css({
   width: '100%',
   justifyContent: 'center',
   justifyItems: 'center',
-  marginTop: rem(32),
+  marginTop: rem(24),
   [mobileQuery]: {
     flexDirection: 'column',
   },
@@ -108,10 +125,9 @@ const DashboardPageBody: React.FC<DashboardPageBodyProps> = ({
     <>
       {announcements.length > 0 ? (
         <div css={columnContainer}>
-          <Headline2 styleAsHeading={5}>Announcements</Headline2>
-          <Paragraph accent="tertiary" noMargin>
+          <SectionHeader title="Announcements">
             Latest admin announcements.
-          </Paragraph>
+          </SectionHeader>
           <div css={contentCardsStyles}>
             <RemindersCard limit={3} reminders={announcements} canPublish />
           </div>
@@ -119,10 +135,9 @@ const DashboardPageBody: React.FC<DashboardPageBodyProps> = ({
       ) : null}
 
       <div css={columnContainer}>
-        <Headline2 styleAsHeading={5}>Reminders</Headline2>
-        <Paragraph accent="tertiary" noMargin>
+        <SectionHeader title="Reminders">
           Latest reminders about published outputs and upcoming events.
-        </Paragraph>
+        </SectionHeader>
         <div css={contentCardsStyles}>
           <RemindersCard
             limit={3}
@@ -132,10 +147,9 @@ const DashboardPageBody: React.FC<DashboardPageBodyProps> = ({
         </div>
       </div>
       <div css={columnContainer}>
-        <Headline2 styleAsHeading={5}>GP2 Hub Stats</Headline2>
-        <Paragraph accent="tertiary" noMargin>
+        <SectionHeader title="GP2 Hub Stats">
           Here are the latest stats from the GP2 Hub.
-        </Paragraph>
+        </SectionHeader>
         <div css={contentCardsStyles}>
           <InfoCard
             icon={<LabIcon color={colour.neutral[900]} size={40} />}
@@ -162,10 +176,9 @@ const DashboardPageBody: React.FC<DashboardPageBodyProps> = ({
       </div>
       {guides && (
         <div css={columnContainer}>
-          <Headline2 styleAsHeading={5}>Tools and Tutorials</Headline2>
-          <Paragraph accent="tertiary" noMargin>
+          <SectionHeader title="Tools and Tutorials">
             Here are some quick links to GP2 Hub resources.
-          </Paragraph>
+          </SectionHeader>
           <div css={contentCardsStyles}>
             <Card padding={false}>
               <div css={tutorialsCardStyles}>
@@ -190,14 +203,16 @@ const DashboardPageBody: React.FC<DashboardPageBodyProps> = ({
         </div>
       )}
       <div css={columnContainer}>
-        <Headline2 styleAsHeading={5}>Upcoming Events</Headline2>
-        <div css={infoStyles}>
-          Here are some of the upcoming GP2 Hub events.
+        <div css={eventsHeaderStyles}>
+          <SectionHeader title="Upcoming Events">
+            Here are some of the upcoming GP2 Hub events.
+          </SectionHeader>
         </div>
         <DashboardUpcomingEvents upcomingEvents={upcomingEvents} />
         {totalOfUpcomingEvents > 3 && (
           <p css={viewAllStyles}>
             <Button
+              noMargin
               data-testid="view-upcoming-events"
               onClick={() => navigate(gp2Routes.events({}).upcoming({}).$)}
             >
@@ -207,14 +222,16 @@ const DashboardPageBody: React.FC<DashboardPageBodyProps> = ({
         )}
       </div>
       <div css={columnContainer}>
-        <Headline2 styleAsHeading={5}>Past Events</Headline2>
-        <div css={infoStyles}>
-          Explore previous events and learn about what was discussed.
+        <div css={eventsHeaderStyles}>
+          <SectionHeader title="Past Events">
+            Explore previous events and learn about what was discussed.
+          </SectionHeader>
         </div>
         <PastEventsDashboardCard events={pastEvents} />
         {totalOfPastEvents > 3 && (
           <p css={viewAllStyles}>
             <Button
+              noMargin
               data-testid="view-past-events"
               onClick={() => navigate(gp2Routes.events({}).past({}).$)}
             >
@@ -224,9 +241,10 @@ const DashboardPageBody: React.FC<DashboardPageBodyProps> = ({
         )}
       </div>
       <div>
-        <Headline2 styleAsHeading={5}>Recent Outputs</Headline2>
-        <div css={infoStyles}>
-          Explore the latest outputs and learn more about them.
+        <div css={eventsHeaderStyles}>
+          <SectionHeader title="Recent Outputs">
+            Explore the latest outputs and learn more about them.
+          </SectionHeader>
         </div>
         <RecentSharedOutputs<gp2Model.OutputResponse['relatedOutputs']>
           outputs={recentOutputs}
@@ -239,6 +257,7 @@ const DashboardPageBody: React.FC<DashboardPageBodyProps> = ({
         {totalOutputs > 5 && (
           <p css={viewAllStyles}>
             <Button
+              noMargin
               data-testid="view-outputs"
               onClick={() => navigate(gp2Routes.outputs({}).$)}
             >
@@ -248,10 +267,9 @@ const DashboardPageBody: React.FC<DashboardPageBodyProps> = ({
         )}
       </div>
       <div css={columnContainer}>
-        <Headline2 styleAsHeading={5}>Latest Users</Headline2>
-        <Paragraph accent="tertiary" noMargin>
+        <SectionHeader title="Latest Users">
           Explore and learn more about the latest users on the hub.
-        </Paragraph>
+        </SectionHeader>
         <div css={usersCardsStyles}>
           {latestUsers?.map((user) => (
             <DashboardUserCard
@@ -263,6 +281,7 @@ const DashboardPageBody: React.FC<DashboardPageBodyProps> = ({
 
         <p css={viewAllStyles}>
           <Button
+            noMargin
             data-testid="view-users"
             onClick={() => navigate(gp2Routes.users({}).$)}
           >
@@ -272,10 +291,9 @@ const DashboardPageBody: React.FC<DashboardPageBodyProps> = ({
       </div>
       {latestNews ? (
         <div css={columnContainer}>
-          <Headline2 styleAsHeading={5}>Latest News</Headline2>
-          <Paragraph accent="tertiary" noMargin>
+          <SectionHeader title="Latest News">
             Here is the latest GP2 news.
-          </Paragraph>
+          </SectionHeader>
           <div css={[contentCardsStyles, columnContainer, { gap: rem(32) }]}>
             <NewsCard {...latestNews} key={latestNews.id} type="News" />
             <Link buttonStyle noMargin href={gp2Routes.newsList({}).$}>

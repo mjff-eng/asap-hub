@@ -226,10 +226,10 @@ const UserProfilePersonalText: FC<UserProfilePersonalTextProps> = ({
                 })}
               >
                 {isCompact ? (
-                  <Subtitle noMargin>Former roles</Subtitle>
+                  <Subtitle>Former roles</Subtitle>
                 ) : (
                   <>
-                    <Subtitle noMargin>Former Roles</Subtitle>
+                    <Subtitle>Former Roles</Subtitle>
                     <span css={badgeStyles}>{alumniBadgeIcon}</span>
                   </>
                 )}

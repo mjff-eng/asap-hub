@@ -66,9 +66,7 @@ const CardTable = ({
       headings={
         <div css={[tableStyles, gridTitleStyles]}>
           {headings.map((heading, idx) => (
-            <Subtitle key={`heading-${idx}`} noMargin>
-              {heading}
-            </Subtitle>
+            <Subtitle key={`heading-${idx}`}>{heading}</Subtitle>
           ))}
         </div>
       }
@@ -87,7 +85,7 @@ const CardTable = ({
               {value && (
                 <>
                   <div css={headingListStyles}>
-                    <Subtitle noMargin>{headings[idx]}</Subtitle>
+                    <Subtitle>{headings[idx]}</Subtitle>
                   </div>
                   <span
                     css={

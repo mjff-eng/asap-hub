@@ -1,7 +1,6 @@
 import { ComponentProps } from 'react';
 import { MemoryRouter, StaticRouter } from 'react-router';
 import { render } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { findParentWithStyle } from '@asap-hub/dom-test-utils';
 import { projects } from '@asap-hub/routing';
 
@@ -14,7 +13,6 @@ import {
 
 const props: ComponentProps<typeof ProjectsPageHeader> = {
   page: 'Discovery',
-  searchQuery: '',
 };
 
 it('renders the header', () => {
@@ -30,34 +28,6 @@ it('renders the main description', () => {
       /Projects are targeted efforts that translate recommendations into action/i,
     ),
   ).toBeVisible();
-});
-
-describe('dynamic project type descriptions', () => {
-  it.each([
-    {
-      page: 'Discovery' as const,
-      expectedText:
-        /Discovery Projects are collaborative research projects whose primary objective is to advance scientific understanding/i,
-    },
-    {
-      page: 'Resource' as const,
-      expectedText:
-        /Resource Projects are projects whose primary objective is to generate research tools/i,
-    },
-    {
-      page: 'Trainee' as const,
-      expectedText:
-        /Trainee Projects provide early-career scientists with dedicated support/i,
-    },
-  ])(
-    'renders $page Projects description when page is $page',
-    ({ page, expectedText }) => {
-      const { getByText } = render(
-        <ProjectsPageHeader {...props} page={page} />,
-      );
-      expect(getByText(expectedText)).toBeVisible();
-    },
-  );
 });
 
 describe('tab navigation', () => {
@@ -119,80 +89,6 @@ describe('tab navigation', () => {
       ).not.toBe('bold');
     },
   );
-});
-
-describe('search functionality', () => {
-  it('renders a search box with the search query', () => {
-    const { getByRole } = render(
-      <ProjectsPageHeader {...props} searchQuery={'test123'} />,
-    );
-    expect((getByRole('searchbox') as HTMLInputElement).value).toEqual(
-      'test123',
-    );
-  });
-
-  it('renders the correct search placeholder', () => {
-    const { getByRole } = render(<ProjectsPageHeader {...props} />);
-    expect(
-      (getByRole('searchbox') as HTMLInputElement).placeholder,
-    ).toMatchInlineSnapshot(`"Enter project name, keyword, …"`);
-  });
-
-  it('calls onChangeSearchQuery when typing', async () => {
-    const mockOnChangeSearchQuery = jest.fn();
-    const { getByRole } = render(
-      <ProjectsPageHeader
-        {...props}
-        onChangeSearchQuery={mockOnChangeSearchQuery}
-      />,
-    );
-
-    const input = getByRole('searchbox');
-
-    await userEvent.type(input, 'test');
-
-    expect(mockOnChangeSearchQuery).toHaveBeenLastCalledWith('test');
-  });
-
-  it('does not render the search box when showSearch is false', () => {
-    const { queryByRole } = render(
-      <ProjectsPageHeader {...props} showSearch={false} />,
-    );
-    expect(queryByRole('searchbox')).not.toBeInTheDocument();
-  });
-
-  it('does not render project type description when showSearch is false', () => {
-    const { queryByText } = render(
-      <ProjectsPageHeader {...props} page="Discovery" showSearch={false} />,
-    );
-    expect(
-      queryByText(/Discovery Projects are collaborative research projects/i),
-    ).not.toBeInTheDocument();
-  });
-});
-
-describe('filter functionality', () => {
-  it('renders filter button', () => {
-    const { getByRole } = render(<ProjectsPageHeader {...props} />);
-    expect(getByRole('button', { name: /filter/i })).toBeInTheDocument();
-  });
-
-  it('renders with onChangeFilter callback', () => {
-    const mockOnChangeFilter = jest.fn();
-    const { getByRole } = render(
-      <ProjectsPageHeader {...props} onChangeFilter={mockOnChangeFilter} />,
-    );
-    expect(getByRole('button', { name: /filter/i })).toBeInTheDocument();
-  });
-
-  it('renders with filters set', () => {
-    const filters = new Set(['Active', 'Genetics']);
-    const { getByRole } = render(
-      <ProjectsPageHeader {...props} filters={filters} />,
-    );
-    // Filters component should be rendered (verified by presence of Filter button)
-    expect(getByRole('button', { name: /filter/i })).toBeInTheDocument();
-  });
 });
 
 describe('Tab Icons Default Colors', () => {

@@ -15,11 +15,7 @@ import {
   HelpSection,
 } from '../organisms';
 import PageConstraints from './PageConstraints';
-
-const breadcrumbsContainerStyles = css({
-  paddingTop: rem(12),
-  paddingBottom: rem(48),
-});
+import { pageSectionGap } from '../layout';
 
 const tagsContainer = css({
   margin: `${rem(12)} 0 ${rem(12)} 0`,
@@ -27,7 +23,7 @@ const tagsContainer = css({
 
 const cardsStyles = css({
   display: 'grid',
-  rowGap: rem(36),
+  rowGap: pageSectionGap,
 });
 
 type TutorialDetailsPageProps = Pick<
@@ -51,8 +47,8 @@ const TutorialDetailsPage: React.FC<TutorialDetailsPageProps> = ({
   ].some((info) => info != null);
 
   return (
-    <PageConstraints noPaddingTop>
-      <div css={breadcrumbsContainerStyles}>
+    <PageConstraints
+      nav={
         <Breadcrumbs
           homeHref={dashboard({}).$}
           items={[
@@ -60,21 +56,26 @@ const TutorialDetailsPage: React.FC<TutorialDetailsPageProps> = ({
             { label: props.title },
           ]}
         />
-      </div>
+      }
+    >
       <div css={cardsStyles}>
         <TutorialHeaderCard {...props} />
         {(text || !!tags.length) && (
           <Card>
             {text && (
               <div css={{ paddingBottom: rem(12) }}>
-                <Headline2 styleAsHeading={5}>Description</Headline2>
+                <Headline2 legacyMargin styleAsHeading={5}>
+                  Description
+                </Headline2>
                 <RichText text={text} />
               </div>
             )}
             {text && !!tags.length && <Divider />}
             {!!tags.length && (
               <>
-                <Headline2 styleAsHeading={5}>Tags</Headline2>
+                <Headline2 legacyMargin styleAsHeading={5}>
+                  Tags
+                </Headline2>
                 <Paragraph noMargin accent="tertiary">
                   Explore keywords related to skills, techniques, resources, and
                   tools.

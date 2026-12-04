@@ -1,22 +1,31 @@
-import { AllowedChildren, layoutStyles, headlineStyles } from '../text';
+import {
+  AllowedChildren,
+  headingLayoutStyles,
+  headlineStyles,
+  legacyMarginStyles,
+} from '../text';
 
 interface Headline4Props {
   readonly children: AllowedChildren;
   readonly id?: string;
   readonly styleAsHeading?: keyof typeof headlineStyles;
-  readonly noMargin?: boolean;
+  /**
+   * @deprecated Temporary flag that keeps the old 12px top and bottom
+   * margin. Set the spacing in the parent (for example with gap) instead.
+   */
+  readonly legacyMargin?: boolean;
 }
 const Headline4: React.FC<Headline4Props> = ({
   children,
   styleAsHeading = 6,
   id,
-  noMargin = false,
+  legacyMargin = false,
 }) => (
   <h4
     css={[
-      layoutStyles,
+      headingLayoutStyles,
       headlineStyles[styleAsHeading],
-      noMargin && { margin: 0 },
+      legacyMargin && legacyMarginStyles,
     ]}
     id={id}
   >

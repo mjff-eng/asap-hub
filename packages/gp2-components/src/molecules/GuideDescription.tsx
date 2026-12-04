@@ -30,7 +30,7 @@ const GuideDescription = ({ blocks }: GuideDescriptionProps) => (
         id,
       }: gp2.GuideBlockDataObject) => (
         <article key={id}>
-          {title && <Subtitle>{title}</Subtitle>}
+          {title && <Subtitle legacyMargin>{title}</Subtitle>}
           <Paragraph>{bodyText}</Paragraph>
           {linkUrl && (
             <ExternalLink href={linkUrl} label={linkText || 'External Link'} />

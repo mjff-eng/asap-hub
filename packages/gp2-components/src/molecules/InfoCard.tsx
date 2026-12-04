@@ -1,5 +1,7 @@
-import { Card, Headline2, Paragraph } from '@asap-hub/react-components';
+import { Card, Headline2, Paragraph, pixels } from '@asap-hub/react-components';
 import { css } from '@emotion/react';
+
+const { rem } = pixels;
 
 interface InfoCardProps {
   readonly icon: React.ReactElement;
@@ -26,6 +28,7 @@ const InfoCard = ({ icon, total, title }: InfoCardProps) => (
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
+        padding: `${rem(12)} 0`,
       }}
     >
       <span css={iconStyles}>{icon}</span>

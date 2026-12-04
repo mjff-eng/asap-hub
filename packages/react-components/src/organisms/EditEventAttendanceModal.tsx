@@ -747,7 +747,7 @@ const EditEventAttendanceModal: React.FC<EditEventAttendanceModalProps> = ({
   return (
     <Modal padding={false} overrideModalStyles={modalStyles}>
       <header css={headerStyles}>
-        <Headline2 styleAsHeading={4} noMargin overrideStyles={titleStyles}>
+        <Headline2 styleAsHeading={4} overrideStyles={titleStyles}>
           {title}
         </Headline2>
         <Button

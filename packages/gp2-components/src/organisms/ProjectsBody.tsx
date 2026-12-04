@@ -12,15 +12,10 @@ export type ProjectsBodyProps = {
   projects: gp2.ListProjectResponse['items'];
 } & Omit<ComponentProps<typeof ResultList>, 'children'>;
 
-const containerStyles = css({
-  marginTop: rem(48),
-});
-
 const gridContainerStyles = css({
   display: 'flex',
   flexDirection: 'column',
   rowGap: rem(24),
-  marginTop: rem(48),
 });
 
 const ProjectsBody: React.FC<ProjectsBodyProps> = ({
@@ -30,7 +25,7 @@ const ProjectsBody: React.FC<ProjectsBodyProps> = ({
   currentPageIndex,
   renderPageHref,
 }) => (
-  <article css={containerStyles}>
+  <article>
     {projects.length ? (
       <div css={gridContainerStyles}>
         <ResultList

@@ -31,7 +31,9 @@ const UserProfileBiography: React.FC<UserProfileBiographyProps> = ({
           flexDirection: 'column',
         }}
       >
-        <Headline2 styleAsHeading={5}>Biography</Headline2>
+        <Headline2 legacyMargin styleAsHeading={5}>
+          Biography
+        </Headline2>
         {biography ? (
           <Paragraph accent="tertiary">{biography}</Paragraph>
         ) : (

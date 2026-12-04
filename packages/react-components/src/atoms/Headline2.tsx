@@ -1,25 +1,34 @@
 import { SerializedStyles } from '@emotion/serialize';
-import { AllowedChildren, layoutStyles, headlineStyles } from '../text';
+import {
+  AllowedChildren,
+  headingLayoutStyles,
+  headlineStyles,
+  legacyMarginStyles,
+} from '../text';
 
 interface Headline2Props {
   readonly children: AllowedChildren;
   readonly id?: string;
   readonly styleAsHeading?: keyof typeof headlineStyles;
-  readonly noMargin?: boolean;
+  /**
+   * @deprecated Temporary flag that keeps the old 12px top and bottom
+   * margin. Set the spacing in the parent (for example with gap) instead.
+   */
+  readonly legacyMargin?: boolean;
   readonly overrideStyles?: SerializedStyles;
 }
 const Headline2: React.FC<Headline2Props> = ({
   children,
   styleAsHeading = 3,
   id,
-  noMargin = false,
+  legacyMargin = false,
   overrideStyles,
 }) => (
   <h2
     css={[
-      layoutStyles,
+      headingLayoutStyles,
       headlineStyles[styleAsHeading],
-      noMargin && { margin: 0 },
+      legacyMargin && legacyMarginStyles,
       overrideStyles,
     ]}
     id={id}

@@ -26,7 +26,9 @@ const NewsSection: React.FC<NewsSectionProps> = ({
   subtitle,
 }) => (
   <section>
-    <Headline2 styleAsHeading={5}>{title}</Headline2>
+    <Headline2 legacyMargin styleAsHeading={5}>
+      {title}
+    </Headline2>
     {subtitle && <Paragraph accent="tertiary">{subtitle}</Paragraph>}
     <div css={styles}>
       {news.map((newsItem) => (

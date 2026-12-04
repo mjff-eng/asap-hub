@@ -38,7 +38,7 @@ const ManuscriptFileSection: React.FC<ManuscriptFileSectionProps> = ({
         </span>
         <div css={fileContainerStyles}>
           {linkIcon}
-          <Subtitle>{filename}</Subtitle>
+          <Subtitle legacyMargin>{filename}</Subtitle>
           <div css={css(downloadButtonStyles)}>
             <Link href={url} primary noMargin small buttonStyle>
               {downloadIcon} Download

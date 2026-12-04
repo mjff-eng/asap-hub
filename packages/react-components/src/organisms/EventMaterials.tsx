@@ -8,7 +8,6 @@ import {
 import { addHours, parseISO } from 'date-fns';
 
 import { RichTextCard, AdditionalMaterials } from '.';
-import { rem } from '../pixels';
 import {
   EventMaterialComingSoon,
   EventMaterialUnavailable,
@@ -16,10 +15,11 @@ import {
   EventMaterialsEmptyView,
 } from '../molecules';
 import { useDateHasPassed } from '../date';
+import { pageSectionGap } from '../layout';
 
 const cardsStyles = css({
   display: 'grid',
-  rowGap: rem(33),
+  rowGap: pageSectionGap,
 });
 
 export const eventMaterialSectionIds: Record<

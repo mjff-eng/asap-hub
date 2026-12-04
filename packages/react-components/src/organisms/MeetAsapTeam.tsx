@@ -34,7 +34,6 @@ const cardStyles = css({
   display: 'flex',
   flexDirection: 'column',
   gap: rem(24),
-  padding: rem(24),
 });
 
 const introStyles = css({
@@ -439,9 +438,7 @@ const AreaDetail: React.FC<{ readonly area: AsapAreaResponse }> = ({
 }) => (
   <>
     <div css={areaHeaderStyles}>
-      <Headline3 styleAsHeading={6} noMargin>
-        {area.name}
-      </Headline3>
+      <Headline3 styleAsHeading={6}>{area.name}</Headline3>
       <p css={descriptionStyles}>{area.objective}</p>
     </div>
     <div css={emailsStyles}>
@@ -663,11 +660,9 @@ const MeetAsapTeam: React.FC<MeetAsapTeamProps> = ({ areas }) => {
   };
 
   return (
-    <Card shadow={false} padding={false} overrideStyles={cardStyles}>
+    <Card shadow={false} overrideStyles={cardStyles}>
       <div css={introStyles}>
-        <Headline2 styleAsHeading={5} noMargin>
-          Meet the ASAP team
-        </Headline2>
+        <Headline2 styleAsHeading={5}>Meet the ASAP team</Headline2>
         <p css={descriptionStyles}>
           Team ASAP is the staff who run the initiative day to day. Open an area
           to see who works in it and who to contact.

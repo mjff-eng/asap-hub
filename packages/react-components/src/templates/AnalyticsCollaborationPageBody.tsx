@@ -108,7 +108,7 @@ const AnalyticsCollaborationPageBody: React.FC<CollaborationAnalyticsProps> = ({
   return (
     <article>
       <div css={metricDropdownStyles}>
-        <Subtitle>Metric</Subtitle>
+        <Subtitle legacyMargin>Metric</Subtitle>
         <Dropdown
           options={metricOptionList}
           value={metric}
@@ -118,7 +118,7 @@ const AnalyticsCollaborationPageBody: React.FC<CollaborationAnalyticsProps> = ({
       </div>
       {type && (
         <div css={metricDropdownStyles}>
-          <Subtitle>Type</Subtitle>
+          <Subtitle legacyMargin>Type</Subtitle>
           <Dropdown
             options={typeOptionList}
             value={type}
@@ -128,7 +128,9 @@ const AnalyticsCollaborationPageBody: React.FC<CollaborationAnalyticsProps> = ({
         </div>
       )}
       <div css={tableHeaderStyles}>
-        <Headline3 styleAsHeading={5}>{header}</Headline3>
+        <Headline3 legacyMargin styleAsHeading={5}>
+          {header}
+        </Headline3>
         <Paragraph>{description}.</Paragraph>
       </div>
       <AnalyticsControls
