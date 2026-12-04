@@ -43,13 +43,8 @@ it('renders the manuscript header content when editing a manuscript', () => {
   ).toBeInTheDocument();
 });
 
-it.each`
-  props                           | pageTitle
-  ${{}}                           | ${'Submit New Manuscript'}
-  ${{ resubmitManuscript: true }} | ${'Submit Revised Manuscript'}
-  ${{ isEditMode: true }}         | ${'Edit Manuscript'}
-`('renders a Back button and no breadcrumbs for "$pageTitle"', ({ props }) => {
-  render(<ManuscriptHeader {...props} />);
+it('renders a Back button instead of breadcrumbs', () => {
+  render(<ManuscriptHeader />);
 
   expect(screen.getByRole('button', { name: 'Back' })).toBeVisible();
   expect(

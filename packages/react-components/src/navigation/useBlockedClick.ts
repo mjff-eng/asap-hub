@@ -24,7 +24,6 @@ export const useBlockedClick = <T extends HTMLElement = HTMLElement>(
 
   return useCallback(
     (event: MouseEvent<T>) => {
-      // Opens the link in a new tab or window, so the page is not left
       const opensElsewhere =
         event.button !== 0 ||
         event.metaKey ||
@@ -32,7 +31,6 @@ export const useBlockedClick = <T extends HTMLElement = HTMLElement>(
         event.shiftKey ||
         event.altKey;
       const element = event.currentTarget;
-      // A page's discard dialog repeats the click if the user discards
       if (!opensElsewhere && !requestNavigation(() => element.click())) {
         event.preventDefault();
         return;

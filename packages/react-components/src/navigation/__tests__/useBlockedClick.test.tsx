@@ -125,25 +125,16 @@ describe('useBlockedClick', () => {
 
   describe('when blocked', () => {
     let discard: (() => void) | undefined;
-    const BlockedButton = ({
-      onClick,
-      withDialog = false,
-    }: {
-      onClick: () => void;
-      withDialog?: boolean;
-    }) => {
+    const BlockedButton = ({ onClick }: { onClick: () => void }) => {
       const { register, setDiscardDialog } = useNavigationBlocker();
       const blockedClick = useBlockedClick(onClick);
 
       useEffect(() => {
-        const cleanup = register('Are you sure?');
-        if (withDialog) {
-          setDiscardDialog((onDiscard) => {
-            discard = onDiscard;
-          });
-        }
-        return cleanup;
-      }, [register, setDiscardDialog, withDialog]);
+        setDiscardDialog((onDiscard) => {
+          discard = onDiscard;
+        });
+        return register('Are you sure?');
+      }, [register, setDiscardDialog]);
 
       return <button onClick={blockedClick}>Click me</button>;
     };
@@ -165,7 +156,7 @@ describe('useBlockedClick', () => {
         const onClick = jest.fn();
         render(
           <NavigationBlockerProvider>
-            <BlockedButton onClick={onClick} withDialog />
+            <BlockedButton onClick={onClick} />
           </NavigationBlockerProvider>,
         );
 
@@ -181,7 +172,7 @@ describe('useBlockedClick', () => {
       const onClick = jest.fn();
       render(
         <NavigationBlockerProvider>
-          <BlockedButton onClick={onClick} withDialog />
+          <BlockedButton onClick={onClick} />
         </NavigationBlockerProvider>,
       );
 

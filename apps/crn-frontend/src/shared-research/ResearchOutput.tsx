@@ -41,7 +41,7 @@ import {
   useTeamOutputPermissions,
 } from './state';
 import { isGrantEnded } from './util';
-import { getLastVisitedProject } from './visited-owner';
+import { getLastVisitedProject } from './visited-project';
 
 const ProjectOutputPermissionsGate: React.FC<{
   projectId: string;

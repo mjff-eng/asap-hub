@@ -25,7 +25,7 @@ import {
 } from '../../../shared-research/api';
 import { getWorkingGroup } from '../api';
 import WorkingGroupProfile from '../WorkingGroupProfile';
-import { getLastVisitedProject } from '../../../shared-research/visited-owner';
+import { getLastVisitedProject } from '../../../shared-research/visited-project';
 import { getEvents } from '../../../events/api';
 import { createResearchOutputListAlgoliaResponse } from '../../../__fixtures__/algolia';
 import { createResearchOutput } from '../../teams/api';

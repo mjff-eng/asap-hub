@@ -14,7 +14,7 @@ import {
   useResearchOutputById,
   useResearchOutputs,
 } from '../../shared-research/state';
-import { useRememberVisitedProject } from '../../shared-research/visited-owner';
+import { useRememberVisitedProject } from '../../shared-research/visited-project';
 
 import { useUpcomingAndPastEvents } from '../events';
 import ProfileSwitch from '../ProfileSwitch';

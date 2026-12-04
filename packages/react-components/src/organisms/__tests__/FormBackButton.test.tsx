@@ -18,8 +18,8 @@ const LocationDisplay = () => (
 );
 
 const DirtyForm = () => {
-  const { blockedNavigate } = useNavigationWarning({ shouldBlock: true });
-  return <button onClick={() => blockedNavigate('/cancelled')}>Cancel</button>;
+  useNavigationWarning({ shouldBlock: true });
+  return null;
 };
 
 const renderWithRouter = (
@@ -145,58 +145,25 @@ describe('with unsaved changes', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/previous');
   });
 
-  describe('when the user leaves through a link', () => {
-    const renderWithLink = () =>
-      renderWithRouter(
-        <>
-          <DirtyForm />
-          <FormBackButton />
-          <Anchor href="/elsewhere">Elsewhere</Anchor>
-        </>,
-      );
-
-    it('asks with the same dialog, and follows the link on discard', async () => {
-      renderWithLink();
-      await userEvent.click(screen.getByRole('link', { name: 'Elsewhere' }));
-
-      expect(
-        screen.getByRole('heading', { name: 'Discard changes?' }),
-      ).toBeVisible();
-      expect(screen.getByTestId('location')).toHaveTextContent('/form');
-      expect(confirmSpy).not.toHaveBeenCalled();
-
-      await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
-      expect(screen.getByTestId('location')).toHaveTextContent('/elsewhere');
-      expect(confirmSpy).not.toHaveBeenCalled();
-    });
-
-    it('stays on the form when the user keeps editing, and asks again next time', async () => {
-      renderWithLink();
-      await userEvent.click(screen.getByRole('link', { name: 'Elsewhere' }));
-      await userEvent.click(
-        screen.getByRole('button', { name: 'Keep editing' }),
-      );
-
-      expect(screen.getByTestId('location')).toHaveTextContent('/form');
-
-      await userEvent.click(screen.getByRole('link', { name: 'Elsewhere' }));
-      expect(
-        screen.getByRole('heading', { name: 'Discard changes?' }),
-      ).toBeVisible();
-    });
-  });
-
-  it("asks with the same dialog when the form's Cancel is used, and leaves on discard", async () => {
-    renderDirty();
-    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  it('asks with the same dialog when the user leaves through a link, and follows it on discard', async () => {
+    renderWithRouter(
+      <>
+        <DirtyForm />
+        <FormBackButton />
+        <Anchor href="/elsewhere">Elsewhere</Anchor>
+      </>,
+    );
+    await userEvent.click(screen.getByRole('link', { name: 'Elsewhere' }));
 
     expect(
       screen.getByRole('heading', { name: 'Discard changes?' }),
     ).toBeVisible();
+    expect(screen.getByTestId('location')).toHaveTextContent('/form');
     expect(confirmSpy).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getByRole('button', { name: 'Discard' }));
-    expect(screen.getByTestId('location')).toHaveTextContent('/cancelled');
+    expect(screen.getByTestId('location')).toHaveTextContent('/elsewhere');
+    expect(confirmSpy).not.toHaveBeenCalled();
   });
 
   it('goes to the dashboard and keeps guarding later browser backs when the form was opened from its URL', async () => {

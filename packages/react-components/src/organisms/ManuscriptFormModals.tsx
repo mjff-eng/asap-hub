@@ -74,7 +74,6 @@ const ManuscriptFormModals: React.FC<ManuscriptFormModalsProps> = ({
 
   const handleCancelManuscriptSubmission = () => {
     clearModal();
-    // The user already confirmed here, so leaving doesn't ask again
     if (isBlocked) {
       allowNextNavigation();
     }

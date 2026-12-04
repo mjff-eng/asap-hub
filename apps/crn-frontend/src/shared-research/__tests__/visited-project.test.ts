@@ -4,7 +4,7 @@ import {
   getLastVisitedProject,
   useRememberVisitedProject,
   VisitedProject,
-} from '../visited-owner';
+} from '../visited-project';
 
 const discoveryProject: VisitedProject = {
   id: 'discovery-project-id',
@@ -50,25 +50,15 @@ it('forgets the project when a page without one is visited', () => {
 });
 
 it.each`
-  description              | stored
-  ${'is not JSON'}         | ${'not json'}
-  ${'has an unknown type'} | ${JSON.stringify({ ...discoveryProject, projectType: 'Unknown' })}
-  ${'has no title'}        | ${JSON.stringify({ id: 'id', projectType: 'Discovery Project' })}
-  ${'is not an object'}    | ${JSON.stringify('discovery-project-id')}
+  description                | stored
+  ${'is not JSON'}           | ${'not json'}
+  ${'is not an object'}      | ${JSON.stringify('discovery-project-id')}
+  ${'has no title'}          | ${JSON.stringify({ id: 'id', projectType: 'Discovery Project' })}
+  ${'has an unknown type'}   | ${JSON.stringify({ ...discoveryProject, projectType: 'Unknown' })}
+  ${'has a numeric team id'} | ${JSON.stringify({ ...discoveryProject, teamId: 42 })}
 `('ignores a stored value that $description', ({ stored }) => {
   sessionStorage.setItem('lastVisitedResearchOutputProject', stored);
   expect(getLastVisitedProject()).toBeUndefined();
-});
-
-it('keeps a team id only when it is a string', () => {
-  sessionStorage.setItem(
-    'lastVisitedResearchOutputProject',
-    JSON.stringify({ ...discoveryProject, teamId: 42 }),
-  );
-  expect(getLastVisitedProject()).toEqual({
-    ...discoveryProject,
-    teamId: undefined,
-  });
 });
 
 it('does not break the page when storage is unavailable', () => {
