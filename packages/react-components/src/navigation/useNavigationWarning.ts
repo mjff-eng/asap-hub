@@ -46,6 +46,11 @@ export const useNavigationWarning = ({
     }
 
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      // Going back past an entry from an earlier page load unloads the page
+      // after the user already chose to leave
+      if (intentionalNavigationRef.current) {
+        return undefined;
+      }
       e.preventDefault();
       e.returnValue = message;
       return message;

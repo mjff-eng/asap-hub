@@ -249,6 +249,16 @@ describe('useNavigationWarning', () => {
       expect(goSpy).toHaveBeenCalledWith(-2);
     });
 
+    it('does not ask again when going back unloads the page after the user confirmed', () => {
+      renderWithProviders(<TestComponent shouldBlock={true} />);
+
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      const unloadEvent = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(unloadEvent);
+
+      expect(unloadEvent.defaultPrevented).toBe(false);
+    });
+
     it('uses custom message in popstate confirm dialog', () => {
       const customMessage = 'Custom popstate warning';
       jest.spyOn(window, 'confirm').mockReturnValue(false);
@@ -439,6 +449,26 @@ describe('useNavigationWarning', () => {
         window.dispatchEvent(new PopStateEvent('popstate'));
         expect(discard).toBe(openedDialog);
         expect(window.confirm).not.toHaveBeenCalled();
+      });
+
+      it('does not ask again when going back unloads the page after the user discarded', async () => {
+        renderWithProviders(
+          <>
+            <TestComponent shouldBlock={true} />
+            <DiscardDialog />
+          </>,
+        );
+        const unloadEvent = () => {
+          const event = new Event('beforeunload', { cancelable: true });
+          window.dispatchEvent(event);
+          return event.defaultPrevented;
+        };
+
+        await userEvent.click(screen.getByText('Go Back'));
+        expect(unloadEvent()).toBe(true);
+
+        act(() => discard?.());
+        expect(unloadEvent()).toBe(false);
       });
     });
 
