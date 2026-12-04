@@ -263,7 +263,12 @@ describe('useNavigationWarning', () => {
       renderWithProviders(<TestComponent shouldBlock={true} />);
 
       window.dispatchEvent(new PopStateEvent('popstate'));
-      await act(() => new Promise((resolve) => setTimeout(resolve, 1100)));
+      await act(
+        () =>
+          new Promise((resolve) => {
+            setTimeout(resolve, 1100);
+          }),
+      );
       window.dispatchEvent(new PopStateEvent('popstate'));
 
       expect(window.confirm).toHaveBeenCalledTimes(2);
