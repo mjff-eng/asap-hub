@@ -93,6 +93,7 @@ export {
   CaptionItem,
   CollaboratingTeams,
   Collapsible,
+  CollapsibleSection,
   ComplianceControls,
   ConfirmableModalFooter,
   CtaCard,
