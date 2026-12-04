@@ -416,6 +416,7 @@ export const userListItemContentQueryFragment = gql`
     firstName
     sys {
       id
+      firstPublishedAt
     }
     institution
     jobTitle
@@ -594,6 +595,7 @@ export const FETCH_USER_BY_ID_FOR_ALGOLIA_LIST = gql`
     users(id: $id) {
       sys {
         id
+        firstPublishedAt
       }
       biography
       contactEmail

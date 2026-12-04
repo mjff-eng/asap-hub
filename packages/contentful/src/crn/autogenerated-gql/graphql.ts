@@ -41562,7 +41562,7 @@ export type UserListItemContentFragment = Pick<
   | 'orcid'
 > & {
   avatar?: Maybe<Pick<Asset, 'url'>>;
-  sys: Pick<Sys, 'id'>;
+  sys: Pick<Sys, 'id' | 'firstPublishedAt'>;
   labsCollection?: Maybe<{
     items: Array<
       Maybe<
@@ -41676,7 +41676,7 @@ export type FetchUsersQuery = {
             | 'orcid'
           > & {
             avatar?: Maybe<Pick<Asset, 'url'>>;
-            sys: Pick<Sys, 'id'>;
+            sys: Pick<Sys, 'id' | 'firstPublishedAt'>;
             labsCollection?: Maybe<{
               items: Array<
                 Maybe<
@@ -41802,7 +41802,7 @@ export type FetchUsersByTeamIdQuery = {
                     | 'orcid'
                   > & {
                     avatar?: Maybe<Pick<Asset, 'url'>>;
-                    sys: Pick<Sys, 'id'>;
+                    sys: Pick<Sys, 'id' | 'firstPublishedAt'>;
                     labsCollection?: Maybe<{
                       items: Array<
                         Maybe<
@@ -41934,7 +41934,7 @@ export type FetchUsersByTeamMembershipIdQuery = {
                     | 'orcid'
                   > & {
                     avatar?: Maybe<Pick<Asset, 'url'>>;
-                    sys: Pick<Sys, 'id'>;
+                    sys: Pick<Sys, 'id' | 'firstPublishedAt'>;
                     labsCollection?: Maybe<{
                       items: Array<
                         Maybe<
@@ -42068,7 +42068,7 @@ export type FetchUsersByLabIdQuery = {
                         | 'orcid'
                       > & {
                         avatar?: Maybe<Pick<Asset, 'url'>>;
-                        sys: Pick<Sys, 'id'>;
+                        sys: Pick<Sys, 'id' | 'firstPublishedAt'>;
                         labsCollection?: Maybe<{
                           items: Array<
                             Maybe<
@@ -42194,7 +42194,7 @@ export type FetchUserByIdForAlgoliaListQuery = {
       | 'role'
       | 'onboarded'
     > & {
-      sys: Pick<Sys, 'id'>;
+      sys: Pick<Sys, 'id' | 'firstPublishedAt'>;
       userSocials?: Maybe<
         Pick<
           Socials,
@@ -53677,6 +53677,10 @@ export const UserListItemContentFragmentDoc = {
               kind: 'SelectionSet',
               selections: [
                 { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'firstPublishedAt' },
+                },
               ],
             },
           },
@@ -81150,6 +81154,10 @@ export const FetchUserByIdForAlgoliaListDocument = {
                     kind: 'SelectionSet',
                     selections: [
                       { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'firstPublishedAt' },
+                      },
                     ],
                   },
                 },
