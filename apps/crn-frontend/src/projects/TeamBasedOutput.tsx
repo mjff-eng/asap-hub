@@ -9,6 +9,7 @@ import {
   Loading,
   ManuscriptVersionImportCard,
   NotFoundPage,
+  OriginProject,
   OutputVersions,
   ResearchOutputForm,
   Toast,
@@ -67,6 +68,7 @@ type TeamBasedOutputProps = {
   versionAction?: 'create' | 'edit';
   isDuplicate?: boolean;
   fromProjectWorkspace?: boolean;
+  originProject?: OriginProject;
 };
 
 const TeamBasedOutput: React.FC<TeamBasedOutputProps> = ({
@@ -76,6 +78,7 @@ const TeamBasedOutput: React.FC<TeamBasedOutputProps> = ({
   versionAction: versionActionProp,
   isDuplicate = false,
   fromProjectWorkspace = false,
+  originProject,
 }) => {
   const paramOutputDocumentType = useParamOutputDocumentType(teamId);
   const documentType =
@@ -244,6 +247,7 @@ const TeamBasedOutput: React.FC<TeamBasedOutputProps> = ({
         <ManuscriptVersionImportCard version={importedVersion} />
       )}
       <ResearchOutputForm
+        originProject={originProject}
         versionAction={versionAction}
         tagSuggestions={researchSuggestions}
         documentType={documentType}

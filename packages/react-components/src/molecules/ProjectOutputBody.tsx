@@ -61,6 +61,15 @@ export type ProjectOutput = Pick<
   source?: 'team' | 'project';
 };
 
+export type OriginProject = {
+  id: string;
+  title: string;
+  projectType: ProjectType;
+  teamId?: string;
+};
+
+export type OriginProjectLocationState = { originProject?: OriginProject };
+
 const mobileOnlyStyles = css({
   display: 'none',
   [mediaBelow.tablet]: {
@@ -338,6 +347,7 @@ export const AssociationRow: React.FC<AssociationRowProps> = ({
 type ProjectOutputBodyProps = ProjectOutput & {
   variant: 'card' | 'list';
   showTags?: boolean;
+  linkState?: OriginProjectLocationState;
 };
 
 const ProjectOutputBody: React.FC<ProjectOutputBodyProps> = ({
@@ -358,6 +368,7 @@ const ProjectOutputBody: React.FC<ProjectOutputBodyProps> = ({
   keywords,
   showTags = true,
   project,
+  linkState,
 }) => {
   const firstTeam = teams[0];
 
@@ -427,12 +438,14 @@ const ProjectOutputBody: React.FC<ProjectOutputBodyProps> = ({
             level={2}
             styleAsHeading={5}
             href={sharedResearch({}).researchOutput({ researchOutputId }).$}
+            state={linkState}
           >
             {title}
           </LinkHeadline>
         ) : (
           <Anchor
             href={sharedResearch({}).researchOutput({ researchOutputId }).$}
+            state={linkState}
           >
             <Headline2 styleAsHeading="body/bold">{title}</Headline2>
           </Anchor>

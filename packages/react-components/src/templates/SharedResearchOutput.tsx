@@ -1,4 +1,4 @@
-import { ProjectType, ResearchOutputResponse } from '@asap-hub/model';
+import { ResearchOutputResponse } from '@asap-hub/model';
 import {
   getVisibleResearchOutputActions,
   ResearchOutputPermissionsContext,
@@ -16,7 +16,7 @@ import { useNavigate } from 'react-router';
 
 import { Card, Headline2, Link, Markdown } from '../atoms';
 import { createMailTo, mailToSupport, TECH_SUPPORT_EMAIL } from '../mail';
-import { Breadcrumbs, CtaCard } from '../molecules';
+import { Breadcrumbs, CtaCard, type OriginProject } from '../molecules';
 import { useHighlightedNavigation } from '../navigation';
 import {
   ConfirmModal,
@@ -88,12 +88,7 @@ type SharedResearchOutputProps = Pick<
     backHref: string;
   } & ComponentProps<typeof SharedResearchAdditionalInformationCard> & {
     toast?: ResearchOutputToast;
-    originProject?: {
-      id: string;
-      title: string;
-      projectType: ProjectType;
-      teamId?: string;
-    };
+    originProject?: OriginProject;
     grantEnded?: boolean;
     projectHasLead?: boolean;
     onRequestReview?: (
@@ -360,6 +355,7 @@ const SharedResearchOutput: React.FC<SharedResearchOutputProps> = ({
             setDisplayPublishModal={setDisplayPublishModal}
             hasRelatedManuscript={!!relatedManuscriptVersion}
             actions={visibleActions}
+            originProject={originProject}
           />
         )}
         {displayReviewModal && (

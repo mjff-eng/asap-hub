@@ -1,5 +1,7 @@
 import { ComponentProps } from 'react';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 
 import SharedResearchOutputButtons from '../SharedResearchOutputButtons';
 
@@ -91,4 +93,38 @@ it('renders nothing when no actions are available', () => {
   );
 
   expect(container.firstChild).toBeNull();
+});
+
+it('passes the project the user came from on to the edit page', async () => {
+  const originProject = {
+    id: 'project-id',
+    title: 'Project',
+    projectType: 'Discovery Project' as const,
+  };
+  const LocationState = () => (
+    <div data-testid="state">{JSON.stringify(useLocation().state)}</div>
+  );
+  render(
+    <MemoryRouter>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <SharedResearchOutputButtons
+              {...props}
+              actions={{ ...defaultActions, showEdit: true }}
+              originProject={originProject}
+            />
+          }
+        />
+        <Route path="*" element={<LocationState />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+
+  await userEvent.click(screen.getByRole('link', { name: /edit/i }));
+
+  expect(JSON.parse(screen.getByTestId('state').textContent ?? 'null')).toEqual(
+    { originProject },
+  );
 });

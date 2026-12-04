@@ -2,6 +2,7 @@ import { Frame, useBackHref } from '@asap-hub/frontend-utils';
 import {
   Loading,
   NotFoundPage,
+  OriginProjectLocationState,
   ResearchOutputToast,
   ResearchOutputToastLocationState,
   ScrollToTop,
@@ -41,7 +42,6 @@ import {
   useTeamOutputPermissions,
 } from './state';
 import { isGrantEnded } from './util';
-import { getLastVisitedProject } from './visited-project';
 
 const ProjectOutputPermissionsGate: React.FC<{
   projectId: string;
@@ -106,7 +106,8 @@ const ResearchOutput: React.FC = () => {
   const outputPath = sharedResearch({}).researchOutput({ researchOutputId }).$;
 
   const [toast, setToast] = useState<ResearchOutputToast | undefined>();
-  const [originProject] = useState(getLastVisitedProject);
+  const originProject = (location.state as OriginProjectLocationState | null)
+    ?.originProject;
 
   useEffect(() => {
     const stateToast = (
@@ -116,7 +117,7 @@ const ResearchOutput: React.FC = () => {
       setToast(stateToast);
       void navigate(`${location.pathname}${location.search}`, {
         replace: true,
-        state: null,
+        state: originProject ? { originProject } : null,
       });
     } else if (location.pathname !== outputPath) {
       setToast(undefined);
@@ -126,6 +127,7 @@ const ResearchOutput: React.FC = () => {
     location.search,
     location.state,
     navigate,
+    originProject,
     outputPath,
   ]);
 
@@ -211,6 +213,7 @@ const ResearchOutput: React.FC = () => {
             <UserBasedOutput
               projectId={researchOutputData.project.id}
               researchOutputData={researchOutputData}
+              originProject={originProject}
               latestManuscriptVersion={
                 versionAction === 'create' ? latestManuscriptVersion : undefined
               }
@@ -224,6 +227,7 @@ const ResearchOutput: React.FC = () => {
             <TeamBasedOutput
               teamId={researchOutputData.teams[0].id}
               researchOutputData={researchOutputData}
+              originProject={originProject}
               latestManuscriptVersion={
                 versionAction === 'create' ? latestManuscriptVersion : undefined
               }

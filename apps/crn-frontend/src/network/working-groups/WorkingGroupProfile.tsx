@@ -14,7 +14,6 @@ import {
   useResearchOutputById,
   useResearchOutputs,
 } from '../../shared-research/state';
-import { useRememberVisitedProject } from '../../shared-research/visited-project';
 
 import { useUpcomingAndPastEvents } from '../events';
 import ProfileSwitch from '../ProfileSwitch';
@@ -63,7 +62,6 @@ const WorkingGroupProfile: FC<WorkingGroupProfileProps> = ({ currentTime }) => {
   const [membersListElementId] = useState(`wg-members-${uuid()}`);
 
   const { workingGroupId } = useRouteParams(route);
-  useRememberVisitedProject(undefined);
   const workingGroup = useWorkingGroupById(workingGroupId);
 
   const canShareResearchOutput = useCanShareResearchOutput(

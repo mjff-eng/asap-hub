@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useLocation } from 'react-router';
 import {
   NoOutputsPage,
+  OriginProject,
   ProjectOutputList,
   ResearchOutputsSearch,
   outputTypeFilters,
@@ -40,6 +41,7 @@ type ProjectOutputsProps = {
   draftOutputs?: boolean;
   userAssociationMember: boolean;
   hasOutputs: boolean;
+  originProject?: OriginProject;
 };
 
 type OutputsListProps = {
@@ -50,6 +52,7 @@ type OutputsListProps = {
   teamId?: string;
   userAssociationMember: boolean;
   draftOutputs?: boolean;
+  originProject?: OriginProject;
 };
 
 const OutputsList: React.FC<OutputsListProps> = ({
@@ -60,6 +63,7 @@ const OutputsList: React.FC<OutputsListProps> = ({
   projectTitle,
   userAssociationMember,
   draftOutputs,
+  originProject,
 }) => {
   const location = useLocation();
   const { currentPage, pageSize, isListView, cardViewParams, listViewParams } =
@@ -153,6 +157,7 @@ const OutputsList: React.FC<OutputsListProps> = ({
       listViewHref={location.pathname + listViewParams}
       exportResults={exportResults}
       showTags
+      linkState={originProject && { originProject }}
     />
   );
 };
@@ -164,6 +169,7 @@ const ProjectOutputs: React.FC<ProjectOutputsProps> = ({
   draftOutputs = false,
   userAssociationMember,
   hasOutputs,
+  originProject,
 }) => {
   const {
     filters,
@@ -208,6 +214,7 @@ const ProjectOutputs: React.FC<ProjectOutputsProps> = ({
           searchQuery={debouncedSearchQuery}
           filtersMap={filtersMap}
           userAssociationMember={userAssociationMember}
+          originProject={originProject}
         />
       </SearchFrame>
     </article>

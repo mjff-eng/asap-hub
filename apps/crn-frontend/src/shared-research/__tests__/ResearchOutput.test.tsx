@@ -1,13 +1,13 @@
 import { Suspense } from 'react';
-import {
-  render,
-  renderHook,
-  screen,
-  waitFor,
-  within,
-} from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes, useNavigate } from 'react-router';
+import {
+  MemoryRouter,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router';
 import { sharedResearch } from '@asap-hub/routing';
 import * as flags from '@asap-hub/flags';
 import {
@@ -40,7 +40,6 @@ import {
 } from '../../network/teams/api';
 import { getProject } from '../../projects/api';
 import { getImpacts } from '../../shared-api/impact';
-import { useRememberVisitedProject } from '../visited-project';
 
 jest.setTimeout(30000);
 jest.mock('../../network/teams/api');
@@ -112,10 +111,6 @@ const project: TraineeProjectDetail = {
   contactEmail: 'contact@example.com',
 };
 
-afterEach(() => {
-  sessionStorage.clear();
-});
-
 beforeEach(() => {
   mockGetImpacts.mockResolvedValue({
     total: 0,
@@ -174,6 +169,12 @@ const TriggerToastNavigation = () => {
   );
 };
 
+let currentLocationState: unknown;
+const LocationStateCapture = () => {
+  currentLocationState = useLocation().state;
+  return null;
+};
+
 const renderComponent = async (
   path: string | { pathname: string; state?: unknown },
   user = defaultUser,
@@ -185,6 +186,7 @@ const renderComponent = async (
           <Suspense fallback="Loading...">
             <MemoryRouter initialEntries={[path]}>
               <TriggerToastNavigation />
+              <LocationStateCapture />
               <Routes>
                 <Route path="/prev" element={<div>Previous Page</div>} />
                 <Route
@@ -570,16 +572,14 @@ describe('a project research output', () => {
     expect(getByText(/sorry.+page/i)).toBeVisible();
   });
 
-  it('shows the breadcrumbs of the project the user came from', async () => {
-    renderHook(() =>
-      useRememberVisitedProject({
-        id: 'listing-project-id',
-        title: 'Listing project',
-        projectType: 'Discovery Project',
-        teamId: 'shared-team-id',
-      }),
-    );
-    mockGetResearchOutput.mockResolvedValue({
+  describe('opened from a project list', () => {
+    const originProject = {
+      id: 'listing-project-id',
+      title: 'Listing project',
+      projectType: 'Discovery Project' as const,
+      teamId: 'shared-team-id',
+    };
+    const listedOutput = {
       ...projectOutput,
       teams: [
         {
@@ -588,21 +588,48 @@ describe('a project research output', () => {
           project: {
             id: 'first-project-of-the-team',
             title: 'Another project',
-            projectType: 'Discovery Project',
+            projectType: 'Discovery Project' as const,
             projectId: 'DP1',
           },
         },
       ],
+    };
+    const listingProjectLink = () =>
+      within(
+        screen.getByRole('navigation', { name: 'breadcrumbs' }),
+      ).queryByRole('link', { name: 'Listing project' });
+
+    it('shows the breadcrumbs of that project', async () => {
+      mockGetResearchOutput.mockResolvedValue(listedOutput);
+
+      await renderComponent(
+        { pathname: researchOutputRoute.$, state: { originProject } },
+        projectMember,
+      );
+
+      expect(listingProjectLink()).toHaveAttribute(
+        'href',
+        '/projects/discovery/listing-project-id/about',
+      );
     });
 
-    await renderComponent(researchOutputRoute.$, projectMember);
+    it('keeps that project after showing the toast of a save', async () => {
+      mockGetResearchOutput.mockResolvedValue(listedOutput);
 
-    expect(
-      within(screen.getByRole('navigation', { name: 'breadcrumbs' })).getByRole(
-        'link',
-        { name: 'Listing project' },
-      ),
-    ).toHaveAttribute('href', '/projects/discovery/listing-project-id/about');
+      await renderComponent(
+        {
+          pathname: researchOutputRoute.$,
+          state: { toast: 'draftCreated', originProject },
+        },
+        projectMember,
+      );
+
+      expect(await screen.findByText(/created successfully/i)).toBeVisible();
+      await waitFor(() => {
+        expect(currentLocationState).toEqual({ originProject });
+      });
+      expect(listingProjectLink()).toBeInTheDocument();
+    });
   });
 
   it('lets a member publish a draft when the project has no lead', async () => {

@@ -87,7 +87,11 @@ export {
   AssociationRow,
   default as ProjectOutputBody,
 } from './ProjectOutputBody';
-export type { ProjectOutput } from './ProjectOutputBody';
+export type {
+  OriginProject,
+  OriginProjectLocationState,
+  ProjectOutput,
+} from './ProjectOutputBody';
 export { default as ReminderItem } from './ReminderItem';
 export { default as RolesList } from './RolesList';
 export { default as SearchField } from './SearchField';

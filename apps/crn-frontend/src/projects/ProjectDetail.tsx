@@ -7,6 +7,7 @@ import {
   ProjectDetailPage,
   ProjectDetailAbout,
   NotFoundPage,
+  OriginProject,
 } from '@asap-hub/react-components';
 import { useCurrentUserCRN } from '@asap-hub/react-context';
 import { useProjectArticlesSuggestions, useProjectById } from './state';
@@ -15,7 +16,6 @@ import {
   useResearchOutputs,
 } from '../shared-research/state';
 import { getProjectResearchOutputListScope } from './projectResearchOutputScope';
-import { useRememberVisitedProject } from '../shared-research/visited-project';
 import { useFetchAimArticles } from './articles-state';
 import { ManuscriptToastProvider } from '../network/teams/ManuscriptToastProvider';
 import { EligibilityReasonProvider } from './EligibilityReasonProvider';
@@ -118,10 +118,11 @@ const ManuscriptsCount: FC<ManuscriptsCountProps & { enabled: boolean }> = ({
     <>{children({})}</>
   );
 
-const DuplicateOutput: FC<{ projectId: string; teamId?: string }> = ({
-  projectId,
-  teamId,
-}) => {
+const DuplicateOutput: FC<{
+  projectId: string;
+  teamId?: string;
+  originProject?: OriginProject;
+}> = ({ projectId, teamId, originProject }) => {
   const { id } = useParams<{ id: string }>();
   const output = useResearchOutputById(id ?? '');
 
@@ -143,6 +144,7 @@ const DuplicateOutput: FC<{ projectId: string; teamId?: string }> = ({
         researchOutputData={duplicatedOutput}
         isDuplicate
         projectId={projectId}
+        originProject={originProject}
       />
     );
   }
@@ -154,6 +156,7 @@ const DuplicateOutput: FC<{ projectId: string; teamId?: string }> = ({
         isDuplicate
         fromProjectWorkspace
         teamId={teamId}
+        originProject={originProject}
       />
     );
   }
@@ -178,14 +181,12 @@ const ProjectDetail: FC<Props> = ({ config }) => {
 
   const outputsTeamId =
     projectDetail && config.getIsTeamBased(projectDetail) ? teamId : undefined;
-  useRememberVisitedProject(
-    projectDetail && {
-      id: projectId,
-      title: projectDetail.title,
-      projectType: projectDetail.projectType,
-      teamId: outputsTeamId,
-    },
-  );
+  const originProject: OriginProject | undefined = projectDetail && {
+    id: projectId,
+    title: projectDetail.title,
+    projectType: projectDetail.projectType,
+    teamId: outputsTeamId,
+  };
 
   // TODO: should be expanded to handle searching by project id as this will fail for user-based projects.
   const loadArticleOptions = useProjectArticlesSuggestions(teamId ?? projectId);
@@ -312,7 +313,11 @@ const ProjectDetail: FC<Props> = ({ config }) => {
                 if (isTeamBased) {
                   return teamId ? (
                     <Frame title="Share Output">
-                      <TeamBasedOutput teamId={teamId} fromProjectWorkspace />
+                      <TeamBasedOutput
+                        teamId={teamId}
+                        fromProjectWorkspace
+                        originProject={originProject}
+                      />
                     </Frame>
                   ) : (
                     <NotFoundPage />
@@ -320,7 +325,10 @@ const ProjectDetail: FC<Props> = ({ config }) => {
                 }
                 return (
                   <Frame title="Share Output">
-                    <UserBasedOutput projectId={projectId} />
+                    <UserBasedOutput
+                      projectId={projectId}
+                      originProject={originProject}
+                    />
                   </Frame>
                 );
               })()}
@@ -330,7 +338,11 @@ const ProjectDetail: FC<Props> = ({ config }) => {
               element={
                 canShareOutput ? (
                   <Frame title="Duplicate Output">
-                    <DuplicateOutput projectId={projectId} teamId={teamId} />
+                    <DuplicateOutput
+                      projectId={projectId}
+                      teamId={teamId}
+                      originProject={originProject}
+                    />
                   </Frame>
                 ) : (
                   <NotFoundPage />
@@ -484,6 +496,7 @@ const ProjectDetail: FC<Props> = ({ config }) => {
                                       projectTitle={projectDetail.title}
                                       teamId={outputsTeamId}
                                       draftOutputs
+                                      originProject={originProject}
                                       userAssociationMember={isMemberOrStaff}
                                       hasOutputs={
                                         isMemberOrStaff &&

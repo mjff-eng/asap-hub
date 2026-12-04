@@ -29,6 +29,7 @@ import { useNavigate } from 'react-router';
 
 import { MultiSelectOptionsType } from '../atoms';
 import { pageSectionGap } from '../layout';
+import type { OriginProject } from '../molecules';
 import PageConstraints from './PageConstraints';
 import { useNavigationWarning } from '../navigation';
 import {
@@ -99,6 +100,7 @@ type ResearchOutputFormProps = Pick<
     isImportedFromManuscript?: boolean;
     flowId: ResearchOutputFlowId;
     availableActions: ResearchOutputAvailableActions;
+    originProject?: OriginProject;
   };
 
 const serverErrorMessages: Record<
@@ -157,6 +159,7 @@ const ResearchOutputForm: React.FC<ResearchOutputFormProps> = ({
   isImportedFromManuscript,
   flowId,
   availableActions,
+  originProject,
 }) => {
   const toast = useContext(InnerToastContext);
   const formRef = useRef<HTMLFormElement>(null);
@@ -322,9 +325,10 @@ const ResearchOutputForm: React.FC<ResearchOutputFormProps> = ({
     const detailPageUrl = sharedResearch({}).researchOutput({
       researchOutputId: id,
     }).$;
-    const locationState = successToastType
-      ? { toast: successToastType }
-      : undefined;
+    const locationState =
+      successToastType || originProject
+        ? { toast: successToastType, originProject }
+        : undefined;
 
     void navigate(detailPageUrl, {
       state: locationState,
