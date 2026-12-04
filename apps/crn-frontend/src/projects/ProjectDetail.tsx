@@ -15,7 +15,7 @@ import {
   useResearchOutputs,
 } from '../shared-research/state';
 import { getProjectResearchOutputListScope } from './projectResearchOutputScope';
-import { useRememberVisitedProject } from '../shared-research/visited-owner';
+import { useRememberVisitedProject } from '../shared-research/visited-project';
 import { useFetchAimArticles } from './articles-state';
 import { ManuscriptToastProvider } from '../network/teams/ManuscriptToastProvider';
 import { EligibilityReasonProvider } from './EligibilityReasonProvider';

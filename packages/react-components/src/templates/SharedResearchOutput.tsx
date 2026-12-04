@@ -92,8 +92,6 @@ type SharedResearchOutputProps = Pick<
     backHref: string;
   } & ComponentProps<typeof SharedResearchAdditionalInformationCard> & {
     toast?: ResearchOutputToast;
-    // The project page the user opened the output from, with the funded team a
-    // team-based project lists its outputs by
     originProject?: {
       id: string;
       title: string;
@@ -282,37 +280,31 @@ const SharedResearchOutput: React.FC<SharedResearchOutputProps> = ({
   };
 
   // Drafts and outputs in review aren't in Shared Research yet, so the trail
-  // goes through the project the user came from when the output is listed
-  // there, or else the owner picked in the server's publishingEntity order:
+  // goes through their owner, picked in the server's publishingEntity order:
   // working group, then project, then the team's project.
   const cameFromProject =
     originProject &&
     (props.project?.id === originProject.id ||
-      props.teams.some(
-        (team) =>
-          team.id === originProject.teamId ||
-          team.project?.id === originProject.id,
-      ))
+      props.teams.some((team) => team.id === originProject.teamId))
       ? originProject
       : undefined;
-  const workingGroup = props.workingGroups?.[0];
-  const ownerProject = props.project ?? props.teams[0]?.project;
+  const workingGroup = cameFromProject ? undefined : props.workingGroups?.[0];
+  const ownerProject =
+    cameFromProject ?? props.project ?? props.teams[0]?.project;
   const ownerBreadcrumbs = published
     ? []
-    : cameFromProject
-      ? getProjectBreadcrumbs(cameFromProject, cameFromProject.id)
-      : workingGroup
-        ? [
-            { label: 'Working Groups', href: network({}).workingGroups({}).$ },
-            {
-              label: workingGroup.title,
-              href: network({})
-                .workingGroups({})
-                .workingGroup({ workingGroupId: workingGroup.id })
-                .about({}).$,
-            },
-          ]
-        : getProjectBreadcrumbs(ownerProject, ownerProject?.id ?? '');
+    : workingGroup
+      ? [
+          { label: 'Working Groups', href: network({}).workingGroups({}).$ },
+          {
+            label: workingGroup.title,
+            href: network({})
+              .workingGroups({})
+              .workingGroup({ workingGroupId: workingGroup.id })
+              .about({}).$,
+          },
+        ]
+      : getProjectBreadcrumbs(ownerProject, ownerProject?.id ?? '');
   useHighlightedNavigation(ownerBreadcrumbs[0]?.href);
   const breadcrumbs = (
     <Breadcrumbs

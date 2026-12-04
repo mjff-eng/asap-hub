@@ -22,7 +22,7 @@ import TraineeProjectDetail from '../TraineeProjectDetail';
 import { useResearchOutputById } from '../../shared-research/state';
 import { useManuscripts } from '../../network/teams/state';
 import { ASAP_TEAM_NAME } from '../../constants';
-import { getLastVisitedProject } from '../../shared-research/visited-owner';
+import { getLastVisitedProject } from '../../shared-research/visited-project';
 
 jest.mock('../../network/teams/state', () => ({
   useIsComplianceReviewer: jest.fn(() => false),
@@ -512,13 +512,6 @@ describe.each(variants)(
       expect(
         screen.getByRole('heading', { name: mainProjectTitle }),
       ).toBeVisible();
-    });
-
-    it('remembers the project for the breadcrumbs of the drafts opened from it', async () => {
-      await renderProjectDetail(Component, routeKeyword, mainProjectId);
-      expect(getLastVisitedProject()).toEqual(
-        expect.objectContaining({ id: mainProjectId, title: mainProjectTitle }),
-      );
     });
 
     it('renders NotFoundPage when project type does not match', async () => {

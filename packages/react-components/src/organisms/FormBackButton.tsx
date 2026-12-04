@@ -40,8 +40,6 @@ const FormBackButton: React.FC = () => {
   const { key } = useLocation();
   const { isBlocked, allowNextNavigation, setDiscardDialog } =
     useNavigationBlocker();
-  // Set while the dialog is open: what Discard does instead of going back,
-  // like following the link the user clicked
   const [confirmingDiscard, setConfirmingDiscard] = useState<{
     onDiscard?: () => void;
   } | null>(null);

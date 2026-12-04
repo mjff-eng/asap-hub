@@ -282,18 +282,13 @@ describe('ManuscriptFormModals', () => {
     describe('when the form has unsaved changes', () => {
       let confirmSpy: jest.SpyInstance;
       let goSpy: jest.SpyInstance;
-      let pushStateSpy: jest.SpyInstance;
       beforeEach(() => {
         confirmSpy = jest.spyOn(window, 'confirm').mockReturnValue(false);
         goSpy = jest.spyOn(window.history, 'go').mockImplementation(() => {});
-        pushStateSpy = jest
-          .spyOn(window.history, 'pushState')
-          .mockImplementation(() => {});
+        jest.spyOn(window.history, 'pushState').mockImplementation(() => {});
       });
       afterEach(() => {
-        confirmSpy.mockRestore();
-        goSpy.mockRestore();
-        pushStateSpy.mockRestore();
+        jest.restoreAllMocks();
       });
 
       const DirtyForm = () => {
@@ -322,7 +317,6 @@ describe('ManuscriptFormModals', () => {
         );
         expect(mockNavigate).toHaveBeenCalledWith(-1);
 
-        // The browser back that navigate(-1) does onto the form's guard entry
         window.dispatchEvent(new PopStateEvent('popstate'));
         expect(confirmSpy).not.toHaveBeenCalled();
         expect(goSpy).toHaveBeenCalledWith(-2);

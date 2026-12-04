@@ -582,29 +582,25 @@ describe('Not Grant Documents', () => {
     });
 
     describe('opened from one of its projects', () => {
-      const contributingProject = {
-        id: 'contributing-project-id',
-        title: 'Contributing project',
+      const originProject = {
+        id: 'origin-project-id',
+        title: 'Origin project',
         projectType: 'Resource Project' as const,
-        projectId: 'RP-1',
+        teamId: 'funded-team-id',
       };
       const teams = [
-        { id: 'team-without-project', displayName: 'Team' },
         {
-          id: 'contributing-team-id',
-          displayName: 'Contributing Team',
-          project: contributingProject,
+          id: 'funded-team-id',
+          displayName: 'Funded Team',
+          project: { ...project, id: 'first-project-of-the-team' },
         },
       ];
-      const contributingCrumbs = [
+      const originCrumbs = [
         ['Resource Projects', '/projects/resource'],
-        [
-          'Contributing project',
-          '/projects/resource/contributing-project-id/about',
-        ],
+        ['Origin project', '/projects/resource/origin-project-id/about'],
       ];
 
-      it('go through that project instead of the owning one', () => {
+      it('go through the project that lists the output by its funded team, instead of the owning one', () => {
         renderWithRouter(
           <SharedResearchOutput
             {...props}
@@ -613,49 +609,22 @@ describe('Not Grant Documents', () => {
             workingGroups={undefined}
             project={project}
             teams={teams}
-            originProject={contributingProject}
+            originProject={originProject}
             title="Title"
           />,
         );
         expect(crumbs()).toEqual([
           ['Home', '/'],
-          ...contributingCrumbs,
+          ...originCrumbs,
           ['Title', undefined],
         ]);
       });
 
-      it("go through that project when it lists the output by its funded team, even though the team's own project is another one", () => {
+      it('go through its own project when the user came from it, instead of the owning working group', () => {
         renderWithRouter(
           <SharedResearchOutput
             {...props}
             published={false}
-            publishingEntity="Project"
-            workingGroups={undefined}
-            project={project}
-            teams={[
-              {
-                id: 'shared-team-id',
-                displayName: 'Shared Team',
-                project: { ...project, id: 'first-project-of-the-team' },
-              },
-            ]}
-            originProject={{
-              ...contributingProject,
-              teamId: 'shared-team-id',
-            }}
-            title="Title"
-          />,
-        );
-        expect(crumbs().slice(1, 3)).toEqual(contributingCrumbs);
-      });
-
-      it('go through the owning project when the user came from it', () => {
-        renderWithRouter(
-          <SharedResearchOutput
-            {...props}
-            published={false}
-            publishingEntity="Project"
-            workingGroups={undefined}
             project={project}
             teams={[]}
             originProject={project}
@@ -676,12 +645,12 @@ describe('Not Grant Documents', () => {
               {...props}
               published={false}
               teams={teams}
-              originProject={contributingProject}
+              originProject={originProject}
               title="Title"
             />
           </HighlightedNavigationContext.Provider>,
         );
-        expect(crumbs()[1]).toEqual(contributingCrumbs[0]);
+        expect(crumbs()[1]).toEqual(originCrumbs[0]);
         expect(setHighlightedHref).toHaveBeenCalledWith('/projects/resource');
       });
 
@@ -692,7 +661,7 @@ describe('Not Grant Documents', () => {
             published={false}
             teams={teams}
             originProject={{
-              ...contributingProject,
+              ...originProject,
               id: 'unrelated-project-id',
               teamId: 'unrelated-team-id',
             }}

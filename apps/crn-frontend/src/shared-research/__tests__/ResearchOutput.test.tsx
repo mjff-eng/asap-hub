@@ -40,7 +40,7 @@ import {
 } from '../../network/teams/api';
 import { getProject } from '../../projects/api';
 import { getImpacts } from '../../shared-api/impact';
-import { useRememberVisitedProject } from '../visited-owner';
+import { useRememberVisitedProject } from '../visited-project';
 
 jest.setTimeout(30000);
 jest.mock('../../network/teams/api');
@@ -585,7 +585,6 @@ describe('a project research output', () => {
         {
           id: 'shared-team-id',
           displayName: 'Shared Team',
-          // The server sends only the first project of the team
           project: {
             id: 'first-project-of-the-team',
             title: 'Another project',
