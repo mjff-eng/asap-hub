@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { ComponentProps, ReactNode } from 'react';
 import { css, SerializedStyles, Theme } from '@emotion/react';
 
 import { getButtonChildren, getButtonStyles } from '../button';
@@ -80,6 +80,7 @@ type LinkProps = {
   readonly underlined?: boolean;
   readonly onClick?: React.MouseEventHandler<HTMLAnchorElement>;
   readonly openInNewTab?: boolean;
+  readonly state?: ComponentProps<typeof Anchor>['state'];
 } & (NormalLinkProps | ButtonStyleLinkProps);
 
 const Link: React.FC<LinkProps> = ({
@@ -98,6 +99,7 @@ const Link: React.FC<LinkProps> = ({
   ellipsed = false,
   underlined = false,
   openInNewTab = false,
+  state,
 }) => {
   const linkStyles = ({ colors }: Theme) =>
     buttonStyle
@@ -124,6 +126,7 @@ const Link: React.FC<LinkProps> = ({
       href={href}
       enabled={enabled}
       openInNewTab={openInNewTab}
+      state={state}
       aria-label={label}
       onClick={onClick}
       css={(theme) => linkStyles(theme)}

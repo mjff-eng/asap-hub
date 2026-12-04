@@ -57,6 +57,32 @@ describe('ResearchOutputForm toasts', () => {
     });
   });
 
+  it('passes the project the user came from along with the toast', async () => {
+    const originProject = {
+      id: 'project-id',
+      title: 'Project',
+      projectType: 'Discovery Project' as const,
+      teamId: 'team-id',
+    };
+    renderPrefilledForm({
+      onSave: saveFn,
+      onSaveDraft: saveDraftFn,
+      researchOutputData: researchOutputWithoutId,
+      published: false,
+      flowId: 'team-create-manual',
+      originProject,
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: /Save Draft/i }));
+
+    await waitFor(() => {
+      expect(capturedLocation.current?.state).toEqual({
+        toast: 'draftCreated',
+        originProject,
+      });
+    });
+  });
+
   it('navigates with published toast when publishing', async () => {
     renderPrefilledForm({
       onSave: saveFn,

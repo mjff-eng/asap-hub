@@ -7,6 +7,7 @@ import { mediaBelow, mediaFrom } from '../layout';
 import { Link, Button } from '../atoms';
 import { editIcon, duplicateIcon, actionIcon, VersionIcon } from '../icons';
 import { colour } from '../colors';
+import type { OriginProject } from '../molecules';
 
 const commonStyles = {
   display: 'flex',
@@ -64,6 +65,7 @@ type SharedResearchOutputButtonsProps = {
   checkForNewerManuscriptVersion: () => void;
   hasRelatedManuscript?: boolean;
   actions: ResearchOutputDetailActionAvailability;
+  originProject?: OriginProject;
 };
 
 const SharedResearchOutputButtons: React.FC<
@@ -79,6 +81,7 @@ const SharedResearchOutputButtons: React.FC<
   isProjectOutput = false,
   checkForNewerManuscriptVersion,
   actions,
+  originProject,
 }) => {
   const hasVisibleActions = Object.values(actions).some(Boolean);
 
@@ -97,6 +100,7 @@ const SharedResearchOutputButtons: React.FC<
                 .researchOutput({ researchOutputId: id })
                 .editResearchOutput({}).$
             }
+            state={originProject && { originProject }}
             buttonStyle
             small
             primary
