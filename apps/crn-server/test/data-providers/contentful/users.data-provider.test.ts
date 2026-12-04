@@ -523,6 +523,22 @@ describe('User data provider', () => {
       expect(result).toEqual(null);
     });
 
+    test('should fall back to `firstPublishedAt` if `createdDate` does not exist', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        users: getContentfulGraphqlUserListItem({
+          sys: {
+            id: '123',
+            firstPublishedAt: '2018-02-14T12:00:00.000Z',
+          },
+          createdDate: null,
+        }),
+      });
+
+      const result = await userDataProvider.fetchByIdForAlgoliaList('123');
+
+      expect(result!.createdDate).toEqual('2018-02-14T12:00:00.000Z');
+    });
+
     test('should use the correct GraphQL query', async () => {
       contentfulGraphqlClientMock.request.mockResolvedValueOnce({
         users: getContentfulGraphqlUserListItem(),
@@ -561,6 +577,27 @@ describe('User data provider', () => {
       const result = await userDataProvider.fetch({});
 
       expect(result.items[0]?.social).toEqual({});
+    });
+
+    test('should fall back to `firstPublishedAt` if `createdDate` does not exist', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        usersCollection: {
+          total: 1,
+          items: [
+            getContentfulGraphqlUserListItem({
+              sys: {
+                id: '123',
+                firstPublishedAt: '2018-02-14T12:00:00.000Z',
+              },
+              createdDate: null,
+            }),
+          ],
+        },
+      });
+
+      const result = await userDataProvider.fetch({});
+
+      expect(result.items[0]?.createdDate).toEqual('2018-02-14T12:00:00.000Z');
     });
 
     test('should return an empty response if there is no result', async () => {

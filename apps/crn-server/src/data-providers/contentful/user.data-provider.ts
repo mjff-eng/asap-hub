@@ -871,7 +871,7 @@ export const parseContentfulGraphQlUserListItem = (
     contactEmail: item.contactEmail ?? undefined,
     stateOrProvince: item.stateOrProvince ?? undefined,
     country: item.country ?? undefined,
-    createdDate: item.createdDate,
+    createdDate: item.createdDate || item.sys.firstPublishedAt,
     degree: item.degree && isUserDegree(item.degree) ? item.degree : undefined,
     dismissedGettingStarted: item.dismissedGettingStarted ?? false,
     email: item.email ?? '',
