@@ -259,6 +259,16 @@ describe('useNavigationWarning', () => {
       expect(unloadEvent.defaultPrevented).toBe(false);
     });
 
+    it('asks again on the next browser back when going back had nowhere to go', async () => {
+      renderWithProviders(<TestComponent shouldBlock={true} />);
+
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      await act(() => new Promise((resolve) => setTimeout(resolve, 1100)));
+      window.dispatchEvent(new PopStateEvent('popstate'));
+
+      expect(window.confirm).toHaveBeenCalledTimes(2);
+    });
+
     it('uses custom message in popstate confirm dialog', () => {
       const customMessage = 'Custom popstate warning';
       jest.spyOn(window, 'confirm').mockReturnValue(false);
@@ -451,7 +461,7 @@ describe('useNavigationWarning', () => {
         expect(window.confirm).not.toHaveBeenCalled();
       });
 
-      it('does not ask again when going back unloads the page after the user discarded', async () => {
+      it('does not ask again when going back unloads the page after the user discarded, until going back had nowhere to go', async () => {
         renderWithProviders(
           <>
             <TestComponent shouldBlock={true} />
@@ -469,6 +479,9 @@ describe('useNavigationWarning', () => {
 
         act(() => discard?.());
         expect(unloadEvent()).toBe(false);
+        await waitFor(() => expect(unloadEvent()).toBe(true), {
+          timeout: 2000,
+        });
       });
     });
 

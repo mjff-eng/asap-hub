@@ -143,7 +143,7 @@ const ProjectManuscript: React.FC<ProjectManuscriptProps> = ({
     if (!manuscriptId || resubmitManuscript) {
       void invalidateWorkspaceManuscripts();
     }
-    void pushFromHere(path);
+    void pushFromHere(path, { replace: true });
   };
 
   const onError = (error: ManuscriptError | Error) => {

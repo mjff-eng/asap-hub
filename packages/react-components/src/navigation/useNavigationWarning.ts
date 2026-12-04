@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { MutableRefObject, useCallback, useEffect, useRef } from 'react';
 import { NavigateFunction, useNavigate, NavigateOptions } from 'react-router';
 import { useNavigationBlocker } from './NavigationBlockerContext';
 
@@ -13,6 +13,17 @@ type UseNavigationWarningResult = {
 
 const defaultMessage =
   'Are you sure you want to leave? Unsaved changes will be lost.';
+
+const historyMoveTimeoutMs = 1000;
+
+const markIntentionalUntilHistoryMoves = (
+  intentionalNavigationRef: MutableRefObject<boolean>,
+) => {
+  intentionalNavigationRef.current = true;
+  setTimeout(() => {
+    intentionalNavigationRef.current = false;
+  }, historyMoveTimeoutMs);
+};
 
 export const useNavigationWarning = ({
   shouldBlock,
@@ -78,7 +89,7 @@ export const useNavigationWarning = ({
         }
       }
 
-      intentionalNavigationRef.current = true;
+      markIntentionalUntilHistoryMoves(intentionalNavigationRef);
       window.history.go(-2);
     };
 
@@ -106,7 +117,7 @@ export const useNavigationWarning = ({
     (to, options?) => {
       const go = () => {
         if (typeof to === 'number') {
-          intentionalNavigationRef.current = true;
+          markIntentionalUntilHistoryMoves(intentionalNavigationRef);
 
           if (hasDummyEntryRef.current) {
             window.history.go(to - 1);

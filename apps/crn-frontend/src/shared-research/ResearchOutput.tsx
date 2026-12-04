@@ -203,6 +203,7 @@ const ResearchOutput: React.FC = () => {
             <WorkingGroupOutput
               workingGroupId={researchOutputData.workingGroups[0].id}
               researchOutputData={researchOutputData}
+              originProject={originProject}
               versionAction={versionAction}
             />
           ) : (
