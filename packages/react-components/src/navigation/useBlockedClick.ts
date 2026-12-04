@@ -24,7 +24,14 @@ export const useBlockedClick = <T extends HTMLElement = HTMLElement>(
 
   return useCallback(
     (event: MouseEvent<T>) => {
-      if (!requestNavigation()) {
+      const opensElsewhere =
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey;
+      const element = event.currentTarget;
+      if (!opensElsewhere && !requestNavigation(() => element.click())) {
         event.preventDefault();
         return;
       }

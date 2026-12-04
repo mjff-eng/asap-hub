@@ -580,6 +580,100 @@ describe('Not Grant Documents', () => {
         ['Title', undefined],
       ]);
     });
+
+    describe('opened from one of its projects', () => {
+      const originProject = {
+        id: 'origin-project-id',
+        title: 'Origin project',
+        projectType: 'Resource Project' as const,
+        teamId: 'funded-team-id',
+      };
+      const teams = [
+        {
+          id: 'funded-team-id',
+          displayName: 'Funded Team',
+          project: { ...project, id: 'first-project-of-the-team' },
+        },
+      ];
+      const originCrumbs = [
+        ['Resource Projects', '/projects/resource'],
+        ['Origin project', '/projects/resource/origin-project-id/about'],
+      ];
+
+      it('go through the project that lists the output by its funded team, instead of the owning one', () => {
+        renderWithRouter(
+          <SharedResearchOutput
+            {...props}
+            published={false}
+            publishingEntity="Project"
+            workingGroups={undefined}
+            project={project}
+            teams={teams}
+            originProject={originProject}
+            title="Title"
+          />,
+        );
+        expect(crumbs()).toEqual([
+          ['Home', '/'],
+          ...originCrumbs,
+          ['Title', undefined],
+        ]);
+      });
+
+      it('go through its own project when the user came from it, instead of the owning working group', () => {
+        renderWithRouter(
+          <SharedResearchOutput
+            {...props}
+            published={false}
+            project={project}
+            teams={[]}
+            originProject={project}
+            title="Title"
+          />,
+        );
+        expect(crumbs()[2]).toEqual([
+          'Project title',
+          '/projects/discovery/project-id/about',
+        ]);
+      });
+
+      it('go through that project instead of the owning working group, and highlight Projects', () => {
+        const setHighlightedHref = jest.fn();
+        renderWithRouter(
+          <HighlightedNavigationContext.Provider value={{ setHighlightedHref }}>
+            <SharedResearchOutput
+              {...props}
+              published={false}
+              teams={teams}
+              originProject={originProject}
+              title="Title"
+            />
+          </HighlightedNavigationContext.Provider>,
+        );
+        expect(crumbs()[1]).toEqual(originCrumbs[0]);
+        expect(setHighlightedHref).toHaveBeenCalledWith('/projects/resource');
+      });
+
+      it('keep the owner when the project the user came from does not list the output', () => {
+        renderWithRouter(
+          <SharedResearchOutput
+            {...props}
+            published={false}
+            teams={teams}
+            originProject={{
+              ...originProject,
+              id: 'unrelated-project-id',
+              teamId: 'unrelated-team-id',
+            }}
+            title="Title"
+          />,
+        );
+        expect(crumbs()[1]).toEqual([
+          'Working Groups',
+          '/network/working-groups',
+        ]);
+      });
+    });
   });
 
   it('displays access instructions when data provided', () => {

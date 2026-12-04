@@ -1,6 +1,7 @@
 import { Suspense, FC } from 'react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { reset } from '@asap-hub/flags';
 import { createTestQueryClient } from '@asap-hub/frontend-utils';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -343,6 +344,10 @@ const mockUseManuscripts = useManuscripts as jest.MockedFunction<
 
 // --- Test helper ---
 
+const LocationState = () => (
+  <div data-testid="state">{JSON.stringify(useLocation().state)}</div>
+);
+
 const renderProjectDetail = async (
   Component: FC,
   routeKeyword: string,
@@ -362,6 +367,10 @@ const renderProjectDetail = async (
                 <Route
                   path={`${projects.template}/${routeKeyword}/:projectId/*`}
                   element={<Component />}
+                />
+                <Route
+                  path="/shared-research/:researchOutputId"
+                  element={<LocationState />}
                 />
               </Routes>
             </MemoryRouter>
@@ -856,6 +865,32 @@ describe.each(variants)(
 // --- Variant-specific tests ---
 
 describe('DiscoveryProjectDetail - specific', () => {
+  it('opens a draft with the project and the funded team it is listed by', async () => {
+    await renderProjectDetail(
+      DiscoveryProjectDetail,
+      'discovery',
+      'discovery-1',
+      teamBasedMemberUser,
+      'draft-outputs',
+    );
+    await userEvent.click(
+      await screen.findByRole('link', {
+        name: /Draft: Longitudinal cohort analysis/i,
+      }),
+    );
+
+    expect(
+      JSON.parse(screen.getByTestId('state').textContent ?? 'null'),
+    ).toEqual({
+      originProject: {
+        id: 'discovery-1',
+        title: 'Discovery Project 1',
+        projectType: 'Discovery Project',
+        teamId: 'team-1',
+      },
+    });
+  });
+
   it('passes the teamId to ProjectWorkspace', async () => {
     const memberUser = {
       id: 'user-team',

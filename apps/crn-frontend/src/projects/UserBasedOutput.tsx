@@ -8,6 +8,7 @@ import {
 import {
   Loading,
   ManuscriptVersionImportCard,
+  OriginProject,
   OutputVersions,
   ResearchOutputForm,
   Toast,
@@ -52,6 +53,7 @@ type UserBasedOutputProps = {
   latestManuscriptVersion?: ManuscriptVersionResponse;
   versionAction?: 'create' | 'edit';
   isDuplicate?: boolean;
+  originProject?: OriginProject;
 };
 
 const UserBasedOutput: React.FC<UserBasedOutputProps> = ({
@@ -60,6 +62,7 @@ const UserBasedOutput: React.FC<UserBasedOutputProps> = ({
   latestManuscriptVersion,
   versionAction: versionActionProp,
   isDuplicate = false,
+  originProject,
 }) => {
   const { outputDocumentType } = useParams<{
     outputDocumentType: OutputDocumentTypeParameter;
@@ -219,6 +222,7 @@ const UserBasedOutput: React.FC<UserBasedOutputProps> = ({
         <ManuscriptVersionImportCard version={importedVersion} />
       )}
       <ResearchOutputForm
+        originProject={originProject}
         versionAction={versionAction}
         tagSuggestions={researchSuggestions}
         documentType={documentType}

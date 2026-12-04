@@ -1,12 +1,11 @@
 import React from 'react';
 import { css } from '@emotion/react';
-import { dashboard } from '@asap-hub/routing';
 
 import { Display, Paragraph } from '../atoms';
 import { rem } from '../pixels';
 import { colour } from '../colors';
 import { contentWidthStyles, pageMarginStyles } from '../layout';
-import { Breadcrumbs, BreadcrumbItem } from '../molecules';
+import FormBackButton from './FormBackButton';
 
 const headerStyles = css(pageMarginStyles.crn, {
   paddingTop: rem(12),
@@ -24,20 +23,14 @@ const contentStyles = css(contentWidthStyles, {
   justifyContent: 'center',
 });
 
-const breadcrumbsStyles = css({
-  marginBottom: rem(36),
-});
-
 type ManuscriptHeaderProps = {
   resubmitManuscript?: boolean;
   isEditMode?: boolean;
-  breadcrumbs?: ReadonlyArray<BreadcrumbItem>;
 };
 
 const ManuscriptHeader: React.FC<ManuscriptHeaderProps> = ({
   resubmitManuscript = false,
   isEditMode = false,
-  breadcrumbs = [],
 }) => {
   const title = isEditMode
     ? 'Edit Manuscript'
@@ -56,14 +49,7 @@ const ManuscriptHeader: React.FC<ManuscriptHeaderProps> = ({
   return (
     <header css={headerStyles}>
       <div css={contentStyles}>
-        {breadcrumbs.length > 0 && (
-          <div css={breadcrumbsStyles}>
-            <Breadcrumbs
-              homeHref={dashboard({}).$}
-              items={[...breadcrumbs, { label: title }]}
-            />
-          </div>
-        )}
+        <FormBackButton />
         <Display styleAsHeading={4}>{title}</Display>
         <div>
           <Paragraph noMargin accent="tertiary">

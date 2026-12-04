@@ -18,6 +18,10 @@ import {
   useLocation,
   StaticRouter,
 } from 'react-router';
+import {
+  NavigationBlockerProvider,
+  useNavigationBlocker,
+} from '../../navigation';
 import ManuscriptForm from '../ManuscriptForm';
 
 type FindByRole = (
@@ -455,6 +459,57 @@ describe('Manuscript form', () => {
 
     await userEvent.click(submitButton);
     expect(defaultProps.onInvalid).toHaveBeenCalled();
+  });
+
+  describe('leaving the form', () => {
+    const BlockedProbe = () => (
+      <div data-testid="blocked">
+        {String(useNavigationBlocker().isBlocked)}
+      </div>
+    );
+    const renderWithBlocker = async (
+      props: ComponentProps<typeof ManuscriptForm>,
+    ) => {
+      const container = render(
+        <StaticRouter location="/">
+          <NavigationBlockerProvider>
+            <Suspense fallback={<div>Loading...</div>}>
+              <ManuscriptForm {...props} />
+            </Suspense>
+            <BlockedProbe />
+          </NavigationBlockerProvider>
+        </StaticRouter>,
+      );
+      await waitFor(() => {
+        expect(container.queryByText(/Loading.../i)).not.toBeInTheDocument();
+      });
+      return container;
+    };
+
+    it.each`
+      form             | props
+      ${'new'}         | ${{}}
+      ${'edited'}      | ${{ manuscriptId: 'manuscript-id', title: 'A title' }}
+      ${'resubmitted'} | ${{ manuscriptId: 'manuscript-id', title: 'A title', resubmitManuscript: true }}
+    `(
+      'does not ask before leaving an untouched $form manuscript',
+      async ({ props }) => {
+        const { getByTestId } = await renderWithBlocker({
+          ...defaultProps,
+          ...props,
+        });
+        expect(getByTestId('blocked')).toHaveTextContent('false');
+      },
+    );
+
+    it('asks before leaving once something is entered', async () => {
+      const { getByRole, getByTestId } = await renderWithBlocker(defaultProps);
+      await userEvent.type(
+        getByRole('textbox', { name: /Title of Manuscript/i }),
+        'A title',
+      );
+      expect(getByTestId('blocked')).toHaveTextContent('true');
+    });
   });
 
   it('should go back when cancel button is clicked', async () => {

@@ -1,7 +1,13 @@
 import { Suspense } from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes, useNavigate } from 'react-router';
+import {
+  MemoryRouter,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router';
 import { sharedResearch } from '@asap-hub/routing';
 import * as flags from '@asap-hub/flags';
 import {
@@ -163,6 +169,12 @@ const TriggerToastNavigation = () => {
   );
 };
 
+let currentLocationState: unknown;
+const LocationStateCapture = () => {
+  currentLocationState = useLocation().state;
+  return null;
+};
+
 const renderComponent = async (
   path: string | { pathname: string; state?: unknown },
   user = defaultUser,
@@ -174,6 +186,7 @@ const renderComponent = async (
           <Suspense fallback="Loading...">
             <MemoryRouter initialEntries={[path]}>
               <TriggerToastNavigation />
+              <LocationStateCapture />
               <Routes>
                 <Route path="/prev" element={<div>Previous Page</div>} />
                 <Route
@@ -557,6 +570,66 @@ describe('a project research output', () => {
     );
 
     expect(getByText(/sorry.+page/i)).toBeVisible();
+  });
+
+  describe('opened from a project list', () => {
+    const originProject = {
+      id: 'listing-project-id',
+      title: 'Listing project',
+      projectType: 'Discovery Project' as const,
+      teamId: 'shared-team-id',
+    };
+    const listedOutput = {
+      ...projectOutput,
+      teams: [
+        {
+          id: 'shared-team-id',
+          displayName: 'Shared Team',
+          project: {
+            id: 'first-project-of-the-team',
+            title: 'Another project',
+            projectType: 'Discovery Project' as const,
+            projectId: 'DP1',
+          },
+        },
+      ],
+    };
+    const listingProjectLink = () =>
+      within(
+        screen.getByRole('navigation', { name: 'breadcrumbs' }),
+      ).queryByRole('link', { name: 'Listing project' });
+
+    it('shows the breadcrumbs of that project', async () => {
+      mockGetResearchOutput.mockResolvedValue(listedOutput);
+
+      await renderComponent(
+        { pathname: researchOutputRoute.$, state: { originProject } },
+        projectMember,
+      );
+
+      expect(listingProjectLink()).toHaveAttribute(
+        'href',
+        '/projects/discovery/listing-project-id/about',
+      );
+    });
+
+    it('keeps that project after showing the toast of a save', async () => {
+      mockGetResearchOutput.mockResolvedValue(listedOutput);
+
+      await renderComponent(
+        {
+          pathname: researchOutputRoute.$,
+          state: { toast: 'draftCreated', originProject },
+        },
+        projectMember,
+      );
+
+      expect(await screen.findByText(/created successfully/i)).toBeVisible();
+      await waitFor(() => {
+        expect(currentLocationState).toEqual({ originProject });
+      });
+      expect(listingProjectLink()).toBeInTheDocument();
+    });
   });
 
   it('lets a member publish a draft when the project has no lead', async () => {
