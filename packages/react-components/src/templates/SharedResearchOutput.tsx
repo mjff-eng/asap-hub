@@ -1,4 +1,4 @@
-import { ResearchOutputResponse } from '@asap-hub/model';
+import { ProjectType, ResearchOutputResponse } from '@asap-hub/model';
 import {
   getVisibleResearchOutputActions,
   ResearchOutputPermissionsContext,
@@ -88,8 +88,14 @@ type SharedResearchOutputProps = Pick<
     backHref: string;
   } & ComponentProps<typeof SharedResearchAdditionalInformationCard> & {
     toast?: ResearchOutputToast;
-    // The project or working group page the user opened the output from
-    originId?: string;
+    // The project page the user opened the output from, with the funded team a
+    // team-based project lists its outputs by
+    originProject?: {
+      id: string;
+      title: string;
+      projectType: ProjectType;
+      teamId?: string;
+    };
     grantEnded?: boolean;
     projectHasLead?: boolean;
     onRequestReview?: (
@@ -163,7 +169,7 @@ const SharedResearchOutput: React.FC<SharedResearchOutputProps> = ({
   projectHasLead = false,
   grantDocument,
   grantEnded = false,
-  originId,
+  originProject,
   ...props
 }) => {
   const navigate = useNavigate();
@@ -272,19 +278,25 @@ const SharedResearchOutput: React.FC<SharedResearchOutputProps> = ({
   };
 
   // Drafts and outputs in review aren't in Shared Research yet, so the trail
-  // goes through the owner the user came from, or else the one picked in the
-  // server's publishingEntity order: working group, then project, then the
-  // team's project.
-  const originProject = [
-    props.project,
-    ...props.teams.map((team) => team.project),
-  ].find((project) => !!project && project.id === originId);
+  // goes through the project the user came from when the output is listed
+  // there, or else the owner picked in the server's publishingEntity order:
+  // working group, then project, then the team's project.
+  const cameFromProject =
+    originProject &&
+    (props.project?.id === originProject.id ||
+      props.teams.some(
+        (team) =>
+          team.id === originProject.teamId ||
+          team.project?.id === originProject.id,
+      ))
+      ? originProject
+      : undefined;
   const workingGroup = props.workingGroups?.[0];
   const ownerProject = props.project ?? props.teams[0]?.project;
   const ownerBreadcrumbs = published
     ? []
-    : originProject
-      ? getProjectBreadcrumbs(originProject, originProject.id)
+    : cameFromProject
+      ? getProjectBreadcrumbs(cameFromProject, cameFromProject.id)
       : workingGroup
         ? [
             { label: 'Working Groups', href: network({}).workingGroups({}).$ },

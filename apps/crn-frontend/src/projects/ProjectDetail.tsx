@@ -15,7 +15,7 @@ import {
   useResearchOutputs,
 } from '../shared-research/state';
 import { getProjectResearchOutputListScope } from './projectResearchOutputScope';
-import { useRememberVisitedOwner } from '../shared-research/visited-owner';
+import { useRememberVisitedProject } from '../shared-research/visited-owner';
 import { useFetchAimArticles } from './articles-state';
 import { ManuscriptToastProvider } from '../network/teams/ManuscriptToastProvider';
 import { EligibilityReasonProvider } from './EligibilityReasonProvider';
@@ -164,7 +164,6 @@ const DuplicateOutput: FC<{ projectId: string; teamId?: string }> = ({
 const ProjectDetail: FC<Props> = ({ config }) => {
   const { projectId: rawProjectId } = useParams<{ projectId: string }>();
   const projectId = rawProjectId ?? '';
-  useRememberVisitedOwner(projectId);
   const projectDetail = useProjectById(projectId);
   const fetchArticles = useFetchAimArticles();
   const user = useCurrentUserCRN();
@@ -179,6 +178,14 @@ const ProjectDetail: FC<Props> = ({ config }) => {
 
   const outputsTeamId =
     projectDetail && config.getIsTeamBased(projectDetail) ? teamId : undefined;
+  useRememberVisitedProject(
+    projectDetail && {
+      id: projectId,
+      title: projectDetail.title,
+      projectType: projectDetail.projectType,
+      teamId: outputsTeamId,
+    },
+  );
 
   // TODO: should be expanded to handle searching by project id as this will fail for user-based projects.
   const loadArticleOptions = useProjectArticlesSuggestions(teamId ?? projectId);

@@ -40,7 +40,7 @@ import {
 } from '../../network/teams/api';
 import { getProject } from '../../projects/api';
 import { getImpacts } from '../../shared-api/impact';
-import { useRememberVisitedOwner } from '../visited-owner';
+import { useRememberVisitedProject } from '../visited-owner';
 
 jest.setTimeout(30000);
 jest.mock('../../network/teams/api');
@@ -571,16 +571,24 @@ describe('a project research output', () => {
   });
 
   it('shows the breadcrumbs of the project the user came from', async () => {
-    renderHook(() => useRememberVisitedOwner('contributing-project-id'));
+    renderHook(() =>
+      useRememberVisitedProject({
+        id: 'listing-project-id',
+        title: 'Listing project',
+        projectType: 'Discovery Project',
+        teamId: 'shared-team-id',
+      }),
+    );
     mockGetResearchOutput.mockResolvedValue({
       ...projectOutput,
       teams: [
         {
-          id: 'contributing-team-id',
-          displayName: 'Contributing Team',
+          id: 'shared-team-id',
+          displayName: 'Shared Team',
+          // The server sends only the first project of the team
           project: {
-            id: 'contributing-project-id',
-            title: 'Contributing project',
+            id: 'first-project-of-the-team',
+            title: 'Another project',
             projectType: 'Discovery Project',
             projectId: 'DP1',
           },
@@ -591,14 +599,10 @@ describe('a project research output', () => {
     await renderComponent(researchOutputRoute.$, projectMember);
 
     expect(
-      within(screen.getByRole('navigation', { name: 'breadcrumbs' })).getByRole(
-        'link',
-        { name: 'Contributing project' },
-      ),
-    ).toHaveAttribute(
-      'href',
-      '/projects/discovery/contributing-project-id/about',
-    );
+      within(
+        screen.getByRole('navigation', { name: 'breadcrumbs' }),
+      ).getByRole('link', { name: 'Listing project' }),
+    ).toHaveAttribute('href', '/projects/discovery/listing-project-id/about');
   });
 
   it('lets a member publish a draft when the project has no lead', async () => {

@@ -41,7 +41,7 @@ import {
   useTeamOutputPermissions,
 } from './state';
 import { isGrantEnded } from './util';
-import { getLastVisitedOwnerId } from './visited-owner';
+import { getLastVisitedProject } from './visited-owner';
 
 const ProjectOutputPermissionsGate: React.FC<{
   projectId: string;
@@ -106,6 +106,7 @@ const ResearchOutput: React.FC = () => {
   const outputPath = sharedResearch({}).researchOutput({ researchOutputId }).$;
 
   const [toast, setToast] = useState<ResearchOutputToast | undefined>();
+  const [originProject] = useState(getLastVisitedProject);
 
   useEffect(() => {
     const stateToast = (
@@ -267,7 +268,7 @@ const ResearchOutput: React.FC = () => {
             })
           }
           toast={toast}
-          originId={getLastVisitedOwnerId()}
+          originProject={originProject}
           checkForNewVersion={checkForNewVersion}
         />
       </Frame>
