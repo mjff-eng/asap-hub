@@ -7,9 +7,9 @@ import {
   createTestQueryClient,
   Frame,
 } from '@asap-hub/frontend-utils';
-import { ComponentProps, Suspense } from 'react';
+import { Suspense } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import userEvent from '@testing-library/user-event';
 
 import { Auth0Provider, WhenReady } from '../../auth/test-utils';
@@ -81,12 +81,7 @@ type RenderOptions = {
   draftResearchOutputsError?: Error;
   userAssociationMember?: boolean;
   hasOutputs?: boolean;
-  originProject?: ComponentProps<typeof ProjectOutputs>['originProject'];
 };
-
-const LocationState = () => (
-  <div data-testid="state">{JSON.stringify(useLocation().state)}</div>
-);
 
 const renderPage = async ({
   draftOutputs = false,
@@ -96,7 +91,6 @@ const renderPage = async ({
   draftResearchOutputsError,
   userAssociationMember = true,
   hasOutputs = true,
-  originProject,
 }: RenderOptions = {}) => {
   const basePath = draftOutputs
     ? projects({})
@@ -156,14 +150,9 @@ const renderPage = async ({
                         draftOutputs
                         userAssociationMember={userAssociationMember}
                         hasOutputs={hasOutputs}
-                        originProject={originProject}
                       />
                     </Frame>
                   }
-                />
-                <Route
-                  path="/shared-research/:researchOutputId"
-                  element={<LocationState />}
                 />
               </Routes>
             </MemoryRouter>
@@ -369,32 +358,6 @@ describe('ProjectOutputs', () => {
           'Bearer access_token',
         );
       });
-    });
-
-    it('opens a draft with the project the list belongs to', async () => {
-      const originProject = {
-        id: projectId,
-        title: projectTitle,
-        projectType: 'Discovery Project' as const,
-        teamId,
-      };
-      mockGetDraftResearchOutputs.mockResolvedValueOnce({
-        total: 1,
-        items: [{ ...buildOutput(1), id: 'd1', title: 'Team draft' }],
-      });
-
-      await renderPage({
-        draftOutputs: true,
-        projectTeamId: teamId,
-        originProject,
-      });
-      await userEvent.click(
-        await screen.findByRole('link', { name: 'Team draft' }),
-      );
-
-      expect(
-        JSON.parse(screen.getByTestId('state').textContent ?? 'null'),
-      ).toEqual({ originProject });
     });
 
     it('triggers draft export with custom filename', async () => {

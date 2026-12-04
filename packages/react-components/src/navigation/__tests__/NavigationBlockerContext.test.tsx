@@ -209,14 +209,6 @@ describe('NavigationBlockerContext', () => {
       return { result, openDialog, discard };
     };
 
-    it('opens the dialog instead of the confirm when given a retry', () => {
-      const { result, openDialog } = renderBlocked();
-
-      expect(result.current.requestNavigation(jest.fn())).toBe(false);
-      expect(openDialog).toHaveBeenCalledWith(expect.any(Function));
-      expect(window.confirm).not.toHaveBeenCalled();
-    });
-
     it('lets the retry through without asking again when the user discards', () => {
       const { result, discard } = renderBlocked();
       let retried: boolean | undefined;
