@@ -30,9 +30,7 @@ type NavigationBlockerContextType = {
    * Lets a page show its own discard dialog instead of the confirm window. The
    * dialog runs `onDiscard`, when given, if the user discards
    */
-  setDiscardDialog: (
-    open: ((onDiscard?: () => void) => void) | null,
-  ) => void;
+  setDiscardDialog: (open: ((onDiscard?: () => void) => void) | null) => void;
   openDiscardDialog: (onDiscard?: () => void) => boolean;
 };
 
@@ -88,9 +86,9 @@ export const NavigationBlockerProvider: React.FC<
     return allowed;
   }, []);
 
-  const discardDialogRef = useRef<
-    ((onDiscard?: () => void) => void) | null
-  >(null);
+  const discardDialogRef = useRef<((onDiscard?: () => void) => void) | null>(
+    null,
+  );
   const setDiscardDialog = useCallback(
     (open: ((onDiscard?: () => void) => void) | null) => {
       discardDialogRef.current = open;

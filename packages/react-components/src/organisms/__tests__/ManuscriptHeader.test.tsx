@@ -48,14 +48,11 @@ it.each`
   ${{}}                           | ${'Submit New Manuscript'}
   ${{ resubmitManuscript: true }} | ${'Submit Revised Manuscript'}
   ${{ isEditMode: true }}         | ${'Edit Manuscript'}
-`(
-  'renders a Back button and no breadcrumbs for "$pageTitle"',
-  ({ props }) => {
-    render(<ManuscriptHeader {...props} />);
+`('renders a Back button and no breadcrumbs for "$pageTitle"', ({ props }) => {
+  render(<ManuscriptHeader {...props} />);
 
-    expect(screen.getByRole('button', { name: 'Back' })).toBeVisible();
-    expect(
-      screen.queryByRole('navigation', { name: 'breadcrumbs' }),
-    ).not.toBeInTheDocument();
-  },
-);
+  expect(screen.getByRole('button', { name: 'Back' })).toBeVisible();
+  expect(
+    screen.queryByRole('navigation', { name: 'breadcrumbs' }),
+  ).not.toBeInTheDocument();
+});

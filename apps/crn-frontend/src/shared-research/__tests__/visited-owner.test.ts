@@ -33,6 +33,8 @@ it('does not break the page when storage is unavailable', () => {
     throw new Error('SecurityError');
   });
 
-  expect(() => renderHook(() => useRememberVisitedOwner('project-id'))).not.toThrow();
+  expect(() =>
+    renderHook(() => useRememberVisitedOwner('project-id')),
+  ).not.toThrow();
   expect(getLastVisitedOwnerId()).toBeUndefined();
 });

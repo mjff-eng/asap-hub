@@ -198,11 +198,13 @@ describe('NavigationBlockerContext', () => {
       act(() => {
         result.current.register('Leave?');
       });
-      const openDialog = jest.fn();
+      const openDialog = jest.fn<void, [onDiscard?: () => void]>();
       result.current.setDiscardDialog(openDialog);
       const discard = () => {
         const onDiscard = openDialog.mock.calls.at(-1)?.[0];
-        act(() => onDiscard());
+        act(() => {
+          onDiscard?.();
+        });
       };
       return { result, openDialog, discard };
     };
