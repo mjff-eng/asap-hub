@@ -3,7 +3,7 @@ import { ReactNode, useId, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { chevronDownIcon, chevronUpIcon } from '../icons';
-import { rem } from '../pixels';
+import { rem, remUnit } from '../pixels';
 import { headlineStyles } from '../text';
 
 const styles = {
@@ -15,7 +15,7 @@ const styles = {
     gap: rem(16),
     width: '100%',
     margin: 0,
-    padding: `${rem(16)} 0`,
+    padding: `${remUnit(24)} 0`,
     border: 'none',
     background: 'none',
     color: 'inherit',
@@ -35,7 +35,6 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
     gap: rem(24),
-    paddingBottom: rem(24),
   }),
 };
 
