@@ -14,6 +14,7 @@ module.exports = {
   testEnvironment: 'node',
   setupFilesAfterEnv: [
     require.resolve('./emotion-jsdom-setup.js'),
+    require.resolve('./dialog-jsdom-setup.js'),
     require.resolve('./flags-setup-after-env.js'),
   ],
 
