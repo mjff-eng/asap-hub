@@ -50,11 +50,11 @@ it('forgets the project when a page without one is visited', () => {
 });
 
 it.each`
-  description                   | stored
-  ${'is not JSON'}              | ${'not json'}
-  ${'has an unknown type'}      | ${JSON.stringify({ ...discoveryProject, projectType: 'Unknown' })}
-  ${'has no title'}             | ${JSON.stringify({ id: 'id', projectType: 'Discovery Project' })}
-  ${'is not an object'}         | ${JSON.stringify('discovery-project-id')}
+  description              | stored
+  ${'is not JSON'}         | ${'not json'}
+  ${'has an unknown type'} | ${JSON.stringify({ ...discoveryProject, projectType: 'Unknown' })}
+  ${'has no title'}        | ${JSON.stringify({ id: 'id', projectType: 'Discovery Project' })}
+  ${'is not an object'}    | ${JSON.stringify('discovery-project-id')}
 `('ignores a stored value that $description', ({ stored }) => {
   sessionStorage.setItem('lastVisitedResearchOutputProject', stored);
   expect(getLastVisitedProject()).toBeUndefined();

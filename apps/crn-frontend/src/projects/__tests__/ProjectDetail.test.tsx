@@ -866,7 +866,11 @@ describe.each(variants)(
 
 describe('DiscoveryProjectDetail - specific', () => {
   it('remembers the funded team its drafts are listed by', async () => {
-    await renderProjectDetail(DiscoveryProjectDetail, 'discovery', 'discovery-1');
+    await renderProjectDetail(
+      DiscoveryProjectDetail,
+      'discovery',
+      'discovery-1',
+    );
     expect(getLastVisitedProject()).toEqual({
       id: 'discovery-1',
       title: 'Discovery Project 1',
