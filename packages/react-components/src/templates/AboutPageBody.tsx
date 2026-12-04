@@ -6,10 +6,12 @@ import { HelpSection, RichText, TeamMembersSection } from '../organisms';
 import { Card, Link } from '../atoms';
 import { ExternalLinkIcon } from '../icons';
 import { pageSectionGap } from '../layout';
+import { rem } from '../pixels';
 
 const styles = css({
   display: 'grid',
   gridRowGap: pageSectionGap,
+  marginBottom: rem(32),
 });
 
 type AboutPageBodyProps = Pick<

@@ -81,7 +81,7 @@ const CaptionItem: React.FC<CaptionItemProps> = ({
 export const LimitedDataCaptionItem: React.FC = () => (
   <div css={dataContainerStyles}>
     {informationInverseIcon}
-    <Subtitle noMargin>Limited data</Subtitle>
+    <Subtitle>Limited data</Subtitle>
   </div>
 );
 
