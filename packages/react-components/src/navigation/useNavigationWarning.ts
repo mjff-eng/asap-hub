@@ -1,4 +1,4 @@
-import { MutableRefObject, useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { NavigateFunction, useNavigate, NavigateOptions } from 'react-router';
 import { useNavigationBlocker } from './NavigationBlockerContext';
 
@@ -16,15 +16,6 @@ const defaultMessage =
 
 const historyMoveTimeoutMs = 1000;
 
-const markIntentionalUntilHistoryMoves = (
-  intentionalNavigationRef: MutableRefObject<boolean>,
-) => {
-  intentionalNavigationRef.current = true;
-  setTimeout(() => {
-    intentionalNavigationRef.current = false;
-  }, historyMoveTimeoutMs);
-};
-
 export const useNavigationWarning = ({
   shouldBlock,
   message = defaultMessage,
@@ -38,6 +29,12 @@ export const useNavigationWarning = ({
   } = useNavigationBlocker();
 
   const intentionalNavigationRef = useRef(false);
+  const markIntentionalUntilHistoryMoves = useCallback(() => {
+    intentionalNavigationRef.current = true;
+    setTimeout(() => {
+      intentionalNavigationRef.current = false;
+    }, historyMoveTimeoutMs);
+  }, []);
 
   const hasDummyEntryRef = useRef(false);
 
@@ -89,7 +86,7 @@ export const useNavigationWarning = ({
         }
       }
 
-      markIntentionalUntilHistoryMoves(intentionalNavigationRef);
+      markIntentionalUntilHistoryMoves();
       window.history.go(-2);
     };
 
@@ -101,7 +98,13 @@ export const useNavigationWarning = ({
 
     window.addEventListener('popstate', handlePopstate);
     return () => window.removeEventListener('popstate', handlePopstate);
-  }, [shouldBlock, message, consumeAllowedNavigation, openDiscardDialog]);
+  }, [
+    shouldBlock,
+    message,
+    consumeAllowedNavigation,
+    openDiscardDialog,
+    markIntentionalUntilHistoryMoves,
+  ]);
 
   useEffect(() => {
     if (!shouldBlock && hasDummyEntryRef.current) {
@@ -117,7 +120,7 @@ export const useNavigationWarning = ({
     (to, options?) => {
       const go = () => {
         if (typeof to === 'number') {
-          markIntentionalUntilHistoryMoves(intentionalNavigationRef);
+          markIntentionalUntilHistoryMoves();
 
           if (hasDummyEntryRef.current) {
             window.history.go(to - 1);
@@ -132,7 +135,7 @@ export const useNavigationWarning = ({
         go();
       }
     },
-    [navigate, requestNavigation],
+    [navigate, requestNavigation, markIntentionalUntilHistoryMoves],
   );
 
   return { blockedNavigate };
