@@ -25,7 +25,7 @@ import {
 } from '../../../shared-research/api';
 import { getWorkingGroup } from '../api';
 import WorkingGroupProfile from '../WorkingGroupProfile';
-import { getLastVisitedOwnerId } from '../../../shared-research/visited-owner';
+import { getLastVisitedProject } from '../../../shared-research/visited-owner';
 import { getEvents } from '../../../events/api';
 import { createResearchOutputListAlgoliaResponse } from '../../../__fixtures__/algolia';
 import { createResearchOutput } from '../../teams/api';
@@ -126,10 +126,17 @@ it('renders the about working-group information by default', async () => {
   );
 });
 
-it('remembers the working group for the breadcrumbs of the drafts opened from it', async () => {
+it('forgets the last project, since its drafts go through the working group', async () => {
+  sessionStorage.setItem(
+    'lastVisitedResearchOutputProject',
+    JSON.stringify({
+      id: 'project-id',
+      title: 'Project',
+      projectType: 'Discovery Project',
+    }),
+  );
   await renderWorkingGroupProfile();
-  expect(getLastVisitedOwnerId()).toBe(workingGroupId);
-  sessionStorage.clear();
+  expect(getLastVisitedProject()).toBeUndefined();
 });
 
 it('renders the not-found page when the working-group is not found', async () => {

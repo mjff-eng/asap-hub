@@ -22,7 +22,7 @@ import TraineeProjectDetail from '../TraineeProjectDetail';
 import { useResearchOutputById } from '../../shared-research/state';
 import { useManuscripts } from '../../network/teams/state';
 import { ASAP_TEAM_NAME } from '../../constants';
-import { getLastVisitedOwnerId } from '../../shared-research/visited-owner';
+import { getLastVisitedProject } from '../../shared-research/visited-owner';
 
 jest.mock('../../network/teams/state', () => ({
   useIsComplianceReviewer: jest.fn(() => false),
@@ -516,7 +516,9 @@ describe.each(variants)(
 
     it('remembers the project for the breadcrumbs of the drafts opened from it', async () => {
       await renderProjectDetail(Component, routeKeyword, mainProjectId);
-      expect(getLastVisitedOwnerId()).toBe(mainProjectId);
+      expect(getLastVisitedProject()).toEqual(
+        expect.objectContaining({ id: mainProjectId, title: mainProjectTitle }),
+      );
     });
 
     it('renders NotFoundPage when project type does not match', async () => {
@@ -863,6 +865,16 @@ describe.each(variants)(
 // --- Variant-specific tests ---
 
 describe('DiscoveryProjectDetail - specific', () => {
+  it('remembers the funded team its drafts are listed by', async () => {
+    await renderProjectDetail(DiscoveryProjectDetail, 'discovery', 'discovery-1');
+    expect(getLastVisitedProject()).toEqual({
+      id: 'discovery-1',
+      title: 'Discovery Project 1',
+      projectType: 'Discovery Project',
+      teamId: 'team-1',
+    });
+  });
+
   it('passes the teamId to ProjectWorkspace', async () => {
     const memberUser = {
       id: 'user-team',

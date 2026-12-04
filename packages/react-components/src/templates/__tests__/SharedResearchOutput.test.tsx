@@ -596,6 +596,13 @@ describe('Not Grant Documents', () => {
           project: contributingProject,
         },
       ];
+      const contributingCrumbs = [
+        ['Resource Projects', '/projects/resource'],
+        [
+          'Contributing project',
+          '/projects/resource/contributing-project-id/about',
+        ],
+      ];
 
       it('go through that project instead of the owning one', () => {
         renderWithRouter(
@@ -606,18 +613,58 @@ describe('Not Grant Documents', () => {
             workingGroups={undefined}
             project={project}
             teams={teams}
-            originId="contributing-project-id"
+            originProject={contributingProject}
             title="Title"
           />,
         );
         expect(crumbs()).toEqual([
           ['Home', '/'],
-          ['Resource Projects', '/projects/resource'],
-          [
-            'Contributing project',
-            '/projects/resource/contributing-project-id/about',
-          ],
+          ...contributingCrumbs,
           ['Title', undefined],
+        ]);
+      });
+
+      it("go through that project when it lists the output by its funded team, even though the team's own project is another one", () => {
+        renderWithRouter(
+          <SharedResearchOutput
+            {...props}
+            published={false}
+            publishingEntity="Project"
+            workingGroups={undefined}
+            project={project}
+            teams={[
+              {
+                id: 'shared-team-id',
+                displayName: 'Shared Team',
+                project: { ...project, id: 'first-project-of-the-team' },
+              },
+            ]}
+            originProject={{
+              ...contributingProject,
+              teamId: 'shared-team-id',
+            }}
+            title="Title"
+          />,
+        );
+        expect(crumbs().slice(1, 3)).toEqual(contributingCrumbs);
+      });
+
+      it('go through the owning project when the user came from it', () => {
+        renderWithRouter(
+          <SharedResearchOutput
+            {...props}
+            published={false}
+            publishingEntity="Project"
+            workingGroups={undefined}
+            project={project}
+            teams={[]}
+            originProject={project}
+            title="Title"
+          />,
+        );
+        expect(crumbs()[2]).toEqual([
+          'Project title',
+          '/projects/discovery/project-id/about',
         ]);
       });
 
@@ -629,25 +676,26 @@ describe('Not Grant Documents', () => {
               {...props}
               published={false}
               teams={teams}
-              originId="contributing-project-id"
+              originProject={contributingProject}
               title="Title"
             />
           </HighlightedNavigationContext.Provider>,
         );
-        expect(crumbs()[1]).toEqual([
-          'Resource Projects',
-          '/projects/resource',
-        ]);
+        expect(crumbs()[1]).toEqual(contributingCrumbs[0]);
         expect(setHighlightedHref).toHaveBeenCalledWith('/projects/resource');
       });
 
-      it('keep the owner when the page the user came from is not one of its owners', () => {
+      it('keep the owner when the project the user came from does not list the output', () => {
         renderWithRouter(
           <SharedResearchOutput
             {...props}
             published={false}
             teams={teams}
-            originId="unrelated-project-id"
+            originProject={{
+              ...contributingProject,
+              id: 'unrelated-project-id',
+              teamId: 'unrelated-team-id',
+            }}
             title="Title"
           />,
         );
