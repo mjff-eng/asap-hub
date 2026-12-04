@@ -6,6 +6,7 @@ import {
 } from '@asap-hub/model';
 import {
   NotFoundPage,
+  OriginProject,
   OutputVersions,
   ResearchOutputForm,
   ResearchOutputHeader,
@@ -41,12 +42,14 @@ type WorkingGroupOutputProps = {
   researchOutputData?: ResearchOutputResponse;
   versionAction?: 'create' | 'edit';
   isDuplicate?: boolean;
+  originProject?: OriginProject;
 };
 const WorkingGroupOutput: React.FC<WorkingGroupOutputProps> = ({
   workingGroupId,
   researchOutputData,
   versionAction,
   isDuplicate = false,
+  originProject,
 }) => {
   const route = network({})
     .workingGroups({})
@@ -154,6 +157,7 @@ const WorkingGroupOutput: React.FC<WorkingGroupOutputProps> = ({
             />
           )}
           <ResearchOutputForm
+            originProject={originProject}
             versionAction={versionAction}
             tagSuggestions={researchSuggestions}
             documentType={documentType}
