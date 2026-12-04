@@ -19,9 +19,7 @@ const LocationDisplay = () => (
 
 const DirtyForm = () => {
   const { blockedNavigate } = useNavigationWarning({ shouldBlock: true });
-  return (
-    <button onClick={() => blockedNavigate('/cancelled')}>Cancel</button>
-  );
+  return <button onClick={() => blockedNavigate('/cancelled')}>Cancel</button>;
 };
 
 const renderWithRouter = (
@@ -175,7 +173,9 @@ describe('with unsaved changes', () => {
     it('stays on the form when the user keeps editing, and asks again next time', async () => {
       renderWithLink();
       await userEvent.click(screen.getByRole('link', { name: 'Elsewhere' }));
-      await userEvent.click(screen.getByRole('button', { name: 'Keep editing' }));
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Keep editing' }),
+      );
 
       expect(screen.getByTestId('location')).toHaveTextContent('/form');
 

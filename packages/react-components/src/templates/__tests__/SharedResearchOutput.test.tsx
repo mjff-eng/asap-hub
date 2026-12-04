@@ -634,7 +634,10 @@ describe('Not Grant Documents', () => {
             />
           </HighlightedNavigationContext.Provider>,
         );
-        expect(crumbs()[1]).toEqual(['Resource Projects', '/projects/resource']);
+        expect(crumbs()[1]).toEqual([
+          'Resource Projects',
+          '/projects/resource',
+        ]);
         expect(setHighlightedHref).toHaveBeenCalledWith('/projects/resource');
       });
 

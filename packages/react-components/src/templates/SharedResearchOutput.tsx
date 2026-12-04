@@ -290,17 +290,17 @@ const SharedResearchOutput: React.FC<SharedResearchOutputProps> = ({
     : originProject
       ? getProjectBreadcrumbs(originProject, originProject.id)
       : workingGroup
-      ? [
-          { label: 'Working Groups', href: network({}).workingGroups({}).$ },
-          {
-            label: workingGroup.title,
-            href: network({})
-              .workingGroups({})
-              .workingGroup({ workingGroupId: workingGroup.id })
-              .about({}).$,
-          },
-        ]
-      : getProjectBreadcrumbs(ownerProject, ownerProject?.id ?? '');
+        ? [
+            { label: 'Working Groups', href: network({}).workingGroups({}).$ },
+            {
+              label: workingGroup.title,
+              href: network({})
+                .workingGroups({})
+                .workingGroup({ workingGroupId: workingGroup.id })
+                .about({}).$,
+            },
+          ]
+        : getProjectBreadcrumbs(ownerProject, ownerProject?.id ?? '');
   useHighlightedNavigation(ownerBreadcrumbs[0]?.href);
   const breadcrumbs = (
     <Breadcrumbs

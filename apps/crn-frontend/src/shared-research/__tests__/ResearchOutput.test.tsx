@@ -591,9 +591,10 @@ describe('a project research output', () => {
     await renderComponent(researchOutputRoute.$, projectMember);
 
     expect(
-      within(
-        screen.getByRole('navigation', { name: 'breadcrumbs' }),
-      ).getByRole('link', { name: 'Contributing project' }),
+      within(screen.getByRole('navigation', { name: 'breadcrumbs' })).getByRole(
+        'link',
+        { name: 'Contributing project' },
+      ),
     ).toHaveAttribute(
       'href',
       '/projects/discovery/contributing-project-id/about',
