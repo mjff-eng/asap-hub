@@ -1,3 +1,4 @@
+import { getCurrentLabMemberships } from './lab-memberships.fixtures';
 import {
   ListUserResponse,
   UserCreateDataObject,
@@ -557,12 +558,12 @@ export const getContentfulGraphqlUser = (
     linkedIn: null,
   },
   role: 'Grantee',
-  labsCollection: {
+  labMembershipsCollection: getCurrentLabMemberships({
     items: [
       { sys: { id: 'cd7be4902' }, name: 'Brighton' },
       { sys: { id: 'cd7be4903' }, name: 'Liverpool' },
     ],
-  },
+  }),
   teamsCollection: {
     items: [
       {
@@ -683,12 +684,12 @@ export const getContentfulGraphqlUserListItem = (
     googleScholar: null,
     researchGate: null,
   },
-  labsCollection: {
+  labMembershipsCollection: getCurrentLabMemberships({
     items: [
       { sys: { id: 'cd7be4902' }, name: 'Brighton' },
       { sys: { id: 'cd7be4903' }, name: 'Liverpool' },
     ],
-  },
+  }),
   teamsCollection: {
     items: [
       {

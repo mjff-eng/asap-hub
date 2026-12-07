@@ -1,3 +1,4 @@
+import { getCurrentLabMemberships } from '../../fixtures/lab-memberships.fixtures';
 import { GraphQLError } from 'graphql';
 import {
   getContentfulGraphqlClientMockServer,
@@ -884,7 +885,7 @@ describe('Teams data provider', () => {
                       items: [
                         {
                           ...getContentfulGraphqlTeamMembers(),
-                          labsCollection: {
+                          labMembershipsCollection: getCurrentLabMemberships({
                             items: [
                               {
                                 sys: { id: 'lab-1' },
@@ -895,7 +896,7 @@ describe('Teams data provider', () => {
                                 labPi: { sys: { id: 'user-id-1' } },
                               },
                             ],
-                          },
+                          }),
                         },
                       ],
                     },
@@ -936,12 +937,80 @@ describe('Teams data provider', () => {
                       items: [
                         {
                           ...getContentfulGraphqlTeamMembers(),
-                          labsCollection: {
+                          labMembershipsCollection: getCurrentLabMemberships({
                             items: [
                               null,
                               {
                                 sys: { id: 'lab-2' },
                                 labPi: { sys: { id: 'user-id-1' } },
+                              },
+                            ],
+                          }),
+                        },
+                      ],
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        };
+
+        contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+          teamsCollection: {
+            total: 1,
+            items: [team],
+          },
+        });
+
+        const result = await teamDataProvider.fetch({});
+
+        expect(result).toEqual({
+          items: [expect.objectContaining({ labCount: 1 })],
+          total: 1,
+        });
+      });
+      test('should count only labs with a current membership', async () => {
+        const team = {
+          ...getContentfulGraphqlTeam(),
+          linkedFrom: {
+            teamMembershipCollection: {
+              total: 1,
+              items: [
+                {
+                  role: 'Lead PI (Core Leadership)',
+                  inactiveSinceDate: null,
+                  linkedFrom: {
+                    usersCollection: {
+                      total: 1,
+                      items: [
+                        {
+                          ...getContentfulGraphqlTeamMembers(),
+                          labMembershipsCollection: {
+                            items: [
+                              {
+                                startDate: '2020-01-01T00:00:00.000Z',
+                                endDate: null,
+                                lab: {
+                                  sys: { id: 'lab-current' },
+                                  labPi: { sys: { id: 'user-id-1' } },
+                                },
+                              },
+                              {
+                                startDate: '2020-01-01T00:00:00.000Z',
+                                endDate: '2021-01-01T00:00:00.000Z',
+                                lab: {
+                                  sys: { id: 'lab-ended' },
+                                  labPi: { sys: { id: 'user-id-1' } },
+                                },
+                              },
+                              {
+                                startDate: '2999-01-01T00:00:00.000Z',
+                                endDate: null,
+                                lab: {
+                                  sys: { id: 'lab-future' },
+                                  labPi: { sys: { id: 'user-id-1' } },
+                                },
                               },
                             ],
                           },
@@ -985,7 +1054,7 @@ describe('Teams data provider', () => {
                       items: [
                         {
                           ...getContentfulGraphqlTeamMembers(),
-                          labsCollection: {
+                          labMembershipsCollection: getCurrentLabMemberships({
                             items: [
                               {
                                 sys: { id: 'lab-1' },
@@ -996,7 +1065,7 @@ describe('Teams data provider', () => {
                                 labPi: { sys: { id: 'user-id-1' } },
                               },
                             ],
-                          },
+                          }),
                         },
                       ],
                     },
@@ -1012,7 +1081,7 @@ describe('Teams data provider', () => {
                         {
                           sys: { id: 'user-id-2' },
                           onboarded: true,
-                          labsCollection: {
+                          labMembershipsCollection: getCurrentLabMemberships({
                             items: [
                               {
                                 sys: { id: 'lab-1' },
@@ -1023,7 +1092,7 @@ describe('Teams data provider', () => {
                                 labPi: { sys: { id: 'user-id-2' } },
                               },
                             ],
-                          },
+                          }),
                         },
                       ],
                     },
@@ -1063,14 +1132,14 @@ describe('Teams data provider', () => {
                       items: [
                         {
                           ...getContentfulGraphqlTeamMembers(),
-                          labsCollection: {
+                          labMembershipsCollection: getCurrentLabMemberships({
                             items: [
                               {
                                 sys: { id: 'lab-1' },
                                 labPi: { sys: { id: 'user-id-1' } },
                               },
                             ],
-                          },
+                          }),
                         },
                       ],
                     },
@@ -1111,14 +1180,14 @@ describe('Teams data provider', () => {
                       items: [
                         {
                           ...getContentfulGraphqlTeamMembers(),
-                          labsCollection: {
+                          labMembershipsCollection: getCurrentLabMemberships({
                             items: [
                               {
                                 sys: { id: 'lab-1' },
                                 labPi: { sys: { id: 'other-user' } },
                               },
                             ],
-                          },
+                          }),
                         },
                       ],
                     },
@@ -2338,13 +2407,12 @@ describe('Teams data provider', () => {
                       items: [
                         {
                           ...getContentfulGraphqlTeamMembers(),
-                          labsCollection: {
-                            total: 2,
+                          labMembershipsCollection: getCurrentLabMemberships({
                             items: [
                               null,
                               ...getContentfulGraphqlTeamMemberLabs()!.items,
                             ],
-                          },
+                          }),
                         },
                       ],
                     },
@@ -2378,7 +2446,9 @@ describe('Teams data provider', () => {
                       items: [
                         {
                           ...getContentfulGraphqlTeamMembers(),
-                          labsCollection: getContentfulGraphqlTeamMemberLabs(),
+                          labMembershipsCollection: getCurrentLabMemberships(
+                            getContentfulGraphqlTeamMemberLabs(),
+                          ),
                         },
                       ],
                     },
@@ -2401,7 +2471,7 @@ describe('Teams data provider', () => {
                           avatar: null,
                           alumniSinceDate: null,
                           onboarded: true,
-                          labsCollection: {
+                          labMembershipsCollection: getCurrentLabMemberships({
                             items: [
                               {
                                 sys: { id: 'cd7be4902' },
@@ -2414,7 +2484,7 @@ describe('Teams data provider', () => {
                                 labPi: { sys: { id: 'user-id-2' } },
                               },
                             ],
-                          },
+                          }),
                         },
                       ],
                     },
@@ -2448,7 +2518,9 @@ describe('Teams data provider', () => {
                       items: [
                         {
                           ...getContentfulGraphqlTeamMembers(),
-                          labsCollection: getContentfulGraphqlTeamMemberLabs(),
+                          labMembershipsCollection: getCurrentLabMemberships(
+                            getContentfulGraphqlTeamMemberLabs(),
+                          ),
                         },
                       ],
                     },
@@ -2465,6 +2537,77 @@ describe('Teams data provider', () => {
 
         expect(result?.labCount).toEqual(0);
         expect(result?.labs).toEqual([]);
+      });
+      test('should not include labs where the membership of the PI is not current', async () => {
+        const id = 'some-id';
+        const teams = {
+          ...getContentfulGraphqlTeamById(),
+          linkedFrom: {
+            teamMembershipCollection: {
+              total: 1,
+              items: [
+                {
+                  role: 'Lead PI (Core Leadership)',
+                  inactiveSinceDate: null,
+                  linkedFrom: {
+                    usersCollection: {
+                      total: 1,
+                      items: [
+                        {
+                          ...getContentfulGraphqlTeamMembers(),
+                          labMembershipsCollection: {
+                            items: [
+                              {
+                                startDate: '2020-01-01T00:00:00.000Z',
+                                endDate: null,
+                                lab: {
+                                  sys: { id: 'lab-current' },
+                                  name: 'Current',
+                                  labPi: { sys: { id: 'user-id-1' } },
+                                },
+                              },
+                              {
+                                startDate: '2020-01-01T00:00:00.000Z',
+                                endDate: '2021-01-01T00:00:00.000Z',
+                                lab: {
+                                  sys: { id: 'lab-ended' },
+                                  name: 'Ended',
+                                  labPi: { sys: { id: 'user-id-1' } },
+                                },
+                              },
+                              {
+                                startDate: '2999-01-01T00:00:00.000Z',
+                                endDate: null,
+                                lab: {
+                                  sys: { id: 'lab-future' },
+                                  name: 'Future',
+                                  labPi: { sys: { id: 'user-id-1' } },
+                                },
+                              },
+                            ],
+                          },
+                        },
+                      ],
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        };
+
+        mockFetchByIdGraphqlResponses(teams);
+
+        const result = await teamDataProvider.fetchById(id);
+
+        const currentLab = {
+          id: 'lab-current',
+          name: 'Current',
+          labPrincipalInvestigatorId: 'user-id-1',
+        };
+        expect(result?.labCount).toEqual(1);
+        expect(result?.labs).toEqual([currentLab]);
+        expect(result?.members[0]?.labs).toEqual([currentLab]);
       });
       test('should not include labs where PI member is not the lab PI', async () => {
         const id = 'some-id';
@@ -2483,7 +2626,7 @@ describe('Teams data provider', () => {
                       items: [
                         {
                           ...getContentfulGraphqlTeamMembers(),
-                          labsCollection: {
+                          labMembershipsCollection: getCurrentLabMemberships({
                             items: [
                               {
                                 sys: { id: 'cd7be4902' },
@@ -2491,7 +2634,7 @@ describe('Teams data provider', () => {
                                 labPi: { sys: { id: 'other-user' } },
                               },
                             ],
-                          },
+                          }),
                         },
                       ],
                     },
@@ -2541,7 +2684,9 @@ describe('Teams data provider', () => {
                   lastName: 'Hardy',
                   avatar: null,
                   alumniSinceDate,
-                  labsCollection: getContentfulGraphqlTeamMemberLabs(),
+                  labMembershipsCollection: getCurrentLabMemberships(
+                    getContentfulGraphqlTeamMemberLabs(),
+                  ),
                   onboarded: true,
                 },
               ],

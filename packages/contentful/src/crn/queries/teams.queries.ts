@@ -51,15 +51,19 @@ export const FETCH_TEAM_BY_ID = gql`
                   avatar {
                     url
                   }
-                  labsCollection(limit: 5) {
+                  labMembershipsCollection(limit: 5) {
                     items {
-                      sys {
-                        id
-                      }
-                      name
-                      labPi {
+                      startDate
+                      endDate
+                      lab {
                         sys {
                           id
+                        }
+                        name
+                        labPi {
+                          sys {
+                            id
+                          }
                         }
                       }
                     }
@@ -121,14 +125,18 @@ export const FETCH_TEAMS = gql`
                     }
                     onboarded
                     alumniSinceDate
-                    labsCollection(limit: 5) {
+                    labMembershipsCollection(limit: 5) {
                       items {
-                        sys {
-                          id
-                        }
-                        labPi {
+                        startDate
+                        endDate
+                        lab {
                           sys {
                             id
+                          }
+                          labPi {
+                            sys {
+                              id
+                            }
                           }
                         }
                       }

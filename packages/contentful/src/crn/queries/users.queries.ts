@@ -132,15 +132,19 @@ export const usersContentQueryFragment = gql`
         }
       }
     }
-    labsCollection(limit: 10) {
+    labMembershipsCollection(limit: 10) {
       items {
-        sys {
-          id
-        }
-        name
-        labPi {
+        startDate
+        endDate
+        lab {
           sys {
             id
+          }
+          name
+          labPi {
+            sys {
+              id
+            }
           }
         }
       }
@@ -314,12 +318,16 @@ export const FETCH_PUBLIC_USERS = gql`
             inactiveSinceDate
           }
         }
-        labsCollection(limit: 10) {
+        labMembershipsCollection(limit: 10) {
           items {
-            sys {
-              id
+            startDate
+            endDate
+            lab {
+              sys {
+                id
+              }
+              name
             }
-            name
           }
         }
         linkedFrom {
@@ -420,15 +428,19 @@ export const userListItemContentQueryFragment = gql`
     }
     institution
     jobTitle
-    labsCollection(limit: 10) {
+    labMembershipsCollection(limit: 10) {
       items {
-        sys {
-          id
-        }
-        name
-        labPi {
+        startDate
+        endDate
+        lab {
           sys {
             id
+          }
+          name
+          labPi {
+            sys {
+              id
+            }
           }
         }
       }
@@ -575,6 +587,8 @@ export const FETCH_USERS_BY_LAB_ID = gql`
         labMembershipCollection(limit: $limit, skip: $skip) {
           total
           items {
+            startDate
+            endDate
             linkedFrom {
               usersCollection(limit: 1) {
                 items {
@@ -683,12 +697,16 @@ export const FETCH_USER_BY_ID_FOR_ALGOLIA_LIST = gql`
           name
         }
       }
-      labsCollection(limit: 10) {
+      labMembershipsCollection(limit: 10) {
         items {
-          sys {
-            id
+          startDate
+          endDate
+          lab {
+            sys {
+              id
+            }
+            name
           }
-          name
         }
       }
     }

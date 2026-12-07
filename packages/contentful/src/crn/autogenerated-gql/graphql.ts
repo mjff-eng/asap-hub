@@ -27904,8 +27904,14 @@ export type FetchUserTotalResearchOutputsQuery = {
             'firstName' | 'lastName' | 'nickname' | 'alumniSinceDate'
           > & {
             sys: Pick<Sys, 'id'>;
-            labsCollection?: Maybe<{
-              items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+            labMembershipsCollection?: Maybe<{
+              items: Array<
+                Maybe<
+                  Pick<LabMembership, 'startDate' | 'endDate'> & {
+                    lab?: Maybe<{ sys: Pick<Sys, 'id'> }>;
+                  }
+                >
+              >;
             }>;
             teamsCollection?: Maybe<{
               items: Array<
@@ -39965,12 +39971,16 @@ export type FetchTeamByIdQuery = {
                         > & {
                           sys: Pick<Sys, 'id'>;
                           avatar?: Maybe<Pick<Asset, 'url'>>;
-                          labsCollection?: Maybe<{
+                          labMembershipsCollection?: Maybe<{
                             items: Array<
                               Maybe<
-                                Pick<Labs, 'name'> & {
-                                  sys: Pick<Sys, 'id'>;
-                                  labPi?: Maybe<{ sys: Pick<Sys, 'id'> }>;
+                                Pick<LabMembership, 'startDate' | 'endDate'> & {
+                                  lab?: Maybe<
+                                    Pick<Labs, 'name'> & {
+                                      sys: Pick<Sys, 'id'>;
+                                      labPi?: Maybe<{ sys: Pick<Sys, 'id'> }>;
+                                    }
+                                  >;
                                 }
                               >
                             >;
@@ -40036,12 +40046,21 @@ export type FetchTeamsQuery = {
                             Maybe<
                               Pick<Users, 'onboarded' | 'alumniSinceDate'> & {
                                 sys: Pick<Sys, 'id'>;
-                                labsCollection?: Maybe<{
+                                labMembershipsCollection?: Maybe<{
                                   items: Array<
-                                    Maybe<{
-                                      sys: Pick<Sys, 'id'>;
-                                      labPi?: Maybe<{ sys: Pick<Sys, 'id'> }>;
-                                    }>
+                                    Maybe<
+                                      Pick<
+                                        LabMembership,
+                                        'startDate' | 'endDate'
+                                      > & {
+                                        lab?: Maybe<{
+                                          sys: Pick<Sys, 'id'>;
+                                          labPi?: Maybe<{
+                                            sys: Pick<Sys, 'id'>;
+                                          }>;
+                                        }>;
+                                      }
+                                    >
                                   >;
                                 }>;
                               }
@@ -41032,12 +41051,16 @@ export type UsersContentFragment = Pick<
       >
     >;
   }>;
-  labsCollection?: Maybe<{
+  labMembershipsCollection?: Maybe<{
     items: Array<
       Maybe<
-        Pick<Labs, 'name'> & {
-          sys: Pick<Sys, 'id'>;
-          labPi?: Maybe<{ sys: Pick<Sys, 'id'> }>;
+        Pick<LabMembership, 'startDate' | 'endDate'> & {
+          lab?: Maybe<
+            Pick<Labs, 'name'> & {
+              sys: Pick<Sys, 'id'>;
+              labPi?: Maybe<{ sys: Pick<Sys, 'id'> }>;
+            }
+          >;
         }
       >
     >;
@@ -41216,9 +41239,13 @@ export type FetchPublicUsersQuery = {
                 >
               >;
             }>;
-            labsCollection?: Maybe<{
+            labMembershipsCollection?: Maybe<{
               items: Array<
-                Maybe<Pick<Labs, 'name'> & { sys: Pick<Sys, 'id'> }>
+                Maybe<
+                  Pick<LabMembership, 'startDate' | 'endDate'> & {
+                    lab?: Maybe<Pick<Labs, 'name'> & { sys: Pick<Sys, 'id'> }>;
+                  }
+                >
               >;
             }>;
             linkedFrom?: Maybe<{
@@ -41430,12 +41457,16 @@ export type FetchUserByIdQuery = {
           >
         >;
       }>;
-      labsCollection?: Maybe<{
+      labMembershipsCollection?: Maybe<{
         items: Array<
           Maybe<
-            Pick<Labs, 'name'> & {
-              sys: Pick<Sys, 'id'>;
-              labPi?: Maybe<{ sys: Pick<Sys, 'id'> }>;
+            Pick<LabMembership, 'startDate' | 'endDate'> & {
+              lab?: Maybe<
+                Pick<Labs, 'name'> & {
+                  sys: Pick<Sys, 'id'>;
+                  labPi?: Maybe<{ sys: Pick<Sys, 'id'> }>;
+                }
+              >;
             }
           >
         >;
@@ -41563,12 +41594,16 @@ export type UserListItemContentFragment = Pick<
 > & {
   avatar?: Maybe<Pick<Asset, 'url'>>;
   sys: Pick<Sys, 'id' | 'firstPublishedAt'>;
-  labsCollection?: Maybe<{
+  labMembershipsCollection?: Maybe<{
     items: Array<
       Maybe<
-        Pick<Labs, 'name'> & {
-          sys: Pick<Sys, 'id'>;
-          labPi?: Maybe<{ sys: Pick<Sys, 'id'> }>;
+        Pick<LabMembership, 'startDate' | 'endDate'> & {
+          lab?: Maybe<
+            Pick<Labs, 'name'> & {
+              sys: Pick<Sys, 'id'>;
+              labPi?: Maybe<{ sys: Pick<Sys, 'id'> }>;
+            }
+          >;
         }
       >
     >;
@@ -41677,12 +41712,16 @@ export type FetchUsersQuery = {
           > & {
             avatar?: Maybe<Pick<Asset, 'url'>>;
             sys: Pick<Sys, 'id' | 'firstPublishedAt'>;
-            labsCollection?: Maybe<{
+            labMembershipsCollection?: Maybe<{
               items: Array<
                 Maybe<
-                  Pick<Labs, 'name'> & {
-                    sys: Pick<Sys, 'id'>;
-                    labPi?: Maybe<{ sys: Pick<Sys, 'id'> }>;
+                  Pick<LabMembership, 'startDate' | 'endDate'> & {
+                    lab?: Maybe<
+                      Pick<Labs, 'name'> & {
+                        sys: Pick<Sys, 'id'>;
+                        labPi?: Maybe<{ sys: Pick<Sys, 'id'> }>;
+                      }
+                    >;
                   }
                 >
               >;
@@ -41803,12 +41842,16 @@ export type FetchUsersByTeamIdQuery = {
                   > & {
                     avatar?: Maybe<Pick<Asset, 'url'>>;
                     sys: Pick<Sys, 'id' | 'firstPublishedAt'>;
-                    labsCollection?: Maybe<{
+                    labMembershipsCollection?: Maybe<{
                       items: Array<
                         Maybe<
-                          Pick<Labs, 'name'> & {
-                            sys: Pick<Sys, 'id'>;
-                            labPi?: Maybe<{ sys: Pick<Sys, 'id'> }>;
+                          Pick<LabMembership, 'startDate' | 'endDate'> & {
+                            lab?: Maybe<
+                              Pick<Labs, 'name'> & {
+                                sys: Pick<Sys, 'id'>;
+                                labPi?: Maybe<{ sys: Pick<Sys, 'id'> }>;
+                              }
+                            >;
                           }
                         >
                       >;
@@ -41935,12 +41978,16 @@ export type FetchUsersByTeamMembershipIdQuery = {
                   > & {
                     avatar?: Maybe<Pick<Asset, 'url'>>;
                     sys: Pick<Sys, 'id' | 'firstPublishedAt'>;
-                    labsCollection?: Maybe<{
+                    labMembershipsCollection?: Maybe<{
                       items: Array<
                         Maybe<
-                          Pick<Labs, 'name'> & {
-                            sys: Pick<Sys, 'id'>;
-                            labPi?: Maybe<{ sys: Pick<Sys, 'id'> }>;
+                          Pick<LabMembership, 'startDate' | 'endDate'> & {
+                            lab?: Maybe<
+                              Pick<Labs, 'name'> & {
+                                sys: Pick<Sys, 'id'>;
+                                labPi?: Maybe<{ sys: Pick<Sys, 'id'> }>;
+                              }
+                            >;
                           }
                         >
                       >;
@@ -42038,125 +42085,133 @@ export type FetchUsersByLabIdQuery = {
       labMembershipCollection?: Maybe<
         Pick<LabMembershipCollection, 'total'> & {
           items: Array<
-            Maybe<{
-              linkedFrom?: Maybe<{
-                usersCollection?: Maybe<{
-                  items: Array<
-                    Maybe<
-                      Pick<
-                        Users,
-                        | 'alumniSinceDate'
-                        | 'biography'
-                        | 'city'
-                        | 'contactEmail'
-                        | 'stateOrProvince'
-                        | 'country'
-                        | 'createdDate'
-                        | 'degree'
-                        | 'email'
-                        | 'firstName'
-                        | 'institution'
-                        | 'jobTitle'
-                        | 'lastName'
-                        | 'middleName'
-                        | 'nickname'
-                        | 'onboarded'
-                        | 'dismissedGettingStarted'
-                        | 'role'
-                        | 'openScienceTeamMember'
-                        | 'techSupport'
-                        | 'orcid'
-                      > & {
-                        avatar?: Maybe<Pick<Asset, 'url'>>;
-                        sys: Pick<Sys, 'id' | 'firstPublishedAt'>;
-                        labsCollection?: Maybe<{
-                          items: Array<
-                            Maybe<
-                              Pick<Labs, 'name'> & {
-                                sys: Pick<Sys, 'id'>;
-                                labPi?: Maybe<{ sys: Pick<Sys, 'id'> }>;
-                              }
-                            >
-                          >;
-                        }>;
-                        userSocials?: Maybe<
-                          Pick<
-                            Socials,
-                            | 'github'
-                            | 'googleScholar'
-                            | 'linkedIn'
-                            | 'researcherId'
-                            | 'researchGate'
-                            | 'twitter'
-                            | 'blueSky'
-                            | 'website1'
-                            | 'website2'
-                          >
-                        >;
-                        researchTagsCollection?: Maybe<{
-                          items: Array<
-                            Maybe<
-                              Pick<ResearchTags, 'name'> & {
-                                sys: Pick<Sys, 'id'>;
-                              }
-                            >
-                          >;
-                        }>;
-                        teamsCollection?: Maybe<{
-                          items: Array<
-                            Maybe<
-                              Pick<TeamMembership, 'role'> & {
-                                team?: Maybe<
-                                  Pick<
-                                    Teams,
-                                    'displayName' | 'teamType' | 'inactiveSince'
-                                  > & { sys: Pick<Sys, 'id'> }
-                                >;
-                                awardsCollection?: Maybe<{
-                                  items: Array<
-                                    Maybe<
-                                      Pick<Awards, 'date'> & {
-                                        awardType?: Maybe<
-                                          Pick<AwardType, 'name'> & {
-                                            icon?: Maybe<Pick<Asset, 'url'>>;
-                                          }
-                                        >;
-                                      }
-                                    >
-                                  >;
-                                }>;
-                              }
-                            >
-                          >;
-                        }>;
-                        linkedFrom?: Maybe<{
-                          projectMembershipCollection?: Maybe<{
+            Maybe<
+              Pick<LabMembership, 'startDate' | 'endDate'> & {
+                linkedFrom?: Maybe<{
+                  usersCollection?: Maybe<{
+                    items: Array<
+                      Maybe<
+                        Pick<
+                          Users,
+                          | 'alumniSinceDate'
+                          | 'biography'
+                          | 'city'
+                          | 'contactEmail'
+                          | 'stateOrProvince'
+                          | 'country'
+                          | 'createdDate'
+                          | 'degree'
+                          | 'email'
+                          | 'firstName'
+                          | 'institution'
+                          | 'jobTitle'
+                          | 'lastName'
+                          | 'middleName'
+                          | 'nickname'
+                          | 'onboarded'
+                          | 'dismissedGettingStarted'
+                          | 'role'
+                          | 'openScienceTeamMember'
+                          | 'techSupport'
+                          | 'orcid'
+                        > & {
+                          avatar?: Maybe<Pick<Asset, 'url'>>;
+                          sys: Pick<Sys, 'id' | 'firstPublishedAt'>;
+                          labMembershipsCollection?: Maybe<{
                             items: Array<
                               Maybe<
-                                Pick<ProjectMembership, 'role'> & {
-                                  linkedFrom?: Maybe<{
-                                    projectsCollection?: Maybe<{
-                                      items: Array<
-                                        Maybe<
-                                          Pick<
-                                            Projects,
-                                            'title' | 'projectType' | 'status'
-                                          > & { sys: Pick<Sys, 'id'> }
-                                        >
-                                      >;
-                                    }>;
+                                Pick<LabMembership, 'startDate' | 'endDate'> & {
+                                  lab?: Maybe<
+                                    Pick<Labs, 'name'> & {
+                                      sys: Pick<Sys, 'id'>;
+                                      labPi?: Maybe<{ sys: Pick<Sys, 'id'> }>;
+                                    }
+                                  >;
+                                }
+                              >
+                            >;
+                          }>;
+                          userSocials?: Maybe<
+                            Pick<
+                              Socials,
+                              | 'github'
+                              | 'googleScholar'
+                              | 'linkedIn'
+                              | 'researcherId'
+                              | 'researchGate'
+                              | 'twitter'
+                              | 'blueSky'
+                              | 'website1'
+                              | 'website2'
+                            >
+                          >;
+                          researchTagsCollection?: Maybe<{
+                            items: Array<
+                              Maybe<
+                                Pick<ResearchTags, 'name'> & {
+                                  sys: Pick<Sys, 'id'>;
+                                }
+                              >
+                            >;
+                          }>;
+                          teamsCollection?: Maybe<{
+                            items: Array<
+                              Maybe<
+                                Pick<TeamMembership, 'role'> & {
+                                  team?: Maybe<
+                                    Pick<
+                                      Teams,
+                                      | 'displayName'
+                                      | 'teamType'
+                                      | 'inactiveSince'
+                                    > & { sys: Pick<Sys, 'id'> }
+                                  >;
+                                  awardsCollection?: Maybe<{
+                                    items: Array<
+                                      Maybe<
+                                        Pick<Awards, 'date'> & {
+                                          awardType?: Maybe<
+                                            Pick<AwardType, 'name'> & {
+                                              icon?: Maybe<Pick<Asset, 'url'>>;
+                                            }
+                                          >;
+                                        }
+                                      >
+                                    >;
                                   }>;
                                 }
                               >
                             >;
                           }>;
-                        }>;
-                      }
-                    >
-                  >;
+                          linkedFrom?: Maybe<{
+                            projectMembershipCollection?: Maybe<{
+                              items: Array<
+                                Maybe<
+                                  Pick<ProjectMembership, 'role'> & {
+                                    linkedFrom?: Maybe<{
+                                      projectsCollection?: Maybe<{
+                                        items: Array<
+                                          Maybe<
+                                            Pick<
+                                              Projects,
+                                              'title' | 'projectType' | 'status'
+                                            > & { sys: Pick<Sys, 'id'> }
+                                          >
+                                        >;
+                                      }>;
+                                    }>;
+                                  }
+                                >
+                              >;
+                            }>;
+                          }>;
+                        }
+                      >
+                    >;
+                  }>;
                 }>;
-              }>;
-            }>
+              }
+            >
           >;
         }
       >;
@@ -42262,8 +42317,14 @@ export type FetchUserByIdForAlgoliaListQuery = {
           Maybe<Pick<ResearchTags, 'name'> & { sys: Pick<Sys, 'id'> }>
         >;
       }>;
-      labsCollection?: Maybe<{
-        items: Array<Maybe<Pick<Labs, 'name'> & { sys: Pick<Sys, 'id'> }>>;
+      labMembershipsCollection?: Maybe<{
+        items: Array<
+          Maybe<
+            Pick<LabMembership, 'startDate' | 'endDate'> & {
+              lab?: Maybe<Pick<Labs, 'name'> & { sys: Pick<Sys, 'id'> }>;
+            }
+          >
+        >;
       }>;
     }
   >;
@@ -52985,7 +53046,7 @@ export const UsersContentFragmentDoc = {
           },
           {
             kind: 'Field',
-            name: { kind: 'Name', value: 'labsCollection' },
+            name: { kind: 'Name', value: 'labMembershipsCollection' },
             arguments: [
               {
                 kind: 'Argument',
@@ -53004,21 +53065,15 @@ export const UsersContentFragmentDoc = {
                     selections: [
                       {
                         kind: 'Field',
-                        name: { kind: 'Name', value: 'sys' },
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'id' },
-                            },
-                          ],
-                        },
+                        name: { kind: 'Name', value: 'startDate' },
                       },
-                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
                       {
                         kind: 'Field',
-                        name: { kind: 'Name', value: 'labPi' },
+                        name: { kind: 'Name', value: 'endDate' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'lab' },
                         selectionSet: {
                           kind: 'SelectionSet',
                           selections: [
@@ -53031,6 +53086,32 @@ export const UsersContentFragmentDoc = {
                                   {
                                     kind: 'Field',
                                     name: { kind: 'Name', value: 'id' },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'name' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'labPi' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'sys' },
+                                    selectionSet: {
+                                      kind: 'SelectionSet',
+                                      selections: [
+                                        {
+                                          kind: 'Field',
+                                          name: { kind: 'Name', value: 'id' },
+                                        },
+                                      ],
+                                    },
                                   },
                                 ],
                               },
@@ -53688,7 +53769,7 @@ export const UserListItemContentFragmentDoc = {
           { kind: 'Field', name: { kind: 'Name', value: 'jobTitle' } },
           {
             kind: 'Field',
-            name: { kind: 'Name', value: 'labsCollection' },
+            name: { kind: 'Name', value: 'labMembershipsCollection' },
             arguments: [
               {
                 kind: 'Argument',
@@ -53707,21 +53788,15 @@ export const UserListItemContentFragmentDoc = {
                     selections: [
                       {
                         kind: 'Field',
-                        name: { kind: 'Name', value: 'sys' },
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'id' },
-                            },
-                          ],
-                        },
+                        name: { kind: 'Name', value: 'startDate' },
                       },
-                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
                       {
                         kind: 'Field',
-                        name: { kind: 'Name', value: 'labPi' },
+                        name: { kind: 'Name', value: 'endDate' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'lab' },
                         selectionSet: {
                           kind: 'SelectionSet',
                           selections: [
@@ -53734,6 +53809,32 @@ export const UserListItemContentFragmentDoc = {
                                   {
                                     kind: 'Field',
                                     name: { kind: 'Name', value: 'id' },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'name' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'labPi' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'sys' },
+                                    selectionSet: {
+                                      kind: 'SelectionSet',
+                                      selections: [
+                                        {
+                                          kind: 'Field',
+                                          name: { kind: 'Name', value: 'id' },
+                                        },
+                                      ],
+                                    },
                                   },
                                 ],
                               },
@@ -58775,7 +58876,10 @@ export const FetchUserTotalResearchOutputsDocument = {
                       },
                       {
                         kind: 'Field',
-                        name: { kind: 'Name', value: 'labsCollection' },
+                        name: {
+                          kind: 'Name',
+                          value: 'labMembershipsCollection',
+                        },
                         arguments: [
                           {
                             kind: 'Argument',
@@ -58794,13 +58898,33 @@ export const FetchUserTotalResearchOutputsDocument = {
                                 selections: [
                                   {
                                     kind: 'Field',
-                                    name: { kind: 'Name', value: 'sys' },
+                                    name: { kind: 'Name', value: 'startDate' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'endDate' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'lab' },
                                     selectionSet: {
                                       kind: 'SelectionSet',
                                       selections: [
                                         {
                                           kind: 'Field',
-                                          name: { kind: 'Name', value: 'id' },
+                                          name: { kind: 'Name', value: 'sys' },
+                                          selectionSet: {
+                                            kind: 'SelectionSet',
+                                            selections: [
+                                              {
+                                                kind: 'Field',
+                                                name: {
+                                                  kind: 'Name',
+                                                  value: 'id',
+                                                },
+                                              },
+                                            ],
+                                          },
                                         },
                                       ],
                                     },
@@ -76815,7 +76939,8 @@ export const FetchTeamByIdDocument = {
                                                       kind: 'Field',
                                                       name: {
                                                         kind: 'Name',
-                                                        value: 'labsCollection',
+                                                        value:
+                                                          'labMembershipsCollection',
                                                       },
                                                       arguments: [
                                                         {
@@ -76847,30 +76972,7 @@ export const FetchTeamByIdDocument = {
                                                                   name: {
                                                                     kind: 'Name',
                                                                     value:
-                                                                      'sys',
-                                                                  },
-                                                                  selectionSet:
-                                                                    {
-                                                                      kind: 'SelectionSet',
-                                                                      selections:
-                                                                        [
-                                                                          {
-                                                                            kind: 'Field',
-                                                                            name: {
-                                                                              kind: 'Name',
-                                                                              value:
-                                                                                'id',
-                                                                            },
-                                                                          },
-                                                                        ],
-                                                                    },
-                                                                },
-                                                                {
-                                                                  kind: 'Field',
-                                                                  name: {
-                                                                    kind: 'Name',
-                                                                    value:
-                                                                      'name',
+                                                                      'startDate',
                                                                   },
                                                                 },
                                                                 {
@@ -76878,7 +76980,15 @@ export const FetchTeamByIdDocument = {
                                                                   name: {
                                                                     kind: 'Name',
                                                                     value:
-                                                                      'labPi',
+                                                                      'endDate',
+                                                                  },
+                                                                },
+                                                                {
+                                                                  kind: 'Field',
+                                                                  name: {
+                                                                    kind: 'Name',
+                                                                    value:
+                                                                      'lab',
                                                                   },
                                                                   selectionSet:
                                                                     {
@@ -76904,6 +77014,52 @@ export const FetchTeamByIdDocument = {
                                                                                         value:
                                                                                           'id',
                                                                                       },
+                                                                                    },
+                                                                                  ],
+                                                                              },
+                                                                          },
+                                                                          {
+                                                                            kind: 'Field',
+                                                                            name: {
+                                                                              kind: 'Name',
+                                                                              value:
+                                                                                'name',
+                                                                            },
+                                                                          },
+                                                                          {
+                                                                            kind: 'Field',
+                                                                            name: {
+                                                                              kind: 'Name',
+                                                                              value:
+                                                                                'labPi',
+                                                                            },
+                                                                            selectionSet:
+                                                                              {
+                                                                                kind: 'SelectionSet',
+                                                                                selections:
+                                                                                  [
+                                                                                    {
+                                                                                      kind: 'Field',
+                                                                                      name: {
+                                                                                        kind: 'Name',
+                                                                                        value:
+                                                                                          'sys',
+                                                                                      },
+                                                                                      selectionSet:
+                                                                                        {
+                                                                                          kind: 'SelectionSet',
+                                                                                          selections:
+                                                                                            [
+                                                                                              {
+                                                                                                kind: 'Field',
+                                                                                                name: {
+                                                                                                  kind: 'Name',
+                                                                                                  value:
+                                                                                                    'id',
+                                                                                                },
+                                                                                              },
+                                                                                            ],
+                                                                                        },
                                                                                     },
                                                                                   ],
                                                                               },
@@ -77353,7 +77509,7 @@ export const FetchTeamsDocument = {
                                                             name: {
                                                               kind: 'Name',
                                                               value:
-                                                                'labsCollection',
+                                                                'labMembershipsCollection',
                                                             },
                                                             arguments: [
                                                               {
@@ -77389,30 +77545,23 @@ export const FetchTeamsDocument = {
                                                                             name: {
                                                                               kind: 'Name',
                                                                               value:
-                                                                                'sys',
+                                                                                'startDate',
                                                                             },
-                                                                            selectionSet:
-                                                                              {
-                                                                                kind: 'SelectionSet',
-                                                                                selections:
-                                                                                  [
-                                                                                    {
-                                                                                      kind: 'Field',
-                                                                                      name: {
-                                                                                        kind: 'Name',
-                                                                                        value:
-                                                                                          'id',
-                                                                                      },
-                                                                                    },
-                                                                                  ],
-                                                                              },
                                                                           },
                                                                           {
                                                                             kind: 'Field',
                                                                             name: {
                                                                               kind: 'Name',
                                                                               value:
-                                                                                'labPi',
+                                                                                'endDate',
+                                                                            },
+                                                                          },
+                                                                          {
+                                                                            kind: 'Field',
+                                                                            name: {
+                                                                              kind: 'Name',
+                                                                              value:
+                                                                                'lab',
                                                                             },
                                                                             selectionSet:
                                                                               {
@@ -77438,6 +77587,44 @@ export const FetchTeamsDocument = {
                                                                                                   value:
                                                                                                     'id',
                                                                                                 },
+                                                                                              },
+                                                                                            ],
+                                                                                        },
+                                                                                    },
+                                                                                    {
+                                                                                      kind: 'Field',
+                                                                                      name: {
+                                                                                        kind: 'Name',
+                                                                                        value:
+                                                                                          'labPi',
+                                                                                      },
+                                                                                      selectionSet:
+                                                                                        {
+                                                                                          kind: 'SelectionSet',
+                                                                                          selections:
+                                                                                            [
+                                                                                              {
+                                                                                                kind: 'Field',
+                                                                                                name: {
+                                                                                                  kind: 'Name',
+                                                                                                  value:
+                                                                                                    'sys',
+                                                                                                },
+                                                                                                selectionSet:
+                                                                                                  {
+                                                                                                    kind: 'SelectionSet',
+                                                                                                    selections:
+                                                                                                      [
+                                                                                                        {
+                                                                                                          kind: 'Field',
+                                                                                                          name: {
+                                                                                                            kind: 'Name',
+                                                                                                            value:
+                                                                                                              'id',
+                                                                                                          },
+                                                                                                        },
+                                                                                                      ],
+                                                                                                  },
                                                                                               },
                                                                                             ],
                                                                                         },
@@ -79948,7 +80135,10 @@ export const FetchPublicUsersDocument = {
                       },
                       {
                         kind: 'Field',
-                        name: { kind: 'Name', value: 'labsCollection' },
+                        name: {
+                          kind: 'Name',
+                          value: 'labMembershipsCollection',
+                        },
                         arguments: [
                           {
                             kind: 'Argument',
@@ -79967,20 +80157,40 @@ export const FetchPublicUsersDocument = {
                                 selections: [
                                   {
                                     kind: 'Field',
-                                    name: { kind: 'Name', value: 'sys' },
+                                    name: { kind: 'Name', value: 'startDate' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'endDate' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'lab' },
                                     selectionSet: {
                                       kind: 'SelectionSet',
                                       selections: [
                                         {
                                           kind: 'Field',
-                                          name: { kind: 'Name', value: 'id' },
+                                          name: { kind: 'Name', value: 'sys' },
+                                          selectionSet: {
+                                            kind: 'SelectionSet',
+                                            selections: [
+                                              {
+                                                kind: 'Field',
+                                                name: {
+                                                  kind: 'Name',
+                                                  value: 'id',
+                                                },
+                                              },
+                                            ],
+                                          },
+                                        },
+                                        {
+                                          kind: 'Field',
+                                          name: { kind: 'Name', value: 'name' },
                                         },
                                       ],
                                     },
-                                  },
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'name' },
                                   },
                                 ],
                               },
@@ -81035,6 +81245,14 @@ export const FetchUsersByLabIdDocument = {
                                 selections: [
                                   {
                                     kind: 'Field',
+                                    name: { kind: 'Name', value: 'startDate' },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'endDate' },
+                                  },
+                                  {
+                                    kind: 'Field',
                                     name: { kind: 'Name', value: 'linkedFrom' },
                                     selectionSet: {
                                       kind: 'SelectionSet',
@@ -81569,7 +81787,7 @@ export const FetchUserByIdForAlgoliaListDocument = {
                 },
                 {
                   kind: 'Field',
-                  name: { kind: 'Name', value: 'labsCollection' },
+                  name: { kind: 'Name', value: 'labMembershipsCollection' },
                   arguments: [
                     {
                       kind: 'Argument',
@@ -81588,20 +81806,37 @@ export const FetchUserByIdForAlgoliaListDocument = {
                           selections: [
                             {
                               kind: 'Field',
-                              name: { kind: 'Name', value: 'sys' },
+                              name: { kind: 'Name', value: 'startDate' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'endDate' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'lab' },
                               selectionSet: {
                                 kind: 'SelectionSet',
                                 selections: [
                                   {
                                     kind: 'Field',
-                                    name: { kind: 'Name', value: 'id' },
+                                    name: { kind: 'Name', value: 'sys' },
+                                    selectionSet: {
+                                      kind: 'SelectionSet',
+                                      selections: [
+                                        {
+                                          kind: 'Field',
+                                          name: { kind: 'Name', value: 'id' },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'name' },
                                   },
                                 ],
                               },
-                            },
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'name' },
                             },
                           ],
                         },
