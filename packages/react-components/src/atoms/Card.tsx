@@ -75,11 +75,23 @@ const strokeStyles = (color: string, strokeSize: number) =>
     background: `linear-gradient(${color}, ${color}) no-repeat left/${strokeSize}px 100%`,
   });
 
+// A margin on the first or last element inside the card would add to its
+// padding, also when that element sits inside wrappers. Reset it down the
+// chain of first (and last) descendants so the content starts and ends 24px
+// from the border.
+const edgeChain = (pseudo: ':first-child' | ':last-child', depth: number) =>
+  Array.from(
+    { length: depth },
+    (_, level) =>
+      `& > ${Array(level + 1)
+        .fill(pseudo)
+        .join(' > ')}`,
+  ).join(', ');
+
 const cardPaddingStyles = css({
-  paddingTop: rem(32),
-  paddingBottom: rem(32),
-  paddingLeft: rem(24),
-  paddingRight: rem(24),
+  padding: rem(24),
+  [edgeChain(':first-child', 4)]: { marginTop: 0 },
+  [edgeChain(':last-child', 4)]: { marginBottom: 0 },
 });
 
 interface CardProps {

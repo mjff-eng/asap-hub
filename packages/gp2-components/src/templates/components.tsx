@@ -4,7 +4,6 @@ import {
   pageContentContainerStyles,
   pixels,
 } from '@asap-hub/react-components';
-import { layoutContentStyles } from '../layout';
 
 const { rem } = pixels;
 
@@ -40,9 +39,6 @@ const components = {
     styles: {
       margin: 0,
     },
-  },
-  EventPage: {
-    containerStyles: layoutContentStyles,
   },
   EditModal: {
     bodyStyles: {

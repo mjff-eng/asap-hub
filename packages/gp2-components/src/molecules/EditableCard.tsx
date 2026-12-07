@@ -22,7 +22,6 @@ type EditableCardProps = {
 const { rem } = pixels;
 
 const containerStyles = css({
-  margin: rem(24),
   display: 'grid',
   grid: `
     "headline edit" max-content
@@ -52,12 +51,10 @@ const EditableCard: React.FC<EditableCardProps> = ({
   edit = true,
   children,
 }) => (
-  <Card padding={false}>
+  <Card>
     <article css={containerStyles}>
       <div css={[{ gridArea: 'headline' }]}>
-        <Headline3 styleAsHeading={5} noMargin>
-          {title}
-        </Headline3>
+        <Headline3 styleAsHeading={5}>{title}</Headline3>
         {subtitle && (
           <div css={css({ marginTop: rem(24) })}>
             <Paragraph noMargin accent="tertiary">

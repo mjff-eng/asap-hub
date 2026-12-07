@@ -17,7 +17,7 @@ const headlineStyles = css({
 const AnalyticsMobilePage: React.FC = () => (
   <header css={containerStyles}>
     <div>{deskTopIcon}</div>
-    <Headline3>
+    <Headline3 legacyMargin>
       <span css={headlineStyles}>
         Analytics are only available on the desktop version.
       </span>

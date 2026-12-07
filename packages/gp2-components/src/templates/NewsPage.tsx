@@ -1,5 +1,5 @@
 import { projectsImage } from '../images';
-import { layoutContentStyles, mainStyles } from '../layout';
+import { layoutWithHeaderStyles, mainStyles } from '../layout';
 import { PageBanner } from '../organisms';
 
 const headerProps = {
@@ -10,7 +10,7 @@ const headerProps = {
 };
 
 const NewsPage: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
-  <article css={layoutContentStyles}>
+  <article css={layoutWithHeaderStyles}>
     <PageBanner {...headerProps} />
     <main css={mainStyles}>{children}</main>
   </article>

@@ -3,49 +3,56 @@ import { css } from '@emotion/react';
 
 import { colour } from '../colors';
 import PageConstraints, { PageWidth } from './PageConstraints';
-import { rem } from '../pixels';
+import { pageHeaderGap, pageHeaderVerticalPadding } from '../layout';
 
 type PageInfoContainerProps = {
   children: ReactNode;
   nav?: ReactNode;
   breadcrumbs?: ReactNode;
-  noPaddingBottom?: boolean;
   width?: PageWidth;
 };
 
 const containerStyles = css({
   background: colour.background.primary,
   boxShadow: `0 2px 4px -2px ${colour.neutral[100]}`,
+  paddingTop: pageHeaderVerticalPadding,
+});
+
+const paddingBottomStyles = css({
+  paddingBottom: pageHeaderVerticalPadding,
 });
 
 const navContainerStyles = css({
-  marginTop: rem(40),
+  marginTop: pageHeaderGap,
 });
 
-// the 48px top padding from PageConstraints is replaced by the design's
-// 12px above the breadcrumbs and 48px between them and the page title
 const breadcrumbsContainerStyles = css({
-  paddingTop: rem(12),
-  paddingBottom: rem(48),
+  paddingBottom: pageHeaderGap,
 });
 
+/**
+ * The page header. It has the 24px above and below its content of the design
+ * system at every breakpoint, instead of the page content spacing, and 32px
+ * between the breadcrumbs, the content and the tabs. With a `nav` the tabs sit
+ * on the bottom edge, so there is no space below them. The content must not
+ * have a margin above its first element or below its last one.
+ */
 const PageInfoContainer: React.FC<PageInfoContainerProps> = ({
   children,
   nav,
   breadcrumbs,
-  noPaddingBottom = !!nav,
   width,
 }) => (
   <PageConstraints
-    unconstrainedStyles={containerStyles}
+    unconstrainedStyles={css([containerStyles, !nav && paddingBottomStyles])}
     as="div"
-    noPaddingBottom={noPaddingBottom}
-    noPaddingTop={!!breadcrumbs}
+    noPaddingBottom
+    noPaddingTop
     width={width}
   >
     {breadcrumbs && <div css={breadcrumbsContainerStyles}>{breadcrumbs}</div>}
     {children}
-    <div css={navContainerStyles}>{nav}</div>
+    {nav && <div css={navContainerStyles}>{nav}</div>}
   </PageConstraints>
 );
 

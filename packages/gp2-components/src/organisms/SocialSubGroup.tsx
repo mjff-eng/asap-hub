@@ -19,7 +19,7 @@ interface SocialSubGroupProps {
 
 const SocialSubGroup = ({ list, title }: SocialSubGroupProps) => (
   <div>
-    <Subtitle styleAsHeading={6} bold noMargin accent="tertiary">
+    <Subtitle styleAsHeading={6} bold accent="tertiary">
       {title}
     </Subtitle>
     <div css={buttonsContainerStyles}>

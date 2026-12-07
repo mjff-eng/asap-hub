@@ -28,7 +28,9 @@ const PasswordResetEmailSentPage: React.FC<PasswordResetEmailSentPageProps> = ({
 }) => (
   <div css={(theme) => [themedPageMarginStyles(theme), layoutStyles]}>
     <BannerCard type="success">
-      <Display styleAsHeading={4}>Email sent!</Display>
+      <Display legacyMargin styleAsHeading={4}>
+        Email sent!
+      </Display>
       <Paragraph accent="tertiary">
         Check your inbox for an email link
       </Paragraph>

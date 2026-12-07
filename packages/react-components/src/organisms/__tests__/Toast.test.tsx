@@ -1,3 +1,4 @@
+import '@emotion/jest';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -64,3 +65,29 @@ it.each<{
     expect(getByTitle(iconTitle)).toBeInTheDocument();
   },
 );
+
+describe('as the alert banner of a page', () => {
+  it('has 4px above and below and 16px at the sides at every breakpoint', () => {
+    const { getByText } = render(<Toast banner>message</Toast>);
+    const section = getByText('message').closest('section');
+    expect(section).toHaveStyleRule('padding', '0.25rem 1em');
+    expect(section).toHaveStyleRule('padding-top', '0.25rem', {
+      media: '(min-width: 40.0625em)',
+    });
+    expect(section).toHaveStyleRule('padding-bottom', '0.25rem', {
+      media: '(min-width: 40.0625em)',
+    });
+  });
+
+  it('keeps the close button 16px from the side', () => {
+    const { getByRole } = render(
+      <Toast banner onClose={jest.fn()}>
+        message
+      </Toast>,
+    );
+    expect(getByRole('button', { name: 'Close' })).toHaveStyleRule(
+      'right',
+      '16px',
+    );
+  });
+});

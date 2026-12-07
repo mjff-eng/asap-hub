@@ -8,10 +8,6 @@ import { ExpandableText } from '../molecules';
 import { googleDriveIcon } from '../icons';
 import { rem } from '../pixels';
 
-const cardStyles = css({
-  padding: `${rem(32)} ${rem(24)}`,
-});
-
 const overviewStyles = css({
   display: 'flex',
   flexFlow: 'column',
@@ -75,11 +71,9 @@ const TeamResourcesCard: React.FC<TeamResourcesCardProps> = ({
   }
 
   return (
-    <Card overrideStyles={cardStyles}>
+    <Card>
       <div css={overviewStyles}>
-        <Headline2 styleAsHeading={5} noMargin>
-          {resourceTitle}
-        </Headline2>
+        <Headline2 styleAsHeading={5}>{resourceTitle}</Headline2>
 
         {resourceDescription && (
           <ExpandableText variant="arrow">

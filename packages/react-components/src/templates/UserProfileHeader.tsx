@@ -74,12 +74,16 @@ const personalInfoStyles = css({
   alignItems: 'start',
 });
 
+// The contact row is the last one of the header: its elements have no margin
+// below, so that the page header sets the space below it.
 const editContactStyles = css({
   gridArea: 'edit-contact-info',
+  marginTop: rem(12),
   transform: 'translateX(2px)',
 });
 const contactStyles = css({
   gridArea: 'contact',
+  marginTop: rem(12),
 
   [mediaFrom.tablet]: {
     justifySelf: 'start',
@@ -99,6 +103,9 @@ const contactNoEditStyles = css({
 
 const socialIconStyles = css({
   gridArea: 'social',
+  // SocialIcons has 17px of padding below the icons. Take it out, so that
+  // the page header sets the space below the last row.
+  marginBottom: rem(-17),
 });
 
 const avatarSize = 128;
@@ -260,12 +267,18 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
                 <div>
                   <div css={nameHeaderStyles}>
                     <div css={{ display: 'flex' }}>
-                      <Display styleAsHeading={4}>{fullDisplayName}</Display>
+                      <Display legacyMargin styleAsHeading={4}>
+                        {fullDisplayName}
+                      </Display>
                       {degree ? (
-                        <Display styleAsHeading={4}>, {degree}</Display>
+                        <Display legacyMargin styleAsHeading={4}>
+                          , {degree}
+                        </Display>
                       ) : isOwnProfile ? (
                         <div css={{ color: colour.foreground.disabled }}>
-                          <Display styleAsHeading={4}>, Degree</Display>
+                          <Display legacyMargin styleAsHeading={4}>
+                            , Degree
+                          </Display>
                         </div>
                       ) : null}
                     </div>
@@ -327,13 +340,14 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
                   small
                   buttonStyle
                   primary
+                  noMargin
                   href={createMailTo(contactEmail || email)}
                 >
                   Contact
                 </Link>
                 <div
                   css={{
-                    margin: `${rem(12)} ${rem(8)}`,
+                    margin: `0 ${rem(8)}`,
                   }}
                 >
                   <CopyButton
@@ -352,6 +366,7 @@ const UserProfileHeader: React.FC<UserProfileHeaderProps> = ({
                     buttonStyle
                     small
                     primary
+                    noMargin
                     href={editContactInfoHref}
                     label="Edit contact information"
                   >

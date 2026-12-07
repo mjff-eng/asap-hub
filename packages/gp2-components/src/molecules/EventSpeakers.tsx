@@ -117,9 +117,7 @@ const EventSpeakers: React.FC<EventSpeakersProps> = ({ speakers }) => {
         <div css={{ flexDirection: 'column' }}>
           <div css={[rowStyles, gridTitleStyles]}>
             {headings.map((heading, idx) => (
-              <Subtitle key={`heading-${idx}`} noMargin>
-                {heading}
-              </Subtitle>
+              <Subtitle key={`heading-${idx}`}>{heading}</Subtitle>
             ))}
           </div>
           {rows.map(({ id, values }, index) => (
@@ -136,7 +134,7 @@ const EventSpeakers: React.FC<EventSpeakersProps> = ({ speakers }) => {
                   {value && (
                     <>
                       <div css={headingListStyles}>
-                        <Subtitle noMargin styleAsHeading="body/bold">
+                        <Subtitle styleAsHeading="body/bold">
                           {headings[idx]}:
                         </Subtitle>
                       </div>

@@ -16,10 +16,6 @@ import {
 const { rem } = pixels;
 const NUMBER_OF_TAGS_TO_DISPLAY = 5;
 
-const cardStyles = css({
-  padding: `${rem(32)} ${rem(24)}`,
-});
-
 const containerStyles = css({
   display: 'flex',
   flexDirection: 'column',
@@ -45,7 +41,7 @@ type DashboardRecommendedUsersProps = {
 const DashboardRecommendedUsers: React.FC<DashboardRecommendedUsersProps> = ({
   user,
 }) => (
-  <Card key={user.id} overrideStyles={cardStyles}>
+  <Card key={user.id}>
     <div css={containerStyles}>
       <ImageLink link={gp2Routing.users({}).user({ userId: user.id }).$}>
         <Avatar
@@ -59,7 +55,6 @@ const DashboardRecommendedUsers: React.FC<DashboardRecommendedUsersProps> = ({
         styleAsHeading={5}
         href={gp2Routing.users({}).user({ userId: user.id }).$}
         level={4}
-        noMargin
         title={`${user.displayName}${
           !!user.degrees.length && `, ${user.degrees.join(', ')}`
         }`}

@@ -1,6 +1,5 @@
 import { ArticleItem, ProjectDetail } from '@asap-hub/model';
 import { css } from '@emotion/react';
-import { rem } from '../pixels';
 import {
   ProfileExpertiseAndResources,
   ProjectDetailOverview,
@@ -9,10 +8,11 @@ import {
 } from '../organisms';
 import { CtaCard } from '../molecules';
 import { createMailTo } from '../mail';
+import { pageSectionGap } from '../layout';
 
 const styles = css({
   display: 'grid',
-  gridRowGap: rem(36),
+  gridRowGap: pageSectionGap,
 });
 
 type ProjectDetailAboutProps = ProjectDetail & {

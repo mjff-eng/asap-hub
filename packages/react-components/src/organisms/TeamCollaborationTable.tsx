@@ -32,7 +32,7 @@ const columnsStyles = (isWithinTeam: boolean) =>
   });
 
 const gridTitleStyles = css({
-  padding: `${rem(20)} ${rem(24)} ${rem(16)}`,
+  padding: `${rem(12)} ${rem(24)} ${rem(16)}`,
 });
 
 const rowStyles = css({
@@ -45,7 +45,7 @@ const rowStyles = css({
   ':last-child': {
     borderBottom: 'none',
     marginBottom: 0,
-    paddingBottom: rem(15),
+    paddingBottom: rem(8),
     borderRadius: rem(borderRadius),
   },
 });

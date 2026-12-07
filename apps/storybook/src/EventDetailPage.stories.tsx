@@ -7,6 +7,7 @@ import {
 } from '@asap-hub/react-components';
 import { createEventResponse } from '@asap-hub/fixtures';
 import { addHours, subDays, subHours } from 'date-fns';
+import { StaticRouter } from 'react-router';
 
 import { boolean, number } from './knobs';
 import { LayoutDecorator } from './layout';
@@ -14,7 +15,12 @@ import { LayoutDecorator } from './layout';
 export default {
   title: 'Templates / Events / Detail Page Redesign',
   component: EventDetailPage,
-  decorators: [LayoutDecorator],
+  decorators: [
+    LayoutDecorator,
+    (story: () => React.ReactNode) => (
+      <StaticRouter location="/events/1/about">{story()}</StaticRouter>
+    ),
+  ],
 };
 
 const pageProps = (

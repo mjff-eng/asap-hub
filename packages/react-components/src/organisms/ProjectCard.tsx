@@ -27,10 +27,6 @@ import {
 } from '../icons';
 import { colour } from '../colors';
 
-const cardStyles = css({
-  padding: `${rem(32)} ${rem(24)}`,
-});
-
 const headerStyles = css({
   display: 'flex',
   gap: rem(12),
@@ -129,8 +125,8 @@ const ProjectCard: FC<ProjectCardProps> = (project) => {
       .toLowerCase()}/${project.id}/about`;
 
   return (
-    <Card accent={getCardAccentByStatus(project.status)} padding={false}>
-      <div css={cardStyles} data-testid="project-card-id">
+    <Card accent={getCardAccentByStatus(project.status)}>
+      <div data-testid="project-card-id">
         {/* Header with Pills */}
         <div css={headerStyles}>
           <Pill accent={getStatusPillAccent(project.status)} noMargin>
@@ -148,7 +144,7 @@ const ProjectCard: FC<ProjectCardProps> = (project) => {
         {/* Title */}
 
         <div css={titleStyles}>
-          <LinkHeadline level={3} styleAsHeading={5} href={getHref()} noMargin>
+          <LinkHeadline level={3} styleAsHeading={5} href={getHref()}>
             {project.title}
           </LinkHeadline>
         </div>

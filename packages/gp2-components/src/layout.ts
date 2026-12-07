@@ -5,6 +5,11 @@ import {
   mediaBelow,
   mediaFrom,
   pageContainerStyles,
+  pageContentPaddingBottomStyles,
+  pageContentPaddingTopStyles,
+  pageContentTopBleedStyles,
+  pageContentVerticalPaddingStyles,
+  pageSectionGap,
 } from '@asap-hub/react-components';
 import { css } from '@emotion/react';
 
@@ -28,30 +33,34 @@ export const headerLinkStyles = css({
 export const mobileQuery = mediaBelow.tablet;
 export const nonMobileQuery = mediaFrom.tablet;
 
-const layoutContentVerticalPadding = { mobile: 33, tablet: 48 };
+// Pages that start with a header keep this space above it; the space below
+// the header and at the end of the page follows the page content spacing.
+const layoutHeaderTopPadding = { mobile: 33, tablet: 48 };
 
-export const layoutContentVerticalPaddingStyles = {
-  paddingTop: remUnit(layoutContentVerticalPadding.mobile),
-  paddingBottom: remUnit(layoutContentVerticalPadding.mobile),
-  [mediaFrom.tablet]: {
-    paddingTop: remUnit(layoutContentVerticalPadding.tablet),
-    paddingBottom: remUnit(layoutContentVerticalPadding.tablet),
-  },
-};
+// Removes the space above the page content, for a header that sits flush
+// against the top of a page with `layoutContentStyles`.
+export const removeLayoutPaddingStyles = pageContentTopBleedStyles;
 
-export const removeLayoutPaddingStyles = {
-  marginTop: remUnit(-layoutContentVerticalPadding.mobile),
-  [mediaFrom.tablet]: {
-    marginTop: remUnit(-layoutContentVerticalPadding.tablet),
-  },
-};
-
-// The page content of every GP2 page: the GP2 page grid of the CAS Design
-// System (24px margins on mobile, 56px from tablet up, at most 900px wide and
-// centred) with the vertical padding shared by the pages.
+// The page content of a GP2 page without a header: the GP2 page grid of the
+// CAS Design System (24px margins on mobile, 56px from tablet up, at most
+// 900px wide and centred) with the page content spacing above and below
+// (40px on mobile, 48px on tablet, 64px from laptop up).
 export const layoutContentStyles = css(
   pageContainerStyles.gp2,
-  layoutContentVerticalPaddingStyles,
+  pageContentVerticalPaddingStyles,
+);
+
+// The same grid for a page that starts with a header, followed by a main
+// element with `mainStyles`.
+export const layoutWithHeaderStyles = css(
+  pageContainerStyles.gp2,
+  {
+    paddingTop: remUnit(layoutHeaderTopPadding.mobile),
+    [mediaFrom.tablet]: {
+      paddingTop: remUnit(layoutHeaderTopPadding.tablet),
+    },
+  },
+  pageContentPaddingBottomStyles,
 );
 
 export const detailHeaderStyles = css({
@@ -61,16 +70,16 @@ export const detailHeaderStyles = css({
   borderBottom: `1px solid ${colour.border.tertiary}`,
 });
 
-export const mainStyles = css({
+// The sections (cards) of the page content, 32px apart
+export const sectionsStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: rem(48),
-  padding: `${rem(48)} 0`,
-  [mobileQuery]: {
-    gap: rem(24),
-    padding: `${rem(32)} 0`,
-  },
+  gap: pageSectionGap,
 });
+
+// The sections of a page under its header. The space below the last section
+// comes from the page (`layoutWithHeaderStyles`).
+export const mainStyles = css(sectionsStyles, pageContentPaddingTopStyles);
 
 export const buttonWrapperStyle = css({
   margin: 'auto',

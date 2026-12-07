@@ -21,9 +21,7 @@ const GrantDocumentOverviewCard: React.FC<GrantDocumentOverviewCardProps> = (
   props,
 ) => (
   <Card>
-    <Headline2 styleAsHeading={5} noMargin>
-      Overview
-    </Headline2>
+    <Headline2 styleAsHeading={5}>Overview</Headline2>
     {'text' in props ? (
       <div css={textStyles}>
         <Paragraph noMargin accent="tertiary">

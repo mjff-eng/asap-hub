@@ -55,7 +55,9 @@ const ToolCard: React.FC<ToolCardProps> = ({
       <div css={logoIconStyle}>{getIconFromUrl(url) ?? placeholderIcon}</div>
       <div css={{ flex: 1 }}>
         <Anchor href={url}>
-          <Headline3 styleAsHeading={5}>{name}</Headline3>
+          <Headline3 legacyMargin styleAsHeading={5}>
+            {name}
+          </Headline3>
           <Paragraph accent="tertiary">{description}</Paragraph>
         </Anchor>
         <ol css={linksStyles}>

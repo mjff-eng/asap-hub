@@ -25,9 +25,7 @@ const ProfileExpertiseAndResources: React.FC<
     <Card>
       {!hideExpertiseAndResources && (
         <>
-          <Headline2 styleAsHeading={5} noMargin>
-            Expertise and Resources
-          </Headline2>
+          <Headline2 styleAsHeading={5}>Expertise and Resources</Headline2>
           {!expertiseAndResourceDescription && isOwnProfile ? (
             <UserProfilePlaceholderCard title="How would you summarize your expertise and resources?">
               Add one or two sentences to help others understand your strengths
@@ -40,7 +38,9 @@ const ProfileExpertiseAndResources: React.FC<
           </div>
         </>
       )}
-      <Headline2 styleAsHeading={5}>Tags</Headline2>
+      <Headline2 legacyMargin styleAsHeading={5}>
+        Tags
+      </Headline2>
       {tags.length ? (
         <>
           <div

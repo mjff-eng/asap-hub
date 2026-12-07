@@ -183,9 +183,7 @@ const UserProjectsCard: React.FC<UserProjectsCardProps> = ({ projects }) => {
     return (
       <Card>
         <div css={headerStyles}>
-          <Headline2 styleAsHeading={5} noMargin>
-            Projects
-          </Headline2>
+          <Headline2 styleAsHeading={5}>Projects</Headline2>
           <Paragraph accent="tertiary" noMargin>
             This user is not currently assigned to any projects.
           </Paragraph>
@@ -199,9 +197,7 @@ const UserProjectsCard: React.FC<UserProjectsCardProps> = ({ projects }) => {
       overrideStyles={css(hasMoreProjects ? { paddingBottom: rem(16) } : {})}
     >
       <div css={headerStyles}>
-        <Headline2 styleAsHeading={5} noMargin>
-          Projects
-        </Headline2>
+        <Headline2 styleAsHeading={5}>Projects</Headline2>
         <Paragraph accent="tertiary" noMargin>
           Explore all projects this user has contributed to.
         </Paragraph>

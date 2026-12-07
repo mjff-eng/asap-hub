@@ -64,6 +64,7 @@ export { default as DiscoveryProjectsList } from './DiscoveryProjectsList';
 export { default as ResourceProjectsList } from './ResourceProjectsList';
 export { default as TraineeProjectsList } from './TraineeProjectsList';
 export { default as PageConstraints } from './PageConstraints';
+export { default as PageHeader } from './PageHeader';
 export { default as PageInfoContainer } from './PageInfoContainer';
 export { default as ProjectDetailAbout } from './ProjectDetailAbout';
 export { default as ProjectDetailHeader } from './ProjectDetailHeader';

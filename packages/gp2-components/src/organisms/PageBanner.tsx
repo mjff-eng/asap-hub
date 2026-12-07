@@ -1,7 +1,7 @@
 import {
   accents,
-  mediaBelow,
   pageContainerStyles,
+  pageHeaderVerticalPadding,
   Paragraph,
   pixels,
   text,
@@ -41,20 +41,14 @@ const cardStyles = css({
 // again to line up with the page content under it.
 const textContainerStyles = (noMarginBottom: boolean) =>
   css(pageContainerStyles.gp2, {
-    marginTop: rem(48),
-    marginBottom: noMarginBottom ? 0 : rem(32),
-    [mediaBelow.tablet]: {
-      marginTop: rem(32),
-    },
+    marginTop: pageHeaderVerticalPadding,
+    marginBottom: noMarginBottom ? 0 : pageHeaderVerticalPadding,
   });
 
 const imageBannerStyles = (image: string, position: string) =>
   css({
     width: '100%',
     height: rem(72),
-    [mediaBelow.laptop]: {
-      height: rem(48),
-    },
     backgroundImage: `url(${image})`,
     borderRadius: `8px 8px 0px 0px`,
     backgroundSize: '100%',

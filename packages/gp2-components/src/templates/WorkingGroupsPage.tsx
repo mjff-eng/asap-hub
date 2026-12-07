@@ -1,7 +1,7 @@
 import { pixels, TabLink, TabNav } from '@asap-hub/react-components';
 import { gp2 } from '@asap-hub/routing';
 import { css } from '@emotion/react';
-import { layoutContentStyles } from '../layout';
+import { layoutWithHeaderStyles, mainStyles } from '../layout';
 import WorkingGroupsHeader from '../organisms/WorkingGroupsHeader';
 
 const { rem } = pixels;
@@ -13,7 +13,7 @@ const navStyles = css({
 const WorkingGroupsPage: React.FC<{ children?: React.ReactNode }> = ({
   children,
 }) => (
-  <article css={layoutContentStyles}>
+  <article css={layoutWithHeaderStyles}>
     <WorkingGroupsHeader>
       <div css={navStyles}>
         <TabNav>
@@ -30,7 +30,7 @@ const WorkingGroupsPage: React.FC<{ children?: React.ReactNode }> = ({
         </TabNav>
       </div>
     </WorkingGroupsHeader>
-    <main>{children}</main>
+    <main css={mainStyles}>{children}</main>
   </article>
 );
 

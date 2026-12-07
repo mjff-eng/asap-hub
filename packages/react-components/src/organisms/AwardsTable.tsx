@@ -35,7 +35,7 @@ const titleStyles = css({
   color: colour.foreground.primary,
   background: colour.background.primary,
   verticalAlign: 'top',
-  paddingTop: rem(32),
+  paddingTop: rem(24),
   overflowWrap: 'break-word',
 });
 

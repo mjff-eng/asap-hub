@@ -20,9 +20,7 @@ const GrantDocumentTagsCard: React.FC<GrantDocumentTagsCardProps> = ({
   tags,
 }) => (
   <Card>
-    <Headline2 styleAsHeading={5} noMargin>
-      Tags
-    </Headline2>
+    <Headline2 styleAsHeading={5}>Tags</Headline2>
     <div css={subtitleStyles}>
       <Paragraph noMargin accent="tertiary">
         Explore keywords related to skills, techniques, resources, and tools.

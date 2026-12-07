@@ -48,9 +48,7 @@ const EventAbout: React.FC<EventAboutProps> = ({
     return (
       <div css={expandableColumnStyles}>
         <div css={expandableColumnStyles}>
-          <Headline2 noMargin styleAsHeading={5}>
-            About this event
-          </Headline2>
+          <Headline2 styleAsHeading={5}>About this event</Headline2>
           {description ? (
             <div css={expandableTextSpacingStyles}>
               <ExpandableText variant="arrow" toggleMarginTop={22}>
@@ -66,9 +64,7 @@ const EventAbout: React.FC<EventAboutProps> = ({
         {tags.length ? <Divider /> : null}
         {tags.length ? (
           <div>
-            <Headline2 noMargin styleAsHeading={5}>
-              Tags
-            </Headline2>
+            <Headline2 styleAsHeading={5}>Tags</Headline2>
             <div css={{ marginTop: rem(24), marginBottom: rem(24) }}>
               <Paragraph noMargin accent="tertiary">
                 {TAGS_COPY}
@@ -83,7 +79,9 @@ const EventAbout: React.FC<EventAboutProps> = ({
 
   const descriptionComponent = description ? (
     <div>
-      <Headline2 styleAsHeading={5}>About this event</Headline2>
+      <Headline2 legacyMargin styleAsHeading={5}>
+        About this event
+      </Headline2>
       <Collapsible
         initiallyExpanded={isBefore(
           new Date(),
@@ -97,7 +95,9 @@ const EventAbout: React.FC<EventAboutProps> = ({
 
   const tagsComponent = tags.length ? (
     <div>
-      <Headline2 styleAsHeading={5}>Tags</Headline2>
+      <Headline2 legacyMargin styleAsHeading={5}>
+        Tags
+      </Headline2>
       <div
         css={{
           marginTop: rem(12),

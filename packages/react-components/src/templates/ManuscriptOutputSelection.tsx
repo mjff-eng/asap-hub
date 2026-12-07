@@ -7,30 +7,22 @@ import {
   Button,
   FormCard,
   LabeledMultiSelect,
-  contentWidthStyles,
   pageGutter,
-  pageMarginStyles,
   LabeledRadioButtonGroup,
   MultiSelectOptionsType,
   Pill,
   colour,
 } from '..';
 import { rem } from '../pixels';
-import { mediaBelow, mediaFrom } from '../layout';
+import { mediaBelow, mediaFrom, pageSectionGap } from '../layout';
+import PageConstraints from './PageConstraints';
 
-const mainStyles = css(pageMarginStyles.crn, {
-  display: 'flex',
-  justifyContent: 'center',
-  paddingTop: rem(36),
-  paddingBottom: rem(60),
-});
-
-const contentStyles = css(contentWidthStyles, {
+const contentStyles = css({
   display: 'grid',
   gridTemplateColumns: '1fr',
   justifyContent: 'center',
   gridAutoFlow: 'row',
-  rowGap: rem(32),
+  rowGap: pageSectionGap,
 });
 
 const optionListStyles = css({
@@ -272,7 +264,7 @@ const ManuscriptOutputSelection: React.FC<ManuscriptOutputSelectionProps> = ({
   };
 
   return (
-    <main css={mainStyles}>
+    <PageConstraints as="main" width="content">
       <div css={contentStyles}>
         <FormCard title="How would you like to create your output?">
           <LabeledRadioButtonGroup<'manually' | 'import' | ''>
@@ -290,7 +282,7 @@ const ManuscriptOutputSelection: React.FC<ManuscriptOutputSelectionProps> = ({
         </FormCard>
         {renderActionButtons()}
       </div>
-    </main>
+    </PageConstraints>
   );
 };
 

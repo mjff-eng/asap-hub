@@ -22,7 +22,6 @@ import { teamIcon } from './shared-event-card';
 import {
   actionsStyles,
   cellStyles,
-  contentStyles,
   editIconButtonStyles,
   emptyStateStyles,
   headerCellStyles,
@@ -308,9 +307,7 @@ const EventAttendance: React.FC<EventAttendanceProps> = ({
 
   const header = (
     <div css={[headerStyles, { alignSelf: 'stretch' }]}>
-      <Headline3 styleAsHeading={5} noMargin>
-        Attendance
-      </Headline3>
+      <Headline3 styleAsHeading={5}>Attendance</Headline3>
       {(onExport || onEdit) && (
         <div css={actionsStyles}>
           {onExport && (
@@ -354,8 +351,8 @@ const EventAttendance: React.FC<EventAttendanceProps> = ({
   }
 
   return (
-    <Card padding={false}>
-      <div css={contentStyles}>
+    <Card>
+      <div>
         {header}
 
         {hasInterestGroupRows && (

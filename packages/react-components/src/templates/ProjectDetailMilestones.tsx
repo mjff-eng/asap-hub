@@ -7,7 +7,7 @@ import { Button, Headline3, Link, Paragraph } from '../atoms';
 import { formatDateToTimezone } from '../date';
 import { LabeledDropdown, LabeledMultiSelect } from '../molecules';
 import { rem } from '../pixels';
-import { mediaBelow, mediaFrom } from '../layout';
+import { mediaBelow, mediaFrom, pageSectionGap } from '../layout';
 import { colour } from '../colors';
 import MilestonesMobilePage from './MilestonesMobilePage';
 import { plusIcon } from '../icons';
@@ -16,7 +16,7 @@ import { ResearchOutputOption } from '../utils';
 
 const containerStyles = css({
   display: 'grid',
-  rowGap: rem(32),
+  rowGap: pageSectionGap,
 });
 
 const headerStyles = css({
@@ -165,9 +165,7 @@ const ProjectDetailMilestones: React.FC<ProjectDetailMilestonesProps> = ({
 
           <div css={descriptionSectionStyles}>
             <div css={headerStyles}>
-              <Headline3 styleAsHeading={5} noMargin>
-                Milestones
-              </Headline3>
+              <Headline3 styleAsHeading={5}>Milestones</Headline3>
               {canCreateMilestone && (
                 <div css={createMilestoneButtonStyles}>
                   <Button onClick={handleAddNewMilestone} noMargin small>

@@ -8,10 +8,6 @@ import { mediaBelow } from '../layout';
 import { colour } from '../colors';
 import Aim from './Aim';
 
-const contentStyles = css({
-  padding: `${rem(32)} ${rem(24)} ${rem(16)} ${rem(24)}`,
-});
-
 const tabContainerStyles = css({
   marginBottom: rem(24),
   borderBottom: `1px solid ${colour.border.tertiary}`,
@@ -132,59 +128,55 @@ const ProjectAims: FC<ProjectAimsProps> = ({
   const isTabbedView = activeTab !== 'no-tabs';
 
   return (
-    <Card padding={false} title="Aims">
-      <div css={contentStyles}>
-        <Headline3 styleAsHeading={5} noMargin>
-          Aims
-        </Headline3>
-        <Paragraph
-          noMargin
-          accent="tertiary"
-          styles={css({
-            marginTop: rem(24),
-            marginBottom: rem(
-              isTabbedView ? MULTI_TAB_MARGIN : SINGLE_TAB_MARGIN,
-            ),
-          })}
-        >
-          View the core research objectives of this project. Progress toward
-          each aim is tracked through related milestones, and associated
-          articles are displayed as they are linked through those milestones.{' '}
-          <Link href={seeMilestonesHref ?? '#'}>See milestones</Link>
-        </Paragraph>
+    <Card title="Aims">
+      <Headline3 styleAsHeading={5}>Aims</Headline3>
+      <Paragraph
+        noMargin
+        accent="tertiary"
+        styles={css({
+          marginTop: rem(24),
+          marginBottom: rem(
+            isTabbedView ? MULTI_TAB_MARGIN : SINGLE_TAB_MARGIN,
+          ),
+        })}
+      >
+        View the core research objectives of this project. Progress toward each
+        aim is tracked through related milestones, and associated articles are
+        displayed as they are linked through those milestones.{' '}
+        <Link href={seeMilestonesHref ?? '#'}>See milestones</Link>
+      </Paragraph>
 
-        {isTabbedView && (
-          <div css={tabContainerStyles}>
-            <TabNav>
-              <TabButton
-                active={activeTab === 'supplementGrant'}
-                onClick={() => setActiveTab('supplementGrant')}
-              >
-                Supplement Grant ({supplementGrantAims.length})
-              </TabButton>
-              <TabButton
-                active={activeTab === 'originalGrant'}
-                onClick={() => setActiveTab('originalGrant')}
-              >
-                Original Grant ({originalGrantAims.length})
-              </TabButton>
-            </TabNav>
-          </div>
-        )}
+      {isTabbedView && (
+        <div css={tabContainerStyles}>
+          <TabNav>
+            <TabButton
+              active={activeTab === 'supplementGrant'}
+              onClick={() => setActiveTab('supplementGrant')}
+            >
+              Supplement Grant ({supplementGrantAims.length})
+            </TabButton>
+            <TabButton
+              active={activeTab === 'originalGrant'}
+              onClick={() => setActiveTab('originalGrant')}
+            >
+              Original Grant ({originalGrantAims.length})
+            </TabButton>
+          </TabNav>
+        </div>
+      )}
 
-        <AimsList
-          aims={currentList}
-          initialDisplayCount={initialDisplayCount}
-          showAll={!!showAllByTab[activeTab]}
-          onToggleShowAll={() =>
-            setShowAllByTab((prev) => ({
-              ...prev,
-              [activeTab]: !prev[activeTab],
-            }))
-          }
-          fetchArticles={fetchArticles}
-        />
-      </div>
+      <AimsList
+        aims={currentList}
+        initialDisplayCount={initialDisplayCount}
+        showAll={!!showAllByTab[activeTab]}
+        onToggleShowAll={() =>
+          setShowAllByTab((prev) => ({
+            ...prev,
+            [activeTab]: !prev[activeTab],
+          }))
+        }
+        fetchArticles={fetchArticles}
+      />
     </Card>
   );
 };

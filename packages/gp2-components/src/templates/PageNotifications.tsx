@@ -35,6 +35,7 @@ const PageNotifications: React.FC<PageNotificationsProps> = ({
           css={css({ width: '100vw', position: 'absolute', top: 0, left: 0 })}
         >
           <Toast
+            banner
             accent={displayNotification.type}
             onClose={() => removeNotification(displayNotification)}
           >

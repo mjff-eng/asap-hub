@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { pixels } from '@asap-hub/react-components';
 import { workingGroupsImage } from '../images';
-import { mainStyles, layoutContentStyles } from '../layout';
+import { mainStyles, layoutWithHeaderStyles } from '../layout';
 import { OutputDropdown, PageBanner } from '../organisms';
 
 const { rem } = pixels;
@@ -21,7 +21,7 @@ const OutputsPage: React.FC<{ children?: React.ReactNode }> = ({
   children,
 }) => (
   <article>
-    <div css={layoutContentStyles}>
+    <div css={layoutWithHeaderStyles}>
       <PageBanner {...bannerProps}>
         <div css={buttonStyles}>
           <OutputDropdown />

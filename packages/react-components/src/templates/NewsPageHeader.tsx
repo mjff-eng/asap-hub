@@ -1,55 +1,11 @@
-import { ComponentProps } from 'react';
-import { NewsFrequency, newsFrequency } from '@asap-hub/model';
+import PageHeader from './PageHeader';
 
-import { Display, Paragraph } from '../atoms';
-import { SearchAndFilter } from '../organisms';
-import { Option } from '../organisms/CheckboxGroup';
-import PageInfoContainer from './PageInfoContainer';
-import PageConstraints from './PageConstraints';
-import { pageHeaderTextStyles } from '../layout';
-
-const newsFilters = [
-  { title: 'TYPE OF NEWS' },
-  ...newsFrequency.map(
-    (frequency): Option<NewsFrequency> => ({
-      label: frequency,
-      value: frequency,
-    }),
-  ),
-];
-
-type NewsPageHeaderProps = Pick<
-  ComponentProps<typeof SearchAndFilter>,
-  'filters' | 'onChangeFilter' | 'onChangeSearch' | 'searchQuery'
->;
-
-const NewsPageHeader: React.FC<NewsPageHeaderProps> = ({
-  filters,
-  onChangeFilter,
-  onChangeSearch,
-  searchQuery,
-}) => (
-  <header>
-    <PageInfoContainer width="content">
-      <Display>News</Display>
-      <div css={pageHeaderTextStyles}>
-        <Paragraph accent="tertiary">
-          Stay up to date with all the latest activity from the CRN. You'll be
-          able to access news and newsletters
-        </Paragraph>
-      </div>
-    </PageInfoContainer>
-    <PageConstraints width="content" noPaddingBottom>
-      <SearchAndFilter
-        onChangeSearch={onChangeSearch}
-        searchPlaceholder="Enter news title, keyword, ..."
-        searchQuery={searchQuery}
-        onChangeFilter={onChangeFilter}
-        filterOptions={newsFilters}
-        filters={filters}
-      />
-    </PageConstraints>
-  </header>
+const NewsPageHeader: React.FC = () => (
+  <PageHeader
+    width="content"
+    title="News"
+    description="Stay up to date with all the latest activity from the CRN. You'll be able to access news and newsletters"
+  />
 );
 
 export default NewsPageHeader;

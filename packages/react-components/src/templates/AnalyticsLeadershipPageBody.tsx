@@ -66,7 +66,7 @@ const LeadershipPageBody: React.FC<LeadershipAndMembershipAnalyticsProps> = ({
   return (
     <article>
       <div css={metricDropdownStyles}>
-        <Subtitle>Metric</Subtitle>
+        <Subtitle legacyMargin>Metric</Subtitle>
         <Dropdown
           options={metricOptionList}
           value={metric}
@@ -75,7 +75,9 @@ const LeadershipPageBody: React.FC<LeadershipAndMembershipAnalyticsProps> = ({
         />
       </div>
       <div css={tableHeaderStyles}>
-        <Headline3 styleAsHeading={5}>{metricOptions[metric]}</Headline3>
+        <Headline3 legacyMargin styleAsHeading={5}>
+          {metricOptions[metric]}
+        </Headline3>
         <Paragraph>{metricDescription[metric]}</Paragraph>
       </div>
       <AnalyticsControls

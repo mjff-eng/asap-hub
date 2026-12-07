@@ -9,10 +9,6 @@ import { casTextStyles } from '../cas-tokens.generated';
 
 const TRUNCATE_FROM = 5;
 
-const containerStyles = css({
-  padding: `${rem(32)} ${rem(24)}`,
-});
-
 const descriptionStyles = css({
   marginTop: rem(16),
   marginBottom: rem(24),
@@ -120,35 +116,28 @@ const EventRelatedResearchCard: React.FC<EventRelatedResearchCardProps> = ({
   const displayShowMoreButton = relatedResearch.length > TRUNCATE_FROM;
 
   return (
-    <Card padding={false}>
-      <div css={containerStyles}>
-        <Headline3 styleAsHeading={5} noMargin>
-          Related Research
-        </Headline3>
-        <div css={descriptionStyles}>
-          <Paragraph accent="tertiary" noMargin>
-            Find all shared research outputs related to this event.
-          </Paragraph>
-        </div>
-        {relatedResearch.length === 0 ? (
-          <Paragraph noMargin accent="primary" styles={emptyStateStyles}>
-            No related research available.
-          </Paragraph>
-        ) : (
-          <ResponsiveTable
-            columns={columns}
-            rows={relatedResearch.slice(
-              0,
-              showMore ? undefined : TRUNCATE_FROM,
-            )}
-            getRowKey={({ id }) => id}
-            getToggleLabel={({ title }, expanded) =>
-              `${expanded ? 'Hide' : 'Show'} details for ${title}`
-            }
-            testId="event-related-research"
-          />
-        )}
+    <Card>
+      <Headline3 styleAsHeading={5}>Related Research</Headline3>
+      <div css={descriptionStyles}>
+        <Paragraph accent="tertiary" noMargin>
+          Find all shared research outputs related to this event.
+        </Paragraph>
       </div>
+      {relatedResearch.length === 0 ? (
+        <Paragraph noMargin accent="primary" styles={emptyStateStyles}>
+          No related research available.
+        </Paragraph>
+      ) : (
+        <ResponsiveTable
+          columns={columns}
+          rows={relatedResearch.slice(0, showMore ? undefined : TRUNCATE_FROM)}
+          getRowKey={({ id }) => id}
+          getToggleLabel={({ title }, expanded) =>
+            `${expanded ? 'Hide' : 'Show'} details for ${title}`
+          }
+          testId="event-related-research"
+        />
+      )}
       {displayShowMoreButton && (
         <div css={showMoreStyles}>
           <Button linkStyle onClick={() => setShowMore(!showMore)}>

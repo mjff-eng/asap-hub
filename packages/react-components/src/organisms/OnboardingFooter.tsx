@@ -86,7 +86,9 @@ const OnboardingContent = ({
   <footer css={[footerStyles, irisCeruleanGradientStyles]}>
     <div css={containerStyles}>
       <div css={titleStyles}>
-        <Headline2 styleAsHeading={5}>{title}</Headline2>
+        <Headline2 legacyMargin styleAsHeading={5}>
+          {title}
+        </Headline2>
       </div>
       <div css={subtitleStyles}>
         <Paragraph>{subtitle}</Paragraph>

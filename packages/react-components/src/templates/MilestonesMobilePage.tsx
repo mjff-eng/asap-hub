@@ -17,7 +17,7 @@ const headlineStyles = css({
 const MilestonesMobilePage: React.FC = () => (
   <header css={containerStyles}>
     <div>{deskTopIcon}</div>
-    <Headline3>
+    <Headline3 legacyMargin>
       <span css={headlineStyles}>
         Milestones are only available on the desktop version.
       </span>

@@ -13,9 +13,7 @@ const EventMaterialComingSoon: React.FC<EventMaterialComingSoonProps> = ({
   materialType,
 }) => (
   <Card>
-    <Headline2 noMargin styleAsHeading={5}>
-      {materialType}
-    </Headline2>
+    <Headline2 styleAsHeading={5}>{materialType}</Headline2>
     <div css={css({ marginTop: rem(24) })} />
     <Paragraph noMargin accent="tertiary">
       {materialType} for this event will be coming soon - usually within a week

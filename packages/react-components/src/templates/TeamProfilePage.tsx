@@ -4,6 +4,7 @@ import { ComponentProps } from 'react';
 import { Link } from '../atoms';
 import { colour } from '../colors';
 import { crossIcon, informationIcon } from '../icons';
+import { pageSectionGap } from '../layout';
 import { Toast } from '../organisms';
 import { rem } from '../pixels';
 import { getProjectRoute } from '../utils';
@@ -22,8 +23,7 @@ const projectBannerStyles = css({
   padding: rem(17),
   fontSize: rem(16),
   lineHeight: rem(24),
-  marginBottom: rem(26),
-  marginTop: rem(-24),
+  marginBottom: pageSectionGap,
   '> svg': {
     flexShrink: 0,
   },

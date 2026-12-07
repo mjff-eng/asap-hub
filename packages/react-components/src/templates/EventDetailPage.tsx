@@ -6,7 +6,6 @@ import { dashboard, events, network, sharedResearch } from '@asap-hub/routing';
 
 import { Breadcrumbs, TabNav } from '../molecules';
 import { Card, TabLink } from '../atoms';
-import { rem } from '../pixels';
 import {
   EventCard,
   EventToast,
@@ -20,38 +19,15 @@ import {
 import { useScrollToHash } from '../routing';
 import { useDateHasPassed } from '../date';
 import { considerEndedAfter, noop, useMeetingLinkRefresh } from '../utils';
-import { colour } from '../colors';
 import { TeamIcon, WorkingGroupsIcon } from '../icons';
 import type { CalendarOwner, EventRelatedResearchItem } from '../organisms';
 import PageConstraints from './PageConstraints';
+import PageInfoContainer from './PageInfoContainer';
+import { pageSectionGap } from '../layout';
 
 const cardsStyles = css({
   display: 'grid',
-  rowGap: rem(33),
-  marginBottom: rem(24),
-});
-
-const heroBandStyles = css({
-  background: colour.background.primary,
-  boxShadow: `0 2px 4px -2px ${colour.neutral[100]}`,
-});
-
-const heroContentStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  paddingTop: rem(12),
-});
-
-const noBreadcrumbsStyles = css({
-  paddingTop: rem(40),
-});
-
-const breadcrumbsContainerStyles = css({
-  marginBottom: rem(48),
-});
-
-const eventCardContainerStyles = css({
-  marginBottom: rem(32),
+  rowGap: pageSectionGap,
 });
 
 const getRelatedResearchSource = ({
@@ -163,44 +139,39 @@ const EventDetailPage = ({
         />
       )}
       {heroBanner}
-      <PageConstraints
-        unconstrainedStyles={heroBandStyles}
-        noPaddingTop
-        noPaddingBottom
-      >
-        <div css={[heroContentStyles, hideBreadcrumbs && noBreadcrumbsStyles]}>
-          {!hideBreadcrumbs && (
-            <div css={breadcrumbsContainerStyles}>
-              <Breadcrumbs
-                homeHref={dashboard({}).$}
-                items={[
-                  { label: 'Calendar & Events', href: events({}).$ },
-                  { label: props.title },
-                ]}
-              />
-            </div>
-          )}
-          <div css={eventCardContainerStyles}>
-            <EventCard
-              {...props}
-              titleLimit={null}
-              titleAsLink={false}
-              hideTags
-              titleStyleAsHeading={4}
-              plain={plainHero}
-              displayToast={!toastAboveBanner}
-              displayMaterialsToast={!hideMaterialsToast}
-              joinMeetingTooltipPosition="bottom"
+      <PageInfoContainer
+        breadcrumbs={
+          !hideBreadcrumbs && (
+            <Breadcrumbs
+              homeHref={dashboard({}).$}
+              items={[
+                { label: 'Calendar & Events', href: events({}).$ },
+                { label: props.title },
+              ]}
             />
-          </div>
-          {finished && (
+          )
+        }
+        nav={
+          finished && (
             <TabNav>
               <TabLink href={aboutHref}>About</TabLink>
               <TabLink href={meetingMaterialsHref}>Meeting Materials</TabLink>
             </TabNav>
-          )}
-        </div>
-      </PageConstraints>
+          )
+        }
+      >
+        <EventCard
+          {...props}
+          titleLimit={null}
+          titleAsLink={false}
+          hideTags
+          titleStyleAsHeading={4}
+          plain={plainHero}
+          displayToast={!toastAboveBanner}
+          displayMaterialsToast={!hideMaterialsToast}
+          joinMeetingTooltipPosition="bottom"
+        />
+      </PageInfoContainer>
       <PageConstraints as="main">
         <div css={cardsStyles}>
           {isMeetingMaterialsTab ? (

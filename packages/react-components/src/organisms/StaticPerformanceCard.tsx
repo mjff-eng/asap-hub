@@ -70,24 +70,24 @@ const StaticPerformanceCard = ({
     <div css={containerStyles}>
       <div css={dataContainerStyles}>
         {happyFaceIcon}
-        <Subtitle noMargin>Outstanding:</Subtitle>
+        <Subtitle>Outstanding:</Subtitle>
         <span css={dataTextStyles}>&ge; {outstanding}%</span>
       </div>
       <div css={dataContainerStyles}>
         {neutralFaceIcon}
-        <Subtitle noMargin>Adequate:</Subtitle>
+        <Subtitle>Adequate:</Subtitle>
         <span css={dataTextStyles}>
           {adequate}% - {outstanding - 1}%
         </span>
       </div>
       <div css={dataContainerStyles}>
         {sadFaceIcon}
-        <Subtitle noMargin>Needs Improvement:</Subtitle>
+        <Subtitle>Needs Improvement:</Subtitle>
         <span css={dataTextStyles}>&lt; {needsImprovement}%</span>
       </div>
       <div css={dataContainerStyles}>
         {informationInverseIcon}
-        <Subtitle noMargin>Limited data</Subtitle>
+        <Subtitle>Limited data</Subtitle>
       </div>
     </div>
     {legend && (

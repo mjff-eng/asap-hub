@@ -68,6 +68,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
       opportunitiesAvailable={opportunitiesAvailable}
     />
     <LinkHeadline
+      legacyMargin
       styleAsHeading={5}
       href={
         gp2Routing.projects({}).project({

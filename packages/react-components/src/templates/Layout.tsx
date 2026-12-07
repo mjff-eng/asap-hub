@@ -21,7 +21,6 @@ import { Overlay } from '../atoms';
 import {
   mediaFrom,
   mediaBelow,
-  networkContentTopPadding,
   menuTransitionMs,
   shortViewportQuery,
 } from '../layout';
@@ -475,9 +474,7 @@ const Layout: FC<LayoutProps> = ({
             </div>
           </div>
           {onboardable && (
-            <div
-              css={{ gridArea: 'footer', marginTop: networkContentTopPadding }}
-            >
+            <div css={{ gridArea: 'footer', marginTop: rem(48) }}>
               <OnboardingFooter
                 onboardModalHref={onboardModalHref}
                 onboardable={onboardable}

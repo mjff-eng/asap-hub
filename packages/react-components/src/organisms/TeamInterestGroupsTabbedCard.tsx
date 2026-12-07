@@ -149,7 +149,6 @@ const TeamInterestGroupsTabbedCard: React.FC<TeamGroupsTabbedCardProps> = ({
                           .interestGroup({ interestGroupId: id }).$
                       }
                       level={4}
-                      noMargin={true}
                     >
                       {name}
                     </LinkHeadline>

@@ -17,7 +17,9 @@ const InterestGroupInformation: React.FC<InterestGroupInformationProps> = ({
       <span css={{ whiteSpace: 'pre-line' }}>{description}</span>
     </Paragraph>
     <Divider />
-    <Headline3 styleAsHeading={5}>Tags</Headline3>
+    <Headline3 legacyMargin styleAsHeading={5}>
+      Tags
+    </Headline3>
     <div
       css={{
         marginTop: rem(12),

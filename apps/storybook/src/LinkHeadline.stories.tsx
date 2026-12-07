@@ -12,9 +12,21 @@ const props = (): Omit<ComponentProps<typeof LinkHeadline>, 'level'> => ({
   href: text('href', 'example.com'),
 });
 
-export const Display = () => <LinkHeadline level={1} {...props()} />;
-export const Headline2 = () => <LinkHeadline level={2} {...props()} />;
-export const Headline3 = () => <LinkHeadline level={3} {...props()} />;
-export const Headline4 = () => <LinkHeadline level={4} {...props()} />;
-export const Headline5 = () => <LinkHeadline level={5} {...props()} />;
-export const Headline6 = () => <LinkHeadline level={6} {...props()} />;
+export const Display = () => (
+  <LinkHeadline legacyMargin level={1} {...props()} />
+);
+export const Headline2 = () => (
+  <LinkHeadline legacyMargin level={2} {...props()} />
+);
+export const Headline3 = () => (
+  <LinkHeadline legacyMargin level={3} {...props()} />
+);
+export const Headline4 = () => (
+  <LinkHeadline legacyMargin level={4} {...props()} />
+);
+export const Headline5 = () => (
+  <LinkHeadline legacyMargin level={5} {...props()} />
+);
+export const Headline6 = () => (
+  <LinkHeadline legacyMargin level={6} {...props()} />
+);

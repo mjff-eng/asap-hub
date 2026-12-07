@@ -60,7 +60,7 @@ const GrantRow: React.FC<{
 }) => (
   <div css={grantRowStyles}>
     <div css={grantFieldStyles}>
-      <Subtitle noMargin>{label}</Subtitle>
+      <Subtitle>{label}</Subtitle>
       <Paragraph noMargin accent="tertiary">
         {linked && researchOutputId ? (
           <Link
@@ -75,7 +75,7 @@ const GrantRow: React.FC<{
     </div>
     {startDate && (
       <div css={grantFieldStyles}>
-        <Subtitle noMargin>Grant Period</Subtitle>
+        <Subtitle>Grant Period</Subtitle>
         <Paragraph noMargin accent="tertiary">
           {`${formatProjectDate(startDate)} - ${
             endDate ? formatProjectDate(endDate) : 'Present'
@@ -92,9 +92,7 @@ const GrantDocumentGrantsCard: React.FC<GrantDocumentGrantsCardProps> = ({
   supplement,
 }) => (
   <Card>
-    <Headline2 styleAsHeading={5} noMargin>
-      Grants
-    </Headline2>
+    <Headline2 styleAsHeading={5}>Grants</Headline2>
     <div css={subtitleStyles}>
       <Paragraph noMargin accent="tertiary">
         Explore all the details about grants.

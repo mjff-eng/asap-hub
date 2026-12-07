@@ -8,12 +8,12 @@ import {
   UserProfileRecentWorksNew,
   UserProfileRoleNew,
 } from '../organisms';
-import { rem } from '../pixels';
+import { pageSectionGap } from '../layout';
 
 const containerStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: rem(40),
+  gap: pageSectionGap,
 });
 
 type Props = UserResponse & {

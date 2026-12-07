@@ -29,7 +29,7 @@ const QuestionsSection: React.FC<QuestionsSectionProps> = ({
           {questions
             .flatMap((question, idx) => {
               const component = (
-                <Headline3 key={`q-${idx}`} styleAsHeading={6}>
+                <Headline3 legacyMargin key={`q-${idx}`} styleAsHeading={6}>
                   {question}
                 </Headline3>
               );

@@ -40,7 +40,7 @@ const EventMaterialsEmptyView: React.FC<EventMaterialsEmptyViewProps> = ({
 }) => (
   <div css={[containerStyles, iconStyles]}>
     {paperClipIcon}
-    <Headline3>No meeting materials available.</Headline3>
+    <Headline3 legacyMargin>No meeting materials available.</Headline3>
     {variant === 'stale' ? (
       <Paragraph accent="tertiary">
         Nothing was shared for this event.{' '}

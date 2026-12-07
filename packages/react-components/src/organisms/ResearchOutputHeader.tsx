@@ -7,33 +7,16 @@ import {
 } from '@asap-hub/model';
 
 import { dashboard, news } from '@asap-hub/routing';
-import { Button, Display, Link, Paragraph } from '../atoms';
+import { Button, Link } from '../atoms';
 import { casTextStyles } from '../cas-tokens.generated';
 import { arrowLeftIcon } from '../icons';
 import { useNavigationBlocker } from '../navigation';
 import { rem, remUnit } from '../pixels';
 import { colour } from '../colors';
-import { contentWidthStyles, pageMarginStyles } from '../layout';
 import { textStyle } from '../text';
+import PageHeader from '../templates/PageHeader';
 import ConfirmModal from './ConfirmModal';
 
-const headerStyles = css(pageMarginStyles.crn, {
-  paddingTop: rem(12),
-  paddingBottom: rem(60),
-  background: colour.background.primary,
-  boxShadow: `0 2px 4px -2px ${colour.neutral[100]}`,
-  marginBottom: rem(30),
-  display: 'flex',
-  justifyContent: 'center',
-});
-
-const contentStyles = css(contentWidthStyles, {
-  display: 'flex',
-  flexDirection: 'column',
-  justifyContent: 'center',
-});
-
-// The title's own 12px top margin completes the 40px gap below Back.
 const backStyles = css({
   ...textStyle(casTextStyles.button.mid),
   // flex, not the link style's inline, so the label's line box doesn't add
@@ -43,7 +26,6 @@ const backStyles = css({
   alignSelf: 'flex-start',
   gap: rem(8),
   padding: `${rem(8)} 0`,
-  marginBottom: rem(28),
   color: colour.foreground.button.tertiary.default,
   textDecoration: 'none',
   ':hover, :focus': {
@@ -176,29 +158,25 @@ const ResearchOutputHeader: React.FC<ResearchOutputHeaderProps> = ({
   };
 
   return (
-    <header css={headerStyles}>
-      <div css={contentStyles}>
-        <Button
-          linkStyle
-          overrideStyles={backStyles}
-          onClick={() => (isBlocked ? setConfirmingDiscard(true) : goBack())}
-        >
-          <>
-            {arrowLeftIcon}
-            Back
-          </>
-        </Button>
-        <Display styleAsHeading={4}>
-          {getHeaderText(entityType, documentType, isProjectOutput)}
-        </Display>
-        <div>
-          {subheaderRecord[documentType] && (
-            <Paragraph noMargin accent="tertiary">
-              {subheaderRecord[documentType]}
-            </Paragraph>
-          )}
-        </div>
-      </div>
+    <>
+      <PageHeader
+        width="content"
+        titleStyleAsHeading={4}
+        breadcrumbs={
+          <Button
+            linkStyle
+            overrideStyles={backStyles}
+            onClick={() => (isBlocked ? setConfirmingDiscard(true) : goBack())}
+          >
+            <>
+              {arrowLeftIcon}
+              Back
+            </>
+          </Button>
+        }
+        title={getHeaderText(entityType, documentType, isProjectOutput)}
+        description={subheaderRecord[documentType]}
+      />
       {confirmingDiscard && (
         <ConfirmModal
           hideClose
@@ -213,7 +191,7 @@ const ResearchOutputHeader: React.FC<ResearchOutputHeaderProps> = ({
           }}
         />
       )}
-    </header>
+    </>
   );
 };
 
