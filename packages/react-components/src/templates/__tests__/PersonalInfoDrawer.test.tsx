@@ -49,6 +49,23 @@ it('renders the title and the Name, Role and Location sections', async () => {
   );
 });
 
+it('starts with empty fields when the user has no details yet', async () => {
+  render(
+    <MemoryRouter>
+      <PersonalInfoDrawer
+        countrySuggestions={[]}
+        loadInstitutionOptions={() => Promise.resolve([])}
+        backHref="/about"
+      />
+    </MemoryRouter>,
+  );
+
+  expect(await screen.findByLabelText(/^first name/i)).toHaveValue('');
+  expect(screen.getByLabelText(/nickname/i)).toHaveValue('');
+  expect(screen.getByLabelText(/city/i)).toHaveValue('');
+  expect(saveButton()).toBeDisabled();
+});
+
 it('marks the required fields', async () => {
   await renderDrawer();
 
