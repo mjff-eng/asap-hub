@@ -1,10 +1,38 @@
-import { css } from '@emotion/react';
+import { css, CSSObject } from '@emotion/react';
+import { useEffect, useRef } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import { rem } from '../pixels';
 import { colour } from '../colors';
 import { noop } from '../utils';
-import { tickIcon } from '../icons';
+import { minusIcon, tickIcon } from '../icons';
+
+const markedStyles = (icon: React.ReactElement): CSSObject => ({
+  borderColor: colour.background['brand-inverse'],
+  backgroundColor: colour.background['brand-inverse'],
+  '::before': {
+    content: `url(data:image/svg+xml;utf8,${encodeURIComponent(
+      renderToStaticMarkup(icon),
+    )})`,
+    display: 'flex',
+    justifyContent: 'center',
+    lineHeight: rem(24),
+  },
+
+  ':disabled': {
+    borderColor: colour.border.disabled,
+    backgroundColor: colour.background.disabled,
+  },
+  ':hover, :focus': {
+    borderColor: colour.background['hover-brand-inverse'],
+    backgroundColor: colour.background['hover-brand-inverse'],
+
+    ':disabled': {
+      borderColor: colour.border.disabled,
+      backgroundColor: colour.background.disabled,
+    },
+  },
+});
 
 const checkboxStyles = css({
   flexShrink: 0,
@@ -26,32 +54,8 @@ const checkboxStyles = css({
     borderColor: colour.neutral[600],
   },
 
-  ':checked': {
-    borderColor: colour.background['brand-inverse'],
-    backgroundColor: colour.background['brand-inverse'],
-    '::before': {
-      content: `url(data:image/svg+xml;utf8,${encodeURIComponent(
-        renderToStaticMarkup(tickIcon),
-      )})`,
-      display: 'flex',
-      justifyContent: 'center',
-      lineHeight: rem(24),
-    },
-
-    ':disabled': {
-      borderColor: colour.border.disabled,
-      backgroundColor: colour.background.disabled,
-    },
-    ':hover, :focus': {
-      borderColor: colour.background['hover-brand-inverse'],
-      backgroundColor: colour.background['hover-brand-inverse'],
-
-      ':disabled': {
-        borderColor: colour.border.disabled,
-        backgroundColor: colour.background.disabled,
-      },
-    },
-  },
+  ':checked': markedStyles(tickIcon),
+  ':indeterminate': markedStyles(minusIcon),
 });
 
 interface CheckboxProps {
@@ -59,6 +63,7 @@ interface CheckboxProps {
   readonly groupName: string;
   readonly enabled?: boolean;
   readonly checked?: boolean;
+  readonly indeterminate?: boolean;
   readonly onSelect?: () => void;
 }
 const Checkbox: React.FC<CheckboxProps> = ({
@@ -66,17 +71,28 @@ const Checkbox: React.FC<CheckboxProps> = ({
   groupName,
   enabled = true,
   checked = false,
+  indeterminate = false,
   onSelect = noop,
-}) => (
-  <input
-    id={id}
-    name={groupName}
-    checked={checked}
-    disabled={!enabled}
-    onChange={() => onSelect()}
-    css={checkboxStyles}
-    type="checkbox"
-  />
-);
+}) => {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (ref.current) {
+      ref.current.indeterminate = indeterminate;
+    }
+  }, [indeterminate]);
+
+  return (
+    <input
+      ref={ref}
+      id={id}
+      name={groupName}
+      checked={checked}
+      disabled={!enabled}
+      onChange={() => onSelect()}
+      css={checkboxStyles}
+      type="checkbox"
+    />
+  );
+};
 
 export default Checkbox;

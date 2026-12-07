@@ -6,19 +6,14 @@ import {
   Auth0Provider,
   WhenReady,
 } from '@asap-hub/crn-frontend/src/auth/test-utils';
-import { disable, enable } from '@asap-hub/flags';
 import { analytics } from '@asap-hub/routing';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
-import { when } from 'jest-when';
 import userEvent from '@testing-library/user-event';
 import React, { Suspense } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 
-import {
-  OSChampionOpensearchResponse,
-  AnalyticsTeamLeadershipResponse,
-} from '@asap-hub/model';
+import { AnalyticsTeamLeadershipResponse } from '@asap-hub/model';
 import { teamLeadershipResponse } from '@asap-hub/fixtures';
 import Leadership from '../Leadership';
 import { useAnalyticsOpensearch, useOpensearchMetrics } from '../../../hooks';
@@ -75,14 +70,6 @@ const mockCreateCsvFileStream = createCsvFileStream as jest.MockedFunction<
   typeof createCsvFileStream
 >;
 
-const mockGetTagSuggestions = jest.fn() as jest.MockedFunction<
-  OpensearchClient<OSChampionOpensearchResponse>['getTagSuggestions']
->;
-
-const mockOSChampionSearch = jest.fn() as jest.MockedFunction<
-  OpensearchClient<OSChampionOpensearchResponse>['search']
->;
-
 const mockUseAnalyticsOpensearch =
   useAnalyticsOpensearch as jest.MockedFunction<typeof useAnalyticsOpensearch>;
 
@@ -104,28 +91,11 @@ const igLeadershipClient =
 
 beforeEach(() => {
   jest.clearAllMocks();
-  disable('AWARDS_TAB');
-
-  const mockOpensearchClient = {
-    getTagSuggestions: mockGetTagSuggestions,
-    search: mockOSChampionSearch,
-  };
-
-  mockGetTagSuggestions.mockResolvedValue(['Alessi', 'tag2']);
 
   // Mock useAnalyticsOpensearch to return different clients based on index
-  mockUseAnalyticsOpensearch.mockImplementation((index: string) => {
-    if (index === 'wg-leadership') {
-      return { client: wgLeadershipClient };
-    }
-    if (index === 'ig-leadership') {
-      return { client: igLeadershipClient };
-    }
-    return {
-      client:
-        mockOpensearchClient as unknown as OpensearchClient<OSChampionOpensearchResponse>,
-    };
-  });
+  mockUseAnalyticsOpensearch.mockImplementation((index: string) => ({
+    client: index === 'ig-leadership' ? igLeadershipClient : wgLeadershipClient,
+  }));
 
   // Set up default search response for leadership clients
   jest
@@ -134,7 +104,6 @@ beforeEach(() => {
   jest
     .spyOn(igLeadershipClient, 'search')
     .mockResolvedValue({ items: [], total: 0 });
-  mockOpensearchClient.search.mockResolvedValue({ items: [], total: 0 });
 
   mockUseOpensearchMetrics.mockReturnValue({
     getAnalyticsWorkingGroupLeadership: jest
@@ -195,11 +164,6 @@ it('renders with interest group data', async () => {
   ).toBe(2);
 });
 
-it('renders with open science data', async () => {
-  await renderPage('os-champion');
-  expect(screen.getAllByText('Open Science Champion').length).toBe(2);
-});
-
 it('switches to interest group data', async () => {
   jest.spyOn(console, 'error').mockImplementation();
   const label = /Interest Group Leadership & Membership/;
@@ -215,28 +179,7 @@ it('switches to interest group data', async () => {
   });
 });
 
-it('switches to open science champion data', async () => {
-  jest.spyOn(console, 'error').mockImplementation();
-  const label = /Open Science Champion/;
-
-  await renderPage();
-  const input = screen.getAllByRole('combobox', { hidden: false })[0]!;
-  await userEvent.click(input);
-  await userEvent.click(screen.getByText(label));
-
-  // After selecting "Open Science Champion", it should appear multiple times:
-  // in the dropdown, heading, and other UI elements
-  expect(screen.getAllByText(label).length).toBeGreaterThanOrEqual(2);
-});
-
-it('renders OS Champion page without redirect', async () => {
-  await renderPage('os-champion');
-  expect(screen.getAllByText('Open Science Champion').length).toBe(2);
-});
-
-it('hides the open science champion option when the Awards tab is enabled', async () => {
-  enable('AWARDS_TAB');
-
+it('does not offer the open science champion option', async () => {
   await renderPage('working-group');
   const input = screen.getAllByRole('combobox', { hidden: false })[0]!;
   await userEvent.click(input);
@@ -314,41 +257,6 @@ describe('search', () => {
       );
     });
   });
-
-  describe('opensearch', () => {
-    it('allows typing in search queries', async () => {
-      await renderPage('os-champion');
-      const searchBox = getSearchBox();
-
-      await userEvent.type(searchBox, 'test123');
-      expect(searchBox.value).toEqual('test123');
-      await waitFor(() =>
-        expect(mockGetTagSuggestions).toHaveBeenCalledWith('test123'),
-      );
-    });
-    it('Will search opensearch using selected team', async () => {
-      mockGetTagSuggestions.mockResolvedValue(['Alessi']);
-
-      await renderPage('os-champion');
-      const searchBox = getSearchBox();
-
-      await userEvent.click(searchBox);
-      await waitFor(() => {
-        expect(screen.getByText('Alessi')).toBeInTheDocument();
-      });
-      await userEvent.click(screen.getByText('Alessi'));
-      await waitFor(() =>
-        expect(mockOSChampionSearch).toHaveBeenCalledWith({
-          searchTags: ['Alessi'],
-          currentPage: 0,
-          pageSize: 10,
-          timeRange: 'all',
-          searchScope: 'extended',
-          sort: [{ 'teamName.keyword': { order: 'asc' } }],
-        }),
-      );
-    });
-  });
 });
 
 describe('csv export', () => {
@@ -366,15 +274,6 @@ describe('csv export', () => {
     await userEvent.click(screen.getByText(/csv/i));
     expect(mockCreateCsvFileStream).toHaveBeenCalledWith(
       expect.stringMatching(/leadership_interest-group_\d+\.csv/),
-      expect.anything(),
-    );
-  });
-
-  it('exports analytics for os champion', async () => {
-    await renderPage('os-champion');
-    await userEvent.click(screen.getByText(/csv/i));
-    expect(mockCreateCsvFileStream).toHaveBeenCalledWith(
-      expect.stringMatching(/leadership_os-champion_\d+\.csv/),
       expect.anything(),
     );
   });
@@ -518,80 +417,6 @@ describe('interest-group', () => {
       expect.anything(),
     );
   });
-});
-
-it('renders data for different time ranges', async () => {
-  const osChampionResponse: OSChampionOpensearchResponse = {
-    objectID: 'object-id-1',
-    teamId: 'team-id-1',
-    teamName: 'Team One',
-    isTeamInactive: false,
-    teamAwardsCount: 20,
-    timeRange: 'all',
-    users: [
-      {
-        id: 'user-id-1',
-        name: 'Test User One',
-        awardsCount: 1,
-      },
-      {
-        id: 'user-id-2',
-        name: 'Test User Two',
-        awardsCount: 1,
-      },
-    ],
-  };
-  const defaultSort = [{ 'teamName.keyword': { order: 'asc' as const } }];
-  when(mockOSChampionSearch)
-    .calledWith({
-      searchTags: [],
-      currentPage: 0,
-      pageSize: 10,
-      timeRange: 'all',
-      searchScope: 'extended',
-      sort: defaultSort,
-    })
-    .mockResolvedValue({ items: [osChampionResponse], total: 1 });
-  when(mockOSChampionSearch)
-    .calledWith({
-      searchTags: [],
-      currentPage: 0,
-      pageSize: 10,
-      timeRange: '30d',
-      searchScope: 'extended',
-      sort: defaultSort,
-    })
-    .mockResolvedValue({
-      items: [
-        {
-          ...osChampionResponse,
-          objectID: 'object-id-2',
-          timeRange: '30d',
-          teamAwardsCount: 10,
-        },
-      ],
-      total: 1,
-    });
-  await renderPage('os-champion');
-
-  await waitFor(() => {
-    expect(screen.getByText('20')).toBeVisible();
-  });
-  expect(screen.queryByText('10')).not.toBeInTheDocument();
-
-  const rangeButton = screen.getByRole('button', {
-    name: /Since Hub Launch \(2020\) Chevron Down/i,
-  });
-  await userEvent.click(rangeButton);
-  await userEvent.click(screen.getByText(/Last 30 days/));
-  await waitFor(() =>
-    expect(screen.getAllByText('Open Science Champion')).toHaveLength(2),
-  );
-
-  await waitFor(() => {
-    expect(screen.getByText('10')).toBeVisible();
-  });
-  expect(screen.queryByText('20')).not.toBeInTheDocument();
 });
 
 describe('error handling', () => {

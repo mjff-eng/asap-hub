@@ -1,188 +1,151 @@
 import { css } from '@emotion/react';
 import {
+  AwardTypeOption,
   metricsExportMap,
   MetricExportKeys,
   TimeRangeOption,
   timeRangeOptions,
   warningMessageByTimeRange,
 } from '@asap-hub/model';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Button } from '../atoms';
-import { crossIcon, downloadIcon } from '../icons';
+import { menuTransitionMs } from '../layout';
 import {
+  CheckboxSection,
+  Drawer,
   FormSection,
   LabeledCheckboxGroup,
   LabeledDropdown,
-  Modal,
 } from '../molecules';
-import { rem } from '../pixels';
-import { mediaFrom } from '../layout';
-import { Title, Option } from './CheckboxGroup';
+import { rem, remUnit } from '../pixels';
 import Toast from './Toast';
-import { colour } from '..';
 
 const contentStyles = css({
-  padding: `${rem(32)} ${rem(24)}`,
+  paddingTop: remUnit(24),
+  paddingBottom: remUnit(24),
   display: 'flex',
   flexFlow: 'column',
   gap: 32,
 });
 
-const buttonMediaQuery = mediaFrom.tablet;
-
-const buttonContainerStyles = css({
-  display: 'grid',
-  columnGap: rem(30),
-  gridTemplateRows: 'max-content 12px max-content',
-  [buttonMediaQuery]: {
-    gridTemplateColumns: 'max-content max-content',
-    gridTemplateRows: 'auto',
-    justifyContent: 'flex-end',
-  },
-});
-
-const confirmButtonStyles = css({
+const sectionsStyles = css({
   display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gridRow: '1 / span 2',
-  gridColumn: '1',
-  [buttonMediaQuery]: {
-    gridRow: '1',
-    gridColumn: '2',
-  },
+  flexDirection: 'column',
+  gap: rem(20),
 });
 
-const dismissButtonStyles = css({
-  display: 'flex',
-  justifyContent: 'center',
-  gridRow: '2 / span 2',
-  gridColumn: '1',
-  [buttonMediaQuery]: {
-    gridRow: '1',
-  },
-});
+type IsVisible = (currentTimeRange: TimeRangeOption) => boolean;
 
-const alwaysVisible = (currentTimeRange: TimeRangeOption) =>
-  (
-    [
-      '30d',
-      '90d',
-      'current-year',
-      'last-year',
-      'all',
-    ] satisfies readonly TimeRangeOption[]
-  ).includes(currentTimeRange);
+const alwaysVisible: IsVisible = () => true;
 
-const whenLastYearOrSinceLaunch = (currentTimeRange: TimeRangeOption) =>
+const whenLastYearOrSinceLaunch: IsVisible = (currentTimeRange) =>
   currentTimeRange === 'last-year' || currentTimeRange === 'all';
 
-const whenSinceLaunch = (currentTimeRange: TimeRangeOption) =>
+const whenSinceLaunch: IsVisible = (currentTimeRange) =>
   currentTimeRange === 'all';
 
-const optionsToExport: ReadonlyArray<
-  (Option<MetricExportKeys> | Title) & {
-    isVisible: (currentTimeRange: TimeRangeOption) => boolean;
-  }
-> = [
-  {
-    title: 'RESOURCE & DATA SHARING',
-    isVisible: alwaysVisible,
-  },
-  {
-    label: metricsExportMap['user-productivity'],
-    value: 'user-productivity',
-    isVisible: alwaysVisible,
-  },
-  {
-    label: metricsExportMap['team-productivity'],
-    value: 'team-productivity',
-    isVisible: alwaysVisible,
-  },
-  {
-    title: 'COLLABORATION',
-    isVisible: alwaysVisible,
-  },
-  {
-    label: metricsExportMap['user-collaboration-within'],
-    value: 'user-collaboration-within',
-    isVisible: alwaysVisible,
-  },
-  {
-    label: metricsExportMap['user-collaboration-across'],
-    value: 'user-collaboration-across',
-    isVisible: alwaysVisible,
-  },
-  {
-    label: metricsExportMap['team-collaboration-within'],
-    value: 'team-collaboration-within',
-    isVisible: alwaysVisible,
-  },
-  {
-    label: metricsExportMap['team-collaboration-across'],
-    value: 'team-collaboration-across',
-    isVisible: alwaysVisible,
-  },
-  {
-    label: metricsExportMap['preliminary-data-sharing'],
-    value: 'preliminary-data-sharing',
-    isVisible: whenLastYearOrSinceLaunch,
-  },
-  {
-    title: 'LEADERSHIP & MEMBERSHIP',
-    info: 'Leadership & Membership metrics can only be exported with their current status.',
-    isVisible: whenSinceLaunch,
-  },
-  {
-    label: metricsExportMap['wg-leadership'],
-    value: 'wg-leadership',
-    isVisible: whenSinceLaunch,
-  },
-  {
-    label: metricsExportMap['ig-leadership'],
-    value: 'ig-leadership',
-    isVisible: whenSinceLaunch,
-  },
-  {
-    label: metricsExportMap['os-champion'],
-    value: 'os-champion',
-    isVisible: whenSinceLaunch,
-  },
-  {
-    title: 'ENGAGEMENT',
-    isVisible: alwaysVisible,
-  },
-  {
-    label: metricsExportMap.engagement,
-    value: 'engagement',
-    isVisible: alwaysVisible,
-  },
-  {
-    label: metricsExportMap.attendance,
-    value: 'attendance',
-    isVisible: whenLastYearOrSinceLaunch,
-  },
+type ExportOption = {
+  value: string;
+  label: string;
+  isVisible: IsVisible;
+};
 
+type ExportSection = {
+  title: string;
+  info?: string;
+  options: ReadonlyArray<ExportOption>;
+};
+
+const metricOption = (
+  value: MetricExportKeys,
+  isVisible: IsVisible,
+): ExportOption => ({
+  value,
+  label: metricsExportMap[value],
+  isVisible,
+});
+
+const isMetricKey = (value: string): value is MetricExportKeys =>
+  value in metricsExportMap;
+
+const AWARD_PREFIX = 'award:';
+const toAwardCheckboxValue = (awardType: string) =>
+  `${AWARD_PREFIX}${awardType}`;
+
+const getSections = (
+  awardTypes: ReadonlyArray<AwardTypeOption>,
+): ExportSection[] => [
   {
-    title: 'OPEN SCIENCE',
-    isVisible: whenLastYearOrSinceLaunch,
+    title: 'Resource & Data Sharing',
+    options: [
+      metricOption('user-productivity', alwaysVisible),
+      metricOption('team-productivity', alwaysVisible),
+    ],
   },
   {
-    label: metricsExportMap['preprint-compliance'],
-    value: 'preprint-compliance',
-    isVisible: whenLastYearOrSinceLaunch,
+    title: 'Collaboration',
+    options: [
+      metricOption('user-collaboration-within', alwaysVisible),
+      metricOption('user-collaboration-across', alwaysVisible),
+      metricOption('team-collaboration-within', alwaysVisible),
+      metricOption('team-collaboration-across', alwaysVisible),
+      metricOption('preliminary-data-sharing', whenLastYearOrSinceLaunch),
+    ],
   },
   {
-    label: metricsExportMap['publication-compliance'],
-    value: 'publication-compliance',
-    isVisible: whenLastYearOrSinceLaunch,
+    title: 'Leadership & Membership',
+    info: 'Leadership & Membership metrics can only be exported with their current status.',
+    options: [
+      metricOption('wg-leadership', whenSinceLaunch),
+      metricOption('ig-leadership', whenSinceLaunch),
+    ],
+  },
+  {
+    title: 'Awards',
+    options: awardTypes.map(({ value, label }) => ({
+      value: toAwardCheckboxValue(value),
+      label,
+      isVisible: whenLastYearOrSinceLaunch,
+    })),
+  },
+  {
+    title: 'Engagement',
+    options: [
+      metricOption('engagement', alwaysVisible),
+      metricOption('attendance', whenLastYearOrSinceLaunch),
+    ],
+  },
+  {
+    title: 'Open Science',
+    options: [
+      metricOption('preprint-compliance', whenLastYearOrSinceLaunch),
+      metricOption('publication-compliance', whenLastYearOrSinceLaunch),
+    ],
   },
 ];
+
+const getVisibleSections = (
+  sections: ReadonlyArray<ExportSection>,
+  timeRange: TimeRangeOption | undefined,
+): ExportSection[] =>
+  sections
+    .map((section) => ({
+      ...section,
+      options: section.options.filter(
+        ({ isVisible }) => !timeRange || isVisible(timeRange),
+      ),
+    }))
+    .filter(({ options }) => options.length > 0);
 
 export type ExportAnalyticsModalData = {
   timeRange: TimeRangeOption;
   metrics: Set<MetricExportKeys>;
+  awards: ReadonlyArray<AwardTypeOption>;
+};
+
+type ExportAnalyticsFormData = {
+  timeRange: TimeRangeOption;
+  selection: Set<string>;
 };
 
 type ExportAnalyticsModalProps = {
@@ -190,19 +153,30 @@ type ExportAnalyticsModalProps = {
   onDownload: (
     timeRange: ExportAnalyticsModalData['timeRange'],
     metrics: ExportAnalyticsModalData['metrics'],
+    awards: ExportAnalyticsModalData['awards'],
   ) => Promise<void>;
+  awardTypes?: ReadonlyArray<AwardTypeOption>;
 };
 const ExportAnalyticsModal: React.FC<ExportAnalyticsModalProps> = ({
   onDismiss,
   onDownload,
+  awardTypes = [],
 }) => {
+  const [open, setOpen] = useState(true);
   const [isDownloading, setIsDownloading] = useState(false);
 
-  const methods = useForm<ExportAnalyticsModalData>({
+  useEffect(() => {
+    if (open) return undefined;
+    // Let the drawer slide out before the parent unmounts it.
+    const timeout = setTimeout(onDismiss, menuTransitionMs);
+    return () => clearTimeout(timeout);
+  }, [open, onDismiss]);
+
+  const methods = useForm<ExportAnalyticsFormData>({
     mode: 'onBlur',
     defaultValues: {
       timeRange: undefined,
-      metrics: new Set(),
+      selection: new Set(),
     },
   });
 
@@ -215,6 +189,8 @@ const ExportAnalyticsModal: React.FC<ExportAnalyticsModalProps> = ({
     [],
   );
 
+  const sections = useMemo(() => getSections(awardTypes), [awardTypes]);
+
   const {
     control,
     formState: { isSubmitting },
@@ -223,143 +199,133 @@ const ExportAnalyticsModal: React.FC<ExportAnalyticsModalProps> = ({
     setValue,
   } = methods;
 
-  const isExportEnabled = !!watch('timeRange') && watch('metrics').size > 0;
+  const selectedTimeRange = watch('timeRange') as TimeRangeOption | undefined;
+  const selection = watch('selection');
+  const visibleSections = getVisibleSections(sections, selectedTimeRange);
 
-  const handleMetricsSelection = (newValue: MetricExportKeys) => {
-    const metricsSet = getValues('metrics');
-    if (metricsSet.has(newValue)) {
-      metricsSet.delete(newValue);
-    } else {
-      metricsSet.add(newValue);
-    }
-    setValue('metrics', metricsSet);
+  const isExportEnabled = !!selectedTimeRange && selection.size > 0;
+
+  const setSelected = (values: ReadonlyArray<string>, selected: boolean) => {
+    const newSelection = new Set(getValues('selection'));
+    values.forEach((value) => {
+      if (selected) {
+        newSelection.add(value);
+      } else {
+        newSelection.delete(value);
+      }
+    });
+    setValue('selection', newSelection);
+  };
+
+  const removeSelectionHiddenBy = (timeRange: TimeRangeOption) => {
+    const visibleValues = new Set(
+      getVisibleSections(sections, timeRange).flatMap(({ options }) =>
+        options.map(({ value }) => value),
+      ),
+    );
+    setValue(
+      'selection',
+      new Set(
+        [...getValues('selection')].filter((value) => visibleValues.has(value)),
+      ),
+    );
   };
 
   const handleExport = async () => {
     const timeRange = getValues('timeRange');
-    const metrics = getValues('metrics');
+    const selected = getValues('selection');
     setIsDownloading(true);
-    await onDownload(timeRange, metrics);
+    await onDownload(
+      timeRange,
+      new Set([...selected].filter(isMetricKey)),
+      awardTypes.filter(({ value }) =>
+        selected.has(toAwardCheckboxValue(value)),
+      ),
+    );
     setIsDownloading(false);
-    onDismiss();
+    setOpen(false);
   };
 
   const isProcessing = isSubmitting || isDownloading;
 
   return (
-    <Modal padding={false} overrideModalStyles={css({ width: '100%' })}>
-      <>
-        <form css={contentStyles}>
-          <FormSection
-            title="Download Multiple XLSX"
-            headerDecorator={
-              <Button small noMargin onClick={onDismiss}>
-                {crossIcon}
-              </Button>
-            }
-          >
-            <div css={css({ display: 'flex', flexFlow: 'column', gap: 16 })}>
-              <Controller
-                name="timeRange"
-                control={control}
-                rules={{
-                  required: 'Please select an option.',
-                }}
-                render={({ field: { value, onChange } }) => (
-                  <LabeledDropdown
-                    name="Time Range"
-                    title="Select data range"
-                    subtitle="(required)"
-                    description="Select the type that matches your output the best to unlock metrics."
-                    options={dataRange}
-                    required
-                    enabled={!isProcessing}
-                    placeholder="Choose a data range"
-                    value={value ?? ''}
-                    onChange={onChange}
-                  />
-                )}
-              />
-              {warningMessageByTimeRange[getValues('timeRange')] && (
-                <Toast accent="warning" rounded>
-                  {warningMessageByTimeRange[getValues('timeRange')]}
-                </Toast>
-              )}
-            </div>
-          </FormSection>
-          <FormSection>
+    <Drawer
+      open={open}
+      title="Download Multiple XLSX"
+      onClose={() => setOpen(false)}
+      action={{
+        label: isDownloading ? 'Exporting...' : 'Download XLSX',
+        onClick: handleExport,
+        enabled: isExportEnabled && !isProcessing,
+        loading: isDownloading,
+      }}
+    >
+      <form css={contentStyles}>
+        <FormSection>
+          <div css={css({ display: 'flex', flexFlow: 'column', gap: 16 })}>
             <Controller
-              name="metrics"
+              name="timeRange"
               control={control}
               rules={{
                 required: 'Please select an option.',
               }}
-              render={({ field: { value }, fieldState: { error } }) => (
-                <LabeledCheckboxGroup
-                  title="Select metrics to download"
+              render={({ field: { value, onChange } }) => (
+                <LabeledDropdown
+                  name="Time Range"
+                  title="Select data range"
                   subtitle="(required)"
-                  description="You need to select at least one metric."
-                  onChange={(newValue) =>
-                    handleMetricsSelection(newValue as MetricExportKeys)
-                  }
-                  values={value}
-                  validationMessage={error?.message ?? ''}
-                  options={optionsToExport
-                    .filter((item) =>
-                      getValues('timeRange')
-                        ? item.isVisible(getValues('timeRange'))
-                        : true,
-                    )
-                    .map((item) => {
-                      if ('title' in item) {
-                        return {
-                          title: item.title,
-                          info: item.info,
-                        };
-                      }
-
-                      return {
-                        value: item.value,
-                        label: item.label,
-                        enabled: !isProcessing && !!getValues('timeRange'),
-                      };
-                    })}
+                  description="Select the type that matches your output the best to unlock metrics."
+                  options={dataRange}
+                  required
+                  enabled={!isProcessing}
+                  placeholder="Choose a data range"
+                  value={value ?? ''}
+                  onChange={(newValue) => {
+                    onChange(newValue);
+                    removeSelectionHiddenBy(newValue as TimeRangeOption);
+                  }}
                 />
               )}
             />
-          </FormSection>
-          <div css={buttonContainerStyles}>
-            <div css={dismissButtonStyles}>
-              <Button enabled onClick={onDismiss} noMargin>
-                Cancel
-              </Button>
-            </div>
-            <div css={confirmButtonStyles}>
-              <Button
-                noMargin
-                primary
-                enabled={isExportEnabled && !isProcessing}
-                onClick={handleExport}
-                overrideStyles={css({
-                  height: 'fit-content',
-                  svg:
-                    isExportEnabled && !isProcessing
-                      ? {}
-                      : {
-                          path: {
-                            fill: colour.foreground.tertiary,
-                          },
-                        },
-                })}
-              >
-                {downloadIcon}{' '}
-                {isDownloading ? 'Exporting...' : 'Download XLSX'}
-              </Button>
-            </div>
+            {selectedTimeRange &&
+              warningMessageByTimeRange[selectedTimeRange] && (
+                <Toast accent="warning" rounded borderless>
+                  {warningMessageByTimeRange[selectedTimeRange]}
+                </Toast>
+              )}
           </div>
-        </form>
-      </>
-    </Modal>
+        </FormSection>
+        <FormSection>
+          <LabeledCheckboxGroup
+            title="Select metrics to download"
+            subtitle="(required)"
+            description="You need to select at least one metric."
+          >
+            <div css={sectionsStyles}>
+              {visibleSections.map(({ title, info, options }) => (
+                <CheckboxSection
+                  key={title}
+                  title={title}
+                  info={info}
+                  options={options}
+                  values={selection}
+                  enabled={!isProcessing && !!selectedTimeRange}
+                  onToggleOption={(value) =>
+                    setSelected([value], !getValues('selection').has(value))
+                  }
+                  onToggleSection={(selected) =>
+                    setSelected(
+                      options.map(({ value }) => value),
+                      selected,
+                    )
+                  }
+                />
+              ))}
+            </div>
+          </LabeledCheckboxGroup>
+        </FormSection>
+      </form>
+    </Drawer>
   );
 };
 

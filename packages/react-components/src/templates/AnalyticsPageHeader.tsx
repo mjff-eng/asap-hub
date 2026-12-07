@@ -1,12 +1,10 @@
 import { css } from '@emotion/react';
-import { isEnabled } from '@asap-hub/flags';
 import { analytics } from '@asap-hub/routing';
 import { Button, TabLink } from '../atoms';
 import TabNav from '../molecules/TabNav';
 import {
   AwardsIcon,
   EngagementIcon,
-  LeadershipIcon,
   OpenScienceIcon,
   OrgChartIcon,
   ProductivityIcon,
@@ -48,17 +46,12 @@ const AnalyticsPageHeader: React.FC<AnalyticsPageHeaderProps> = ({
         <TabLink href={analytics({}).collaboration({}).$} Icon={TeamIcon}>
           Collaboration
         </TabLink>
-        <TabLink
-          href={analytics({}).leadership({}).$}
-          Icon={isEnabled('AWARDS_TAB') ? OrgChartIcon : LeadershipIcon}
-        >
+        <TabLink href={analytics({}).leadership({}).$} Icon={OrgChartIcon}>
           Leadership & Membership
         </TabLink>
-        {isEnabled('AWARDS_TAB') && (
-          <TabLink href={analytics({}).awards({}).$} Icon={AwardsIcon}>
-            Awards
-          </TabLink>
-        )}
+        <TabLink href={analytics({}).awards({}).$} Icon={AwardsIcon}>
+          Awards
+        </TabLink>
         <TabLink href={analytics({}).engagement({}).$} Icon={EngagementIcon}>
           Engagement
         </TabLink>

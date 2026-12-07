@@ -19,6 +19,7 @@ import {
   getAllData,
   getPerformanceRanking,
   formatPercentage,
+  toSheetName,
 } from '../export';
 import { OpensearchMetricsFacade } from '../../../hooks/opensearch';
 
@@ -86,7 +87,7 @@ describe('downloadAnalyticsXLSX', () => {
     getTeamProductivityPerformance: jest.fn(),
     getPublicationCompliance: jest.fn(),
     getPreprintCompliance: jest.fn(),
-    getAnalyticsOSChampion: jest.fn(),
+    getAnalyticsAwards: jest.fn(),
     getMeetingRepAttendance: jest.fn(),
     getMeetingRepAttendanceTagSuggestions: jest.fn(),
     getPreliminaryDataSharing: jest.fn(),
@@ -498,32 +499,6 @@ describe('downloadAnalyticsXLSX', () => {
       total: 1,
     });
 
-    mockOpensearchMetrics.getAnalyticsOSChampion.mockResolvedValue({
-      items: [
-        {
-          objectID: 'os-champ-1',
-          teamId: 'team-3',
-          teamName: 'Team Epsilon',
-          isTeamInactive: false,
-          teamAwardsCount: 3,
-          timeRange: 'all',
-          users: [
-            {
-              id: 'user-1',
-              name: 'John Doe',
-              awardsCount: 2,
-            },
-            {
-              id: 'user-2',
-              name: 'Jane Smith',
-              awardsCount: 1,
-            },
-          ],
-        },
-      ],
-      total: 1,
-    });
-
     await downloadAnalyticsXLSX({
       opensearchMetrics: mockOpensearchMetrics,
     })(
@@ -533,7 +508,6 @@ describe('downloadAnalyticsXLSX', () => {
         'preprint-compliance',
         'preliminary-data-sharing',
         'attendance',
-        'os-champion',
       ]) as Set<MetricExportKeys>,
     );
 
@@ -568,14 +542,6 @@ describe('downloadAnalyticsXLSX', () => {
     });
 
     expect(mockOpensearchMetrics.getMeetingRepAttendance).toHaveBeenCalledWith({
-      tags: [],
-      timeRange: 'all',
-      currentPage: 0,
-      pageSize: 200,
-      sort: 'team_asc',
-    });
-
-    expect(mockOpensearchMetrics.getAnalyticsOSChampion).toHaveBeenCalledWith({
       tags: [],
       timeRange: 'all',
       currentPage: 0,
@@ -635,22 +601,6 @@ describe('downloadAnalyticsXLSX', () => {
       },
     ]);
 
-    // OS Champion creates multiple rows for users
-    expect(XLSX.utils.json_to_sheet).toHaveBeenCalledWith([
-      {
-        'Team Name': 'Team Epsilon',
-        'Team Status': 'Active',
-        'User Name': 'John Doe',
-        'No.of Awards': '2',
-      },
-      {
-        'Team Name': 'Team Epsilon',
-        'Team Status': 'Active',
-        'User Name': 'Jane Smith',
-        'No.of Awards': '1',
-      },
-    ]);
-
     // Verify correct sheet names were used
     expect(XLSX.utils.book_append_sheet).toHaveBeenCalledWith(
       'workbook',
@@ -671,11 +621,6 @@ describe('downloadAnalyticsXLSX', () => {
       'workbook',
       'worksheet',
       'Meeting Rep Attendance',
-    );
-    expect(XLSX.utils.book_append_sheet).toHaveBeenCalledWith(
-      'workbook',
-      'worksheet',
-      'Open Science Championship',
     );
 
     expect(XLSX.writeFile).toHaveBeenCalledWith(
@@ -1606,5 +1551,106 @@ describe('formatPercentage', () => {
     ${95}      | ${'95%'}
   `('exports correct format for $percentage%', ({ percentage, result }) => {
     expect(formatPercentage(percentage)).toEqual(result);
+  });
+});
+
+describe('toSheetName', () => {
+  it('keeps a valid label as it is', () => {
+    expect(toSheetName('Network Spotlight', new Set())).toBe(
+      'Network Spotlight',
+    );
+  });
+
+  it('removes characters that are not allowed in sheet names', () => {
+    expect(toSheetName('A/B: [Test]?*', new Set())).toBe('A B Test');
+  });
+
+  it('truncates names to 31 characters', () => {
+    expect(toSheetName('a'.repeat(40), new Set())).toHaveLength(31);
+  });
+
+  it('falls back to a default name when nothing is left', () => {
+    expect(toSheetName('??', new Set())).toBe('Awards');
+  });
+
+  it('adds a suffix to names that are already used', () => {
+    const usedNames = new Set(['network spotlight']);
+    expect(toSheetName('Network Spotlight', usedNames)).toBe(
+      'Network Spotlight (2)',
+    );
+    expect(toSheetName('Network Spotlight', usedNames)).toBe(
+      'Network Spotlight (3)',
+    );
+    const longName = 'b'.repeat(31);
+    expect(toSheetName(longName, usedNames)).toBe(longName);
+    expect(toSheetName(longName, usedNames)).toBe(`${'b'.repeat(27)} (2)`);
+  });
+});
+
+describe('downloadAnalyticsXLSX awards', () => {
+  const getAnalyticsAwards = jest.fn();
+  const opensearchMetrics = {
+    getAnalyticsAwards,
+  } as unknown as OpensearchMetricsFacade;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    getAnalyticsAwards.mockResolvedValue({
+      items: [
+        {
+          id: 'team-1_network-spotlight_all',
+          awardType: 'network-spotlight',
+          awardTypeName: 'Network Spotlight',
+          teamId: 'team-1',
+          teamName: 'Team Alpha',
+          isTeamInactive: false,
+          teamAwardsCount: 2,
+          timeRange: 'all',
+          users: [{ id: 'user-1', name: 'John Doe', awardsCount: 2 }],
+        },
+      ],
+      total: 1,
+    });
+  });
+
+  it('adds one sheet per selected award type', async () => {
+    await downloadAnalyticsXLSX({ opensearchMetrics })('all', new Set(), [
+      { value: 'network-spotlight', label: 'Network Spotlight' },
+      { value: 'open-science-champion', label: 'Open Science Champion' },
+    ]);
+
+    expect(getAnalyticsAwards).toHaveBeenCalledTimes(2);
+    expect(getAnalyticsAwards).toHaveBeenCalledWith({
+      awardType: 'network-spotlight',
+      tags: [],
+      timeRange: 'all',
+      sort: 'team_asc',
+      currentPage: 0,
+      pageSize: 200,
+    });
+    expect(XLSX.utils.json_to_sheet).toHaveBeenCalledWith([
+      {
+        'Team Name': 'Team Alpha',
+        'Team Status': 'Active',
+        'User Name': 'John Doe',
+        'No.of Awards': '2',
+      },
+    ]);
+    expect(XLSX.utils.book_append_sheet).toHaveBeenCalledWith(
+      'workbook',
+      'worksheet',
+      'Network Spotlight',
+    );
+    expect(XLSX.utils.book_append_sheet).toHaveBeenCalledWith(
+      'workbook',
+      'worksheet',
+      'Open Science Champion',
+    );
+  });
+
+  it('does not fetch awards when none is selected', async () => {
+    await downloadAnalyticsXLSX({ opensearchMetrics })('all', new Set());
+
+    expect(getAnalyticsAwards).not.toHaveBeenCalled();
   });
 });

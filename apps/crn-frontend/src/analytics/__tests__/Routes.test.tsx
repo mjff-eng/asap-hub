@@ -1,5 +1,4 @@
 import { mockConsoleError } from '@asap-hub/dom-test-utils';
-import { disable, enable } from '@asap-hub/flags';
 import {
   performanceByDocumentType,
   userProductivityPerformance,
@@ -23,10 +22,7 @@ import {
   getUserCollaborationPerformance,
 } from '../collaboration/api';
 import { getEngagement, getEngagementPerformance } from '../engagement/api';
-import {
-  getAnalyticsLeadership,
-  getAnalyticsOSChampion,
-} from '../leadership/api';
+import { getAnalyticsLeadership } from '../leadership/api';
 import {
   getTeamProductivity,
   getTeamProductivityPerformance,
@@ -34,6 +30,7 @@ import {
   getUserProductivityPerformance,
 } from '../productivity/api';
 import Analytics from '../Routes';
+import { OpensearchClient } from '../utils/opensearch';
 
 jest.mock('../leadership/api');
 jest.mock('../awards/api', () => ({
@@ -54,15 +51,20 @@ jest.mock('../open-science/api', () => ({
 }));
 mockConsoleError();
 
+beforeEach(() => {
+  // The tag search loads its default options on mount. Pages that use the
+  // client directly would otherwise send a real request to the API.
+  jest
+    .spyOn(OpensearchClient.prototype, 'getTagSuggestions')
+    .mockResolvedValue([]);
+});
+
 afterEach(() => {
   jest.clearAllMocks();
 });
 
 const mockGetAnalyticsLeadership =
   getAnalyticsLeadership as jest.MockedFunction<typeof getAnalyticsLeadership>;
-
-const mockGetAnalyticsOSChampion =
-  getAnalyticsOSChampion as jest.MockedFunction<typeof getAnalyticsOSChampion>;
 
 const mockGetTeamProductivity = getTeamProductivity as jest.MockedFunction<
   typeof getTeamProductivity
@@ -196,7 +198,7 @@ describe('Analytics page', () => {
     expect(screen.getByText(/Select metrics to download/i)).toBeVisible();
   });
 
-  it('user can dismiss export modal when they click on cancel button', async () => {
+  it('user can dismiss export modal when they click on back button', async () => {
     await renderPage(
       analytics({}).productivity({}).metric({ metric: 'user' }).$,
     );
@@ -208,9 +210,11 @@ describe('Analytics page', () => {
     expect(screen.getByText(/Select data range/i)).toBeVisible();
     expect(screen.getByText(/Select metrics to download/i)).toBeVisible();
 
-    await userEvent.click(screen.getByRole('button', { name: /Cancel/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Back/i }));
 
-    expect(screen.queryByText(/Select data range/i)).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByText(/Select data range/i)).not.toBeInTheDocument();
+    });
     expect(
       screen.queryByText(/Select metrics to download/i),
     ).not.toBeInTheDocument();
@@ -334,19 +338,6 @@ describe('Leadership & Membership', () => {
     // FIXME: This test isn't working in CI in a non-deterministic way. We need to refactor the original code or find a better way to test it.
     expect(1).toBe(1);
   });
-
-  it('renders error message when os champion response is not a 2XX', async () => {
-    mockGetAnalyticsOSChampion.mockRejectedValue(new Error('Failed to fetch'));
-    await renderPage(
-      analytics({}).leadership({}).metric({ metric: 'os-champion' }).$,
-    );
-
-    await waitFor(() => {
-      expect(mockGetAnalyticsOSChampion).toHaveBeenCalled();
-    });
-
-    expect(await screen.findByText(/Something went wrong/i)).toBeVisible();
-  });
 });
 
 describe('Collaboration', () => {
@@ -462,13 +453,6 @@ describe('Open Science', () => {
 });
 
 describe('Awards', () => {
-  beforeEach(() => {
-    enable('AWARDS_TAB');
-  });
-  afterEach(() => {
-    disable('AWARDS_TAB');
-  });
-
   it('renders the Awards tab successfully', async () => {
     await renderPage(
       analytics({}).awards({}).metric({ metric: 'open-science-champion' }).$,
@@ -496,6 +480,23 @@ describe('Awards', () => {
     ).toBeVisible();
   });
 
+  it('offers the award types in the export modal', async () => {
+    await renderPage(
+      analytics({}).awards({}).metric({ metric: 'network-spotlight' }).$,
+    );
+
+    await userEvent.click(
+      screen.getByRole('button', { name: /Multiple XLSX/i }),
+    );
+
+    expect(
+      await screen.findByRole('checkbox', { name: /Network Spotlight/i }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('checkbox', { name: /^Open Science Champion$/i }),
+    ).toBeVisible();
+  });
+
   it('redirects to the first award type when no metric is specified', async () => {
     await renderPage(analytics({}).awards({}).$);
     expect(
@@ -503,20 +504,5 @@ describe('Awards', () => {
         selector: 'h3',
       }),
     ).toBeVisible();
-  });
-
-  it('redirects to productivity when the flag is disabled', async () => {
-    disable('AWARDS_TAB');
-    await renderPage(
-      analytics({}).awards({}).metric({ metric: 'open-science-champion' }).$,
-    );
-    expect(
-      await screen.findByText(/User Productivity/i, {
-        selector: 'h3',
-      }),
-    ).toBeVisible();
-    expect(
-      screen.queryByText(/Open Science Champion/i, { selector: 'h3' }),
-    ).not.toBeInTheDocument();
   });
 });

@@ -1,4 +1,3 @@
-import { isEnabled } from '@asap-hub/flags';
 import { analytics } from '@asap-hub/routing';
 import { css } from '@emotion/react';
 import { ComponentProps } from 'react';
@@ -6,25 +5,23 @@ import { Dropdown, Headline3, Paragraph, Subtitle } from '../atoms';
 import { AnalyticsControls } from '../molecules';
 import { rem } from '../pixels';
 
-export type MetricOption = 'working-group' | 'interest-group' | 'os-champion';
+export type MetricOption = 'working-group' | 'interest-group';
 
 const metricOptions: Record<MetricOption, string> = {
   'working-group': 'Working Group Leadership & Membership',
   'interest-group': 'Interest Group Leadership & Membership',
-  'os-champion': 'Open Science Champion',
 };
 
-const metricDescription = {
+const metricDescription: Record<MetricOption, string> = {
   'working-group':
     'Teams that are currently or have been previously in a leadership or a membership role within a Working Group.',
   'interest-group':
     'Teams that are currently or have been previously in a leadership or a membership role within a Interest Group.',
-  'os-champion': 'Number of Open Science Champion awards by team.',
 };
 
 type LeadershipAndMembershipAnalyticsProps = Pick<
   ComponentProps<typeof AnalyticsControls>,
-  'currentPage' | 'timeRange'
+  'currentPage'
 > & {
   children: React.ReactNode;
   tags: string[];
@@ -50,18 +47,17 @@ const LeadershipPageBody: React.FC<LeadershipAndMembershipAnalyticsProps> = ({
   tags,
   setTags,
   loadTags = async () => [],
-  timeRange,
   currentPage,
   metric,
   setMetric,
   exportResults,
 }) => {
-  const metricOptionList = (Object.keys(metricOptions) as MetricOption[])
-    .filter((value) => value !== 'os-champion' || !isEnabled('AWARDS_TAB'))
-    .map((value) => ({
+  const metricOptionList = (Object.keys(metricOptions) as MetricOption[]).map(
+    (value) => ({
       value,
       label: metricOptions[value],
-    }));
+    }),
+  );
 
   return (
     <article>
@@ -82,18 +78,12 @@ const LeadershipPageBody: React.FC<LeadershipAndMembershipAnalyticsProps> = ({
       </div>
       <AnalyticsControls
         currentPage={currentPage}
-        metricOption={metric === 'os-champion' ? 'user' : 'team'}
+        metricOption="team"
         tags={tags}
         loadTags={loadTags}
         setTags={setTags}
         exportResults={exportResults}
-        noOptionsMessage={
-          metric === 'os-champion'
-            ? 'Sorry, no teams or users match'
-            : undefined
-        }
         href={analytics({}).leadership({}).metric({ metric }).$}
-        timeRange={timeRange}
       />
       {children}
     </article>

@@ -295,9 +295,6 @@ beforeEach(() => {
     getUserProductivity: jest.fn().mockResolvedValue({ items: [], total: 0 }),
     getUserProductivityPerformance: jest.fn().mockResolvedValue(undefined),
     getUserProductivityTagSuggestions: jest.fn().mockResolvedValue([]),
-    getAnalyticsOSChampion: jest
-      .fn()
-      .mockResolvedValue({ items: [], total: 0 }),
     getAnalyticsWorkingGroupLeadership: jest
       .fn()
       .mockResolvedValue({ items: [], total: 0 }),
@@ -317,6 +314,7 @@ beforeEach(() => {
       .fn()
       .mockResolvedValue(undefined),
     getPresenterRepresentationTagSuggestions: jest.fn().mockResolvedValue([]),
+    getAnalyticsAwards: jest.fn().mockResolvedValue({ items: [], total: 0 }),
   });
 
   mockGetUserCollaboration.mockResolvedValue(userData);
@@ -791,9 +789,6 @@ describe('search', () => {
       getUserProductivity: jest.fn().mockResolvedValue({ items: [], total: 0 }),
       getUserProductivityPerformance: jest.fn().mockResolvedValue(undefined),
       getUserProductivityTagSuggestions: jest.fn().mockResolvedValue([]),
-      getAnalyticsOSChampion: jest
-        .fn()
-        .mockResolvedValue({ items: [], total: 0 }),
       getAnalyticsWorkingGroupLeadership: jest
         .fn()
         .mockResolvedValue({ items: [], total: 0 }),
@@ -813,6 +808,7 @@ describe('search', () => {
         .fn()
         .mockResolvedValue(undefined),
       getPresenterRepresentationTagSuggestions: jest.fn().mockResolvedValue([]),
+      getAnalyticsAwards: jest.fn().mockResolvedValue({ items: [], total: 0 }),
     });
 
     await renderPage('user', 'within-team');
@@ -862,9 +858,6 @@ describe('search', () => {
       getUserProductivity: jest.fn().mockResolvedValue({ items: [], total: 0 }),
       getUserProductivityPerformance: jest.fn().mockResolvedValue(undefined),
       getUserProductivityTagSuggestions: jest.fn().mockResolvedValue([]),
-      getAnalyticsOSChampion: jest
-        .fn()
-        .mockResolvedValue({ items: [], total: 0 }),
       getAnalyticsWorkingGroupLeadership: jest
         .fn()
         .mockResolvedValue({ items: [], total: 0 }),
@@ -884,6 +877,7 @@ describe('search', () => {
         .fn()
         .mockResolvedValue(undefined),
       getPresenterRepresentationTagSuggestions: jest.fn().mockResolvedValue([]),
+      getAnalyticsAwards: jest.fn().mockResolvedValue({ items: [], total: 0 }),
     });
 
     await renderPage('team', 'within-team');
@@ -988,9 +982,6 @@ describe('csv export', () => {
       getUserProductivity: jest.fn().mockResolvedValue({ items: [], total: 0 }),
       getUserProductivityPerformance: jest.fn().mockResolvedValue(undefined),
       getUserProductivityTagSuggestions: jest.fn().mockResolvedValue([]),
-      getAnalyticsOSChampion: jest
-        .fn()
-        .mockResolvedValue({ items: [], total: 0 }),
       getAnalyticsWorkingGroupLeadership: jest
         .fn()
         .mockResolvedValue({ items: [], total: 0 }),
@@ -1010,6 +1001,7 @@ describe('csv export', () => {
         .fn()
         .mockResolvedValue(undefined),
       getPresenterRepresentationTagSuggestions: jest.fn().mockResolvedValue([]),
+      getAnalyticsAwards: jest.fn().mockResolvedValue({ items: [], total: 0 }),
     });
 
     await renderPage('user', 'within-team');
@@ -1070,9 +1062,6 @@ describe('csv export', () => {
       getUserProductivity: jest.fn().mockResolvedValue({ items: [], total: 0 }),
       getUserProductivityPerformance: jest.fn().mockResolvedValue(undefined),
       getUserProductivityTagSuggestions: jest.fn().mockResolvedValue([]),
-      getAnalyticsOSChampion: jest
-        .fn()
-        .mockResolvedValue({ items: [], total: 0 }),
       getAnalyticsWorkingGroupLeadership: jest
         .fn()
         .mockResolvedValue({ items: [], total: 0 }),
@@ -1092,6 +1081,7 @@ describe('csv export', () => {
         .fn()
         .mockResolvedValue(undefined),
       getPresenterRepresentationTagSuggestions: jest.fn().mockResolvedValue([]),
+      getAnalyticsAwards: jest.fn().mockResolvedValue({ items: [], total: 0 }),
     });
 
     await renderPage('team', 'within-team');

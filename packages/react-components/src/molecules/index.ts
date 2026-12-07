@@ -11,6 +11,7 @@ export { default as Breadcrumbs } from './Breadcrumbs';
 export { default as CalendarLink } from './CalendarLink';
 export { default as CaptionItem, LimitedDataCaptionItem } from './CaptionItem';
 export { default as CollaboratingTeams } from './CollaboratingTeams';
+export { default as CheckboxSection } from './CheckboxSection';
 export { default as Collapsible } from './Collapsible';
 export { default as ComplianceControls } from './ComplianceControls';
 export { default as ConfirmableModalFooter } from './ConfirmableModalFooter';

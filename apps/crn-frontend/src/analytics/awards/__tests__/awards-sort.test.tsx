@@ -1,11 +1,7 @@
 import { renderHook, act } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router';
 
-import {
-  getAwardsSortFromSearch,
-  getAwardsSortingDirection,
-  useAwardsSort,
-} from '../awards-sort';
+import { getAwardsSortingDirection, useAwardsSort } from '../awards-sort';
 
 jest.mock('react-router', () => ({
   ...jest.requireActual('react-router'),
@@ -18,20 +14,6 @@ const mockUseNavigate = useNavigate as jest.MockedFunction<typeof useNavigate>;
 beforeEach(() => {
   jest.clearAllMocks();
   mockUseNavigate.mockReturnValue(mockNavigate);
-});
-
-describe('getAwardsSortFromSearch', () => {
-  it.each(['team_asc', 'team_desc', 'awards_asc', 'awards_desc'] as const)(
-    'returns %s from the url',
-    (sort) => {
-      expect(getAwardsSortFromSearch(`?sort=${sort}`)).toBe(sort);
-    },
-  );
-
-  it('falls back to team_asc when the sort is missing or invalid', () => {
-    expect(getAwardsSortFromSearch('')).toBe('team_asc');
-    expect(getAwardsSortFromSearch('?sort=unknown')).toBe('team_asc');
-  });
 });
 
 describe('getAwardsSortingDirection', () => {
@@ -56,6 +38,20 @@ describe('useAwardsSort', () => {
         </MemoryRouter>
       ),
     });
+
+  it.each(['team_asc', 'team_desc', 'awards_asc', 'awards_desc'] as const)(
+    'returns %s from the url',
+    (sort) => {
+      expect(renderSortHook(`?sort=${sort}`).result.current.sort).toBe(sort);
+    },
+  );
+
+  it('falls back to team_asc when the sort is missing or invalid', () => {
+    expect(renderSortHook().result.current.sort).toBe('team_asc');
+    expect(renderSortHook('?sort=unknown').result.current.sort).toBe(
+      'team_asc',
+    );
+  });
 
   it('reads the sort from the url', () => {
     const { result } = renderSortHook('?sort=awards_desc');

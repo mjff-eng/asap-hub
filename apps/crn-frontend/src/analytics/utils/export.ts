@@ -1,11 +1,12 @@
 import { GetListOptions } from '@asap-hub/frontend-utils';
 import {
+  AwardTypeOption,
+  AwardsResponse,
   LimitedTimeRangeOption,
   ListResponse,
   MeetingRepAttendanceResponse,
   MetricExportKeys,
   metricsSheetName,
-  OSChampionOpensearchResponse,
   PreliminaryDataSharingDataObject,
   PreprintComplianceResponse,
   PublicationComplianceResponse,
@@ -14,6 +15,7 @@ import {
 import { format } from 'date-fns';
 import * as XLSX from 'xlsx';
 import { OpensearchMetricsFacade } from '../../hooks/opensearch';
+import { teamAwardsToCSV } from '../awards/export';
 import {
   preliminaryDataSharingToCSV,
   teamCollaborationAcrossTeamToCSV,
@@ -24,7 +26,7 @@ import {
   engagementToCSV,
   meetingRepAttendanceToCSV,
 } from '../engagement/export';
-import { leadershipToCSV, osChampionToCSV } from '../leadership/export';
+import { leadershipToCSV } from '../leadership/export';
 import {
   preprintComplianceToCSV,
   publicationComplianceToCSV,
@@ -67,9 +69,35 @@ export const getAllData = async <T>(
   return allData;
 };
 
+const SHEET_NAME_MAX_LENGTH = 31;
+
+export const toSheetName = (label: string, usedNames: Set<string>) => {
+  const base =
+    label
+      .replace(/[\\/?*[\]:]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, SHEET_NAME_MAX_LENGTH)
+      .trim() || 'Awards';
+
+  let name = base;
+  for (let count = 2; usedNames.has(name.toLowerCase()); count += 1) {
+    const suffix = ` (${count})`;
+    name = `${base
+      .slice(0, SHEET_NAME_MAX_LENGTH - suffix.length)
+      .trim()}${suffix}`;
+  }
+  usedNames.add(name.toLowerCase());
+  return name;
+};
+
 export const downloadAnalyticsXLSX =
   ({ opensearchMetrics }: { opensearchMetrics: OpensearchMetricsFacade }) =>
-  async (timeRange: TimeRangeOption, metrics: Set<MetricExportKeys>) => {
+  async (
+    timeRange: TimeRangeOption,
+    metrics: Set<MetricExportKeys>,
+    awards: ReadonlyArray<AwardTypeOption> = [],
+  ) => {
     const workbook = XLSX.utils.book_new();
 
     const documentCategory = 'all';
@@ -316,27 +344,34 @@ export const downloadAnalyticsXLSX =
             }),
           () => meetingRepAttendanceToCSV,
         ),
-      'os-champion': () =>
-        processMetric<
-          OSChampionOpensearchResponse,
-          OSChampionOpensearchResponse
-        >(
-          'os-champion',
-          async () => undefined,
-          (paginationParams) =>
-            opensearchMetrics.getAnalyticsOSChampion({
-              tags,
-              timeRange,
-              ...paginationParams,
-              sort: 'team_asc',
-            }),
-          () => osChampionToCSV,
-        ),
     };
 
     for (const metric of metrics) {
       // eslint-disable-next-line no-await-in-loop
       await metricHandlers[metric]();
+    }
+
+    const usedSheetNames = new Set(
+      [...metrics].map((metric) => metricsSheetName[metric].toLowerCase()),
+    );
+    for (const award of awards) {
+      // eslint-disable-next-line no-await-in-loop
+      const data = await getAllData<AwardsResponse>(
+        (paginationParams) =>
+          opensearchMetrics.getAnalyticsAwards({
+            awardType: award.value,
+            tags,
+            timeRange,
+            sort,
+            ...paginationParams,
+          }),
+        teamAwardsToCSV,
+      );
+      XLSX.utils.book_append_sheet(
+        workbook,
+        XLSX.utils.json_to_sheet(data),
+        toSheetName(award.label, usedSheetNames),
+      );
     }
 
     XLSX.writeFile(

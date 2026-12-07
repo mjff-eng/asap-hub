@@ -36,6 +36,7 @@ describe('AwardsTable', () => {
     sort: 'team_asc' as SortAwards,
     setSort: jest.fn(),
     sortingDirection: awardsInitialSortingDirection,
+    awardLabel: 'Open Science Champion',
   };
 
   beforeEach(() => {

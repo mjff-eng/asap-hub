@@ -6,6 +6,7 @@ import { ReactNode, Suspense } from 'react';
 import { Auth0Provider, WhenReady } from '../../auth/test-utils';
 import { OpensearchClient } from '../../analytics/utils/opensearch';
 import { useOpensearchMetrics } from '../opensearch';
+import * as awardsApi from '../../analytics/awards/api';
 import * as openScienceApi from '../../analytics/open-science/api';
 import * as leadershipApi from '../../analytics/leadership/api';
 import * as engagementApi from '../../analytics/engagement/api';
@@ -13,6 +14,7 @@ import * as collaborationApi from '../../analytics/collaboration/api';
 import * as productivityApi from '../../analytics/productivity/api';
 
 jest.mock('../../analytics/utils/opensearch');
+jest.mock('../../analytics/awards/api');
 jest.mock('../../analytics/open-science/api');
 jest.mock('../../analytics/leadership/api');
 jest.mock('../../analytics/engagement/api');
@@ -88,7 +90,7 @@ describe('useOpensearchMetrics', () => {
     await waitFor(() => {
       expect(result.current).toHaveProperty('getPublicationCompliance');
       expect(result.current).toHaveProperty('getPreprintCompliance');
-      expect(result.current).toHaveProperty('getAnalyticsOSChampion');
+      expect(result.current).toHaveProperty('getAnalyticsAwards');
       expect(result.current).toHaveProperty('getMeetingRepAttendance');
       expect(result.current).toHaveProperty(
         'getMeetingRepAttendanceTagSuggestions',
@@ -200,14 +202,16 @@ describe('useOpensearchMetrics', () => {
     });
   });
 
-  describe('getAnalyticsOSChampion', () => {
+  describe('getAnalyticsAwards', () => {
     it('creates OpensearchClient with correct index and calls API method', async () => {
-      const mockGetAnalyticsOSChampion = jest
-        .spyOn(leadershipApi, 'getAnalyticsOSChampion')
+      const mockGetAnalyticsAwards = jest
+        .spyOn(awardsApi, 'getAnalyticsAwards')
         .mockResolvedValue({
           items: [
             {
-              objectID: 'test',
+              id: 'team-1_network-spotlight_all',
+              awardType: 'network-spotlight',
+              awardTypeName: 'Network Spotlight',
               teamId: 'team-1',
               teamName: 'Team One',
               isTeamInactive: false,
@@ -226,21 +230,22 @@ describe('useOpensearchMetrics', () => {
       });
 
       const paginationParams = {
+        awardType: 'network-spotlight',
         tags: ['Team One'],
         currentPage: 0,
         pageSize: 15,
-        timeRange: '30d' as const,
+        timeRange: 'last-year' as const,
         sort: 'awards_desc' as const,
       };
 
-      await result.current.getAnalyticsOSChampion(paginationParams);
+      await result.current.getAnalyticsAwards(paginationParams);
 
       expect(mockOpensearchClient).toHaveBeenCalledWith(
-        'os-champion',
+        'awards',
         expect.any(Function),
       );
 
-      expect(mockGetAnalyticsOSChampion).toHaveBeenCalledWith(
+      expect(mockGetAnalyticsAwards).toHaveBeenCalledWith(
         expect.any(OpensearchClient),
         paginationParams,
       );

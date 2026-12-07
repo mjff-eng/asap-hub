@@ -38,7 +38,6 @@ const queryBuilderByIndex: Record<
   (options: OpensearchSearchOptions) => SearchQuery
 > = {
   attendance: teamWithUsersRecordSearchQueryBuilder,
-  'os-champion': teamWithUsersRecordSearchQueryBuilder,
   awards: teamWithUsersRecordSearchQueryBuilder,
   'preliminary-data-sharing': teamWithUsersRecordSearchQueryBuilder,
   'preprint-compliance': teamWithUsersRecordSearchQueryBuilder,
@@ -59,7 +58,6 @@ const queryBuilderByIndex: Record<
 
 const tagQueryBuilderByIndex: Record<OpensearchIndex, TagQueryBuilder> = {
   attendance: teamWithUsersRecordsTagQueryBuilder,
-  'os-champion': teamWithUsersRecordsTagQueryBuilder,
   awards: teamWithUsersRecordsTagQueryBuilder,
   'preliminary-data-sharing': teamWithUsersRecordsTagQueryBuilder,
   'preprint-compliance': teamWithUsersRecordsTagQueryBuilder,

@@ -1,3 +1,4 @@
+import { AwardTypeOption } from '@asap-hub/model';
 import { css } from '@emotion/react';
 import { ComponentProps } from 'react';
 import { analytics } from '@asap-hub/routing';
@@ -6,18 +7,13 @@ import { Dropdown, Headline3, Paragraph, Subtitle } from '../atoms';
 import { AnalyticsControls } from '../molecules';
 import { rem } from '../pixels';
 
-export type AwardsMetricOption = {
-  value: string;
-  label: string;
-};
-
 type AwardsAnalyticsProps = Pick<
   ComponentProps<typeof AnalyticsControls>,
   'timeRange'
 > & {
   children: React.ReactNode;
   metric: string;
-  metricOptions: ReadonlyArray<AwardsMetricOption>;
+  metricOptions: ReadonlyArray<AwardTypeOption>;
   tags: string[];
   currentPage: number;
   loadTags?: (

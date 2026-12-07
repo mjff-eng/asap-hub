@@ -86,7 +86,6 @@ export type OpensearchSortMap<T extends `${string}_asc` | `${string}_desc`> =
 export type OpensearchIndex =
   | 'publication-compliance'
   | 'preprint-compliance'
-  | 'os-champion'
   | 'awards'
   | 'attendance'
   | 'preliminary-data-sharing'

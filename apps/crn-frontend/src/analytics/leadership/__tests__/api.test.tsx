@@ -1,19 +1,13 @@
 import nock from 'nock';
 import { teamLeadershipResponse } from '@asap-hub/fixtures';
-import {
-  AnalyticsTeamLeadershipResponse,
-  OSChampionOpensearchResponse,
-  SortAwards,
-} from '@asap-hub/model';
+import { AnalyticsTeamLeadershipResponse } from '@asap-hub/model';
 import {
   AnalyticsSearchOptionsWithSort,
   getAnalyticsLeadership,
-  getAnalyticsOSChampion,
   getTeamLeadershipMetrics,
 } from '../api';
 
 import { OpensearchClient } from '../../utils/opensearch';
-import { AnalyticsSearchOptionsWithFiltering } from '../../utils/analytics-options';
 
 jest.mock('../../../config');
 
@@ -285,143 +279,6 @@ describe('getAnalyticsLeadership', () => {
     expect(result).toEqual(
       expect.objectContaining({
         items: [teamLeadershipResponse],
-        total: 1,
-      }),
-    );
-  });
-});
-
-describe('getAnalyticsOSChampion', () => {
-  const defaultOSChampionOptions: AnalyticsSearchOptionsWithFiltering<SortAwards> =
-    {
-      ...defaultOptions,
-      sort: 'team_asc',
-      timeRange: 'all',
-    };
-  const defaultOSChampionData = {
-    objectID: 'object-id-1',
-    teamId: 'team-id-1',
-    teamName: 'Alessi',
-    isTeamInactive: false,
-    teamAwardsCount: 0,
-    timeRange: 'all',
-    users: [],
-  } as OSChampionOpensearchResponse;
-  const defaultResponse = {
-    items: [defaultOSChampionData],
-    total: 1,
-  };
-
-  let opensearchClient: jest.Mocked<
-    OpensearchClient<OSChampionOpensearchResponse>
-  >;
-
-  beforeEach(() => {
-    opensearchClient = {
-      search: jest.fn(),
-    } as unknown as jest.Mocked<OpensearchClient<OSChampionOpensearchResponse>>;
-  });
-
-  it('should not default to any search tags, specific page or limit hits per page', async () => {
-    opensearchClient.search.mockResolvedValue(defaultResponse);
-
-    await getAnalyticsOSChampion(opensearchClient, defaultOSChampionOptions);
-
-    expect(opensearchClient.search).toHaveBeenCalledWith(
-      expect.objectContaining({
-        searchTags: [],
-        currentPage: undefined,
-        pageSize: undefined,
-      }),
-    );
-  });
-
-  it('should pass the options if provided to search', async () => {
-    opensearchClient.search.mockResolvedValue(defaultResponse);
-
-    await getAnalyticsOSChampion(opensearchClient, {
-      pageSize: 10,
-      currentPage: 0,
-      tags: ['Alessi'],
-      timeRange: 'all',
-      sort: 'team_asc',
-    });
-
-    expect(opensearchClient.search).toHaveBeenCalledWith(
-      expect.objectContaining({
-        searchTags: ['Alessi'],
-        currentPage: 0,
-        pageSize: 10,
-        timeRange: 'all',
-        sort: [{ 'teamName.keyword': { order: 'asc' } }],
-      }),
-    );
-  });
-
-  it('should pass sort clause to opensearch when sort is team_desc', async () => {
-    opensearchClient.search.mockResolvedValue(defaultResponse);
-
-    await getAnalyticsOSChampion(opensearchClient, {
-      ...defaultOSChampionOptions,
-      sort: 'team_desc',
-    });
-
-    expect(opensearchClient.search).toHaveBeenCalledWith(
-      expect.objectContaining({
-        sort: [{ 'teamName.keyword': { order: 'desc' } }],
-      }),
-    );
-  });
-
-  it('should pass sort clause to opensearch when sort is awards_desc', async () => {
-    opensearchClient.search.mockResolvedValue(defaultResponse);
-
-    await getAnalyticsOSChampion(opensearchClient, {
-      ...defaultOSChampionOptions,
-      sort: 'awards_desc',
-    });
-
-    expect(opensearchClient.search).toHaveBeenCalledWith(
-      expect.objectContaining({
-        sort: [{ teamAwardsCount: { order: 'desc' } }],
-      }),
-    );
-  });
-
-  it.each`
-    range                        | timeRange
-    ${'Last 30 days'}            | ${'30d'}
-    ${'Last 90 days'}            | ${'90d'}
-    ${'This year (Jan-Today)'}   | ${'current-year'}
-    ${'Last 12 months'}          | ${'last-year'}
-    ${'Since Hub Launch (2020)'} | ${'all'}
-  `('returns os champion data for $range', async ({ timeRange }) => {
-    opensearchClient.search.mockResolvedValue(defaultResponse);
-
-    await getAnalyticsOSChampion(opensearchClient, {
-      ...defaultOSChampionOptions,
-      timeRange,
-    });
-
-    expect(opensearchClient.search).toHaveBeenCalledWith(
-      expect.objectContaining({
-        timeRange,
-      }),
-    );
-  });
-
-  it('should return successfully fetched os champion data', async () => {
-    opensearchClient.search.mockResolvedValue(defaultResponse);
-    const analyticsOSChampion = await getAnalyticsOSChampion(opensearchClient, {
-      pageSize: 10,
-      currentPage: 0,
-      tags: ['Alessi'],
-      timeRange: 'all',
-      sort: 'team_asc',
-    });
-    expect(analyticsOSChampion).toEqual(
-      expect.objectContaining({
-        items: [defaultOSChampionData],
         total: 1,
       }),
     );

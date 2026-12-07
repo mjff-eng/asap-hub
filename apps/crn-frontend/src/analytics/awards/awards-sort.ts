@@ -15,7 +15,7 @@ const validSortValues: SortAwards[] = [
   'awards_desc',
 ];
 
-export const getAwardsSortFromSearch = (search: string): SortAwards => {
+const getAwardsSortFromSearch = (search: string): SortAwards => {
   const sort = new URLSearchParams(search).get(SORT_PARAM);
   if (sort && validSortValues.includes(sort as SortAwards)) {
     return sort as SortAwards;

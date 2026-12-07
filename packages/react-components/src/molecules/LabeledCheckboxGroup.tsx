@@ -6,7 +6,10 @@ import { validationMessageStyles } from '../form';
 import { CheckboxGroup } from '../organisms';
 import { colour } from '../colors';
 
-export type LabeledCheckboxGroupProps = ComponentProps<typeof CheckboxGroup> & {
+export type LabeledCheckboxGroupProps = (
+  | ComponentProps<typeof CheckboxGroup>
+  | { readonly children: React.ReactNode }
+) & {
   readonly title?: string;
   readonly subtitle?: string;
   readonly description?: string;
@@ -51,7 +54,11 @@ export default function LabeledCheckboxGroup({
         </legend>
       ) : null}
       {description ? <span css={descriptionStyles}>{description}</span> : null}
-      <CheckboxGroup {...checkboxGroupProps} />
+      {'children' in checkboxGroupProps ? (
+        checkboxGroupProps.children
+      ) : (
+        <CheckboxGroup {...checkboxGroupProps} />
+      )}
       {validationMessage && (
         <div css={validationMessageStyles}>{validationMessage}</div>
       )}

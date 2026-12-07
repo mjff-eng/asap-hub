@@ -3,15 +3,14 @@ import {
   nullOnUndefined,
   withEmptyListFallback,
 } from '@asap-hub/frontend-utils';
-import { AwardsResponse, ListAwardsResponse } from '@asap-hub/model';
-import { useSuspenseQuery } from '@tanstack/react-query';
-import { useAnalyticsOpensearch } from '../../hooks';
 import {
-  AwardsSearchOptions,
+  AwardsResponse,
   AwardTypeOption,
-  getAnalyticsAwards,
-  getAwardTypes,
-} from './api';
+  ListAwardsResponse,
+} from '@asap-hub/model';
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
+import { useAnalyticsOpensearch } from '../../hooks';
+import { AwardsSearchOptions, getAnalyticsAwards, getAwardTypes } from './api';
 
 type AwardsStateOptionKeyData = Pick<
   AwardsSearchOptions,
@@ -26,15 +25,23 @@ export const awardsQueryKeys = {
     [...awardsQueryKeys.lists(), normalizeListOptions(options)] as const,
 };
 
-export const useAnalyticsAwardTypes = (): AwardTypeOption[] => {
+const useAwardTypesQueryOptions = () => {
   const opensearchClient =
     useAnalyticsOpensearch<AwardsResponse>('awards').client;
 
-  return useSuspenseQuery({
+  return {
     queryKey: awardsQueryKeys.types(),
     queryFn: () => getAwardTypes(opensearchClient),
-  }).data;
+  };
 };
+
+export const useAnalyticsAwardTypes = (): AwardTypeOption[] =>
+  useSuspenseQuery(useAwardTypesQueryOptions()).data;
+
+const noAwardTypes: AwardTypeOption[] = [];
+
+export const useAnalyticsAwardTypesQuery = (): AwardTypeOption[] =>
+  useQuery(useAwardTypesQueryOptions()).data ?? noAwardTypes;
 
 export const useAnalyticsAwards = (
   options: AwardsSearchOptions,

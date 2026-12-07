@@ -74,7 +74,7 @@ type AwardsTableProps = ComponentProps<typeof PageControls> & {
   sort: SortAwards;
   setSort: React.Dispatch<React.SetStateAction<SortAwards>>;
   sortingDirection: AwardsSortingDirection;
-  awardLabel?: string;
+  awardLabel: string;
 };
 
 const AwardsTable: React.FC<AwardsTableProps> = ({
@@ -82,7 +82,7 @@ const AwardsTable: React.FC<AwardsTableProps> = ({
   sort,
   setSort,
   sortingDirection,
-  awardLabel = 'Open Science Champion',
+  awardLabel,
   ...pageControlProps
 }) => {
   const isTeamSortActive = sort.includes('team');

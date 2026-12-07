@@ -4,7 +4,6 @@ export type Flag =
   | 'STAGING_MODE'
   | 'COMPLIANCE_NOTIFICATION_LIST'
   | 'NEW_EVENT_PAGE'
-  | 'AWARDS_TAB'
   | 'NEW_USER_DETAIL_PAGE'
   | 'ABOUT_ASAP_TABS';
 
@@ -19,7 +18,6 @@ let overrides: Flags = {
   QUERY_DEVTOOLS: false,
   STAGING_MODE: false,
   NEW_EVENT_PAGE: false,
-  AWARDS_TAB: false,
   NEW_USER_DETAIL_PAGE: false,
   ABOUT_ASAP_TABS: false,
 };

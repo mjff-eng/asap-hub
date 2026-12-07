@@ -1,15 +1,11 @@
 import {
   AnalyticsTeamLeadershipResponse,
   ListAnalyticsTeamLeadershipResponse,
-  ListOSChampionOpensearchResponse,
-  OSChampionOpensearchResponse,
   SortLeadershipAndMembership,
-  SortAwards,
 } from '@asap-hub/model';
 import { MetricOption } from '@asap-hub/react-components';
-import { AnalyticsSearchOptionsWithFiltering } from '../utils/analytics-options';
 import { OpensearchClient } from '../utils/opensearch/client';
-import { OpensearchSort, OpensearchSortMap } from '../utils/opensearch/types';
+import { OpensearchSort } from '../utils/opensearch/types';
 import {
   TeamMetricsOptions,
   teamMetricsSearchOptions,
@@ -66,32 +62,6 @@ export const getAnalyticsLeadership = async (
     sort: opensearchSort,
   });
 };
-
-const osChampionOpensearchSort: OpensearchSortMap<SortAwards> = {
-  team_asc: [{ 'teamName.keyword': { order: 'asc' } }],
-  team_desc: [{ 'teamName.keyword': { order: 'desc' } }],
-  awards_asc: [{ teamAwardsCount: { order: 'asc' } }],
-  awards_desc: [{ teamAwardsCount: { order: 'desc' } }],
-};
-
-export const getAnalyticsOSChampion = async (
-  opensearchClient: OpensearchClient<OSChampionOpensearchResponse>,
-  {
-    tags,
-    currentPage,
-    pageSize,
-    timeRange,
-    sort,
-  }: AnalyticsSearchOptionsWithFiltering<SortAwards>,
-): Promise<ListOSChampionOpensearchResponse | undefined> =>
-  opensearchClient.search({
-    searchTags: tags,
-    currentPage: currentPage ?? undefined,
-    pageSize: pageSize ?? undefined,
-    timeRange,
-    searchScope: 'extended',
-    sort: sort ? osChampionOpensearchSort[sort] : undefined,
-  });
 
 export type TeamLeadershipMetrics = {
   workingGroupLead: boolean;

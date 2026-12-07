@@ -1,7 +1,6 @@
 import { resultsToStream, createCsvFileStream } from '@asap-hub/frontend-utils';
 import {
   AnalyticsTeamLeadershipResponse,
-  OSChampionOpensearchResponse,
   SortLeadershipAndMembership,
 } from '@asap-hub/model';
 import {
@@ -11,24 +10,18 @@ import {
 import { analytics } from '@asap-hub/routing';
 import { format } from 'date-fns';
 import { FC, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 
 import {
   useSearch,
-  useAnalyticsOpensearch,
-  useAnalytics,
   usePaginationParams,
   useOpensearchMetrics,
 } from '../../hooks';
-import { getAwardsSortFromSearch } from '../utils/awards-sort';
-import { getAnalyticsOSChampion } from './api';
-import { leadershipToCSV, osChampionToCSV } from './export';
-import OSChampion from './OSChampion';
+import { leadershipToCSV } from './export';
 import TeamLeadership from './TeamLeadership';
 
 const Leadership: FC<Record<string, never>> = () => {
   const navigate = useNavigate();
-  const location = useLocation();
   const { metric: metricParam } = useParams<{
     metric: MetricOption;
   }>();
@@ -42,13 +35,9 @@ const Leadership: FC<Record<string, never>> = () => {
   };
 
   const { tags, setTags } = useSearch();
-  const { timeRange } = useAnalytics();
   const opensearchMetrics = useOpensearchMetrics();
-  const osChampionClient =
-    useAnalyticsOpensearch<OSChampionOpensearchResponse>('os-champion');
-  const isOSChampionPage = metric === 'os-champion';
 
-  const exportTeamLeadership = () =>
+  const exportResults = () =>
     resultsToStream<AnalyticsTeamLeadershipResponse>(
       createCsvFileStream(
         `leadership_${metric}_${format(new Date(), 'MMddyy')}.csv`,
@@ -67,43 +56,10 @@ const Leadership: FC<Record<string, never>> = () => {
           ...paginationParams,
         });
       },
-      leadershipToCSV(
-        metric as 'working-group' | 'interest-group' | 'os-champion',
-      ),
+      leadershipToCSV(metric),
     );
-
-  const exportOSChampion = () =>
-    resultsToStream<OSChampionOpensearchResponse>(
-      createCsvFileStream(
-        `leadership_${metric}_${format(new Date(), 'MMddyy')}.csv`,
-        {
-          header: true,
-        },
-      ),
-      (paginationParams) =>
-        getAnalyticsOSChampion(osChampionClient.client, {
-          tags,
-          timeRange,
-          sort: getAwardsSortFromSearch(location.search),
-          ...paginationParams,
-        }),
-      osChampionToCSV,
-    );
-
-  const exportResults = isOSChampionPage
-    ? exportOSChampion
-    : exportTeamLeadership;
 
   const loadTags = async (tagQuery: string) => {
-    if (isOSChampionPage) {
-      const response =
-        await osChampionClient.client.getTagSuggestions(tagQuery);
-
-      return response.map((value) => ({
-        label: value,
-        value,
-      }));
-    }
     const fetcher =
       metric === 'working-group'
         ? opensearchMetrics.getAnalyticsWorkingGroupLeadershipTagSuggestions
@@ -123,19 +79,14 @@ const Leadership: FC<Record<string, never>> = () => {
       metric={metric}
       setMetric={setMetric}
       exportResults={exportResults}
-      timeRange={isOSChampionPage ? timeRange : undefined}
       currentPage={currentPage}
     >
-      {isOSChampionPage ? (
-        <OSChampion tags={tags} />
-      ) : (
-        <TeamLeadership
-          tags={tags}
-          sort={teamSort}
-          setSort={setTeamSort}
-          metric={metric as 'working-group' | 'interest-group'}
-        />
-      )}
+      <TeamLeadership
+        tags={tags}
+        sort={teamSort}
+        setSort={setTeamSort}
+        metric={metric}
+      />
     </AnalyticsLeadershipPageBody>
   );
 };
