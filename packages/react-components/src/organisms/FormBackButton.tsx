@@ -7,10 +7,10 @@ import { Button } from '../atoms';
 import { casTextStyles } from '../cas-tokens.generated';
 import { colour } from '../colors';
 import { arrowLeftIcon } from '../icons';
+import { ConfirmDialog } from '../molecules';
 import { useNavigationBlocker } from '../navigation';
 import { rem, remUnit } from '../pixels';
 import { textStyle } from '../text';
-import ConfirmModal from './ConfirmModal';
 
 const backStyles = css({
   ...textStyle(casTextStyles.button.mid),
@@ -76,14 +76,14 @@ const FormBackButton: React.FC = () => {
         </>
       </Button>
       {confirmingDiscard && (
-        <ConfirmModal
-          hideClose
+        <ConfirmDialog
+          open
           title="Discard changes?"
           description="All the information you've entered will be lost."
           cancelText="Keep editing"
           confirmText="Discard"
           onCancel={() => setConfirmingDiscard(null)}
-          onSave={() => {
+          onConfirm={() => {
             setConfirmingDiscard(null);
             (confirmingDiscard.onDiscard ?? goBack)();
           }}
