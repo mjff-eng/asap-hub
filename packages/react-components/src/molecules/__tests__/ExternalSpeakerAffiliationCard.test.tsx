@@ -50,7 +50,7 @@ it('Should render the speaker name, the Non CRN pill and the explanatory copy', 
   expect(screen.getByText('Non CRN')).toBeVisible();
   expect(
     screen.getByText(
-      /not a member on any CRN team or project\. Select the team or individual project they represented/,
+      'This speaker isn’t a member of any CRN team or project. If they represented a team or project at this event, select it below. Otherwise, keep them as an External Guest.',
     ),
   ).toBeVisible();
   expect(

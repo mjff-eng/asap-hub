@@ -1366,7 +1366,7 @@ describe('EditEventSpeakersModal', () => {
 
     expect(
       screen.getByText(
-        /Select the team or individual project they represented/,
+        /If they represented a team or project at this event, select it below/,
       ),
     ).toBeVisible();
     expect(
