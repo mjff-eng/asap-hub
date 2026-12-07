@@ -179,7 +179,7 @@ const PersonalInfoDrawer: React.FC<PersonalInfoDrawerProps> = ({
       >
         <form ref={formRef}>
           <section css={styles.section}>
-            <Headline3 styleAsHeading={5} noMargin>
+            <Headline3 styleAsHeading={5}>
               Name
             </Headline3>
             <LabeledTextField
@@ -216,7 +216,7 @@ const PersonalInfoDrawer: React.FC<PersonalInfoDrawerProps> = ({
             />
           </section>
           <section css={styles.section}>
-            <Headline3 styleAsHeading={5} noMargin>
+            <Headline3 styleAsHeading={5}>
               Role
             </Headline3>
             <LabeledDropdown<UserDegree | ''>
@@ -251,7 +251,7 @@ const PersonalInfoDrawer: React.FC<PersonalInfoDrawerProps> = ({
             />
           </section>
           <section css={styles.section}>
-            <Headline3 styleAsHeading={5} noMargin>
+            <Headline3 styleAsHeading={5}>
               Location
             </Headline3>
             <LabeledDropdown
