@@ -395,6 +395,7 @@ export {
   PageHeader,
   PageInfoContainer,
   PasswordResetEmailSentPage,
+  PersonalInfoDrawer,
   PersonalInfoModal,
   ProfileOutputs,
   ProjectOutputList,
