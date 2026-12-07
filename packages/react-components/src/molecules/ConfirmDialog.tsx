@@ -110,7 +110,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     >
       <div css={styles.content}>
         <div css={styles.text}>
-          <Headline2 id={titleID} styleAsHeading={4} noMargin>
+          <Headline2 id={titleID} styleAsHeading={4}>
             {title}
           </Headline2>
           <div id={descriptionID}>

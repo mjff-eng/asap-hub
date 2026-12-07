@@ -171,7 +171,7 @@ const Drawer: React.FC<DrawerProps> = ({
           >
             {chevronLeftIcon}
           </button>
-          <Headline2 id={titleID} styleAsHeading={4} noMargin>
+          <Headline2 id={titleID} styleAsHeading={4}>
             {title}
           </Headline2>
         </header>
