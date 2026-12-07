@@ -1,6 +1,7 @@
 import { Card } from '../atoms';
 import { ProjectOutputBody } from '../molecules';
-import type { OriginProjectLocationState, ProjectOutput } from '../molecules';
+import type { ProjectOutput } from '../molecules';
+import type { OriginProjectLocationState } from '../utils';
 
 export type ProjectOutputCardProps = ProjectOutput & {
   showTags?: boolean;

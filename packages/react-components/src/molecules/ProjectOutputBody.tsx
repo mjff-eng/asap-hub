@@ -27,6 +27,7 @@ import {
   TraineeProjectIcon,
 } from '../icons';
 import { utils } from '..';
+import type { OriginProjectLocationState } from '../utils';
 
 const TEAM_ICON = <TeamIcon />;
 
@@ -60,15 +61,6 @@ export type ProjectOutput = Pick<
   lastModifiedDate?: string;
   source?: 'team' | 'project';
 };
-
-export type OriginProject = {
-  id: string;
-  title: string;
-  projectType: ProjectType;
-  teamId?: string;
-};
-
-export type OriginProjectLocationState = { originProject?: OriginProject };
 
 const mobileOnlyStyles = css({
   display: 'none',

@@ -16,7 +16,8 @@ import { useNavigate } from 'react-router';
 
 import { Card, Headline2, Link, Markdown } from '../atoms';
 import { createMailTo, mailToSupport, TECH_SUPPORT_EMAIL } from '../mail';
-import { Breadcrumbs, CtaCard, type OriginProject } from '../molecules';
+import { Breadcrumbs, CtaCard } from '../molecules';
+import type { OriginProject } from '../utils';
 import { useHighlightedNavigation } from '../navigation';
 import {
   ConfirmModal,

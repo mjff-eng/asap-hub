@@ -463,8 +463,6 @@ export type {
   ItemType,
   StatusType,
   ReminderEntity,
-  OriginProject,
-  OriginProjectLocationState,
   ProjectOutput,
 } from './molecules';
 export type {
@@ -498,7 +496,11 @@ export {
   yearKey,
 } from './organisms';
 export type { EventMonthFilterSelection } from './organisms';
-export type { ResearchOutputOption } from './utils';
+export type {
+  OriginProject,
+  OriginProjectLocationState,
+  ResearchOutputOption,
+} from './utils';
 export type {
   GroupedProjectMember,
   GroupedTeamMember,

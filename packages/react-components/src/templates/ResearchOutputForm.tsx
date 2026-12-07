@@ -29,7 +29,7 @@ import { useNavigate } from 'react-router';
 
 import { MultiSelectOptionsType } from '../atoms';
 import { pageSectionGap } from '../layout';
-import type { OriginProject } from '../molecules';
+import type { OriginProject } from '../utils';
 import PageConstraints from './PageConstraints';
 import { useNavigationWarning } from '../navigation';
 import {

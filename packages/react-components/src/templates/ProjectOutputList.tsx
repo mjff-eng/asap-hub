@@ -6,7 +6,8 @@ import {
   ProjectOutputCard,
   ProjectOutputListCard,
 } from '../organisms';
-import type { OriginProjectLocationState, ProjectOutput } from '../molecules';
+import type { ProjectOutput } from '../molecules';
+import type { OriginProjectLocationState } from '../utils';
 import { LibraryIcon } from '../icons';
 import { colour } from '../colors';
 

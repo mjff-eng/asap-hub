@@ -7,7 +7,7 @@ import { mediaBelow, mediaFrom } from '../layout';
 import { Link, Button } from '../atoms';
 import { editIcon, duplicateIcon, actionIcon, VersionIcon } from '../icons';
 import { colour } from '../colors';
-import type { OriginProject } from '../molecules';
+import type { OriginProject } from '../utils';
 
 const commonStyles = {
   display: 'flex',
