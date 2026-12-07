@@ -640,6 +640,7 @@ export const getContentfulGraphqlUserListItem = (
 >['items'][number] => ({
   sys: {
     id: 'user-id-1',
+    firstPublishedAt: '2021-09-23T20:45:22.000Z',
   },
   avatar: {
     url: 'https://www.contentful.com/api/assets/asap-crn/contentful-asset-id',
