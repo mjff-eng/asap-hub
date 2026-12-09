@@ -17,6 +17,7 @@ import { useNavigate } from 'react-router';
 import { Card, Headline2, Link, Markdown } from '../atoms';
 import { createMailTo, mailToSupport, TECH_SUPPORT_EMAIL } from '../mail';
 import { Breadcrumbs, CtaCard } from '../molecules';
+import type { OriginProject } from '../utils';
 import { useHighlightedNavigation } from '../navigation';
 import {
   ConfirmModal,
@@ -88,6 +89,7 @@ type SharedResearchOutputProps = Pick<
     backHref: string;
   } & ComponentProps<typeof SharedResearchAdditionalInformationCard> & {
     toast?: ResearchOutputToast;
+    originProject?: OriginProject;
     grantEnded?: boolean;
     projectHasLead?: boolean;
     onRequestReview?: (
@@ -161,6 +163,7 @@ const SharedResearchOutput: React.FC<SharedResearchOutputProps> = ({
   projectHasLead = false,
   grantDocument,
   grantEnded = false,
+  originProject,
   ...props
 }) => {
   const navigate = useNavigate();
@@ -271,8 +274,15 @@ const SharedResearchOutput: React.FC<SharedResearchOutputProps> = ({
   // Drafts and outputs in review aren't in Shared Research yet, so the trail
   // goes through their owner, picked in the server's publishingEntity order:
   // working group, then project, then the team's project.
-  const workingGroup = props.workingGroups?.[0];
-  const ownerProject = props.project ?? props.teams[0]?.project;
+  const cameFromProject =
+    originProject &&
+    (props.project?.id === originProject.id ||
+      props.teams.some((team) => team.id === originProject.teamId))
+      ? originProject
+      : undefined;
+  const workingGroup = cameFromProject ? undefined : props.workingGroups?.[0];
+  const ownerProject =
+    cameFromProject ?? props.project ?? props.teams[0]?.project;
   const ownerBreadcrumbs = published
     ? []
     : workingGroup
@@ -346,6 +356,7 @@ const SharedResearchOutput: React.FC<SharedResearchOutputProps> = ({
             setDisplayPublishModal={setDisplayPublishModal}
             hasRelatedManuscript={!!relatedManuscriptVersion}
             actions={visibleActions}
+            originProject={originProject}
           />
         )}
         {displayReviewModal && (

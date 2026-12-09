@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router';
 import { useEffect, useState } from 'react';
@@ -249,6 +249,31 @@ describe('useNavigationWarning', () => {
       expect(goSpy).toHaveBeenCalledWith(-2);
     });
 
+    it('does not ask again when going back unloads the page after the user confirmed', () => {
+      renderWithProviders(<TestComponent shouldBlock={true} />);
+
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      const unloadEvent = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(unloadEvent);
+
+      expect(unloadEvent.defaultPrevented).toBe(false);
+    });
+
+    it('asks again on the next browser back when going back had nowhere to go', async () => {
+      renderWithProviders(<TestComponent shouldBlock={true} />);
+
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      await act(
+        () =>
+          new Promise((resolve) => {
+            setTimeout(resolve, 1100);
+          }),
+      );
+      window.dispatchEvent(new PopStateEvent('popstate'));
+
+      expect(window.confirm).toHaveBeenCalledTimes(2);
+    });
+
     it('uses custom message in popstate confirm dialog', () => {
       const customMessage = 'Custom popstate warning';
       jest.spyOn(window, 'confirm').mockReturnValue(false);
@@ -385,6 +410,84 @@ describe('useNavigationWarning', () => {
       await userEvent.click(screen.getByText('Go Back'));
 
       expect(window.confirm).toHaveBeenCalledWith('Custom warning');
+    });
+
+    describe("with the page's discard dialog", () => {
+      let discard: (() => void) | undefined;
+      const DiscardDialog = () => {
+        const { setDiscardDialog } = useNavigationBlocker();
+        useEffect(() => {
+          setDiscardDialog((onDiscard) => {
+            discard = onDiscard;
+          });
+          return () => setDiscardDialog(null);
+        }, [setDiscardDialog]);
+        return null;
+      };
+
+      beforeEach(() => {
+        discard = undefined;
+      });
+
+      it('asks with the dialog and navigates when the user discards', async () => {
+        renderWithProviders(
+          <>
+            <TestComponent shouldBlock={true} />
+            <DiscardDialog />
+          </>,
+        );
+
+        await userEvent.click(screen.getByText('Go Home'));
+        expect(window.confirm).not.toHaveBeenCalled();
+        expect(screen.getByTestId('location')).toHaveTextContent('/test');
+
+        act(() => discard?.());
+        await waitFor(() => {
+          expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/);
+        });
+      });
+
+      it('goes back past the guard entry on discard without asking again', async () => {
+        const goSpy = jest.spyOn(window.history, 'go');
+        renderWithProviders(
+          <>
+            <TestComponent shouldBlock={true} />
+            <DiscardDialog />
+          </>,
+        );
+
+        await userEvent.click(screen.getByText('Go Back'));
+        act(() => discard?.());
+        expect(goSpy).toHaveBeenCalledWith(-2);
+
+        const openedDialog = discard;
+        window.dispatchEvent(new PopStateEvent('popstate'));
+        expect(discard).toBe(openedDialog);
+        expect(window.confirm).not.toHaveBeenCalled();
+      });
+
+      it('does not ask again when going back unloads the page after the user discarded, until going back had nowhere to go', async () => {
+        renderWithProviders(
+          <>
+            <TestComponent shouldBlock={true} />
+            <DiscardDialog />
+          </>,
+        );
+        const unloadEvent = () => {
+          const event = new Event('beforeunload', { cancelable: true });
+          window.dispatchEvent(event);
+          return event.defaultPrevented;
+        };
+
+        await userEvent.click(screen.getByText('Go Back'));
+        expect(unloadEvent()).toBe(true);
+
+        act(() => discard?.());
+        expect(unloadEvent()).toBe(false);
+        await waitFor(() => expect(unloadEvent()).toBe(true), {
+          timeout: 2000,
+        });
+      });
     });
 
     it('shows confirm only once when using blockedNavigate with history navigation', async () => {

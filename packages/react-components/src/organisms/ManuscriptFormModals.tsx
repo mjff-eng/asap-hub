@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { Button, crossIcon, Headline3, Modal, Paragraph } from '..';
 import { rem } from '../pixels';
 import { mediaFrom } from '../layout';
+import { useNavigationBlocker } from '../navigation';
 
 type modal = 'submit' | 'cancel' | null;
 
@@ -68,10 +69,14 @@ const ManuscriptFormModals: React.FC<ManuscriptFormModalsProps> = ({
   isSubmitting,
 }) => {
   const navigate = useNavigate();
+  const { isBlocked, allowNextNavigation } = useNavigationBlocker();
   const clearModal = () => setModal(null);
 
   const handleCancelManuscriptSubmission = () => {
     clearModal();
+    if (isBlocked) {
+      allowNextNavigation();
+    }
     void navigate(-1);
   };
 

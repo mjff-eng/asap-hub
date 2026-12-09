@@ -16,6 +16,15 @@ import {
   TraineeProjectIcon,
 } from '../icons';
 
+export type OriginProject = {
+  id: string;
+  title: string;
+  projectType: ProjectType;
+  teamId?: string;
+};
+
+export type OriginProjectLocationState = { originProject?: OriginProject };
+
 export const getMemberHref = (memberId: string): string =>
   network({}).users({}).user({ userId: memberId }).$;
 

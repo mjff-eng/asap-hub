@@ -2,6 +2,7 @@ import { Frame, useBackHref } from '@asap-hub/frontend-utils';
 import {
   Loading,
   NotFoundPage,
+  OriginProjectLocationState,
   ResearchOutputToast,
   ResearchOutputToastLocationState,
   ScrollToTop,
@@ -104,6 +105,8 @@ const ResearchOutput: React.FC = () => {
   const outputPath = sharedResearch({}).researchOutput({ researchOutputId }).$;
 
   const [toast, setToast] = useState<ResearchOutputToast | undefined>();
+  const originProject = (location.state as OriginProjectLocationState | null)
+    ?.originProject;
 
   useEffect(() => {
     const stateToast = (
@@ -113,7 +116,7 @@ const ResearchOutput: React.FC = () => {
       setToast(stateToast);
       void navigate(`${location.pathname}${location.search}`, {
         replace: true,
-        state: null,
+        state: originProject ? { originProject } : null,
       });
     } else if (location.pathname !== outputPath) {
       setToast(undefined);
@@ -123,6 +126,7 @@ const ResearchOutput: React.FC = () => {
     location.search,
     location.state,
     navigate,
+    originProject,
     outputPath,
   ]);
 
@@ -195,6 +199,7 @@ const ResearchOutput: React.FC = () => {
             <WorkingGroupOutput
               workingGroupId={researchOutputData.workingGroups[0].id}
               researchOutputData={researchOutputData}
+              originProject={originProject}
               versionAction={versionAction}
             />
           ) : (
@@ -205,6 +210,7 @@ const ResearchOutput: React.FC = () => {
             <UserBasedOutput
               projectId={researchOutputData.project.id}
               researchOutputData={researchOutputData}
+              originProject={originProject}
               latestManuscriptVersion={
                 versionAction === 'create' ? latestManuscriptVersion : undefined
               }
@@ -218,6 +224,7 @@ const ResearchOutput: React.FC = () => {
             <TeamBasedOutput
               teamId={researchOutputData.teams[0].id}
               researchOutputData={researchOutputData}
+              originProject={originProject}
               latestManuscriptVersion={
                 versionAction === 'create' ? latestManuscriptVersion : undefined
               }
@@ -262,6 +269,7 @@ const ResearchOutput: React.FC = () => {
             })
           }
           toast={toast}
+          originProject={originProject}
           checkForNewVersion={checkForNewVersion}
         />
       </Frame>

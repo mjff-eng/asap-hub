@@ -14,6 +14,8 @@ type UseNavigationWarningResult = {
 const defaultMessage =
   'Are you sure you want to leave? Unsaved changes will be lost.';
 
+const historyMoveTimeoutMs = 1000;
+
 export const useNavigationWarning = ({
   shouldBlock,
   message = defaultMessage,
@@ -27,6 +29,12 @@ export const useNavigationWarning = ({
   } = useNavigationBlocker();
 
   const intentionalNavigationRef = useRef(false);
+  const markIntentionalUntilHistoryMoves = useCallback(() => {
+    intentionalNavigationRef.current = true;
+    setTimeout(() => {
+      intentionalNavigationRef.current = false;
+    }, historyMoveTimeoutMs);
+  }, []);
 
   const hasDummyEntryRef = useRef(false);
 
@@ -46,6 +54,9 @@ export const useNavigationWarning = ({
     }
 
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (intentionalNavigationRef.current) {
+        return undefined;
+      }
       e.preventDefault();
       e.returnValue = message;
       return message;
@@ -75,7 +86,7 @@ export const useNavigationWarning = ({
         }
       }
 
-      intentionalNavigationRef.current = true;
+      markIntentionalUntilHistoryMoves();
       window.history.go(-2);
     };
 
@@ -87,7 +98,13 @@ export const useNavigationWarning = ({
 
     window.addEventListener('popstate', handlePopstate);
     return () => window.removeEventListener('popstate', handlePopstate);
-  }, [shouldBlock, message, consumeAllowedNavigation, openDiscardDialog]);
+  }, [
+    shouldBlock,
+    message,
+    consumeAllowedNavigation,
+    openDiscardDialog,
+    markIntentionalUntilHistoryMoves,
+  ]);
 
   useEffect(() => {
     if (!shouldBlock && hasDummyEntryRef.current) {
@@ -101,22 +118,24 @@ export const useNavigationWarning = ({
 
   const blockedNavigate: NavigateFunction = useCallback(
     (to, options?) => {
-      if (!requestNavigation()) {
-        return;
-      }
-      if (typeof to === 'number') {
-        intentionalNavigationRef.current = true;
+      const go = () => {
+        if (typeof to === 'number') {
+          markIntentionalUntilHistoryMoves();
 
-        if (hasDummyEntryRef.current) {
-          window.history.go(to - 1);
+          if (hasDummyEntryRef.current) {
+            window.history.go(to - 1);
+          } else {
+            void navigate(to);
+          }
         } else {
-          void navigate(to);
+          void navigate(to, options as NavigateOptions);
         }
-      } else {
-        void navigate(to, options as NavigateOptions);
+      };
+      if (requestNavigation(go)) {
+        go();
       }
     },
-    [navigate, requestNavigation],
+    [navigate, requestNavigation, markIntentionalUntilHistoryMoves],
   );
 
   return { blockedNavigate };

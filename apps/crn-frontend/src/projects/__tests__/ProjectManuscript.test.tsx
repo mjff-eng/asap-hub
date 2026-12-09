@@ -153,6 +153,7 @@ const renderPage = async (
   await waitFor(() => {
     expect(screen.queryByText(/loading/i)).not.toBeInTheDocument();
   });
+  return router;
 };
 
 const renderEditPage = async (manuscriptId = 'ms-1') => {
@@ -237,6 +238,22 @@ describe('ProjectManuscript', () => {
         type: 'manuscript',
         accent: 'successLarge',
       });
+    });
+
+    it("replaces the form's history entry with the workspace", async () => {
+      const router = await renderPage('discovery');
+      act(() => {
+        capturedFormProps.onSuccess();
+      });
+      await waitFor(() => {
+        expect(router.state.historyAction).toBe('REPLACE');
+      });
+      expect(router.state.location.pathname).toBe(
+        projects({})
+          .discoveryProjects({})
+          .discoveryProject({ projectId })
+          .workspace({}).$,
+      );
     });
 
     it('navigates to resource workspace path on success', async () => {

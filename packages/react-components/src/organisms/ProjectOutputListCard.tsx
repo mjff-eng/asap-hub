@@ -3,6 +3,7 @@ import { css } from '@emotion/react';
 import { Card } from '../atoms';
 import { ProjectOutputBody } from '../molecules';
 import type { ProjectOutput } from '../molecules';
+import type { OriginProjectLocationState } from '../utils';
 import { colour } from '../colors';
 import { paddingStyles } from '../card';
 import AlgoliaHit from '../atoms/AlgoliaHit';
@@ -27,12 +28,14 @@ type ProjectOutputListCardProps = {
   algoliaQueryId?: string;
   researchOutputs: ReadonlyArray<ProjectOutput>;
   showTags?: boolean;
+  linkState?: OriginProjectLocationState;
 };
 
 const ProjectOutputListCard: React.FC<ProjectOutputListCardProps> = ({
   researchOutputs,
   algoliaQueryId,
   showTags = true,
+  linkState,
 }) => (
   <Card padding={false}>
     <ul css={containerStyles}>
@@ -43,7 +46,12 @@ const ProjectOutputListCard: React.FC<ProjectOutputListCardProps> = ({
             algoliaQueryId={algoliaQueryId}
             objectId={output.id}
           >
-            <ProjectOutputBody variant="list" showTags={showTags} {...output} />
+            <ProjectOutputBody
+              variant="list"
+              showTags={showTags}
+              linkState={linkState}
+              {...output}
+            />
           </AlgoliaHit>
         </li>
       ))}

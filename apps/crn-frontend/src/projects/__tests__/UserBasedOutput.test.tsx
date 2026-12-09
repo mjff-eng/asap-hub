@@ -15,7 +15,7 @@ import { OutputDocumentTypeParameter, projects } from '@asap-hub/routing';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Suspense, useEffect } from 'react';
+import { ComponentProps, Suspense, useEffect } from 'react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 
 import { Auth0Provider, WhenReady } from '../../auth/test-utils';
@@ -217,6 +217,7 @@ type RenderOptions = {
   isDuplicate?: boolean;
   role?: 'Grantee' | 'Staff';
   waitForLoad?: boolean;
+  originProject?: ComponentProps<typeof UserBasedOutput>['originProject'];
 };
 
 const projectMemberAuthor = {
@@ -252,6 +253,7 @@ const renderPage = async ({
   isDuplicate,
   role = 'Grantee',
   waitForLoad = true,
+  originProject,
 }: RenderOptions = {}) => {
   const projectRoute = projects({})
     .traineeProjects({})
@@ -284,6 +286,7 @@ const renderPage = async ({
                       latestManuscriptVersion={latestManuscriptVersion}
                       versionAction={versionAction}
                       isDuplicate={isDuplicate}
+                      originProject={originProject}
                     />
                   }
                 />
@@ -626,6 +629,35 @@ describe('UserBasedOutput', () => {
           published: false,
         }),
       );
+    });
+
+    it('opens the new draft with the project it was created from', async () => {
+      const originProject = {
+        id: projectId,
+        title: 'Trainee project',
+        projectType: 'Trainee Project' as const,
+      };
+      await renderPage({
+        researchOutputData: {
+          ...editableOutput,
+          id: '',
+        },
+        isDuplicate: true,
+        originProject,
+      });
+
+      await userEvent.click(
+        screen.getByRole('button', { name: /Save Draft/i }),
+      );
+      await userEvent.click(
+        screen.getByRole('button', { name: /Keep and Save/i }),
+      );
+
+      await waitFor(() => {
+        expect(currentLocation?.state).toEqual(
+          expect.objectContaining({ originProject }),
+        );
+      });
     });
 
     it('updates a draft when saving an existing output', async () => {

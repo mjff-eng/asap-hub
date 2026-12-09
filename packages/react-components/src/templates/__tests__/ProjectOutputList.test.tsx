@@ -1,7 +1,14 @@
 import { ComponentProps } from 'react';
 import { createListResearchOutputResponse } from '@asap-hub/fixtures';
-import { render } from '@testing-library/react';
-import { StaticRouter } from 'react-router';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {
+  MemoryRouter,
+  Route,
+  Routes,
+  StaticRouter,
+  useLocation,
+} from 'react-router';
 
 import ProjectOutputList from '../ProjectOutputList';
 
@@ -41,3 +48,45 @@ it('renders multiple outputs in list view', () => {
     queryAllByRole('heading').map(({ textContent }) => textContent),
   ).toEqual(['Output 1', 'Output 2']);
 });
+
+it.each`
+  view      | isListView
+  ${'card'} | ${false}
+  ${'list'} | ${true}
+`(
+  'passes the project the list belongs to when an output is opened from the $view view',
+  async ({ isListView }) => {
+    const originProject = {
+      id: 'project-id',
+      title: 'Project',
+      projectType: 'Discovery Project' as const,
+      teamId: 'team-id',
+    };
+    const LocationState = () => (
+      <div data-testid="state">{JSON.stringify(useLocation().state)}</div>
+    );
+    render(
+      <MemoryRouter>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <ProjectOutputList
+                {...props}
+                isListView={isListView}
+                linkState={{ originProject }}
+              />
+            }
+          />
+          <Route path="*" element={<LocationState />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await userEvent.click(screen.getByRole('link', { name: 'Output 1' }));
+
+    expect(
+      JSON.parse(screen.getByTestId('state').textContent ?? 'null'),
+    ).toEqual({ originProject });
+  },
+);

@@ -16,7 +16,7 @@ import { editorRef } from '@asap-hub/react-components';
 import { network, OutputDocumentTypeParameter } from '@asap-hub/routing';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Suspense, useEffect } from 'react';
+import { ComponentProps, Suspense, useEffect } from 'react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -230,6 +230,7 @@ const renderPage = async ({
       .workingGroup({ workingGroupId })
       .createOutput({ outputDocumentType }).$,
   ],
+  originProject,
 }: {
   user?: UserResponse;
   workingGroupId?: string;
@@ -238,6 +239,7 @@ const renderPage = async ({
   researchOutputData?: ResearchOutputResponse;
   initialEntries?: string[];
   versionAction?: 'create' | 'edit';
+  originProject?: ComponentProps<typeof WorkingGroupOutput>['originProject'];
 } = {}) => {
   const path =
     network.template +
@@ -261,6 +263,7 @@ const renderPage = async ({
                       workingGroupId={workingGroupId}
                       researchOutputData={researchOutputData}
                       versionAction={versionAction}
+                      originProject={originProject}
                     />
                   }
                 />
@@ -501,6 +504,41 @@ it('can save draft when form data is valid', async () => {
     () => {
       expect(currentLocation?.pathname).toBe(
         '/shared-research/research-output-id',
+      );
+    },
+    { interval: 50 },
+  );
+}, 120_000);
+
+it('opens the saved draft with the project the user came from', async () => {
+  const user = userEvent.setup({ delay: null });
+  const originProject = {
+    id: 'project-id',
+    title: 'Project',
+    projectType: 'Discovery Project' as const,
+    teamId: 't0',
+  };
+
+  await renderPage({ outputDocumentType: 'bioinformatics', originProject });
+
+  const { saveDraft } = await mandatoryFields(
+    {
+      link: 'https://example42.com',
+      title: 'example42 title',
+      descriptionMD: 'example42 description',
+      shortDescription: 'example42 short description',
+      type: 'Code',
+      doi: '10.0777',
+    },
+    true,
+    user,
+  );
+  await saveDraft();
+
+  await waitFor(
+    () => {
+      expect(currentLocation?.state).toEqual(
+        expect.objectContaining({ originProject }),
       );
     },
     { interval: 50 },

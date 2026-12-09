@@ -1,42 +1,13 @@
-import React, { ReactNode, useEffect, useState } from 'react';
-import { css } from '@emotion/react';
-import { useLocation, useNavigate } from 'react-router';
+import React, { ReactNode } from 'react';
 import {
   ResearchOutputDocumentType,
   ResearchOutputEntityType,
 } from '@asap-hub/model';
 
-import { dashboard, news } from '@asap-hub/routing';
-import { Button, Link } from '../atoms';
-import { casTextStyles } from '../cas-tokens.generated';
-import { arrowLeftIcon } from '../icons';
-import { useNavigationBlocker } from '../navigation';
-import { rem, remUnit } from '../pixels';
-import { colour } from '../colors';
-import { textStyle } from '../text';
+import { news } from '@asap-hub/routing';
+import { Link } from '../atoms';
 import PageHeader from '../templates/PageHeader';
-import ConfirmModal from './ConfirmModal';
-
-const backStyles = css({
-  ...textStyle(casTextStyles.button.mid),
-  // flex, not the link style's inline, so the label's line box doesn't add
-  // height over the 36px button
-  display: 'flex',
-  alignItems: 'center',
-  alignSelf: 'flex-start',
-  gap: rem(8),
-  padding: `${rem(8)} 0`,
-  color: colour.foreground.button.tertiary.default,
-  textDecoration: 'none',
-  ':hover, :focus': {
-    color: colour.foreground.button.tertiary.hover,
-    textDecoration: 'none',
-  },
-  '> svg': {
-    width: remUnit(20),
-    height: remUnit(20),
-  },
-});
+import FormBackButton from './FormBackButton';
 
 const subheaderRecord: Record<ResearchOutputDocumentType, ReactNode | null> = {
   Protocol: (
@@ -129,70 +100,14 @@ const ResearchOutputHeader: React.FC<ResearchOutputHeaderProps> = ({
   entityType,
   documentType,
   isProjectOutput = false,
-}) => {
-  const navigate = useNavigate();
-  const { key } = useLocation();
-  const { isBlocked, allowNextNavigation, setDiscardDialog } =
-    useNavigationBlocker();
-  const [confirmingDiscard, setConfirmingDiscard] = useState(false);
-  useEffect(() => {
-    setDiscardDialog(() => setConfirmingDiscard(true));
-    return () => setDiscardDialog(null);
-  }, [setDiscardDialog]);
-  // The sign-in redirect replaces a deep link under a new key, but React
-  // Router's history index stays 0. Read once: the guard entry the form pushes
-  // later has no index.
-  const [isFirstEntry] = useState(() => window.history.state?.idx === 0);
-
-  const goBack = () => {
-    // A form opened straight from its URL has no page of the Hub to go back to
-    if (key === 'default' || isFirstEntry) {
-      // Replacing the guard entry keeps browser back from showing the form twice
-      void navigate(dashboard({}).$, { replace: isBlocked });
-      return;
-    }
-    if (isBlocked) {
-      allowNextNavigation();
-    }
-    void navigate(-1);
-  };
-
-  return (
-    <>
-      <PageHeader
-        width="content"
-        titleStyleAsHeading={4}
-        breadcrumbs={
-          <Button
-            linkStyle
-            overrideStyles={backStyles}
-            onClick={() => (isBlocked ? setConfirmingDiscard(true) : goBack())}
-          >
-            <>
-              {arrowLeftIcon}
-              Back
-            </>
-          </Button>
-        }
-        title={getHeaderText(entityType, documentType, isProjectOutput)}
-        description={subheaderRecord[documentType]}
-      />
-      {confirmingDiscard && (
-        <ConfirmModal
-          hideClose
-          title="Discard changes?"
-          description="All the information you've entered will be lost."
-          cancelText="Keep editing"
-          confirmText="Discard"
-          onCancel={() => setConfirmingDiscard(false)}
-          onSave={() => {
-            setConfirmingDiscard(false);
-            goBack();
-          }}
-        />
-      )}
-    </>
-  );
-};
+}) => (
+  <PageHeader
+    width="content"
+    titleStyleAsHeading={4}
+    breadcrumbs={<FormBackButton />}
+    title={getHeaderText(entityType, documentType, isProjectOutput)}
+    description={subheaderRecord[documentType]}
+  />
+);
 
 export default ResearchOutputHeader;

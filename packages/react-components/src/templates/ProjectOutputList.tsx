@@ -7,6 +7,7 @@ import {
   ProjectOutputListCard,
 } from '../organisms';
 import type { ProjectOutput } from '../molecules';
+import type { OriginProjectLocationState } from '../utils';
 import { LibraryIcon } from '../icons';
 import { colour } from '../colors';
 
@@ -20,12 +21,14 @@ type ProjectOutputListProps = Omit<
   readonly listViewHref: string;
   readonly cardViewHref: string;
   showTags?: boolean;
+  linkState?: OriginProjectLocationState;
 } & Pick<ComponentProps<typeof AlgoliaHit>, 'algoliaQueryId'>;
 
 const ProjectOutputList: React.FC<ProjectOutputListProps> = ({
   researchOutputs,
   algoliaQueryId,
   showTags = true,
+  linkState,
   ...cardListProps
 }) => (
   <div>
@@ -35,6 +38,7 @@ const ProjectOutputList: React.FC<ProjectOutputListProps> = ({
           algoliaQueryId={algoliaQueryId}
           researchOutputs={researchOutputs}
           showTags={showTags}
+          linkState={linkState}
         />
       ) : (
         researchOutputs.map((output, index) => (
@@ -44,7 +48,11 @@ const ProjectOutputList: React.FC<ProjectOutputListProps> = ({
             algoliaQueryId={algoliaQueryId}
             objectId={output.id}
           >
-            <ProjectOutputCard {...output} showTags={showTags} />
+            <ProjectOutputCard
+              {...output}
+              showTags={showTags}
+              linkState={linkState}
+            />
           </AlgoliaHit>
         ))
       )}

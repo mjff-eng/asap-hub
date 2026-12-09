@@ -27,6 +27,7 @@ import {
   TraineeProjectIcon,
 } from '../icons';
 import { utils } from '..';
+import type { OriginProjectLocationState } from '../utils';
 
 const TEAM_ICON = <TeamIcon />;
 
@@ -338,6 +339,7 @@ export const AssociationRow: React.FC<AssociationRowProps> = ({
 type ProjectOutputBodyProps = ProjectOutput & {
   variant: 'card' | 'list';
   showTags?: boolean;
+  linkState?: OriginProjectLocationState;
 };
 
 const ProjectOutputBody: React.FC<ProjectOutputBodyProps> = ({
@@ -358,6 +360,7 @@ const ProjectOutputBody: React.FC<ProjectOutputBodyProps> = ({
   keywords,
   showTags = true,
   project,
+  linkState,
 }) => {
   const firstTeam = teams[0];
 
@@ -427,12 +430,14 @@ const ProjectOutputBody: React.FC<ProjectOutputBodyProps> = ({
             level={2}
             styleAsHeading={5}
             href={sharedResearch({}).researchOutput({ researchOutputId }).$}
+            state={linkState}
           >
             {title}
           </LinkHeadline>
         ) : (
           <Anchor
             href={sharedResearch({}).researchOutput({ researchOutputId }).$}
+            state={linkState}
           >
             <Headline2 styleAsHeading="body/bold">{title}</Headline2>
           </Anchor>
