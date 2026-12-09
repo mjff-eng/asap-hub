@@ -153,20 +153,27 @@ const UserProfile: FC<UserProfileProps> = ({ currentTime }) => {
                       }
                     />
                   )}
+                  {isNewUserDetailPageEnabled && (
+                    <Route
+                      path="memberships/*"
+                      element={
+                        <Frame title="Memberships">
+                          <>
+                            <Memberships user={user} />
+                            {isOwnProfile && tabRoute && (
+                              <Editing user={user} backHref={tabRoute({}).$} />
+                            )}
+                          </>
+                        </Frame>
+                      }
+                    />
+                  )}
                   <Route
                     path="about/*"
                     element={
-                      <Frame
-                        title={
-                          isNewUserDetailPageEnabled ? 'Memberships' : 'About'
-                        }
-                      >
+                      <Frame title="About">
                         <>
-                          {isNewUserDetailPageEnabled ? (
-                            <Memberships user={user} />
-                          ) : (
-                            <About user={user} />
-                          )}
+                          <About user={user} />
                           {isOwnProfile && tabRoute && (
                             <Editing user={user} backHref={tabRoute({}).$} />
                           )}

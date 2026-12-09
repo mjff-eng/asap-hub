@@ -266,7 +266,7 @@ const UserProfileHeaderNew: React.FC<UserProfileHeaderNewProps> = ({
           nav={
             <TabNav>
               <TabLink href={tabRoutes.overview({}).$}>Overview</TabLink>
-              <TabLink href={tabRoutes.about({}).$}>Memberships</TabLink>
+              <TabLink href={tabRoutes.memberships({}).$}>Memberships</TabLink>
               <TabLink href={tabRoutes.outputs({}).$}>
                 Outputs
                 {sharedOutputsCount !== undefined && ` (${sharedOutputsCount})`}
