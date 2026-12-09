@@ -12,39 +12,20 @@ import { GlobeIcon } from '../icons';
 import { rem } from '../pixels';
 import { mediaFrom } from '../layout';
 
-const buttonMediaQuery = mediaFrom.tablet;
-
 const buttonContainerStyles = css({
-  display: 'grid',
-  columnGap: rem(30),
-  gridTemplateRows: 'max-content 12px max-content',
-  [buttonMediaQuery]: {
-    gridTemplateColumns: 'max-content max-content',
-    gridTemplateRows: 'auto',
+  display: 'flex',
+  flexDirection: 'column-reverse',
+  gap: rem(24),
+  marginTop: rem(32),
+  [mediaFrom.tablet]: {
+    flexDirection: 'row',
     justifyContent: 'flex-end',
   },
-  marginTop: rem(32),
 });
 
-const saveButtonStyles = css({
+const buttonStyles = css({
   display: 'flex',
   justifyContent: 'center',
-  gridRow: '1 / span 2',
-  gridColumn: '1',
-  [buttonMediaQuery]: {
-    gridRow: '1',
-    gridColumn: '2',
-  },
-});
-
-const cancelButtonStyles = css({
-  display: 'flex',
-  justifyContent: 'center',
-  gridRow: '2 / span 2',
-  gridColumn: '1',
-  [buttonMediaQuery]: {
-    gridRow: '1',
-  },
 });
 
 type ToolModalProps = Partial<TeamTool> & {
@@ -148,14 +129,20 @@ const ToolModal: React.FC<ToolModalProps> = ({
             </FormSection>
             {showBottomButtons && (
               <div css={buttonContainerStyles}>
-                <div css={cancelButtonStyles}>
-                  <Link buttonStyle enabled={!isSaving} href={backHref}>
+                <div css={buttonStyles}>
+                  <Link
+                    buttonStyle
+                    noMargin
+                    enabled={!isSaving}
+                    href={backHref}
+                  >
                     Cancel
                   </Link>
                 </div>
-                <div css={saveButtonStyles}>
+                <div css={buttonStyles}>
                   <Button
                     primary
+                    noMargin
                     enabled={!isSaving}
                     loading={isSaving}
                     onClick={() =>

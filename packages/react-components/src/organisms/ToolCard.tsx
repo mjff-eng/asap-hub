@@ -26,7 +26,7 @@ const containerStyle = css({
 
 const logoIconStyle = css({
   [mediaFrom.tablet]: {
-    marginTop: '10px',
+    paddingTop: rem(10),
   },
 });
 

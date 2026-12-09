@@ -19,38 +19,20 @@ const controlsContainerStyles = css({
   alignItems: 'flex-start',
 });
 
-const buttonMediaQuery = mediaFrom.tablet;
-
 const buttonContainerStyles = css({
-  display: 'grid',
-  columnGap: rem(24),
-  gridTemplateRows: 'max-content 12px max-content',
-  [buttonMediaQuery]: {
-    gridTemplateColumns: 'max-content max-content',
-    gridTemplateRows: 'auto',
+  display: 'flex',
+  flexDirection: 'column-reverse',
+  gap: rem(24),
+  paddingTop: rem(18),
+  [mediaFrom.tablet]: {
+    flexDirection: 'row',
     justifyContent: 'flex-end',
   },
 });
 
-const confirmStyles = css({
+const buttonStyles = css({
   display: 'flex',
   justifyContent: 'center',
-  gridRow: '1 / span 2',
-  gridColumn: '1',
-  [buttonMediaQuery]: {
-    gridRow: '1',
-    gridColumn: '2',
-  },
-});
-
-const backStyles = css({
-  display: 'flex',
-  justifyContent: 'center',
-  gridRow: '2 / span 2',
-  gridColumn: '1',
-  [buttonMediaQuery]: {
-    gridRow: '1',
-  },
 });
 
 type ManuscriptFormModalsProps = {
@@ -90,9 +72,7 @@ const ManuscriptFormModals: React.FC<ManuscriptFormModalsProps> = ({
                 {crossIcon}
               </Button>
             </div>
-            <Headline3 legacyMargin styleAsHeading={5}>
-              Submit manuscript?
-            </Headline3>
+            <Headline3 styleAsHeading={5}>Submit manuscript?</Headline3>
           </header>
 
           <Paragraph>
@@ -103,12 +83,15 @@ const ManuscriptFormModals: React.FC<ManuscriptFormModalsProps> = ({
             manuscript for compliance review.
           </Paragraph>
           <div css={buttonContainerStyles}>
-            <div css={backStyles}>
-              <Button onClick={clearModal}>Keep Editing</Button>
+            <div css={buttonStyles}>
+              <Button noMargin onClick={clearModal}>
+                Keep Editing
+              </Button>
             </div>
-            <div css={confirmStyles}>
+            <div css={buttonStyles}>
               <Button
                 primary
+                noMargin
                 enabled={!isSubmitting}
                 loading={isSubmitting}
                 preventDefault
@@ -139,11 +122,17 @@ const ManuscriptFormModals: React.FC<ManuscriptFormModalsProps> = ({
               : 'Cancelling now will result in the loss of all entered data and will exit you from the submission process.'}
           </Paragraph>
           <div css={buttonContainerStyles}>
-            <div css={backStyles}>
-              <Button onClick={clearModal}>Keep Editing</Button>
+            <div css={buttonStyles}>
+              <Button noMargin onClick={clearModal}>
+                Keep Editing
+              </Button>
             </div>
-            <div css={confirmStyles}>
-              <Button warning onClick={handleCancelManuscriptSubmission}>
+            <div css={buttonStyles}>
+              <Button
+                warning
+                noMargin
+                onClick={handleCancelManuscriptSubmission}
+              >
                 {isEditMode
                   ? 'Cancel Manuscript Edits'
                   : 'Cancel Manuscript Submission'}
