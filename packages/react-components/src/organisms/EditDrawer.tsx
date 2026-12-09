@@ -1,5 +1,12 @@
+import { isServerValidationError } from '@asap-hub/model';
 import { ComponentProps, ReactNode, useState } from 'react';
-import { Control, DefaultValues, FieldValues, useForm } from 'react-hook-form';
+import {
+  Control,
+  DefaultValues,
+  FieldValues,
+  Path,
+  useForm,
+} from 'react-hook-form';
 import { useNavigate } from 'react-router';
 
 import { ConfirmDialog, Drawer, InlineToast } from '../molecules';
@@ -16,6 +23,9 @@ type EditDrawerProps<T extends FieldValues> = Omit<
     readonly backHref: string;
     readonly defaultValues: DefaultValues<T>;
     readonly onSave: (values: T) => void | Promise<void>;
+    readonly serverErrors?: Partial<
+      Record<string, { field: Path<T>; message: string }>
+    >;
     readonly children: (form: {
       control: Control<T>;
       isSaving: boolean;
@@ -27,6 +37,7 @@ const EditDrawer = <T extends FieldValues>({
   backHref,
   defaultValues,
   onSave,
+  serverErrors = {},
   children,
   ...drawerProps
 }: EditDrawerProps<T>) => {
@@ -38,6 +49,7 @@ const EditDrawer = <T extends FieldValues>({
   const {
     control,
     handleSubmit,
+    setError,
     formState: { isDirty, isSubmitting },
   } = useForm<T>({ defaultValues, mode: 'onTouched' });
 
@@ -50,8 +62,15 @@ const EditDrawer = <T extends FieldValues>({
     try {
       await onSave(values);
       close();
-    } catch {
-      setSaveFailed(true);
+    } catch (error) {
+      const fieldErrors = isServerValidationError(error)
+        ? error.validationErrors.flatMap(({ instancePath }) => {
+            const fieldError = serverErrors[instancePath];
+            return fieldError ? [fieldError] : [];
+          })
+        : [];
+      fieldErrors.forEach(({ field, message }) => setError(field, { message }));
+      if (fieldErrors.length === 0) setSaveFailed(true);
     }
   });
 

@@ -97,6 +97,11 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     if (event.target === event.currentTarget) onCancel();
   }
 
+  function onDialogClose() {
+    // The browser closed it on its own, e.g. after repeated Esc.
+    if (open) onCancel();
+  }
+
   return (
     <dialog
       ref={ref}
@@ -105,6 +110,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       aria-describedby={descriptionID}
       css={styles.dialog}
       onCancel={onCancelEvent}
+      onClose={onDialogClose}
       onKeyDown={onKeyDown}
       onClick={onClick}
     >
