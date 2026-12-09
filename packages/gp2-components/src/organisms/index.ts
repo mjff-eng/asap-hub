@@ -16,6 +16,7 @@ export { default as FiltersModal } from './FiltersModal';
 export { default as Form } from './Form';
 export { default as FundingProviderModal } from './FundingProviderModal';
 export { default as InterestGroupCard } from './InterestGroupCard';
+export { default as InterestGroupList } from './InterestGroupList';
 export { default as KeyInformationModal } from './KeyInformationModal';
 export { default as MainNavigation } from './MainNavigation';
 export { default as MembersTabbedCard } from './MembersTabbedCard';
