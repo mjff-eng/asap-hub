@@ -76,6 +76,8 @@ const readMoreStyles = (background: string) =>
     backgroundColor: background,
   });
 
+const toggleStyles = css(text.headlineStyles['button/small']);
+
 const gradientBarStyles = css({
   width: '100%',
   height: rem(4),
@@ -125,7 +127,11 @@ const Description: React.FC<DescriptionProps> = ({ children, background }) => {
         {expanded && overflows && (
           <>
             {' '}
-            <Button linkStyle onClick={() => setExpanded(false)}>
+            <Button
+              linkStyle
+              overrideStyles={toggleStyles}
+              onClick={() => setExpanded(false)}
+            >
               Read less
             </Button>
           </>
@@ -134,7 +140,11 @@ const Description: React.FC<DescriptionProps> = ({ children, background }) => {
       {!expanded && overflows && (
         <span css={readMoreStyles(background)}>
           …{' '}
-          <Button linkStyle onClick={() => setExpanded(true)}>
+          <Button
+            linkStyle
+            overrideStyles={toggleStyles}
+            onClick={() => setExpanded(true)}
+          >
             Read more
           </Button>
         </span>
