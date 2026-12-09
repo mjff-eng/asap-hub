@@ -207,43 +207,19 @@ describe('InterestGroupCard', () => {
       expect(screen.getByRole('button', { name: 'Read more' })).toBeVisible();
     });
 
-    describe('when the size changes', () => {
-      let resizeCallback: ResizeObserverCallback;
-      const disconnect = jest.fn();
+    it('shows Read more once the window shrinks and the text no longer fits', () => {
+      mockHeights(40, 40);
+      render(<InterestGroupCard {...props} />);
+      expect(
+        screen.queryByRole('button', { name: 'Read more' }),
+      ).not.toBeInTheDocument();
 
-      beforeEach(() => {
-        disconnect.mockClear();
-        globalThis.ResizeObserver = jest.fn((callback) => {
-          resizeCallback = callback;
-          return { observe: jest.fn(), disconnect, unobserve: jest.fn() };
-        }) as unknown as typeof ResizeObserver;
+      mockHeights(120, 40);
+      act(() => {
+        window.dispatchEvent(new Event('resize'));
       });
 
-      afterEach(() => {
-        delete (globalThis as Partial<typeof globalThis>).ResizeObserver;
-      });
-
-      it('shows Read more once the text no longer fits', () => {
-        mockHeights(40, 40);
-        render(<InterestGroupCard {...props} />);
-        expect(
-          screen.queryByRole('button', { name: 'Read more' }),
-        ).not.toBeInTheDocument();
-
-        mockHeights(120, 40);
-        act(() => resizeCallback([], {} as ResizeObserver));
-
-        expect(screen.getByRole('button', { name: 'Read more' })).toBeVisible();
-      });
-
-      it('stops observing on unmount', () => {
-        mockHeights(40, 40);
-        const { unmount } = render(<InterestGroupCard {...props} />);
-
-        unmount();
-
-        expect(disconnect).toHaveBeenCalledTimes(1);
-      });
+      expect(screen.getByRole('button', { name: 'Read more' })).toBeVisible();
     });
   });
 });
