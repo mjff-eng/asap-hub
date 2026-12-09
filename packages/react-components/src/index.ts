@@ -348,6 +348,7 @@ export {
   AnalyticsPageHeader,
   BasicLayout,
   BiographyModal,
+  BiographyQuestionsDrawer,
   BiographyQuestionsModal,
   ComplianceDashboard,
   ComplianceReportForm,
