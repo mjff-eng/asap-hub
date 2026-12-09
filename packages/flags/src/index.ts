@@ -5,7 +5,8 @@ export type Flag =
   | 'COMPLIANCE_NOTIFICATION_LIST'
   | 'NEW_EVENT_PAGE'
   | 'NEW_USER_DETAIL_PAGE'
-  | 'ABOUT_ASAP_TABS';
+  | 'ABOUT_ASAP_TABS'
+  | 'GP2_INTEREST_GROUPS';
 
 export type Flags = Partial<Record<Flag, boolean | string | undefined>>;
 let overrides: Flags = {
