@@ -9,6 +9,8 @@ export type InterestGroupLeader = {
   userId: string;
   firstName: string;
   lastName: string;
+  displayName: string;
+  avatarUrl?: string;
   role: InterestGroupLeaderRole;
   inactiveSinceDate?: string;
 };

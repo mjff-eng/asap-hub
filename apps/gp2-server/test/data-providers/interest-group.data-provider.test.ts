@@ -168,7 +168,9 @@ describe('Interest Group Data Provider', () => {
                 user: {
                   sys: { id: 'user-1' },
                   firstName: null,
+                  nickname: null,
                   lastName: null,
+                  avatar: null,
                 },
               },
             ],
@@ -185,9 +187,32 @@ describe('Interest Group Data Provider', () => {
           userId: 'user-1',
           firstName: '',
           lastName: '',
+          displayName: ' ',
+          avatarUrl: undefined,
           role: 'Chair',
           inactiveSinceDate: undefined,
         },
+      ]);
+    });
+
+    test('Should return the leader display name with the nickname and the avatar url', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        interestGroups: getContentfulGraphqlInterestGroup(),
+      });
+
+      const result = await interestGroupDataProvider.fetchById('id');
+
+      expect(result?.leaders).toEqual([
+        expect.objectContaining({
+          userId: 'user-1',
+          displayName: 'Tony (Iron Man) Stark',
+          avatarUrl: 'https://images.ctfassets.net/tony-stark.png',
+        }),
+        expect.objectContaining({
+          userId: 'user-2',
+          displayName: 'Peter Parker',
+          avatarUrl: undefined,
+        }),
       ]);
     });
 

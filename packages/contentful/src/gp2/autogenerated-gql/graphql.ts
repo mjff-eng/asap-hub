@@ -15598,7 +15598,10 @@ export type InterestGroupsContentDataFragment = Pick<
         Pick<InterestGroupLeaders, 'role' | 'inactiveSinceDate'> & {
           sys: Pick<Sys, 'id'>;
           user?: Maybe<
-            Pick<Users, 'firstName' | 'lastName'> & { sys: Pick<Sys, 'id'> }
+            Pick<Users, 'firstName' | 'nickname' | 'lastName'> & {
+              sys: Pick<Sys, 'id'>;
+              avatar?: Maybe<Pick<Asset, 'url'>>;
+            }
           >;
         }
       >
@@ -15742,8 +15745,9 @@ export type FetchInterestGroupsQuery = {
                   Pick<InterestGroupLeaders, 'role' | 'inactiveSinceDate'> & {
                     sys: Pick<Sys, 'id'>;
                     user?: Maybe<
-                      Pick<Users, 'firstName' | 'lastName'> & {
+                      Pick<Users, 'firstName' | 'nickname' | 'lastName'> & {
                         sys: Pick<Sys, 'id'>;
+                        avatar?: Maybe<Pick<Asset, 'url'>>;
                       }
                     >;
                   }
@@ -15856,7 +15860,10 @@ export type FetchInterestGroupByIdQuery = {
             Pick<InterestGroupLeaders, 'role' | 'inactiveSinceDate'> & {
               sys: Pick<Sys, 'id'>;
               user?: Maybe<
-                Pick<Users, 'firstName' | 'lastName'> & { sys: Pick<Sys, 'id'> }
+                Pick<Users, 'firstName' | 'nickname' | 'lastName'> & {
+                  sys: Pick<Sys, 'id'>;
+                  avatar?: Maybe<Pick<Asset, 'url'>>;
+                }
               >;
             }
           >
@@ -20977,7 +20984,24 @@ export const InterestGroupsContentDataFragmentDoc = {
                             },
                             {
                               kind: 'Field',
+                              name: { kind: 'Name', value: 'nickname' },
+                            },
+                            {
+                              kind: 'Field',
                               name: { kind: 'Name', value: 'lastName' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'avatar' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'url' },
+                                  },
+                                ],
+                              },
                             },
                           ],
                         },

@@ -5,6 +5,7 @@ import {
   RichTextFromQuery,
 } from '@asap-hub/contentful';
 import { gp2 as gp2Model } from '@asap-hub/model';
+import { parseUserDisplayName } from '@asap-hub/server-common';
 import { parseTag, TagItem } from './tag.data-provider';
 import { InterestGroupDataProvider } from './types';
 
@@ -88,6 +89,13 @@ const parseLeaders = (
           userId: leader.user.sys.id,
           firstName: leader.user.firstName ?? '',
           lastName: leader.user.lastName ?? '',
+          displayName: parseUserDisplayName(
+            leader.user.firstName ?? '',
+            leader.user.lastName ?? '',
+            undefined,
+            leader.user.nickname ?? '',
+          ),
+          avatarUrl: leader.user.avatar?.url ?? undefined,
           role: leader.role,
           inactiveSinceDate: leader.inactiveSinceDate ?? undefined,
         },

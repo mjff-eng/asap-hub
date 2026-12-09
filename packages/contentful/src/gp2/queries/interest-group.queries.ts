@@ -59,7 +59,11 @@ export const interestGroupsContentQueryFragment = gql`
             id
           }
           firstName
+          nickname
           lastName
+          avatar {
+            url
+          }
         }
       }
     }
