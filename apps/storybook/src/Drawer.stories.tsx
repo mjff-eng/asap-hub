@@ -36,23 +36,15 @@ export const Normal = () => (
   </DrawerStory>
 );
 
-export const Sheet = () => {
-  const [open, setOpen] = useState(true);
-  return (
-    <>
-      <Button onClick={() => setOpen(true)}>Open drawer</Button>
-      <Drawer
-        open={open}
-        variant="sheet"
-        label="Learn more"
-        onClose={() => setOpen(false)}
-        action={{ label: 'Close', onClick: () => setOpen(false) }}
-      >
-        <Paragraph>{lorem}</Paragraph>
-      </Drawer>
-    </>
-  );
-};
+export const Sheet = () => (
+  <DrawerStory
+    variant="sheet"
+    label="Learn more"
+    action={{ label: 'Close', onClick: () => {} }}
+  >
+    <Paragraph>{lorem}</Paragraph>
+  </DrawerStory>
+);
 
 export const Scrollable = () => (
   <DrawerStory

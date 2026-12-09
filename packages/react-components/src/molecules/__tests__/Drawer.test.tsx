@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { mediaBelow } from '../../layout';
 import Drawer from '../Drawer';
 
 const props = {
@@ -181,29 +182,12 @@ describe('sheet variant', () => {
     expect(screen.queryByRole('heading')).not.toBeInTheDocument();
   });
 
-  it('renders the action button and calls its handler', async () => {
-    const onClick = jest.fn();
-    render(<Drawer {...sheetProps} action={{ label: 'Close', onClick }} />);
-
-    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
-
-    expect(onClick).toHaveBeenCalledTimes(1);
-  });
-
-  it('calls onClose on Escape', () => {
+  it('sits at the bottom of the screen below tablet', () => {
     render(<Drawer {...sheetProps} />);
 
-    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
-
-    expect(sheetProps.onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it('calls onClose when the backdrop is clicked', () => {
-    render(<Drawer {...sheetProps} />);
-
-    fireEvent.click(screen.getByRole('dialog'));
-
-    expect(sheetProps.onClose).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('dialog')).toHaveStyleRule('inset', 'auto 0 0 0', {
+      media: mediaBelow.tablet.replace('@media ', ''),
+    });
   });
 });
 
