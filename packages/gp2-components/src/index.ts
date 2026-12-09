@@ -53,6 +53,7 @@ export {
   OutputCohortsCard,
   OutputDropdown,
   OutputIdentifier,
+  OutputListCard,
   PageBanner,
   ProjectCard,
   ProjectDetailHeader,
