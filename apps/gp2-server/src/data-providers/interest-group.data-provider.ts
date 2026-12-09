@@ -14,7 +14,7 @@ export class InterestGroupContentfulDataProvider
   constructor(private graphQLClient: GraphQLClient) {}
 
   async fetch({
-    take = 10,
+    take = 50,
     skip = 0,
   }: gp2Model.FetchInterestGroupsOptions = {}): Promise<gp2Model.ListInterestGroupDataObject> {
     const { interestGroupsCollection } = await this.graphQLClient.request<

@@ -37,7 +37,7 @@ describe('Interest Group Data Provider', () => {
       expect(result).toEqual(getListInterestGroupDataObject());
     });
 
-    test('Should use a page size of 10, skip 0 and sort by most recently published by default', async () => {
+    test('Should use a page size of 50, skip 0 and sort by most recently published by default', async () => {
       contentfulGraphqlClientMock.request.mockResolvedValueOnce(
         getContentfulGraphqlInterestGroupsResponse(),
       );
@@ -47,7 +47,7 @@ describe('Interest Group Data Provider', () => {
       expect(contentfulGraphqlClientMock.request).toHaveBeenCalledWith(
         gp2Contentful.FETCH_INTEREST_GROUPS,
         {
-          limit: 10,
+          limit: 50,
           skip: 0,
           order: [gp2Contentful.InterestGroupsOrder.SysPublishedAtDesc],
         },
