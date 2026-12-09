@@ -21,6 +21,7 @@ let overrides: Flags = {
   NEW_EVENT_PAGE: false,
   NEW_USER_DETAIL_PAGE: false,
   ABOUT_ASAP_TABS: false,
+  GP2_INTEREST_GROUPS: false,
 };
 
 const envDefaults: Record<string, boolean> = {
