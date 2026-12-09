@@ -31,6 +31,9 @@ import { AssetContentfulDataProvider } from './data-providers/asset.data-provide
 import WorkingGroupController from './controllers/working-group.controller';
 import { workingGroupRouteFactory } from './routes/public/working-group.route';
 import { WorkingGroupContentfulDataProvider } from './data-providers/working-group.data-provider';
+import InterestGroupController from './controllers/interest-group.controller';
+import { interestGroupRouteFactory } from './routes/public/interest-group.route';
+import { InterestGroupContentfulDataProvider } from './data-providers/interest-group.data-provider';
 
 export const publicAppFactory = (
   dependencies: PublicAppDependencies = {},
@@ -78,6 +81,9 @@ export const publicAppFactory = (
     contentfulGraphQLClient,
     getContentfulRestClientFactory,
   );
+  const interestGroupDataProvider = new InterestGroupContentfulDataProvider(
+    contentfulGraphQLClient,
+  );
   const userController =
     dependencies.userController ||
     new UserController(userDataProvider, assetDataProvider);
@@ -87,6 +93,9 @@ export const publicAppFactory = (
   const workingGroupController =
     dependencies.workingGroupController ||
     new WorkingGroupController(workingGroupDataProvider);
+  const interestGroupController =
+    dependencies.interestGroupController ||
+    new InterestGroupController(interestGroupDataProvider);
 
   const basicRoutes = Router();
 
@@ -98,12 +107,21 @@ export const publicAppFactory = (
   const outputRoutes = outputRouteFactory(outputController);
   const userRoutes = userRouteFactory(userController);
   const workingGroupRoutes = workingGroupRouteFactory(workingGroupController);
+  const interestGroupRoutes = interestGroupRouteFactory(
+    interestGroupController,
+  );
 
   // add routes
   app.use(
     '/public',
     dependencies.cacheMiddleware || cacheMiddleware('1 hour'),
-    [basicRoutes, outputRoutes, userRoutes, workingGroupRoutes],
+    [
+      basicRoutes,
+      outputRoutes,
+      userRoutes,
+      workingGroupRoutes,
+      interestGroupRoutes,
+    ],
   );
 
   // Catch all
@@ -134,6 +152,7 @@ type PublicAppDependencies = {
   userController?: UserController;
   externalUserDataProvider?: ExternalUserDataProvider;
   workingGroupController?: WorkingGroupController;
+  interestGroupController?: InterestGroupController;
   sentryErrorHandler?: typeof Sentry.Handlers.errorHandler;
   sentryRequestHandler?: typeof Sentry.Handlers.requestHandler;
   sentryTransactionIdHandler?: RequestHandler;
