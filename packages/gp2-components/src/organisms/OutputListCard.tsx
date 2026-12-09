@@ -226,6 +226,12 @@ const OutputListCard: React.FC<OutputListCardProps> = ({
     type,
     subtype,
   ];
+  const hasAssociations = [
+    authors,
+    projects,
+    workingGroups,
+    interestGroups,
+  ].some((list) => !!list?.length);
 
   return (
     <Card>
@@ -258,50 +264,53 @@ const OutputListCard: React.FC<OutputListCardProps> = ({
             {title}
           </LinkHeadline>
         </div>
-        <div css={associationsStyles}>
-          {authors.length > 0 && (
-            <IconRow icon={userIcon}>
-              <div css={authorsStyles}>
-                <UsersList
-                  users={authors.map((author) => ({
-                    ...author,
-                    href:
-                      author.id &&
-                      gp2Routing.users({}).user({ userId: author.id }).$,
-                  }))}
-                  max={3}
-                  label=""
-                  separator="•"
-                  noMargin
-                />
-              </div>
-            </IconRow>
-          )}
-          <OwnersRow
-            icon={projectIcon}
-            owners={projects}
-            max={1}
-            getHref={(projectId) =>
-              gp2Routing.projects({}).project({ projectId }).$
-            }
-          />
-          <OwnersRow
-            icon={workingGroupIcon}
-            owners={workingGroups}
-            max={3}
-            getHref={(workingGroupId) =>
-              gp2Routing.workingGroups({}).workingGroup({ workingGroupId }).$
-            }
-          />
-          <OwnersRow
-            icon={<InterestGroupsIcon />}
-            owners={interestGroups}
-            max={3}
-            getHref={(interestGroupId) =>
-              gp2Routing.interestGroups({}).interestGroup({ interestGroupId }).$
-            }
-          />
-        </div>
+        {hasAssociations && (
+          <div css={associationsStyles}>
+            {authors.length > 0 && (
+              <IconRow icon={userIcon}>
+                <div css={authorsStyles}>
+                  <UsersList
+                    users={authors.map((author) => ({
+                      ...author,
+                      href:
+                        author.id &&
+                        gp2Routing.users({}).user({ userId: author.id }).$,
+                    }))}
+                    max={3}
+                    label=""
+                    separator="•"
+                    noMargin
+                  />
+                </div>
+              </IconRow>
+            )}
+            <OwnersRow
+              icon={projectIcon}
+              owners={projects}
+              max={1}
+              getHref={(projectId) =>
+                gp2Routing.projects({}).project({ projectId }).$
+              }
+            />
+            <OwnersRow
+              icon={workingGroupIcon}
+              owners={workingGroups}
+              max={3}
+              getHref={(workingGroupId) =>
+                gp2Routing.workingGroups({}).workingGroup({ workingGroupId }).$
+              }
+            />
+            <OwnersRow
+              icon={<InterestGroupsIcon />}
+              owners={interestGroups}
+              max={3}
+              getHref={(interestGroupId) =>
+                gp2Routing.interestGroups({}).interestGroup({ interestGroupId })
+                  .$
+              }
+            />
+          </div>
+        )}
         {tags.length > 0 && (
           <TagList max={3} tags={tags.map((tag) => tag.name)} />
         )}
