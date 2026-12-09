@@ -112,3 +112,23 @@ describe('cancelling', () => {
     expect(props.onCancel).not.toHaveBeenCalled();
   });
 });
+
+describe('when the browser closes the dialog itself', () => {
+  it('calls onCancel while open', () => {
+    render(<ConfirmDialog {...props} />);
+
+    fireEvent(screen.getByRole('alertdialog'), new Event('close'));
+
+    expect(props.onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not call onCancel once closed', () => {
+    const { rerender } = render(<ConfirmDialog {...props} />);
+    const dialog = screen.getByRole('alertdialog', { hidden: true });
+
+    rerender(<ConfirmDialog {...props} open={false} />);
+    fireEvent(dialog, new Event('close'));
+
+    expect(props.onCancel).not.toHaveBeenCalled();
+  });
+});

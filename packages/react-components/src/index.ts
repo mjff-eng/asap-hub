@@ -351,6 +351,7 @@ export {
   BiographyQuestionsModal,
   ComplianceDashboard,
   ComplianceReportForm,
+  ContactInfoDrawer,
   ContactInfoModal,
   contactInfoServerErrorPaths,
   invalidEmailMessage,

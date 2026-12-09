@@ -2,6 +2,7 @@ import { Route, Routes, useNavigate } from 'react-router';
 import {
   PersonalInfoDrawer,
   PersonalInfoModal,
+  ContactInfoDrawer,
   ContactInfoModal,
   contactInfoServerErrorPaths,
   ConfirmModal,
@@ -72,18 +73,33 @@ const Editing: React.FC<EditingProps> = ({ user, backHref }) => {
         path={route.editContactInfo.template}
         element={
           <Frame title="Edit Contact Information">
-            <ContactInfoModal
-              {...user}
-              email={user.contactEmail}
-              personalEmail={user.personalEmail}
-              fallbackEmail={user.email}
-              backHref={backHref}
-              onSave={(data) =>
-                patchUser(data).catch(
-                  toServerValidationError(contactInfoServerErrorPaths),
-                )
-              }
-            />
+            {isEnabled('NEW_USER_DETAIL_PAGE') ? (
+              <ContactInfoDrawer
+                {...user}
+                email={user.contactEmail}
+                personalEmail={user.personalEmail}
+                fallbackEmail={user.email}
+                backHref={backHref}
+                onSave={(data) =>
+                  patchUser(data).catch(
+                    toServerValidationError(contactInfoServerErrorPaths),
+                  )
+                }
+              />
+            ) : (
+              <ContactInfoModal
+                {...user}
+                email={user.contactEmail}
+                personalEmail={user.personalEmail}
+                fallbackEmail={user.email}
+                backHref={backHref}
+                onSave={(data) =>
+                  patchUser(data).catch(
+                    toServerValidationError(contactInfoServerErrorPaths),
+                  )
+                }
+              />
+            )}
           </Frame>
         }
       />

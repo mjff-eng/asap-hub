@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { render, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createUserResponse } from '@asap-hub/fixtures';
-import { disable } from '@asap-hub/flags';
+import { disable, enable } from '@asap-hub/flags';
 import { invalidEmailMessage } from '@asap-hub/react-components';
 import { network } from '@asap-hub/routing';
 import { User } from '@auth0/auth0-spa-js';
@@ -74,6 +74,65 @@ beforeEach(() => jest.resetAllMocks());
 
 beforeEach(() => {
   disable('NEW_USER_DETAIL_PAGE');
+});
+
+describe('with NEW_USER_DETAIL_PAGE enabled', () => {
+  beforeEach(() => enable('NEW_USER_DETAIL_PAGE'));
+
+  it.each([
+    { route: editPersonalInfo, title: 'Main details' },
+    { route: editContactInfo, title: 'Contact details' },
+  ])(
+    'opens $title in a drawer and goes back when closed',
+    async ({ route, title }) => {
+      const { findByRole, getByRole, findByText } = renderWithRoot(
+        <MemoryRouter initialEntries={[route({}).$]}>
+          <Routes>
+            <Route path={aboutPath} element={<>Profile</>} />
+            <Route
+              path={`${aboutPath}/*`}
+              element={
+                <Editing user={createUserResponse()} backHref={aboutPath} />
+              }
+            />
+          </Routes>
+        </MemoryRouter>,
+      );
+
+      expect(await findByRole('dialog', { name: title })).toBeInTheDocument();
+      await userEvent.click(getByRole('button', { name: 'Back' }));
+      expect(await findByText('Profile')).toBeVisible();
+    },
+  );
+
+  it('saves the contact details drawer', async () => {
+    const { findByPlaceholderText, getByRole, findByText } = renderWithRoot(
+      <MemoryRouter initialEntries={[editContactInfo({}).$]}>
+        <Routes>
+          <Route path={aboutPath} element={<>Profile</>} />
+          <Route
+            path={`${aboutPath}/*`}
+            element={
+              <Editing user={createUserResponse()} backHref={aboutPath} />
+            }
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await userEvent.type(
+      await findByPlaceholderText('Add a personal email'),
+      'jane@gmail.com',
+    );
+    await userEvent.click(getByRole('button', { name: 'Save' }));
+
+    expect(await findByText('Profile')).toBeVisible();
+    expect(mockPatchUser).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ personalEmail: 'jane@gmail.com' }),
+      expect.anything(),
+    );
+  });
 });
 
 describe.each([editPersonalInfo, editContactInfo])('the %s modal', (route) => {
