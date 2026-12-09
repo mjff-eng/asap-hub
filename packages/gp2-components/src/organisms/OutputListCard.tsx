@@ -120,8 +120,6 @@ const rowContentStyles = css({
   gap: rem(8),
 });
 
-// The separator span makes its li taller than the last one, and the list
-// stretches items to the top, so the authors would sit at different heights.
 const authorsStyles = css({
   display: 'contents',
   '& ul': {
@@ -154,8 +152,6 @@ const ownersStyles = css({
 });
 
 const chipSize = 24;
-// Avatar placeholders draw their label at 36px in a 90px viewBox, which is
-// scaled down to the circle inside the border.
 const chipFontSize = (36 * (chipSize - 2 * borderWidth)) / 90;
 
 const overflowChipStyles = css(text.headlineStyles[4], {
