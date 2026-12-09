@@ -10,7 +10,6 @@ import {
   Link,
   LinkHeadline,
   mediaBelow,
-  Pill,
   pixels,
   Tag,
   TagList,
@@ -144,6 +143,27 @@ const ownersStyles = css({
   },
 });
 
+const chipSize = 24;
+const chipBorderWidth = 1;
+// Avatar placeholders draw their label at 36px in a 90px viewBox, which is
+// scaled down to the circle inside the border.
+const chipFontSize = (36 * (chipSize - 2 * chipBorderWidth)) / 90;
+
+const overflowChipStyles = css(text.headlineStyles[4], {
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  boxSizing: 'border-box',
+  minWidth: remUnit(chipSize),
+  height: remUnit(chipSize),
+  border: `${chipBorderWidth}px solid ${colour.border.tertiary}`,
+  borderRadius: remUnit(chipSize / 2),
+  backgroundColor: colour.background.primary,
+  color: colour.foreground.tertiary,
+  fontSize: remUnit(chipFontSize),
+  lineHeight: 1,
+});
+
 const dividerStyles = css({
   width: '100%',
   margin: 0,
@@ -197,9 +217,7 @@ const OwnersRow: React.FC<OwnersRowProps> = ({
         ))}
       </ul>
       {owners.length > max && (
-        <Pill small={false} noMargin accent="neutral">
-          {`+${owners.length - max}`}
-        </Pill>
+        <span css={overflowChipStyles}>{`+${owners.length - max}`}</span>
       )}
     </IconRow>
   ) : null;
