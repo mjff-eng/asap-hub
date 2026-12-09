@@ -116,8 +116,16 @@ module.exports.up = (migration) => {
         },
       },
       {
-        enabledMarks: ['bold', 'italic', 'underline', 'code'],
-        message: 'Only bold, italic, underline, and code marks are allowed',
+        enabledMarks: [
+          'bold',
+          'italic',
+          'underline',
+          'code',
+          'superscript',
+          'subscript',
+        ],
+        message:
+          'Only bold, italic, underline, code, superscript, and subscript marks are allowed',
       },
       {
         enabledNodeTypes: [
@@ -127,18 +135,43 @@ module.exports.up = (migration) => {
           'heading-4',
           'heading-5',
           'heading-6',
-          'embedded-entry-block',
+          'ordered-list',
+          'unordered-list',
+          'hr',
+          'blockquote',
+          'embedded-asset-block',
+          'table',
           'hyperlink',
-          'entry-hyperlink',
-          'asset-hyperlink',
           'embedded-entry-inline',
         ],
 
         message:
-          'Only heading 1, heading 2, heading 3, heading 4, heading 5, heading 6, block entry, link to Url, link to entry, link to asset, and inline entry nodes are allowed',
+          'Only heading 1, heading 2, heading 3, heading 4, heading 5, heading 6, ordered list, unordered list, horizontal rule, quote, asset, table, link to Url, and inline entry nodes are allowed',
       },
       {
-        nodes: {},
+        nodes: {
+          'embedded-asset-block': [
+            {
+              size: {
+                min: null,
+                max: 10,
+              },
+
+              message: null,
+            },
+          ],
+
+          'embedded-entry-inline': [
+            {
+              size: {
+                min: null,
+                max: 10,
+              },
+
+              message: null,
+            },
+          ],
+        },
       },
     ])
     .disabled(false)
@@ -259,6 +292,12 @@ module.exports.up = (migration) => {
     'shortDescription',
     'builtin',
     'singleLine',
+    {},
+  );
+  interestGroups.changeFieldControl(
+    'description',
+    'builtin',
+    'richTextEditor',
     {},
   );
   interestGroups.changeFieldControl('active', 'builtin', 'boolean', {
