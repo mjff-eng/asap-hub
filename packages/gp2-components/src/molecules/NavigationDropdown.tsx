@@ -8,9 +8,10 @@ import {
   mediaBelow,
   NavigationLink,
   pixels,
+  useDismiss,
 } from '@asap-hub/react-components';
 import { css } from '@emotion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 
 const { rem, remUnit } = pixels;
@@ -109,31 +110,15 @@ const NavigationDropdown: React.FC<NavigationDropdownProps> = ({
   items,
 }) => {
   const reference = useRef<HTMLDivElement>(null);
+  const references = useMemo(() => [reference], []);
   const [menuShown, setMenuShown] = useState(false);
+  const closeMenu = useCallback(() => setMenuShown(false), []);
   const { pathname } = useLocation();
   const active = items.some(
     ({ href }) => pathname === href || pathname.startsWith(`${href}/`),
   );
 
-  useEffect(() => {
-    const handleClickOutside = (event: Event) => {
-      if (
-        reference.current &&
-        !reference.current.contains(event.target as Node)
-      ) {
-        setMenuShown(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
-
-  useEffect(() => {
-    setMenuShown(false);
-  }, [pathname]);
+  useDismiss(references, closeMenu, menuShown);
 
   return (
     <div css={containerStyles} ref={reference}>
@@ -152,7 +137,7 @@ const NavigationDropdown: React.FC<NavigationDropdownProps> = ({
         </span>
       </button>
       {menuShown && (
-        <ul css={menuStyles}>
+        <ul css={menuStyles} onClick={closeMenu}>
           {items.map(({ label: itemLabel, href }) => (
             <li key={href}>
               <NavigationLink href={href}>{itemLabel}</NavigationLink>
