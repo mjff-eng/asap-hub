@@ -13,10 +13,10 @@ import {
   pixels,
   TagList,
   text,
+  useTextTruncation,
 } from '@asap-hub/react-components';
 import { gp2 } from '@asap-hub/routing';
 import { css } from '@emotion/react';
-import { useLayoutEffect, useRef, useState } from 'react';
 
 const { rem } = pixels;
 const { interestGroups, users } = gp2;
@@ -105,6 +105,7 @@ const leaderStyles = css({
 
 const avatarStyles = css({
   width: rem(24),
+  margin: 0,
 });
 
 type DescriptionProps = {
@@ -113,53 +114,29 @@ type DescriptionProps = {
 };
 
 const Description: React.FC<DescriptionProps> = ({ children, background }) => {
-  const [expanded, setExpanded] = useState(false);
-  const [overflows, setOverflows] = useState(false);
-  const textElement = useRef<HTMLParagraphElement>(null);
-
-  useLayoutEffect(() => {
-    const element = textElement.current;
-    if (!element || expanded) {
-      return undefined;
-    }
-    const measure = () =>
-      setOverflows(element.scrollHeight > element.clientHeight);
-    measure();
-    if (typeof ResizeObserver === 'undefined') {
-      return undefined;
-    }
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [children, expanded]);
+  const { ref, isExpanded, needsExpansion, toggle } =
+    useTextTruncation(children);
 
   return (
     <div css={descriptionStyles}>
-      <p
-        ref={textElement}
-        css={expanded ? expandedTextStyles : clampedTextStyles}
-      >
+      <div ref={ref} css={isExpanded ? expandedTextStyles : clampedTextStyles}>
         {children}
-        {expanded && overflows && (
+        {isExpanded && (
           <>
             {' '}
-            <Button
-              linkStyle
-              overrideStyles={toggleStyles}
-              onClick={() => setExpanded(false)}
-            >
+            <Button linkStyle overrideStyles={toggleStyles} onClick={toggle}>
               Read less
             </Button>
           </>
         )}
-      </p>
-      {!expanded && overflows && (
+      </div>
+      {!isExpanded && needsExpansion && (
         <span css={readMoreStyles(background)}>
           …{' '}
           <Button
             linkStyle
             overrideStyles={toggleStyles}
-            onClick={() => setExpanded(true)}
+            onClick={toggle}
           >
             Read more
           </Button>
@@ -223,13 +200,12 @@ const InterestGroupCard: React.FC<InterestGroupCardProps> = ({
                   index,
                 ) => (
                   <li key={userId} css={leaderStyles}>
-                    <span css={avatarStyles}>
-                      <Avatar
-                        firstName={firstName}
-                        lastName={lastName}
-                        imageUrl={avatarUrl}
-                      />
-                    </span>
+                    <Avatar
+                      firstName={firstName}
+                      lastName={lastName}
+                      imageUrl={avatarUrl}
+                      overrideStyles={avatarStyles}
+                    />
                     <Link href={users({}).user({ userId }).$}>
                       {displayName}
                       {index < activeLeaders.length - 1 && ','}
