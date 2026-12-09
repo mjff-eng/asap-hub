@@ -286,24 +286,7 @@ describe('a grant document with grant data', () => {
     mockGetResearchOutput.mockResolvedValue(grantDocumentOutput);
   });
 
-  it('keeps the current layout while STAGING_MODE is disabled', async () => {
-    flags.disable('STAGING_MODE');
-    await renderComponent(researchOutputRoute.$);
-
-    expect(
-      screen.getByRole('heading', {
-        level: 1,
-        name: grantDocumentOutput.title,
-      }),
-    ).toBeVisible();
-    expect(screen.queryByText('Project Output')).not.toBeInTheDocument();
-    expect(
-      screen.queryByText('The funding period for this grant has closed.'),
-    ).not.toBeInTheDocument();
-  });
-
-  it('renders the grant layout and the closed toast when STAGING_MODE is enabled', async () => {
-    flags.enable('STAGING_MODE');
+  it('renders the grant layout and the closed toast', async () => {
     await renderComponent(researchOutputRoute.$);
 
     expect(screen.getByText('Project Output')).toBeVisible();

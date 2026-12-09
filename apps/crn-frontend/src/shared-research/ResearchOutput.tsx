@@ -12,7 +12,6 @@ import {
   ResearchOutputPermissions,
   ResearchOutputPermissionsContext,
   useCurrentUserCRN,
-  useFlags,
 } from '@asap-hub/react-context';
 import { sharedResearch, useRouteParams } from '@asap-hub/routing';
 import { getResearchOutputEntityType } from '@asap-hub/validation';
@@ -128,10 +127,7 @@ const ResearchOutput: React.FC = () => {
   ]);
 
   const researchOutputData = useResearchOutputById(researchOutputId);
-  const { isEnabled } = useFlags();
-  const grantDocument = isEnabled('STAGING_MODE')
-    ? researchOutputData?.grantDocument
-    : undefined;
+  const grantDocument = researchOutputData?.grantDocument;
 
   const backHref = useBackHref() ?? sharedResearch({}).$;
 
