@@ -318,6 +318,8 @@ type CalendarsLinkingCollections {
   entryCursorCollection(limit: Int = 100, locale: String, pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean): EntryCursorCollection
   eventsCollection(limit: Int = 100, locale: String, order: [CalendarsLinkingCollectionsEventsCollectionOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): EventsCollection
   eventsCursorCollection(limit: Int = 100, locale: String, order: [CalendarsLinkingCollectionsEventsCursorCollectionOrder], pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean): EventsCursorCollection
+  interestGroupsCollection(limit: Int = 100, locale: String, order: [CalendarsLinkingCollectionsInterestGroupsCollectionOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): InterestGroupsCollection
+  interestGroupsCursorCollection(limit: Int = 100, locale: String, order: [CalendarsLinkingCollectionsInterestGroupsCursorCollectionOrder], pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean): InterestGroupsCursorCollection
   projectsCollection(limit: Int = 100, locale: String, order: [CalendarsLinkingCollectionsProjectsCollectionOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): ProjectsCollection
   projectsCursorCollection(limit: Int = 100, locale: String, order: [CalendarsLinkingCollectionsProjectsCursorCollectionOrder], pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean): ProjectsCursorCollection
   workingGroupsCollection(limit: Int = 100, locale: String, order: [CalendarsLinkingCollectionsWorkingGroupsCollectionOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): WorkingGroupsCollection
@@ -420,6 +422,48 @@ enum CalendarsLinkingCollectionsEventsCursorCollectionOrder {
   videoRecordingPermanentlyUnavailable_DESC
   videoRecordingUpdatedAt_ASC
   videoRecordingUpdatedAt_DESC
+}
+
+enum CalendarsLinkingCollectionsInterestGroupsCollectionOrder {
+  active_ASC
+  active_DESC
+  contactEmail_ASC
+  contactEmail_DESC
+  googleDrive_ASC
+  googleDrive_DESC
+  shortDescription_ASC
+  shortDescription_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+enum CalendarsLinkingCollectionsInterestGroupsCursorCollectionOrder {
+  active_ASC
+  active_DESC
+  contactEmail_ASC
+  contactEmail_DESC
+  googleDrive_ASC
+  googleDrive_DESC
+  shortDescription_ASC
+  shortDescription_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
 }
 
 enum CalendarsLinkingCollectionsProjectsCollectionOrder {
@@ -2368,6 +2412,433 @@ input ImageTransformOptions {
   width: Dimension
 }
 
+"""[See type definition](https://app.contentful.com/spaces/6ekgyp1432o9/content_types/interestGroupLeaders)"""
+type InterestGroupLeaders implements Entry & _Node {
+  _id: ID!
+  contentfulMetadata: ContentfulMetadata!
+  inactiveSinceDate(locale: String, useFallbackLocale: Boolean): DateTime
+  linkedFrom(allowedLocales: [String]): InterestGroupLeadersLinkingCollections
+  role(locale: String, useFallbackLocale: Boolean): String
+  sys: Sys!
+  user(locale: String, preview: Boolean, useFallbackLocale: Boolean, where: UsersFilter): Users
+}
+
+type InterestGroupLeadersCollection {
+  items: [InterestGroupLeaders]!
+  limit: Int!
+  skip: Int!
+  total: Int!
+}
+
+type InterestGroupLeadersCursorCollection {
+  items: [InterestGroupLeaders]!
+  limit: Int!
+  pages: CursorPages!
+}
+
+input InterestGroupLeadersFilter {
+  AND: [InterestGroupLeadersFilter]
+  OR: [InterestGroupLeadersFilter]
+  contentfulMetadata: ContentfulMetadataFilter
+  inactiveSinceDate: DateTime
+  inactiveSinceDate_exists: Boolean
+  inactiveSinceDate_gt: DateTime
+  inactiveSinceDate_gte: DateTime
+  inactiveSinceDate_in: [DateTime]
+  inactiveSinceDate_lt: DateTime
+  inactiveSinceDate_lte: DateTime
+  inactiveSinceDate_not: DateTime
+  inactiveSinceDate_not_in: [DateTime]
+  role: String
+  role_contains: String
+  role_exists: Boolean
+  role_in: [String]
+  role_not: String
+  role_not_contains: String
+  role_not_in: [String]
+  sys: SysFilter
+  user: cfUsersNestedFilter
+  user_exists: Boolean
+}
+
+type InterestGroupLeadersLinkingCollections {
+  entryCollection(limit: Int = 100, locale: String, preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): EntryCollection
+  entryCursorCollection(limit: Int = 100, locale: String, pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean): EntryCursorCollection
+  interestGroupsCollection(limit: Int = 100, locale: String, order: [InterestGroupLeadersLinkingCollectionsInterestGroupsCollectionOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): InterestGroupsCollection
+  interestGroupsCursorCollection(limit: Int = 100, locale: String, order: [InterestGroupLeadersLinkingCollectionsInterestGroupsCursorCollectionOrder], pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean): InterestGroupsCursorCollection
+}
+
+enum InterestGroupLeadersLinkingCollectionsInterestGroupsCollectionOrder {
+  active_ASC
+  active_DESC
+  contactEmail_ASC
+  contactEmail_DESC
+  googleDrive_ASC
+  googleDrive_DESC
+  shortDescription_ASC
+  shortDescription_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+enum InterestGroupLeadersLinkingCollectionsInterestGroupsCursorCollectionOrder {
+  active_ASC
+  active_DESC
+  contactEmail_ASC
+  contactEmail_DESC
+  googleDrive_ASC
+  googleDrive_DESC
+  shortDescription_ASC
+  shortDescription_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+enum InterestGroupLeadersOrder {
+  inactiveSinceDate_ASC
+  inactiveSinceDate_DESC
+  role_ASC
+  role_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+}
+
+"""[See type definition](https://app.contentful.com/spaces/6ekgyp1432o9/content_types/interestGroups)"""
+type InterestGroups implements Entry & _Node {
+  _id: ID!
+  active(locale: String, useFallbackLocale: Boolean): Boolean
+  calendar(locale: String, preview: Boolean, useFallbackLocale: Boolean, where: CalendarsFilter): Calendars
+  contactEmail(locale: String, useFallbackLocale: Boolean): String
+  contentfulMetadata: ContentfulMetadata!
+  description(locale: String, useFallbackLocale: Boolean): InterestGroupsDescription
+  googleDrive(locale: String, useFallbackLocale: Boolean): String
+  leadersCollection(limit: Int = 100, locale: String, order: [InterestGroupsLeadersCollectionOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean, where: InterestGroupLeadersFilter): InterestGroupsLeadersCollection
+  leadersCursorCollection(limit: Int = 100, locale: String, order: [InterestGroupsLeadersCursorCollectionOrder], pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean, where: InterestGroupLeadersFilter): InterestGroupsLeadersCursorCollection
+  linkedFrom(allowedLocales: [String]): InterestGroupsLinkingCollections
+  projectsCollection(limit: Int = 100, locale: String, order: [InterestGroupsProjectsCollectionOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean, where: ProjectsFilter): InterestGroupsProjectsCollection
+  projectsCursorCollection(limit: Int = 100, locale: String, order: [InterestGroupsProjectsCursorCollectionOrder], pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean, where: ProjectsFilter): InterestGroupsProjectsCursorCollection
+  shortDescription(locale: String, useFallbackLocale: Boolean): String
+  sys: Sys!
+  tagsCollection(limit: Int = 100, locale: String, order: [InterestGroupsTagsCollectionOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean, where: TagsFilter): InterestGroupsTagsCollection
+  tagsCursorCollection(limit: Int = 100, locale: String, order: [InterestGroupsTagsCursorCollectionOrder], pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean, where: TagsFilter): InterestGroupsTagsCursorCollection
+  title(locale: String, useFallbackLocale: Boolean): String
+}
+
+type InterestGroupsCollection {
+  items: [InterestGroups]!
+  limit: Int!
+  skip: Int!
+  total: Int!
+}
+
+type InterestGroupsCursorCollection {
+  items: [InterestGroups]!
+  limit: Int!
+  pages: CursorPages!
+}
+
+type InterestGroupsDescription {
+  json: JSON!
+  links: InterestGroupsDescriptionLinks!
+}
+
+type InterestGroupsDescriptionAssets {
+  block: [Asset]!
+  hyperlink: [Asset]!
+}
+
+type InterestGroupsDescriptionEntries {
+  block: [Entry]!
+  hyperlink: [Entry]!
+  inline: [Entry]!
+}
+
+type InterestGroupsDescriptionLinks {
+  assets: InterestGroupsDescriptionAssets!
+  entries: InterestGroupsDescriptionEntries!
+  resources: InterestGroupsDescriptionResources!
+}
+
+type InterestGroupsDescriptionResources {
+  block: [InterestGroupsDescriptionResourcesBlock!]!
+  hyperlink: [InterestGroupsDescriptionResourcesHyperlink!]!
+  inline: [InterestGroupsDescriptionResourcesInline!]!
+}
+
+type InterestGroupsDescriptionResourcesBlock implements ResourceLink {
+  sys: ResourceSys!
+}
+
+type InterestGroupsDescriptionResourcesHyperlink implements ResourceLink {
+  sys: ResourceSys!
+}
+
+type InterestGroupsDescriptionResourcesInline implements ResourceLink {
+  sys: ResourceSys!
+}
+
+input InterestGroupsFilter {
+  AND: [InterestGroupsFilter]
+  OR: [InterestGroupsFilter]
+  active: Boolean
+  active_exists: Boolean
+  active_not: Boolean
+  calendar: cfCalendarsNestedFilter
+  calendar_exists: Boolean
+  contactEmail: String
+  contactEmail_contains: String
+  contactEmail_exists: Boolean
+  contactEmail_in: [String]
+  contactEmail_not: String
+  contactEmail_not_contains: String
+  contactEmail_not_in: [String]
+  contentfulMetadata: ContentfulMetadataFilter
+  description_contains: String
+  description_exists: Boolean
+  description_not_contains: String
+  googleDrive: String
+  googleDrive_contains: String
+  googleDrive_exists: Boolean
+  googleDrive_in: [String]
+  googleDrive_not: String
+  googleDrive_not_contains: String
+  googleDrive_not_in: [String]
+  leaders: cfInterestGroupLeadersNestedFilter
+  leadersCollection_exists: Boolean
+  projects: cfProjectsNestedFilter
+  projectsCollection_exists: Boolean
+  shortDescription: String
+  shortDescription_contains: String
+  shortDescription_exists: Boolean
+  shortDescription_in: [String]
+  shortDescription_not: String
+  shortDescription_not_contains: String
+  shortDescription_not_in: [String]
+  sys: SysFilter
+  tags: cfTagsNestedFilter
+  tagsCollection_exists: Boolean
+  title: String
+  title_contains: String
+  title_exists: Boolean
+  title_in: [String]
+  title_not: String
+  title_not_contains: String
+  title_not_in: [String]
+}
+
+type InterestGroupsLeadersCollection {
+  items: [InterestGroupLeaders]!
+  limit: Int!
+  skip: Int!
+  total: Int!
+}
+
+enum InterestGroupsLeadersCollectionOrder {
+  inactiveSinceDate_ASC
+  inactiveSinceDate_DESC
+  role_ASC
+  role_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+}
+
+type InterestGroupsLeadersCursorCollection {
+  items: [InterestGroupLeaders]!
+  limit: Int!
+  pages: CursorPages!
+}
+
+enum InterestGroupsLeadersCursorCollectionOrder {
+  inactiveSinceDate_ASC
+  inactiveSinceDate_DESC
+  role_ASC
+  role_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+}
+
+type InterestGroupsLinkingCollections {
+  entryCollection(limit: Int = 100, locale: String, preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): EntryCollection
+  entryCursorCollection(limit: Int = 100, locale: String, pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean): EntryCursorCollection
+}
+
+enum InterestGroupsOrder {
+  active_ASC
+  active_DESC
+  contactEmail_ASC
+  contactEmail_DESC
+  googleDrive_ASC
+  googleDrive_DESC
+  shortDescription_ASC
+  shortDescription_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+type InterestGroupsProjectsCollection {
+  items: [Projects]!
+  limit: Int!
+  skip: Int!
+  total: Int!
+}
+
+enum InterestGroupsProjectsCollectionOrder {
+  endDate_ASC
+  endDate_DESC
+  leadEmail_ASC
+  leadEmail_DESC
+  opportunitiesAvailable_ASC
+  opportunitiesAvailable_DESC
+  opportunitiesLinkName_ASC
+  opportunitiesLinkName_DESC
+  opportunitiesLink_ASC
+  opportunitiesLink_DESC
+  opportunitiesShortText_ASC
+  opportunitiesShortText_DESC
+  pmEmail_ASC
+  pmEmail_DESC
+  projectProposal_ASC
+  projectProposal_DESC
+  startDate_ASC
+  startDate_DESC
+  status_ASC
+  status_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+  traineeProject_ASC
+  traineeProject_DESC
+}
+
+type InterestGroupsProjectsCursorCollection {
+  items: [Projects]!
+  limit: Int!
+  pages: CursorPages!
+}
+
+enum InterestGroupsProjectsCursorCollectionOrder {
+  endDate_ASC
+  endDate_DESC
+  leadEmail_ASC
+  leadEmail_DESC
+  opportunitiesAvailable_ASC
+  opportunitiesAvailable_DESC
+  opportunitiesLinkName_ASC
+  opportunitiesLinkName_DESC
+  opportunitiesLink_ASC
+  opportunitiesLink_DESC
+  opportunitiesShortText_ASC
+  opportunitiesShortText_DESC
+  pmEmail_ASC
+  pmEmail_DESC
+  projectProposal_ASC
+  projectProposal_DESC
+  startDate_ASC
+  startDate_DESC
+  status_ASC
+  status_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+  traineeProject_ASC
+  traineeProject_DESC
+}
+
+type InterestGroupsTagsCollection {
+  items: [Tags]!
+  limit: Int!
+  skip: Int!
+  total: Int!
+}
+
+enum InterestGroupsTagsCollectionOrder {
+  name_ASC
+  name_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+}
+
+type InterestGroupsTagsCursorCollection {
+  items: [Tags]!
+  limit: Int!
+  pages: CursorPages!
+}
+
+enum InterestGroupsTagsCursorCollectionOrder {
+  name_ASC
+  name_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+}
+
 """The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf)."""
 scalar JSON
 
@@ -4296,8 +4767,52 @@ input ProjectsFilter {
 type ProjectsLinkingCollections {
   entryCollection(limit: Int = 100, locale: String, preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): EntryCollection
   entryCursorCollection(limit: Int = 100, locale: String, pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean): EntryCursorCollection
+  interestGroupsCollection(limit: Int = 100, locale: String, order: [ProjectsLinkingCollectionsInterestGroupsCollectionOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): InterestGroupsCollection
+  interestGroupsCursorCollection(limit: Int = 100, locale: String, order: [ProjectsLinkingCollectionsInterestGroupsCursorCollectionOrder], pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean): InterestGroupsCursorCollection
   outputsCollection(limit: Int = 100, locale: String, order: [ProjectsLinkingCollectionsOutputsCollectionOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): OutputsCollection
   outputsCursorCollection(limit: Int = 100, locale: String, order: [ProjectsLinkingCollectionsOutputsCursorCollectionOrder], pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean): OutputsCursorCollection
+}
+
+enum ProjectsLinkingCollectionsInterestGroupsCollectionOrder {
+  active_ASC
+  active_DESC
+  contactEmail_ASC
+  contactEmail_DESC
+  googleDrive_ASC
+  googleDrive_DESC
+  shortDescription_ASC
+  shortDescription_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+enum ProjectsLinkingCollectionsInterestGroupsCursorCollectionOrder {
+  active_ASC
+  active_DESC
+  contactEmail_ASC
+  contactEmail_DESC
+  googleDrive_ASC
+  googleDrive_DESC
+  shortDescription_ASC
+  shortDescription_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
 }
 
 enum ProjectsLinkingCollectionsOutputsCollectionOrder {
@@ -4638,6 +5153,12 @@ type Query {
   guideDescription(id: String!, locale: String, preview: Boolean, useFallbackLocale: Boolean): GuideDescription
   guideDescriptionCollection(limit: Int = 100, locale: String, order: [GuideDescriptionOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean, where: GuideDescriptionFilter): GuideDescriptionCollection
   guideDescriptionCursorCollection(limit: Int = 100, locale: String, order: [GuideDescriptionOrder], pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean, where: GuideDescriptionFilter): GuideDescriptionCursorCollection
+  interestGroupLeaders(id: String!, locale: String, preview: Boolean, useFallbackLocale: Boolean): InterestGroupLeaders
+  interestGroupLeadersCollection(limit: Int = 100, locale: String, order: [InterestGroupLeadersOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean, where: InterestGroupLeadersFilter): InterestGroupLeadersCollection
+  interestGroupLeadersCursorCollection(limit: Int = 100, locale: String, order: [InterestGroupLeadersOrder], pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean, where: InterestGroupLeadersFilter): InterestGroupLeadersCursorCollection
+  interestGroups(id: String!, locale: String, preview: Boolean, useFallbackLocale: Boolean): InterestGroups
+  interestGroupsCollection(limit: Int = 100, locale: String, order: [InterestGroupsOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean, where: InterestGroupsFilter): InterestGroupsCollection
+  interestGroupsCursorCollection(limit: Int = 100, locale: String, order: [InterestGroupsOrder], pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean, where: InterestGroupsFilter): InterestGroupsCursorCollection
   latestStats(id: String!, locale: String, preview: Boolean, useFallbackLocale: Boolean): LatestStats
   latestStatsCollection(limit: Int = 100, locale: String, order: [LatestStatsOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean, where: LatestStatsFilter): LatestStatsCollection
   latestStatsCursorCollection(limit: Int = 100, locale: String, order: [LatestStatsOrder], pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean, where: LatestStatsFilter): LatestStatsCursorCollection
@@ -4986,6 +5507,8 @@ type TagsLinkingCollections {
   entryCursorCollection(limit: Int = 100, locale: String, pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean): EntryCursorCollection
   eventsCollection(limit: Int = 100, locale: String, order: [TagsLinkingCollectionsEventsCollectionOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): EventsCollection
   eventsCursorCollection(limit: Int = 100, locale: String, order: [TagsLinkingCollectionsEventsCursorCollectionOrder], pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean): EventsCursorCollection
+  interestGroupsCollection(limit: Int = 100, locale: String, order: [TagsLinkingCollectionsInterestGroupsCollectionOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): InterestGroupsCollection
+  interestGroupsCursorCollection(limit: Int = 100, locale: String, order: [TagsLinkingCollectionsInterestGroupsCursorCollectionOrder], pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean): InterestGroupsCursorCollection
   newsCollection(limit: Int = 100, locale: String, order: [TagsLinkingCollectionsNewsCollectionOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): NewsCollection
   newsCursorCollection(limit: Int = 100, locale: String, order: [TagsLinkingCollectionsNewsCursorCollectionOrder], pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean): NewsCursorCollection
   outputsCollection(limit: Int = 100, locale: String, order: [TagsLinkingCollectionsOutputsCollectionOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): OutputsCollection
@@ -5094,6 +5617,48 @@ enum TagsLinkingCollectionsEventsCursorCollectionOrder {
   videoRecordingPermanentlyUnavailable_DESC
   videoRecordingUpdatedAt_ASC
   videoRecordingUpdatedAt_DESC
+}
+
+enum TagsLinkingCollectionsInterestGroupsCollectionOrder {
+  active_ASC
+  active_DESC
+  contactEmail_ASC
+  contactEmail_DESC
+  googleDrive_ASC
+  googleDrive_DESC
+  shortDescription_ASC
+  shortDescription_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
+}
+
+enum TagsLinkingCollectionsInterestGroupsCursorCollectionOrder {
+  active_ASC
+  active_DESC
+  contactEmail_ASC
+  contactEmail_DESC
+  googleDrive_ASC
+  googleDrive_DESC
+  shortDescription_ASC
+  shortDescription_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+  title_ASC
+  title_DESC
 }
 
 enum TagsLinkingCollectionsNewsCollectionOrder {
@@ -5883,6 +6448,8 @@ type UsersLinkingCollections {
   entryCursorCollection(limit: Int = 100, locale: String, pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean): EntryCursorCollection
   eventSpeakersCollection(limit: Int = 100, locale: String, order: [UsersLinkingCollectionsEventSpeakersCollectionOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): EventSpeakersCollection
   eventSpeakersCursorCollection(limit: Int = 100, locale: String, order: [UsersLinkingCollectionsEventSpeakersCursorCollectionOrder], pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean): EventSpeakersCursorCollection
+  interestGroupLeadersCollection(limit: Int = 100, locale: String, order: [UsersLinkingCollectionsInterestGroupLeadersCollectionOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): InterestGroupLeadersCollection
+  interestGroupLeadersCursorCollection(limit: Int = 100, locale: String, order: [UsersLinkingCollectionsInterestGroupLeadersCursorCollectionOrder], pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean): InterestGroupLeadersCursorCollection
   outputsCollection(limit: Int = 100, locale: String, order: [UsersLinkingCollectionsOutputsCollectionOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): OutputsCollection
   outputsCursorCollection(limit: Int = 100, locale: String, order: [UsersLinkingCollectionsOutputsCursorCollectionOrder], pageNext: String, pagePrev: String, preview: Boolean, useFallbackLocale: Boolean): OutputsCursorCollection
   projectMembershipCollection(limit: Int = 100, locale: String, order: [UsersLinkingCollectionsProjectMembershipCollectionOrder], preview: Boolean, skip: Int = 0, useFallbackLocale: Boolean): ProjectMembershipCollection
@@ -5915,6 +6482,36 @@ enum UsersLinkingCollectionsEventSpeakersCursorCollectionOrder {
   sys_publishedVersion_DESC
   title_ASC
   title_DESC
+}
+
+enum UsersLinkingCollectionsInterestGroupLeadersCollectionOrder {
+  inactiveSinceDate_ASC
+  inactiveSinceDate_DESC
+  role_ASC
+  role_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
+}
+
+enum UsersLinkingCollectionsInterestGroupLeadersCursorCollectionOrder {
+  inactiveSinceDate_ASC
+  inactiveSinceDate_DESC
+  role_ASC
+  role_DESC
+  sys_firstPublishedAt_ASC
+  sys_firstPublishedAt_DESC
+  sys_id_ASC
+  sys_id_DESC
+  sys_publishedAt_ASC
+  sys_publishedAt_DESC
+  sys_publishedVersion_ASC
+  sys_publishedVersion_DESC
 }
 
 enum UsersLinkingCollectionsOutputsCollectionOrder {
@@ -7318,6 +7915,30 @@ input cfGuideNestedFilter {
   title_not_in: [String]
 }
 
+input cfInterestGroupLeadersNestedFilter {
+  AND: [cfInterestGroupLeadersNestedFilter]
+  OR: [cfInterestGroupLeadersNestedFilter]
+  contentfulMetadata: ContentfulMetadataFilter
+  inactiveSinceDate: DateTime
+  inactiveSinceDate_exists: Boolean
+  inactiveSinceDate_gt: DateTime
+  inactiveSinceDate_gte: DateTime
+  inactiveSinceDate_in: [DateTime]
+  inactiveSinceDate_lt: DateTime
+  inactiveSinceDate_lte: DateTime
+  inactiveSinceDate_not: DateTime
+  inactiveSinceDate_not_in: [DateTime]
+  role: String
+  role_contains: String
+  role_exists: Boolean
+  role_in: [String]
+  role_not: String
+  role_not_contains: String
+  role_not_in: [String]
+  sys: SysFilter
+  user_exists: Boolean
+}
+
 input cfLatestStatsNestedFilter {
   AND: [cfLatestStatsNestedFilter]
   OR: [cfLatestStatsNestedFilter]
@@ -7608,6 +8229,105 @@ input cfProjectMembershipNestedFilter {
   role_not_in: [String]
   sys: SysFilter
   user_exists: Boolean
+}
+
+input cfProjectsNestedFilter {
+  AND: [cfProjectsNestedFilter]
+  OR: [cfProjectsNestedFilter]
+  calendar_exists: Boolean
+  contentfulMetadata: ContentfulMetadataFilter
+  description: String
+  description_contains: String
+  description_exists: Boolean
+  description_in: [String]
+  description_not: String
+  description_not_contains: String
+  description_not_in: [String]
+  endDate: DateTime
+  endDate_exists: Boolean
+  endDate_gt: DateTime
+  endDate_gte: DateTime
+  endDate_in: [DateTime]
+  endDate_lt: DateTime
+  endDate_lte: DateTime
+  endDate_not: DateTime
+  endDate_not_in: [DateTime]
+  leadEmail: String
+  leadEmail_contains: String
+  leadEmail_exists: Boolean
+  leadEmail_in: [String]
+  leadEmail_not: String
+  leadEmail_not_contains: String
+  leadEmail_not_in: [String]
+  membersCollection_exists: Boolean
+  milestonesCollection_exists: Boolean
+  opportunitiesAvailable: Boolean
+  opportunitiesAvailable_exists: Boolean
+  opportunitiesAvailable_not: Boolean
+  opportunitiesLink: String
+  opportunitiesLinkName: String
+  opportunitiesLinkName_contains: String
+  opportunitiesLinkName_exists: Boolean
+  opportunitiesLinkName_in: [String]
+  opportunitiesLinkName_not: String
+  opportunitiesLinkName_not_contains: String
+  opportunitiesLinkName_not_in: [String]
+  opportunitiesLink_contains: String
+  opportunitiesLink_exists: Boolean
+  opportunitiesLink_in: [String]
+  opportunitiesLink_not: String
+  opportunitiesLink_not_contains: String
+  opportunitiesLink_not_in: [String]
+  opportunitiesShortText: String
+  opportunitiesShortText_contains: String
+  opportunitiesShortText_exists: Boolean
+  opportunitiesShortText_in: [String]
+  opportunitiesShortText_not: String
+  opportunitiesShortText_not_contains: String
+  opportunitiesShortText_not_in: [String]
+  pmEmail: String
+  pmEmail_contains: String
+  pmEmail_exists: Boolean
+  pmEmail_in: [String]
+  pmEmail_not: String
+  pmEmail_not_contains: String
+  pmEmail_not_in: [String]
+  projectProposal: String
+  projectProposal_contains: String
+  projectProposal_exists: Boolean
+  projectProposal_in: [String]
+  projectProposal_not: String
+  projectProposal_not_contains: String
+  projectProposal_not_in: [String]
+  resourcesCollection_exists: Boolean
+  startDate: DateTime
+  startDate_exists: Boolean
+  startDate_gt: DateTime
+  startDate_gte: DateTime
+  startDate_in: [DateTime]
+  startDate_lt: DateTime
+  startDate_lte: DateTime
+  startDate_not: DateTime
+  startDate_not_in: [DateTime]
+  status: String
+  status_contains: String
+  status_exists: Boolean
+  status_in: [String]
+  status_not: String
+  status_not_contains: String
+  status_not_in: [String]
+  sys: SysFilter
+  tagsCollection_exists: Boolean
+  title: String
+  title_contains: String
+  title_exists: Boolean
+  title_in: [String]
+  title_not: String
+  title_not_contains: String
+  title_not_in: [String]
+  traineeProject: Boolean
+  traineeProject_exists: Boolean
+  traineeProject_not: Boolean
 }
 
 input cfResourcesNestedFilter {

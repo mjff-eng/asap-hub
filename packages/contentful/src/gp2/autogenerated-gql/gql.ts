@@ -49,6 +49,12 @@ const documents = {
     types.FetchExternalUsersDocument,
   '\n  query FetchExternalUserById($id: String!) {\n    externalUsers(id: $id) {\n      ...ExternalUsersContentData\n    }\n  }\n  \n':
     types.FetchExternalUserByIdDocument,
+  '\n  fragment InterestGroupsContentData on InterestGroups {\n    sys {\n      id\n      firstPublishedAt\n      publishedAt\n      publishedVersion\n    }\n    title\n    shortDescription\n    active\n    description {\n      json\n      links {\n        entries {\n          inline {\n            sys {\n              id\n            }\n            __typename\n            ... on Media {\n              url\n            }\n          }\n        }\n        assets {\n          block {\n            sys {\n              id\n            }\n            url\n            description\n            contentType\n            width\n            height\n          }\n        }\n      }\n    }\n    calendar {\n      sys {\n        id\n      }\n      name\n    }\n    leadersCollection(limit: 20) {\n      items {\n        sys {\n          id\n        }\n        role\n        inactiveSinceDate\n        user {\n          sys {\n            id\n          }\n          firstName\n          lastName\n        }\n      }\n    }\n    contactEmail\n    googleDrive\n    projectsCollection(limit: 20) {\n      items {\n        sys {\n          id\n        }\n        title\n      }\n    }\n    tagsCollection(limit: 20) {\n      items {\n        sys {\n          id\n        }\n        name\n      }\n    }\n  }\n':
+    types.InterestGroupsContentDataFragmentDoc,
+  '\n  query FetchInterestGroups(\n    $limit: Int\n    $skip: Int\n    $order: [InterestGroupsOrder]\n  ) {\n    interestGroupsCollection(limit: $limit, skip: $skip, order: $order) {\n      total\n      items {\n        ...InterestGroupsContentData\n      }\n    }\n  }\n  \n':
+    types.FetchInterestGroupsDocument,
+  '\n  query FetchInterestGroupById($id: String!) {\n    interestGroups(id: $id) {\n      ...InterestGroupsContentData\n    }\n  }\n  \n':
+    types.FetchInterestGroupByIdDocument,
   '\n  fragment NewsContentData on News {\n    sys {\n      id\n      firstPublishedAt\n    }\n    title\n    shortText\n    thumbnail {\n      url\n    }\n    tagsCollection(limit: 20) {\n      total\n      items {\n        sys {\n          id\n        }\n        name\n      }\n    }\n    link\n    linkText\n    publishDate\n    type\n  }\n':
     types.NewsContentDataFragmentDoc,
   '\n  query FetchNewsById($id: String!) {\n    news(id: $id) {\n      ...NewsContentData\n    }\n  }\n  \n':
@@ -251,6 +257,24 @@ export function gql(
 export function gql(
   source: '\n  query FetchExternalUserById($id: String!) {\n    externalUsers(id: $id) {\n      ...ExternalUsersContentData\n    }\n  }\n  \n',
 ): (typeof documents)['\n  query FetchExternalUserById($id: String!) {\n    externalUsers(id: $id) {\n      ...ExternalUsersContentData\n    }\n  }\n  \n'];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: '\n  fragment InterestGroupsContentData on InterestGroups {\n    sys {\n      id\n      firstPublishedAt\n      publishedAt\n      publishedVersion\n    }\n    title\n    shortDescription\n    active\n    description {\n      json\n      links {\n        entries {\n          inline {\n            sys {\n              id\n            }\n            __typename\n            ... on Media {\n              url\n            }\n          }\n        }\n        assets {\n          block {\n            sys {\n              id\n            }\n            url\n            description\n            contentType\n            width\n            height\n          }\n        }\n      }\n    }\n    calendar {\n      sys {\n        id\n      }\n      name\n    }\n    leadersCollection(limit: 20) {\n      items {\n        sys {\n          id\n        }\n        role\n        inactiveSinceDate\n        user {\n          sys {\n            id\n          }\n          firstName\n          lastName\n        }\n      }\n    }\n    contactEmail\n    googleDrive\n    projectsCollection(limit: 20) {\n      items {\n        sys {\n          id\n        }\n        title\n      }\n    }\n    tagsCollection(limit: 20) {\n      items {\n        sys {\n          id\n        }\n        name\n      }\n    }\n  }\n',
+): (typeof documents)['\n  fragment InterestGroupsContentData on InterestGroups {\n    sys {\n      id\n      firstPublishedAt\n      publishedAt\n      publishedVersion\n    }\n    title\n    shortDescription\n    active\n    description {\n      json\n      links {\n        entries {\n          inline {\n            sys {\n              id\n            }\n            __typename\n            ... on Media {\n              url\n            }\n          }\n        }\n        assets {\n          block {\n            sys {\n              id\n            }\n            url\n            description\n            contentType\n            width\n            height\n          }\n        }\n      }\n    }\n    calendar {\n      sys {\n        id\n      }\n      name\n    }\n    leadersCollection(limit: 20) {\n      items {\n        sys {\n          id\n        }\n        role\n        inactiveSinceDate\n        user {\n          sys {\n            id\n          }\n          firstName\n          lastName\n        }\n      }\n    }\n    contactEmail\n    googleDrive\n    projectsCollection(limit: 20) {\n      items {\n        sys {\n          id\n        }\n        title\n      }\n    }\n    tagsCollection(limit: 20) {\n      items {\n        sys {\n          id\n        }\n        name\n      }\n    }\n  }\n'];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: '\n  query FetchInterestGroups(\n    $limit: Int\n    $skip: Int\n    $order: [InterestGroupsOrder]\n  ) {\n    interestGroupsCollection(limit: $limit, skip: $skip, order: $order) {\n      total\n      items {\n        ...InterestGroupsContentData\n      }\n    }\n  }\n  \n',
+): (typeof documents)['\n  query FetchInterestGroups(\n    $limit: Int\n    $skip: Int\n    $order: [InterestGroupsOrder]\n  ) {\n    interestGroupsCollection(limit: $limit, skip: $skip, order: $order) {\n      total\n      items {\n        ...InterestGroupsContentData\n      }\n    }\n  }\n  \n'];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: '\n  query FetchInterestGroupById($id: String!) {\n    interestGroups(id: $id) {\n      ...InterestGroupsContentData\n    }\n  }\n  \n',
+): (typeof documents)['\n  query FetchInterestGroupById($id: String!) {\n    interestGroups(id: $id) {\n      ...InterestGroupsContentData\n    }\n  }\n  \n'];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
