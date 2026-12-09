@@ -219,6 +219,22 @@ describe('OutputListCard', () => {
     });
   });
 
+  describe('associations', () => {
+    it('renders no row and no empty container when there are no authors, projects, working groups or interest groups', () => {
+      const { container } = renderCard({
+        authors: [],
+        projects: [],
+        workingGroups: [],
+        interestGroups: [],
+      });
+
+      ['People', 'Projects', 'Working Groups', 'Interest Group'].forEach(
+        (icon) => expect(screen.queryByTitle(icon)).not.toBeInTheDocument(),
+      );
+      expect(container.querySelector('div:empty')).toBeNull();
+    });
+  });
+
   describe('tags', () => {
     const tags = ['One', 'Two', 'Three', 'Four', 'Five'].map((name) => ({
       id: name,
