@@ -1,0 +1,301 @@
+import { gp2 as gp2Model } from '@asap-hub/model';
+import {
+  calendarIcon,
+  Card,
+  colour,
+  ExternalLinkIcon,
+  formatDate,
+  InterestGroupsIcon,
+  Link,
+  LinkHeadline,
+  mediaBelow,
+  Pill,
+  pixels,
+  TagList,
+  text,
+  UsersList,
+} from '@asap-hub/react-components';
+import { gp2 as gp2Routing } from '@asap-hub/routing';
+import { css } from '@emotion/react';
+import { ReactNode } from 'react';
+
+import { projectIcon, userIcon, workingGroupIcon } from '../icons';
+
+const { rem, remUnit } = pixels;
+
+export type OutputListCardProps = Pick<
+  gp2Model.OutputResponse,
+  | 'id'
+  | 'title'
+  | 'link'
+  | 'documentType'
+  | 'type'
+  | 'subtype'
+  | 'authors'
+  | 'projects'
+  | 'workingGroups'
+  | 'tags'
+  | 'addedDate'
+  | 'created'
+  | 'lastUpdatedPartial'
+> & {
+  readonly interestGroups?: ReadonlyArray<gp2Model.OutputOwner>;
+};
+
+const containerStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: rem(24),
+});
+
+const headerStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: rem(16),
+});
+
+const headerRowStyles = css({
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'flex-start',
+  gap: rem(16),
+});
+
+const pillsStyles = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: rem(8),
+});
+
+const accessOutputStyles = css({
+  flexShrink: 0,
+  [mediaBelow.tablet]: {
+    '&& a': {
+      minWidth: 'auto',
+      paddingLeft: rem(8),
+      paddingRight: rem(8),
+    },
+    span: {
+      display: 'none',
+    },
+  },
+});
+
+const associationsStyles = css(text.headlineStyles['body/regular'], {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: rem(16),
+});
+
+const iconRowStyles = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: rem(8),
+});
+
+const iconStyles = css({
+  display: 'flex',
+  flexShrink: 0,
+  svg: {
+    width: remUnit(20),
+    height: remUnit(20),
+  },
+});
+
+const ownersStyles = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: rem(8),
+  margin: 0,
+  padding: 0,
+  listStyle: 'none',
+  'li:not(:last-of-type)::after': {
+    content: '"•"',
+    marginLeft: rem(8),
+  },
+});
+
+const dividerStyles = css({
+  width: '100%',
+  margin: 0,
+  border: 'none',
+  borderTop: `1px solid ${colour.border.tertiary}`,
+});
+
+const footerStyles = css(text.headlineStyles['body/regular'], {
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: rem(24),
+  color: colour.foreground.disabled,
+  [mediaBelow.tablet]: {
+    flexDirection: 'column',
+    gap: rem(8),
+  },
+});
+
+type IconRowProps = {
+  readonly icon: JSX.Element;
+  readonly children: ReactNode;
+};
+
+const IconRow: React.FC<IconRowProps> = ({ icon, children }) => (
+  <div css={iconRowStyles}>
+    <span css={iconStyles}>{icon}</span>
+    {children}
+  </div>
+);
+
+type OwnersRowProps = {
+  readonly icon: JSX.Element;
+  readonly owners?: ReadonlyArray<gp2Model.OutputOwner>;
+  readonly max: number;
+  readonly getHref: (id: string) => string;
+};
+
+const OwnersRow: React.FC<OwnersRowProps> = ({
+  icon,
+  owners = [],
+  max,
+  getHref,
+}) =>
+  owners.length > 0 ? (
+    <IconRow icon={icon}>
+      <ul css={ownersStyles}>
+        {owners.slice(0, max).map(({ id, title }) => (
+          <li key={id}>
+            <Link href={getHref(id)}>{title}</Link>
+          </li>
+        ))}
+      </ul>
+      {owners.length > max && (
+        <Pill small={false} noMargin accent="neutral">
+          {`+${owners.length - max}`}
+        </Pill>
+      )}
+    </IconRow>
+  ) : null;
+
+const OutputListCard: React.FC<OutputListCardProps> = ({
+  id,
+  title,
+  link,
+  documentType,
+  type,
+  subtype,
+  authors,
+  projects,
+  workingGroups,
+  interestGroups,
+  tags,
+  addedDate,
+  created,
+  lastUpdatedPartial,
+}) => {
+  const pills: ReadonlyArray<string | undefined> = [
+    'Output',
+    documentType,
+    type,
+    subtype,
+  ];
+
+  return (
+    <Card>
+      <div css={containerStyles}>
+        <div css={headerStyles}>
+          <div css={headerRowStyles}>
+            <div css={pillsStyles}>
+              {pills
+                .filter((pill): pill is string => !!pill)
+                .map((pill) => (
+                  <Pill key={pill} small={false} noMargin>
+                    {pill}
+                  </Pill>
+                ))}
+            </div>
+            {link && (
+              <div css={accessOutputStyles}>
+                <Link
+                  href={link}
+                  label="Access Output"
+                  buttonStyle
+                  small
+                  noMargin
+                >
+                  <ExternalLinkIcon /> Access Output
+                </Link>
+              </div>
+            )}
+          </div>
+          <LinkHeadline
+            styleAsHeading={5}
+            level={3}
+            href={gp2Routing.outputs({}).output({ outputId: id }).$}
+          >
+            {title}
+          </LinkHeadline>
+        </div>
+        <div css={associationsStyles}>
+          {authors.length > 0 && (
+            <IconRow icon={userIcon}>
+              <UsersList
+                users={authors.map((author) => ({
+                  ...author,
+                  href:
+                    author.id &&
+                    gp2Routing.users({}).user({ userId: author.id }).$,
+                }))}
+                max={3}
+                label=""
+                separator="•"
+                noMargin
+              />
+            </IconRow>
+          )}
+          <OwnersRow
+            icon={projectIcon}
+            owners={projects}
+            max={1}
+            getHref={(projectId) =>
+              gp2Routing.projects({}).project({ projectId }).$
+            }
+          />
+          <OwnersRow
+            icon={workingGroupIcon}
+            owners={workingGroups}
+            max={3}
+            getHref={(workingGroupId) =>
+              gp2Routing.workingGroups({}).workingGroup({ workingGroupId }).$
+            }
+          />
+          <OwnersRow
+            icon={<InterestGroupsIcon />}
+            owners={interestGroups}
+            max={3}
+            getHref={(interestGroupId) =>
+              gp2Routing.interestGroups({}).interestGroup({ interestGroupId }).$
+            }
+          />
+        </div>
+        {tags.length > 0 && (
+          <TagList max={3} tags={tags.map((tag) => tag.name)} />
+        )}
+        <hr css={dividerStyles} />
+        <div css={footerStyles}>
+          <IconRow icon={calendarIcon}>
+            <span>
+              Date added: {formatDate(new Date(addedDate || created))}
+            </span>
+          </IconRow>
+          <IconRow icon={calendarIcon}>
+            <span>
+              Last updated: {formatDate(new Date(lastUpdatedPartial))}
+            </span>
+          </IconRow>
+        </div>
+      </div>
+    </Card>
+  );
+};
+
+export default OutputListCard;
