@@ -4,6 +4,7 @@ import {
   pixels,
   tagSearchIcon,
 } from '@asap-hub/react-components';
+import { useFlags } from '@asap-hub/react-context';
 import { gp2 } from '@asap-hub/routing';
 import { css } from '@emotion/react';
 import React from 'react';
@@ -15,9 +16,19 @@ import {
   workingGroupIcon,
 } from '../icons';
 import newsIcon from '../icons/news-icon';
+import NavigationDropdown from '../molecules/NavigationDropdown';
 import NavigationLink from '../molecules/NavigationLink';
 
-const { workingGroups, users, projects, outputs, events, newsList, tags } = gp2;
+const {
+  workingGroups,
+  interestGroups,
+  users,
+  projects,
+  outputs,
+  events,
+  newsList,
+  tags,
+} = gp2;
 const { rem } = pixels;
 
 const listStyles = css({
@@ -41,6 +52,29 @@ const menuOnlyStyles = css({
   },
 });
 
+const GroupsNavigation: React.FC = () => {
+  const { isEnabled } = useFlags();
+
+  return isEnabled('GP2_INTEREST_GROUPS') ? (
+    <NavigationDropdown
+      label="Groups"
+      icon={workingGroupIcon}
+      items={[
+        { label: 'Interest Groups', href: interestGroups({}).$ },
+        { label: 'Working Groups', href: workingGroups({}).$ },
+      ]}
+    />
+  ) : (
+    <NavigationLink
+      href={workingGroups({}).$}
+      icon={workingGroupIcon}
+      enabled={true}
+    >
+      Groups
+    </NavigationLink>
+  );
+};
+
 const MainNavigation: React.FC = () => (
   <nav>
     <ul css={listStyles}>
@@ -50,13 +84,7 @@ const MainNavigation: React.FC = () => (
         </NavigationLink>
       </li>
       <li>
-        <NavigationLink
-          href={workingGroups({}).$}
-          icon={workingGroupIcon}
-          enabled={true}
-        >
-          Groups
-        </NavigationLink>
+        <GroupsNavigation />
       </li>
       <li>
         <NavigationLink href={projects({}).$} icon={projectIcon}>
