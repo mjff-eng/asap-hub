@@ -26,9 +26,7 @@ const table = () => screen.getByTestId('teams-membership-table');
 
 it('renders the empty states', async () => {
   render(<UserTeamsMembershipCard teams={[]} userAlumni={false} />);
-  expect(
-    screen.getByRole('heading', { name: 'Teams and Roles' }),
-  ).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Teams' })).toBeVisible();
   expect(screen.getByText('No current teams.')).toBeVisible();
 
   await userEvent.click(screen.getByRole('button', { name: 'Former (0)' }));

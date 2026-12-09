@@ -19,12 +19,7 @@ it('renders the membership cards in order with the interest groups card slot', (
     screen
       .getAllByRole('region')
       .map((region) => region.getAttribute('aria-label')),
-  ).toEqual([
-    'Projects',
-    'Teams and Roles',
-    'Interest Groups',
-    'Working Groups',
-  ]);
+  ).toEqual(['Projects', 'Teams', 'Interest Groups', 'Working Groups']);
 });
 
 it('opens the former and past tabs for an alumni user', () => {

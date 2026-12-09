@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { UserResponse } from '@asap-hub/model';
 import { useUserProfileContext } from '@asap-hub/react-context';
 
-import { Card, Headline2, Headline3, Link, Pill } from '../atoms';
+import { Card, Headline3, Link, Pill } from '../atoms';
 import { colour } from '../colors';
 import { CircleInfoIcon, ExternalLinkIcon, OrcidIcon } from '../icons';
 import { mailToSupport } from '../mail';
@@ -103,9 +103,9 @@ const UserProfileRecentWorksNew: React.FC<Props> = ({
     <Card title="Recent Publications">
       <div css={cardContentLayoutStyles}>
         <div css={[cardHeaderStyles, worksHeaderStyles]}>
-          <Headline2 styleAsHeading={3}>
+          <Headline3 styleAsHeading={5}>
             Recent Publications ({orcidWorks.length})
-          </Headline2>
+          </Headline3>
           <p css={viaOrcidStyles}>
             Via ORCID
             <OrcidIcon color={colour.foreground.primary} />
