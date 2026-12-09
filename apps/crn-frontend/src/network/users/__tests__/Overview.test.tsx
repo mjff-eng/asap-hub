@@ -4,6 +4,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { screen, render, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { createUserResponse } from '@asap-hub/fixtures';
+import { disable, enable } from '@asap-hub/flags';
 import { UserProfileContext } from '@asap-hub/react-context';
 import userEvent from '@testing-library/user-event';
 import { network } from '@asap-hub/routing';
@@ -68,6 +69,7 @@ const renderOverview = async (
 beforeEach(() => {
   jest.resetAllMocks();
   mockGetResearchTags.mockResolvedValue([{ id: '1', name: 'Tag 1' }]);
+  disable('NEW_USER_DETAIL_PAGE');
 });
 
 it('renders the overview cards', async () => {
@@ -113,6 +115,39 @@ describe('editing the biography and open questions', () => {
     await userEvent.click(screen.getByLabelText('Edit biography'));
     await userEvent.type(screen.getByDisplayValue('My Bio'), ' 2');
     await userEvent.click(screen.getByText(/save/i));
+
+    await waitFor(() =>
+      expect(mockPatchUser).toHaveBeenCalledWith(
+        user.id,
+        {
+          biography: 'My Bio 2',
+          questions: ['First question?', 'Second question?'],
+        },
+        expect.any(String),
+      ),
+    );
+  });
+});
+
+describe('editing the biography with NEW_USER_DETAIL_PAGE enabled', () => {
+  const user = {
+    ...createUserResponse(),
+    biography: 'My Bio',
+    questions: ['First question?', 'Second question?'],
+  };
+
+  beforeEach(() => enable('NEW_USER_DETAIL_PAGE'));
+
+  it('opens the drawer and saves the changes', async () => {
+    await renderOverview(user);
+
+    await userEvent.click(screen.getByLabelText('Edit biography'));
+    expect(
+      await screen.findByRole('dialog', { name: 'Biography' }),
+    ).toBeInTheDocument();
+
+    await userEvent.type(screen.getByDisplayValue('My Bio'), ' 2');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() =>
       expect(mockPatchUser).toHaveBeenCalledWith(
