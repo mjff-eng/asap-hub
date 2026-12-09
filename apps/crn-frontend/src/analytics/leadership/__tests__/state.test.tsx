@@ -5,16 +5,8 @@ import { Component, ReactNode, Suspense } from 'react';
 
 import { Auth0Provider, WhenReady } from '../../../auth/test-utils';
 import { useAnalyticsOpensearch } from '../../../hooks/opensearch';
-import {
-  getAnalyticsLeadership,
-  getAnalyticsOSChampion,
-  getTeamLeadershipMetrics,
-} from '../api';
-import {
-  useAnalyticsLeadership,
-  useAnalyticsOSChampion,
-  useTeamLeadershipMetrics,
-} from '../state';
+import { getAnalyticsLeadership, getTeamLeadershipMetrics } from '../api';
+import { useAnalyticsLeadership, useTeamLeadershipMetrics } from '../state';
 
 jest.mock('../api');
 jest.mock('../../../hooks/opensearch', () => ({
@@ -112,66 +104,37 @@ describe('useAnalyticsLeadership', () => {
   });
 });
 
-describe('useAnalyticsOSChampion', () => {
-  it('maps a non-Error rejection to an empty list', async () => {
-    (getAnalyticsOSChampion as jest.Mock).mockRejectedValue('nope');
-
-    const { result } = renderStateHook(() =>
-      useAnalyticsOSChampion(
-        options as Parameters<typeof useAnalyticsOSChampion>[0],
-      ),
-    );
-
-    await waitFor(() =>
-      expect(result.current).toEqual({ total: 0, items: [] }),
-    );
-  });
-
-  it('maps an undefined result to null via the ?? null branch', async () => {
-    (getAnalyticsOSChampion as jest.Mock).mockResolvedValue(undefined);
-
-    const { result } = renderStateHook(() =>
-      useAnalyticsOSChampion(
-        options as Parameters<typeof useAnalyticsOSChampion>[0],
-      ),
-    );
-
-    await waitFor(() => expect(getAnalyticsOSChampion).toHaveBeenCalled());
-    expect(result.current).toBeNull();
-  });
-});
-
 describe('Error rejections propagate to the error boundary', () => {
-  it.each([
-    ['leadership', getAnalyticsLeadership, useAnalyticsLeadership],
-    ['os-champion', getAnalyticsOSChampion, useAnalyticsOSChampion],
-  ])('re-throws Error rejections for %s', async (_name, getter, hook) => {
-    const consoleErrorSpy = jest
-      .spyOn(console, 'error')
-      .mockImplementation(() => {});
-    (getter as jest.Mock).mockRejectedValue(new Error('boom'));
+  it.each([['leadership', getAnalyticsLeadership, useAnalyticsLeadership]])(
+    're-throws Error rejections for %s',
+    async (_name, getter, hook) => {
+      const consoleErrorSpy = jest
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
+      (getter as jest.Mock).mockRejectedValue(new Error('boom'));
 
-    const Probe = () => {
-      (hook as (o: typeof options) => unknown)(options);
-      return <>rendered</>;
-    };
-    const { getByText } = render(
-      <QueryClientProvider client={createTestQueryClient()}>
-        <ErrorBoundary>
-          <Suspense fallback="loading">
-            <Auth0Provider user={{ id: 'user-id' }}>
-              <WhenReady>
-                <Probe />
-              </WhenReady>
-            </Auth0Provider>
-          </Suspense>
-        </ErrorBoundary>
-      </QueryClientProvider>,
-    );
+      const Probe = () => {
+        (hook as (o: typeof options) => unknown)(options);
+        return <>rendered</>;
+      };
+      const { getByText } = render(
+        <QueryClientProvider client={createTestQueryClient()}>
+          <ErrorBoundary>
+            <Suspense fallback="loading">
+              <Auth0Provider user={{ id: 'user-id' }}>
+                <WhenReady>
+                  <Probe />
+                </WhenReady>
+              </Auth0Provider>
+            </Suspense>
+          </ErrorBoundary>
+        </QueryClientProvider>,
+      );
 
-    await waitFor(() => expect(getByText('errored')).toBeInTheDocument());
-    consoleErrorSpy.mockRestore();
-  });
+      await waitFor(() => expect(getByText('errored')).toBeInTheDocument());
+      consoleErrorSpy.mockRestore();
+    },
+  );
 });
 
 describe('useTeamLeadershipMetrics', () => {

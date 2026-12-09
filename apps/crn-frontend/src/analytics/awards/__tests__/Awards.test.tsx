@@ -1,4 +1,7 @@
-import { createTestQueryClient } from '@asap-hub/frontend-utils';
+import {
+  createCsvFileStream,
+  createTestQueryClient,
+} from '@asap-hub/frontend-utils';
 import { ListAwardsResponse } from '@asap-hub/model';
 import { ToastContext } from '@asap-hub/react-context';
 import { analytics } from '@asap-hub/routing';
@@ -14,6 +17,11 @@ import Awards from '../Awards';
 const mockSetTags = jest.fn();
 const mockGetTagSuggestions = jest.fn();
 let mockTags: string[] = [];
+
+jest.mock('@asap-hub/frontend-utils', () => ({
+  ...jest.requireActual('@asap-hub/frontend-utils'),
+  createCsvFileStream: jest.fn(),
+}));
 
 jest.mock('../api', () => ({
   getAwardTypes: jest.fn(),
@@ -41,6 +49,10 @@ const mockGetAwardTypes = getAwardTypes as jest.MockedFunction<
 const mockGetAnalyticsAwards = getAnalyticsAwards as jest.MockedFunction<
   typeof getAnalyticsAwards
 >;
+const mockCreateCsvFileStream = createCsvFileStream as jest.MockedFunction<
+  typeof createCsvFileStream
+>;
+const mockCsvStream = { write: jest.fn(), end: jest.fn() };
 const mockNavigate = jest.fn();
 const mockUseNavigate = useNavigate as jest.MockedFunction<typeof useNavigate>;
 
@@ -95,6 +107,9 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockTags = [];
   mockUseNavigate.mockReturnValue(mockNavigate);
+  mockCreateCsvFileStream.mockReturnValue(
+    mockCsvStream as unknown as ReturnType<typeof createCsvFileStream>,
+  );
   mockGetAwardTypes.mockResolvedValue(awardTypes);
   mockGetAnalyticsAwards.mockResolvedValue(awards);
 });
@@ -222,13 +237,47 @@ it('sorts by awards when the column header is clicked', async () => {
   );
 });
 
-it('renders the CSV export button and resolves without exporting', async () => {
-  renderPage(openScienceChampionPath);
+it('exports the selected award type as CSV', async () => {
+  mockTags = ['Team One'];
+  renderPage(`${openScienceChampionPath}?sort=awards_desc`);
 
   await screen.findByRole('heading', { name: 'Open Science Champion' });
+  mockGetAnalyticsAwards.mockClear();
   const exportButton = screen.getByRole('button', { name: /csv/i });
   await userEvent.click(exportButton);
 
+  await waitFor(() => expect(mockCsvStream.end).toHaveBeenCalled());
+  expect(mockCreateCsvFileStream).toHaveBeenCalledWith(
+    expect.stringMatching(/^awards_open-science-champion_\d{6}\.csv$/),
+    { header: true },
+  );
+  expect(mockGetAnalyticsAwards).toHaveBeenCalledWith(
+    expect.anything(),
+    expect.objectContaining({
+      awardType: 'open-science-champion',
+      tags: ['Team One'],
+      timeRange: '30d',
+      sort: 'awards_desc',
+      currentPage: 0,
+    }),
+  );
+  expect(mockCsvStream.write).toHaveBeenCalledWith({
+    'Team Name': 'Team One',
+    'Team Status': 'Active',
+    'User Name': 'User One',
+    'No.of Awards': '3',
+  });
+  expect(mockToast).not.toHaveBeenCalled();
+});
+
+it('does not export when there are no award types', async () => {
+  mockGetAwardTypes.mockResolvedValue([]);
+  renderPage(analytics({}).awards({}).$);
+
+  const exportButton = await screen.findByRole('button', { name: /csv/i });
+  await userEvent.click(exportButton);
+
   await waitFor(() => expect(exportButton).toBeEnabled());
+  expect(mockCreateCsvFileStream).not.toHaveBeenCalled();
   expect(mockToast).not.toHaveBeenCalled();
 });

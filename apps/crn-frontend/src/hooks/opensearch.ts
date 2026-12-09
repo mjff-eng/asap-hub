@@ -12,7 +12,7 @@ import {
   TeamCollaborationPerformance,
   UserCollaborationPerformance,
   AnalyticsTeamLeadershipResponse,
-  OSChampionOpensearchResponse,
+  AwardsResponse,
   EngagementResponse,
   EngagementPerformance,
 } from '@asap-hub/model';
@@ -34,10 +34,8 @@ import {
   getEngagementPerformance,
   getMeetingRepAttendance,
 } from '../analytics/engagement/api';
-import {
-  getAnalyticsLeadership,
-  getAnalyticsOSChampion,
-} from '../analytics/leadership/api';
+import { getAnalyticsAwards } from '../analytics/awards/api';
+import { getAnalyticsLeadership } from '../analytics/leadership/api';
 import {
   getPublicationCompliance,
   getPreprintCompliance,
@@ -119,14 +117,14 @@ export const useOpensearchMetrics = () => {
       );
       return client.getTagSuggestions(tagQuery, 'flat');
     },
-    getAnalyticsOSChampion(
-      paginationParams: Parameters<typeof getAnalyticsOSChampion>[1],
+    getAnalyticsAwards(
+      paginationParams: Parameters<typeof getAnalyticsAwards>[1],
     ) {
-      const client = new OpensearchClient<OSChampionOpensearchResponse>(
-        'os-champion',
+      const client = new OpensearchClient<AwardsResponse>(
+        'awards',
         authorization,
       );
-      return getAnalyticsOSChampion(client, paginationParams);
+      return getAnalyticsAwards(client, paginationParams);
     },
 
     getMeetingRepAttendance(

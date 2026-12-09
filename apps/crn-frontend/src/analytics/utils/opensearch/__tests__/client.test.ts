@@ -13,7 +13,7 @@ type MockData = {
 describe('OpensearchClient', () => {
   let client: OpensearchClient<MockData>;
 
-  const TARGET_TEST_INDEX: OpensearchIndex = 'os-champion';
+  const TARGET_TEST_INDEX: OpensearchIndex = 'awards';
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -348,7 +348,7 @@ describe('OpensearchClient', () => {
     it.each`
       index
       ${'attendance'}
-      ${'os-champion'}
+      ${'awards'}
       ${'preliminary-data-sharing'}
       ${'preprint-compliance'}
       ${'publication-compliance'}
@@ -402,7 +402,7 @@ describe('OpensearchClient', () => {
     it.each`
       index
       ${'attendance'}
-      ${'os-champion'}
+      ${'awards'}
       ${'preliminary-data-sharing'}
       ${'preprint-compliance'}
       ${'publication-compliance'}

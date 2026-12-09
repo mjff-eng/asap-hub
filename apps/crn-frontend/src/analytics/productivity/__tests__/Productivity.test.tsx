@@ -127,9 +127,6 @@ beforeEach(() => {
     getAnalyticsInterestGroupLeadershipTagSuggestions: jest
       .fn()
       .mockResolvedValue([]),
-    getAnalyticsOSChampion: jest
-      .fn()
-      .mockResolvedValue({ items: [], total: 0 }),
     getMeetingRepAttendance: jest
       .fn()
       .mockResolvedValue({ items: [], total: 0 }),
@@ -150,6 +147,7 @@ beforeEach(() => {
       .fn()
       .mockResolvedValue(undefined),
     getPresenterRepresentationTagSuggestions: jest.fn().mockResolvedValue([]),
+    getAnalyticsAwards: jest.fn().mockResolvedValue({ items: [], total: 0 }),
   });
   mockUseAnalyticsOpensearch.mockReturnValue({
     client: {} as OpensearchClient<unknown>,
@@ -673,9 +671,6 @@ describe('csv export', () => {
       getAnalyticsInterestGroupLeadershipTagSuggestions: jest
         .fn()
         .mockResolvedValue([]),
-      getAnalyticsOSChampion: jest
-        .fn()
-        .mockResolvedValue({ items: [], total: 0 }),
       getMeetingRepAttendance: jest
         .fn()
         .mockResolvedValue({ items: [], total: 0 }),
@@ -700,6 +695,7 @@ describe('csv export', () => {
         .fn()
         .mockResolvedValue(undefined),
       getPresenterRepresentationTagSuggestions: jest.fn().mockResolvedValue([]),
+      getAnalyticsAwards: jest.fn().mockResolvedValue({ items: [], total: 0 }),
     });
 
     // Render the page
@@ -826,9 +822,6 @@ describe('csv export', () => {
       getAnalyticsInterestGroupLeadershipTagSuggestions: jest
         .fn()
         .mockResolvedValue([]),
-      getAnalyticsOSChampion: jest
-        .fn()
-        .mockResolvedValue({ items: [], total: 0 }),
       getMeetingRepAttendance: jest
         .fn()
         .mockResolvedValue({ items: [], total: 0 }),
@@ -853,6 +846,7 @@ describe('csv export', () => {
         .fn()
         .mockResolvedValue(undefined),
       getPresenterRepresentationTagSuggestions: jest.fn().mockResolvedValue([]),
+      getAnalyticsAwards: jest.fn().mockResolvedValue({ items: [], total: 0 }),
     });
 
     // Render the page
@@ -935,9 +929,6 @@ describe('tag suggestions', () => {
       getAnalyticsInterestGroupLeadershipTagSuggestions: jest
         .fn()
         .mockResolvedValue([]),
-      getAnalyticsOSChampion: jest
-        .fn()
-        .mockResolvedValue({ items: [], total: 0 }),
       getMeetingRepAttendance: jest
         .fn()
         .mockResolvedValue({ items: [], total: 0 }),
@@ -962,6 +953,7 @@ describe('tag suggestions', () => {
         .fn()
         .mockResolvedValue(undefined),
       getPresenterRepresentationTagSuggestions: jest.fn().mockResolvedValue([]),
+      getAnalyticsAwards: jest.fn().mockResolvedValue({ items: [], total: 0 }),
     });
 
     await renderPage(
@@ -1008,9 +1000,6 @@ describe('tag suggestions', () => {
       getAnalyticsInterestGroupLeadershipTagSuggestions: jest
         .fn()
         .mockResolvedValue([]),
-      getAnalyticsOSChampion: jest
-        .fn()
-        .mockResolvedValue({ items: [], total: 0 }),
       getMeetingRepAttendance: jest
         .fn()
         .mockResolvedValue({ items: [], total: 0 }),
@@ -1035,6 +1024,7 @@ describe('tag suggestions', () => {
         .fn()
         .mockResolvedValue(undefined),
       getPresenterRepresentationTagSuggestions: jest.fn().mockResolvedValue([]),
+      getAnalyticsAwards: jest.fn().mockResolvedValue({ items: [], total: 0 }),
     });
 
     await renderPage(

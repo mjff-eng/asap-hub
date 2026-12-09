@@ -6,18 +6,13 @@ import {
 import {
   AnalyticsTeamLeadershipResponse,
   ListAnalyticsTeamLeadershipResponse,
-  ListOSChampionOpensearchResponse,
-  OSChampionOpensearchResponse,
   SortLeadershipAndMembership,
-  SortAwards,
 } from '@asap-hub/model';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { AnalyticsSearchOptionsWithFiltering } from '../utils/analytics-options';
 import {
   AnalyticsSearchOptions,
   getAnalyticsLeadership,
   AnalyticsSearchOptionsWithSort,
-  getAnalyticsOSChampion,
   getTeamLeadershipMetrics,
   TeamLeadershipMetrics,
 } from './api';
@@ -29,15 +24,9 @@ type Options = AnalyticsSearchOptions & {
   sort: SortLeadershipAndMembership;
 };
 
-type OSOptions = AnalyticsSearchOptionsWithFiltering<SortAwards>;
 type StateOptionKeyData = Pick<
   Options,
   'currentPage' | 'pageSize' | 'sort' | 'tags' | 'metric'
->;
-
-type OSStateOptionKeyData = Pick<
-  OSOptions,
-  'currentPage' | 'pageSize' | 'sort' | 'tags' | 'timeRange'
 >;
 
 export const leadershipQueryKeys = {
@@ -46,13 +35,6 @@ export const leadershipQueryKeys = {
   // Cache identity deliberately excludes timeRange.
   list: (options: StateOptionKeyData) =>
     [...leadershipQueryKeys.lists(), normalizeListOptions(options)] as const,
-};
-
-export const osChampionQueryKeys = {
-  all: ['analytics-os-champion'] as const,
-  lists: () => [...osChampionQueryKeys.all, 'list'] as const,
-  list: (options: OSStateOptionKeyData) =>
-    [...osChampionQueryKeys.lists(), normalizeListOptions(options)] as const,
 };
 
 export const useAnalyticsLeadership = (
@@ -86,32 +68,6 @@ export const useAnalyticsLeadership = (
         { total: 0, items: [] },
       ),
   }).data as ListAnalyticsTeamLeadershipResponse;
-};
-
-export const useAnalyticsOSChampion = (
-  options: OSOptions,
-): ListOSChampionOpensearchResponse => {
-  const opensearchClient =
-    useAnalyticsOpensearch<OSChampionOpensearchResponse>('os-champion').client;
-
-  const { currentPage, pageSize, sort, tags, timeRange } = options;
-  return useSuspenseQuery({
-    queryKey: osChampionQueryKeys.list({
-      currentPage,
-      pageSize,
-      sort,
-      tags,
-      timeRange,
-    }),
-    queryFn: () =>
-      withEmptyListFallback(
-        () =>
-          nullOnUndefined(() =>
-            getAnalyticsOSChampion(opensearchClient, options),
-          ),
-        { total: 0, items: [] },
-      ),
-  }).data as ListOSChampionOpensearchResponse;
 };
 
 export const teamLeadershipMetricsQueryKeys = {

@@ -1,4 +1,3 @@
-import { isEnabled } from '@asap-hub/flags';
 import { SkeletonBodyFrame as Frame } from '@asap-hub/frontend-utils';
 import {
   AnalyticsPage,
@@ -9,6 +8,7 @@ import { lazy, useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { useOpensearchMetrics } from '../hooks/opensearch';
 
+import { useAnalyticsAwardTypesQuery } from './awards/state';
 import { downloadAnalyticsXLSX } from './utils/export';
 
 const loadProductivity = () =>
@@ -45,6 +45,7 @@ const AnalyticsRoutes = () => {
   }, []);
 
   const opensearchMetrics = useOpensearchMetrics();
+  const awardTypes = useAnalyticsAwardTypesQuery();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const handleExportAnalytics = () => setIsModalOpen(true);
@@ -59,6 +60,7 @@ const AnalyticsRoutes = () => {
         <ExportAnalyticsModal
           onDismiss={() => setIsModalOpen(false)}
           onDownload={handleDownload}
+          awardTypes={awardTypes}
         />
       )}
       <Routes>
@@ -214,25 +216,23 @@ const AnalyticsRoutes = () => {
             </Routes>
           }
         />
-        {isEnabled('AWARDS_TAB') && (
-          <Route
-            path={`${analytics({}).awards.template}/*`}
-            element={
-              <Routes>
-                <Route
-                  path={`${analytics({}).awards({}).metric.template}?`}
-                  element={
-                    <AnalyticsPage onExportAnalytics={handleExportAnalytics}>
-                      <Frame title="Awards">
-                        <AwardsBody />
-                      </Frame>
-                    </AnalyticsPage>
-                  }
-                />
-              </Routes>
-            }
-          />
-        )}
+        <Route
+          path={`${analytics({}).awards.template}/*`}
+          element={
+            <Routes>
+              <Route
+                path={`${analytics({}).awards({}).metric.template}?`}
+                element={
+                  <AnalyticsPage onExportAnalytics={handleExportAnalytics}>
+                    <Frame title="Awards">
+                      <AwardsBody />
+                    </Frame>
+                  </AnalyticsPage>
+                }
+              />
+            </Routes>
+          }
+        />
         <Route
           path="*"
           element={

@@ -1,5 +1,6 @@
 import {
   AwardsResponse,
+  AwardTypeOption,
   ListAwardsResponse,
   SortAwards,
 } from '@asap-hub/model';
@@ -9,11 +10,6 @@ import {
   AggregationBucket,
   OpensearchSortMap,
 } from '../utils/opensearch/types';
-
-export type AwardTypeOption = {
-  value: string;
-  label: string;
-};
 
 export type AwardsSearchOptions =
   AnalyticsSearchOptionsWithFiltering<SortAwards> & {

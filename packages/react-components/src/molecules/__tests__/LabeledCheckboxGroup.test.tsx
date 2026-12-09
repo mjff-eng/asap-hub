@@ -97,3 +97,12 @@ it('renders the validation message', () => {
 
   expect(screen.getByText(/Please select an option/i)).toBeVisible();
 });
+
+it('renders custom content in place of the options', () => {
+  render(
+    <LabeledCheckboxGroup title="Group title">
+      <span>Custom content</span>
+    </LabeledCheckboxGroup>,
+  );
+  expect(screen.getByText('Custom content')).toBeVisible();
+});

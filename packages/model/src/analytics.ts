@@ -147,7 +147,6 @@ export type MetricExportKeys =
   | 'ig-leadership'
   | 'engagement'
   | 'preprint-compliance'
-  | 'os-champion'
   | 'preliminary-data-sharing'
   | 'attendance'
   | 'publication-compliance';
@@ -164,7 +163,6 @@ export const metricsExportMap: Record<MetricExportKeys, string> = {
   engagement: 'Speaker Diversity',
   'preprint-compliance': 'Preprint Compliance',
   'publication-compliance': 'Publication Compliance',
-  'os-champion': 'Open Science Championship',
   'preliminary-data-sharing': 'Share Preliminary Findings',
   attendance: 'Meeting Rep Attendance',
 };
@@ -182,7 +180,6 @@ export const metricsSheetName: Record<MetricExportKeys, string> = {
   engagement: 'Speaker Diversity',
   'preprint-compliance': 'Preprint Compliance',
   'publication-compliance': 'Publication Compliance',
-  'os-champion': 'Open Science Championship',
   'preliminary-data-sharing': 'Share Preliminary Findings',
   attendance: 'Meeting Rep Attendance',
 };
@@ -637,17 +634,17 @@ export type TeamAwardsDataObject = {
 export type OSChampionDataObject = TeamAwardsDataObject;
 export type ListOSChampionDataObject = ListResponse<OSChampionDataObject>;
 export type OSChampionResponse = OSChampionDataObject;
-export type OSChampionOpensearchResponse = OSChampionResponse & {
-  objectID: string;
-};
 export type ListOSChampionResponse = ListResponse<OSChampionResponse>;
-export type ListOSChampionOpensearchResponse =
-  ListResponse<OSChampionOpensearchResponse>;
 
 export type AwardTypeDataObject = {
   id: string;
   name: string;
   slug: string;
+};
+
+export type AwardTypeOption = {
+  value: string;
+  label: string;
 };
 
 export type FetchAwardsOptions = FetchPaginationOptions & {

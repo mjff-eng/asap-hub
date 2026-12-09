@@ -91,3 +91,29 @@ describe('as the alert banner of a page', () => {
     );
   });
 });
+
+it('renders a border when rounded', () => {
+  const { container } = render(
+    <Toast accent="warning" rounded>
+      Text
+    </Toast>,
+  );
+  const { borderWidth, borderRadius } = getComputedStyle(
+    container.querySelector('section')!,
+  );
+  expect(borderWidth).toBe('1px');
+  expect(borderRadius).toBe('8px');
+});
+
+it('removes the border but keeps the rounded corners when borderless', () => {
+  const { container } = render(
+    <Toast accent="warning" rounded borderless>
+      Text
+    </Toast>,
+  );
+  const { borderWidth, borderRadius } = getComputedStyle(
+    container.querySelector('section')!,
+  );
+  expect(borderWidth).toBe('0px');
+  expect(borderRadius).toBe('8px');
+});

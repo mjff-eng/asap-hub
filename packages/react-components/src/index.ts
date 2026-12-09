@@ -508,4 +508,3 @@ export type {
   UserSocialType,
 } from './utils';
 export type { MetricOption } from './templates/AnalyticsLeadershipPageBody';
-export type { AwardsMetricOption } from './templates/AnalyticsAwardsPageBody';

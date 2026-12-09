@@ -55,3 +55,11 @@ it('fills the checked state with the brand inverse background and darkens it on 
     { target: /:checked:hover$/ },
   );
 });
+
+it('renders an indeterminate checkbox', () => {
+  const { getByRole, rerender } = render(<Checkbox {...props} indeterminate />);
+  expect(getByRole('checkbox')).toBePartiallyChecked();
+
+  rerender(<Checkbox {...props} />);
+  expect(getByRole('checkbox')).not.toBePartiallyChecked();
+});

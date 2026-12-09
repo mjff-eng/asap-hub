@@ -1,9 +1,11 @@
+import { createCsvFileStream, resultsToStream } from '@asap-hub/frontend-utils';
 import { AwardsResponse } from '@asap-hub/model';
 import {
   AnalyticsAwardsPageBody,
   AwardsTable,
 } from '@asap-hub/react-components';
 import { analytics } from '@asap-hub/routing';
+import { format } from 'date-fns';
 import { FC } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 
@@ -13,8 +15,10 @@ import {
   usePaginationParams,
   useSearch,
 } from '../../hooks';
-import { useAwardsSort } from '../utils/awards-sort';
+import { getAnalyticsAwards } from './api';
+import { useAwardsSort } from './awards-sort';
 import AwardsList from './AwardsList';
+import { teamAwardsToCSV } from './export';
 import { useAnalyticsAwardTypes } from './state';
 
 const Awards: FC<Record<string, never>> = () => {
@@ -50,6 +54,25 @@ const Awards: FC<Record<string, never>> = () => {
     void navigate(analytics({}).awards({}).metric({ metric: newMetric }).$);
   };
 
+  const exportResults = async () => {
+    if (!selectedAwardType) return;
+    await resultsToStream<AwardsResponse>(
+      createCsvFileStream(
+        `awards_${selectedAwardType.value}_${format(new Date(), 'MMddyy')}.csv`,
+        { header: true },
+      ),
+      (paginationParams) =>
+        getAnalyticsAwards(awardsClient, {
+          awardType: selectedAwardType.value,
+          tags,
+          timeRange,
+          sort,
+          ...paginationParams,
+        }),
+      teamAwardsToCSV,
+    );
+  };
+
   const loadTags = async (tagQuery: string) => {
     const response = await awardsClient.getTagSuggestions(tagQuery);
     return response.map((value) => ({
@@ -67,7 +90,7 @@ const Awards: FC<Record<string, never>> = () => {
       metric={selectedAwardType?.value ?? ''}
       metricOptions={awardTypes}
       setMetric={setMetric}
-      exportResults={() => Promise.resolve()}
+      exportResults={exportResults}
       timeRange={timeRange}
     >
       {selectedAwardType ? (

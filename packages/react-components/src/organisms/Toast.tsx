@@ -119,6 +119,10 @@ const roundedStyles = css({
   borderStyle: 'solid',
 });
 
+const borderlessStyles = css({
+  borderWidth: 0,
+});
+
 interface ToastProps {
   children: ReactNode;
   onClose?: () => void;
@@ -126,6 +130,7 @@ interface ToastProps {
   rounded?: boolean;
   /** Renders the toast as the alert banner of a page. */
   banner?: boolean;
+  borderless?: boolean;
   icon?: ReactNode;
 }
 const Toast: React.FC<ToastProps> = ({
@@ -134,6 +139,7 @@ const Toast: React.FC<ToastProps> = ({
   accent = 'error',
   rounded,
   banner,
+  borderless,
   icon = accentIcons[accent],
 }) => (
   <section
@@ -142,6 +148,7 @@ const Toast: React.FC<ToastProps> = ({
       accentStyles[accent],
       rounded && roundedStyles,
       banner && bannerStyles,
+      borderless && borderlessStyles,
     ]}
   >
     {onClose && (

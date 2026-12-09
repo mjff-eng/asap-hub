@@ -4,7 +4,7 @@ import {
 } from '@asap-hub/react-components';
 import { FC, Suspense } from 'react';
 import { useAnalytics, usePagination, usePaginationParams } from '../../hooks';
-import { useAwardsSort } from '../utils/awards-sort';
+import { useAwardsSort } from './awards-sort';
 import { useAnalyticsAwards } from './state';
 
 interface AwardsListProps {
