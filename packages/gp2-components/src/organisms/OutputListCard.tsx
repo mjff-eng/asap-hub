@@ -154,10 +154,9 @@ const ownersStyles = css({
 });
 
 const chipSize = 24;
-const chipBorderWidth = 1;
 // Avatar placeholders draw their label at 36px in a 90px viewBox, which is
 // scaled down to the circle inside the border.
-const chipFontSize = (36 * (chipSize - 2 * chipBorderWidth)) / 90;
+const chipFontSize = (36 * (chipSize - 2 * borderWidth)) / 90;
 
 const overflowChipStyles = css(text.headlineStyles[4], {
   display: 'inline-flex',
@@ -166,7 +165,7 @@ const overflowChipStyles = css(text.headlineStyles[4], {
   boxSizing: 'border-box',
   minWidth: remUnit(chipSize),
   height: remUnit(chipSize),
-  border: `${chipBorderWidth}px solid ${colour.border.tertiary}`,
+  border: `${borderWidth}px solid ${colour.border.tertiary}`,
   borderRadius: remUnit(chipSize / 2),
   backgroundColor: colour.background.primary,
   color: colour.foreground.tertiary,
