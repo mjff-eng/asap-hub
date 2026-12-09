@@ -264,6 +264,35 @@ it('saves the contact details and goes back', async () => {
   expect(await screen.findByText('About page')).toBeInTheDocument();
 });
 
+it('saves the profiles left empty as undefined', async () => {
+  const onSave = jest.fn();
+  renderDrawer({ social: undefined, onSave });
+
+  await userEvent.type(
+    screen.getByPlaceholderText('Add a personal email'),
+    'jane@gmail.com',
+  );
+  await userEvent.click(saveButton());
+
+  await waitFor(() =>
+    expect(onSave).toHaveBeenCalledWith({
+      contactEmail: '',
+      personalEmail: 'jane@gmail.com',
+      social: {
+        twitter: undefined,
+        blueSky: undefined,
+        researcherId: undefined,
+        researchGate: undefined,
+        github: undefined,
+        googleScholar: undefined,
+        linkedIn: undefined,
+        website1: undefined,
+        website2: undefined,
+      },
+    }),
+  );
+});
+
 it('shows an email the server rejects on its field', async () => {
   renderDrawer({
     onSave: () =>
