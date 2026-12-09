@@ -11,6 +11,7 @@ import {
   mediaBelow,
   Pill,
   pixels,
+  Tag,
   TagList,
   text,
   UsersList,
@@ -208,9 +209,7 @@ const OutputListCard: React.FC<OutputListCardProps> = ({
               {pills
                 .filter((pill): pill is string => !!pill)
                 .map((pill) => (
-                  <Pill key={pill} small={false} noMargin>
-                    {pill}
-                  </Pill>
+                  <Tag key={pill}>{pill}</Tag>
                 ))}
             </div>
             {link && (
