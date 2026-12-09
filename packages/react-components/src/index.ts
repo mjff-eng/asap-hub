@@ -191,6 +191,7 @@ export {
   DiscussionModal,
   EditEventAttendanceModal,
   EditEventSpeakersModal,
+  EditDrawer,
   EditModal,
   EmailPasswordSignin,
   EventAbout,

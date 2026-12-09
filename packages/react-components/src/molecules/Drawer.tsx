@@ -78,7 +78,7 @@ const styles = {
   }),
 };
 
-type Action = {
+export type DrawerAction = {
   readonly label: string;
   readonly onClick: () => void | Promise<void>;
   readonly enabled?: boolean;
@@ -93,7 +93,7 @@ type DrawerProps = {
   readonly onCloseEnd?: () => void;
   readonly children: ReactNode;
 } & (
-  | { readonly action: Action; readonly footer?: never }
+  | { readonly action: DrawerAction; readonly footer?: never }
   | { readonly footer?: ReactNode; readonly action?: never }
 );
 

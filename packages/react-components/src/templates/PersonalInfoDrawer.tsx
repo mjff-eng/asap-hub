@@ -1,18 +1,15 @@
 import { UserDegree, UserPatchRequest } from '@asap-hub/model';
 import { css } from '@emotion/react';
-import { useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Controller } from 'react-hook-form';
 
 import { Headline3 } from '../atoms';
 import { colour } from '../colors';
 import {
-  ConfirmDialog,
-  Drawer,
-  InlineToast,
   LabeledDropdown,
   LabeledTextField,
   LabeledTypeahead,
 } from '../molecules';
+import { EditDrawer } from '../organisms';
 import { rem } from '../pixels';
 import { noop } from '../utils';
 
@@ -57,6 +54,23 @@ const positionSuggestions = [
   'Research Associate',
 ];
 
+type FormValues = {
+  firstName: string;
+  middleName: string;
+  lastName: string;
+  nickname: string;
+  degree: UserDegree | '';
+  institution: string;
+  jobTitle: string;
+  country: string;
+  stateOrProvince: string;
+  city: string;
+};
+
+const required = (message: string) => ({
+  validate: (value: string) => value.trim() !== '' || message,
+});
+
 type PersonalInfoDrawerProps = Pick<
   UserPatchRequest,
   | 'firstName'
@@ -81,7 +95,7 @@ const PersonalInfoDrawer: React.FC<PersonalInfoDrawerProps> = ({
   middleName = '',
   lastName = '',
   nickname = '',
-  degree = '' as const,
+  degree = '',
   institution = '',
   country = '',
   stateOrProvince = '',
@@ -92,220 +106,211 @@ const PersonalInfoDrawer: React.FC<PersonalInfoDrawerProps> = ({
   loadInstitutionOptions,
   onSave = noop,
   backHref,
-}) => {
-  const navigate = useNavigate();
-  const formRef = useRef<HTMLFormElement>(null);
-  const [open, setOpen] = useState(true);
-  const [confirming, setConfirming] = useState(false);
-  const [status, setStatus] = useState<'initial' | 'isSaving' | 'hasError'>(
-    'initial',
-  );
-
-  const [newFirstName, setNewFirstName] = useState(firstName);
-  const [newMiddleName, setNewMiddleName] = useState(middleName);
-  const [newLastName, setNewLastName] = useState(lastName);
-  const [newNickname, setNewNickname] = useState(nickname);
-  const [newDegree, setNewDegree] = useState<UserDegree | ''>(degree);
-  const [newInstitution, setNewInstitution] = useState(institution);
-  const [newJobTitle, setNewJobTitle] = useState(jobTitle);
-  const [newCountry, setNewCountry] = useState(country);
-  const [newStateOrProvince, setNewStateOrProvince] = useState(stateOrProvince);
-  const [newCity, setNewCity] = useState(city);
-
-  const isSaving = status === 'isSaving';
-  const hasError = status === 'hasError';
-
-  const dirty =
-    newFirstName !== firstName ||
-    newMiddleName !== middleName ||
-    newLastName !== lastName ||
-    newNickname !== nickname ||
-    newDegree !== degree ||
-    newInstitution !== institution ||
-    newJobTitle !== jobTitle ||
-    newCountry !== country ||
-    newStateOrProvince !== stateOrProvince ||
-    newCity !== city;
-
-  const close = () => {
-    setConfirming(false);
-    setOpen(false);
-  };
-
-  const save = async () => {
-    if (!formRef.current?.reportValidity()) return;
-    setStatus('isSaving');
-    try {
-      await onSave(
+}) => (
+  <EditDrawer<FormValues>
+    title="Main details"
+    backHref={backHref}
+    defaultValues={{
+      firstName,
+      middleName,
+      lastName,
+      nickname,
+      degree,
+      institution,
+      jobTitle,
+      country,
+      stateOrProvince,
+      city,
+    }}
+    onSave={(values) =>
+      onSave(
         Object.fromEntries(
-          Object.entries({
-            firstName: newFirstName,
-            middleName: newMiddleName,
-            lastName: newLastName,
-            nickname: newNickname,
-            degree: newDegree,
-            institution: newInstitution,
-            jobTitle: newJobTitle,
-            country: newCountry,
-            stateOrProvince: newStateOrProvince,
-            city: newCity,
-          }).map(([key, value]) => [key, value.trim()]),
+          Object.entries(values).map(([key, value]) => [key, value.trim()]),
         ),
-      );
-      setStatus('initial');
-      close();
-    } catch {
-      setStatus('hasError');
+      )
     }
-  };
-
-  return (
-    <>
-      <Drawer
-        open={open}
-        title="Main details"
-        onClose={() => {
-          if (isSaving) return;
-          if (dirty) setConfirming(true);
-          else close();
-        }}
-        onCloseEnd={() => navigate(backHref)}
-        action={{
-          label: 'Save',
-          onClick: save,
-          enabled: dirty && !isSaving && !hasError,
-          loading: isSaving,
-        }}
-      >
-        <form ref={formRef}>
-          <section css={styles.section}>
-            <Headline3 styleAsHeading={5}>Name</Headline3>
-            <LabeledTextField
-              title="First name"
-              subtitle="(required)"
-              required
-              getValidationMessage={() => 'Please add your first name.'}
-              onChange={setNewFirstName}
-              value={newFirstName}
-              enabled={!isSaving}
-            />
-            <LabeledTextField
-              title="Middle name(s)"
-              description="It will be displayed as initials."
-              onChange={setNewMiddleName}
-              value={newMiddleName}
-              enabled={!isSaving}
-            />
-            <LabeledTextField
-              title="Last name(s)"
-              subtitle="(required)"
-              required
-              getValidationMessage={() => 'Please add your last name.'}
-              onChange={setNewLastName}
-              value={newLastName}
-              enabled={!isSaving}
-            />
-            <LabeledTextField
-              title="Nickname"
-              description="It will be displayed in parentheses after your first name."
-              onChange={setNewNickname}
-              value={newNickname}
-              enabled={!isSaving}
-            />
-          </section>
-          <section css={styles.section}>
-            <Headline3 styleAsHeading={5}>Role</Headline3>
-            <LabeledDropdown<UserDegree | ''>
-              title="Degree"
-              placeholder="Choose a degree"
-              options={[...degreeOptions]}
-              onChange={setNewDegree}
-              value={newDegree}
-              enabled={!isSaving}
-            />
-            <LabeledTypeahead
-              title="Institution"
-              subtitle="(required)"
-              required
-              getValidationMessage={() => 'Please add your institution.'}
-              maxLength={44}
-              onChange={setNewInstitution}
-              value={newInstitution}
-              enabled={!isSaving}
-              loadOptions={loadInstitutionOptions}
-            />
-            <LabeledTypeahead
-              title="Position"
-              subtitle="(required)"
-              required
-              getValidationMessage={() => 'Please add your position.'}
-              maxLength={35}
-              suggestions={positionSuggestions}
-              onChange={setNewJobTitle}
-              value={newJobTitle}
-              enabled={!isSaving}
-            />
-          </section>
-          <section css={styles.section}>
-            <Headline3 styleAsHeading={5}>Location</Headline3>
-            <LabeledDropdown
-              title="Country"
-              subtitle="(required)"
-              required
-              placeholder="Choose a country"
-              getValidationMessage={() => 'Please add your country.'}
-              options={countrySuggestions.map((countryName) => ({
-                label: countryName,
-                value: countryName,
-              }))}
-              onChange={setNewCountry}
-              value={newCountry}
-              enabled={!isSaving}
-              noOptionsMessage={(value: { inputValue: string }) =>
-                `No countries match "${value.inputValue}"`
-              }
-            />
-            <LabeledTextField
-              title="State/ Province"
-              subtitle="(required)"
-              required
-              placeholder="Choose a state or province"
-              getValidationMessage={() => 'Please add your state or province.'}
-              onChange={setNewStateOrProvince}
-              value={newStateOrProvince}
-              enabled={!isSaving}
-            />
-            <LabeledTextField
-              title="City"
-              subtitle="(required)"
-              required
-              placeholder="Choose a city"
-              getValidationMessage={() => 'Please add your city.'}
-              onChange={setNewCity}
-              value={newCity}
-              enabled={!isSaving}
-            />
-          </section>
-          {status === 'hasError' && (
-            <InlineToast
-              accent="error"
-              message="Details not saved. Check your internet connection and try again."
-              onDismiss={() => setStatus('initial')}
-            />
-          )}
-        </form>
-      </Drawer>
-      <ConfirmDialog
-        open={confirming}
-        title="Discard changes?"
-        description="All the information you’ve entered will be lost."
-        confirmText="Discard"
-        cancelText="Keep editing"
-        onConfirm={close}
-        onCancel={() => setConfirming(false)}
-      />
-    </>
-  );
-};
+  >
+    {({ control, isSaving }) => (
+      <>
+        <section css={styles.section}>
+          <Headline3 styleAsHeading={5}>Name</Headline3>
+          <Controller
+            name="firstName"
+            control={control}
+            rules={required('Please add your first name.')}
+            render={({ field, fieldState }) => (
+              <LabeledTextField
+                title="First name"
+                subtitle="(required)"
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                customValidationMessage={fieldState.error?.message}
+                enabled={!isSaving}
+              />
+            )}
+          />
+          <Controller
+            name="middleName"
+            control={control}
+            render={({ field }) => (
+              <LabeledTextField
+                title="Middle name(s)"
+                description="It will be displayed as initials."
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                enabled={!isSaving}
+              />
+            )}
+          />
+          <Controller
+            name="lastName"
+            control={control}
+            rules={required('Please add your last name.')}
+            render={({ field, fieldState }) => (
+              <LabeledTextField
+                title="Last name(s)"
+                subtitle="(required)"
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                customValidationMessage={fieldState.error?.message}
+                enabled={!isSaving}
+              />
+            )}
+          />
+          <Controller
+            name="nickname"
+            control={control}
+            render={({ field }) => (
+              <LabeledTextField
+                title="Nickname"
+                description="It will be displayed in parentheses after your first name."
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                enabled={!isSaving}
+              />
+            )}
+          />
+        </section>
+        <section css={styles.section}>
+          <Headline3 styleAsHeading={5}>Role</Headline3>
+          <Controller
+            name="degree"
+            control={control}
+            render={({ field }) => (
+              <LabeledDropdown<UserDegree | ''>
+                title="Degree"
+                placeholder="Choose a degree"
+                options={[...degreeOptions]}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                enabled={!isSaving}
+              />
+            )}
+          />
+          <Controller
+            name="institution"
+            control={control}
+            rules={required('Please add your institution.')}
+            render={({ field, fieldState }) => (
+              <LabeledTypeahead
+                title="Institution"
+                subtitle="(required)"
+                maxLength={44}
+                value={field.value}
+                onChange={field.onChange}
+                customValidationMessage={fieldState.error?.message}
+                enabled={!isSaving}
+                loadOptions={loadInstitutionOptions}
+              />
+            )}
+          />
+          <Controller
+            name="jobTitle"
+            control={control}
+            rules={required('Please add your position.')}
+            render={({ field, fieldState }) => (
+              <LabeledTypeahead
+                title="Position"
+                subtitle="(required)"
+                maxLength={35}
+                suggestions={positionSuggestions}
+                value={field.value}
+                onChange={field.onChange}
+                customValidationMessage={fieldState.error?.message}
+                enabled={!isSaving}
+              />
+            )}
+          />
+        </section>
+        <section css={styles.section}>
+          <Headline3 styleAsHeading={5}>Location</Headline3>
+          <Controller
+            name="country"
+            control={control}
+            rules={required('Please add your country.')}
+            render={({ field, fieldState }) => (
+              <LabeledDropdown
+                title="Country"
+                subtitle="(required)"
+                placeholder="Choose a country"
+                options={countrySuggestions.map((countryName) => ({
+                  label: countryName,
+                  value: countryName,
+                }))}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                customValidationMessage={fieldState.error?.message}
+                enabled={!isSaving}
+                noOptionsMessage={(value: { inputValue: string }) =>
+                  `No countries match "${value.inputValue}"`
+                }
+              />
+            )}
+          />
+          <Controller
+            name="stateOrProvince"
+            control={control}
+            rules={required('Please add your state or province.')}
+            render={({ field, fieldState }) => (
+              <LabeledTextField
+                title="State/ Province"
+                subtitle="(required)"
+                placeholder="Choose a state or province"
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                customValidationMessage={fieldState.error?.message}
+                enabled={!isSaving}
+              />
+            )}
+          />
+          <Controller
+            name="city"
+            control={control}
+            rules={required('Please add your city.')}
+            render={({ field, fieldState }) => (
+              <LabeledTextField
+                title="City"
+                subtitle="(required)"
+                placeholder="Choose a city"
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                customValidationMessage={fieldState.error?.message}
+                enabled={!isSaving}
+              />
+            )}
+          />
+        </section>
+      </>
+    )}
+  </EditDrawer>
+);
 
 export default PersonalInfoDrawer;
