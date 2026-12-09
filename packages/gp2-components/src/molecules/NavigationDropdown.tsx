@@ -74,6 +74,7 @@ const chevronStyles = css({
 });
 
 const menuStyles = css({
+  boxSizing: 'border-box',
   margin: 0,
   padding: 0,
   listStyle: 'none',
