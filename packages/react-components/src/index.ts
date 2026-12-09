@@ -23,6 +23,7 @@ export {
   Divider,
   editorRef,
   Ellipsis,
+  ellipsisStyles,
   GradientProgressBar,
   GradientProgressWheel,
   Headline2,

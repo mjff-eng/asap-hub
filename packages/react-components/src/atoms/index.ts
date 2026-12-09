@@ -10,7 +10,7 @@ export { default as Display } from './Display';
 export { default as Divider } from './Divider';
 export { default as Dropdown } from './Dropdown';
 export { editorRef } from './EditorRefPluginWrapper';
-export { default as Ellipsis } from './Ellipsis';
+export { default as Ellipsis, ellipsisStyles } from './Ellipsis';
 export { default as GradientProgressBar } from './GradientProgressBar';
 export { default as GradientProgressWheel } from './GradientProgressWheel';
 export { default as Headline2 } from './Headline2';
