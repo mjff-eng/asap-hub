@@ -1,6 +1,6 @@
 import { Layout } from '@asap-hub/gp2-components';
 import { Loading, NotFoundPage } from '@asap-hub/react-components';
-import { useCurrentUserGP2 } from '@asap-hub/react-context';
+import { useCurrentUserGP2, useFlags } from '@asap-hub/react-context';
 import { gp2 as gp2Route } from '@asap-hub/routing';
 
 import { FC, Suspense, lazy, useEffect } from 'react';
@@ -10,6 +10,7 @@ import { useUserById } from './users/state';
 
 const {
   workingGroups: workingGroupsRoute,
+  interestGroups: interestGroupsRoute,
   users: usersRoute,
   projects: projectsRoute,
   events: eventsRoute,
@@ -22,6 +23,9 @@ const loadDashboard = () =>
 
 const loadWorkingGroups = () =>
   import(/* webpackChunkName: "working-groups" */ './working-groups/Routes');
+
+const loadInterestGroups = () =>
+  import(/* webpackChunkName: "interest-groups" */ './interest-groups/Routes');
 
 const loadProjects = () =>
   import(/* webpackChunkName: "projects" */ './projects/Routes');
@@ -46,6 +50,7 @@ const uniqueById = <T extends { id: string }>(items: ReadonlyArray<T>): T[] => {
 
 const Dashboard = lazy(loadDashboard);
 const WorkingGroups = lazy(loadWorkingGroups);
+const InterestGroups = lazy(loadInterestGroups);
 const Projects = lazy(loadProjects);
 const Users = lazy(loadUsers);
 const Events = lazy(loadEvents);
@@ -55,6 +60,7 @@ const Tags = lazy(loadTags);
 
 const OnboardedApp: FC<Record<string, never>> = () => {
   const location = useLocation();
+  const { isEnabled } = useFlags();
   // Show the general page loader only when the first part of the pathname changes "/network", "/shared-research", etc.
   // Sub routes ("/network/users/:userId") need to add the "key" property to the `Router` handling that sub-path.
   const topLevelRoute = location.pathname.split('/')[1] || '';
@@ -110,6 +116,16 @@ const OnboardedApp: FC<Record<string, never>> = () => {
               </Frame>
             }
           />
+          {isEnabled('GP2_INTEREST_GROUPS') && (
+            <Route
+              path={`${interestGroupsRoute.template}/*`}
+              element={
+                <Frame title="Interest Groups">
+                  <InterestGroups />
+                </Frame>
+              }
+            />
+          )}
           <Route
             path={`${projectsRoute.template}/*`}
             element={
