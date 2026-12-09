@@ -37,6 +37,8 @@ export {
   FilterPills,
   FiltersModal,
   FundingProviderModal,
+  InterestGroupCard,
+  InterestGroupList,
   KeyInformationModal,
   TagsModal,
   MainNavigation,
