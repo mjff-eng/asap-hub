@@ -140,6 +140,7 @@ export const headlineStyles = {
     ...fontStyles,
     fontWeight: body.fontWeight,
   } as CSSObject,
+  'button/mid': textStyle(casTextStyles.button.mid),
   'button/small': textStyle(casTextStyles.button.small),
 } as const;
 
