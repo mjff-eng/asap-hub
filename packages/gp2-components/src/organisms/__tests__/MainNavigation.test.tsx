@@ -122,6 +122,30 @@ describe('MainNavigation', () => {
       ).not.toBeInTheDocument();
     });
 
+    it('closes the menu after following the link to the current page', async () => {
+      renderNavigation('/interest-groups');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
+      await userEvent.click(
+        screen.getByRole('link', { name: 'Interest Groups' }),
+      );
+
+      expect(
+        screen.queryByRole('link', { name: 'Working Groups' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('closes the menu on Escape', async () => {
+      renderNavigation();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
+      await userEvent.keyboard('{Escape}');
+
+      expect(
+        screen.queryByRole('link', { name: 'Interest Groups' }),
+      ).not.toBeInTheDocument();
+    });
+
     it.each(['/interest-groups', '/working-groups/operational'])(
       'highlights Groups on %s',
       (path) => {
