@@ -154,6 +154,59 @@ describe('footer', () => {
   });
 });
 
+describe('sheet variant', () => {
+  const sheetProps = {
+    open: true,
+    variant: 'sheet' as const,
+    label: 'Learn more',
+    onClose: jest.fn(),
+    children: 'Sheet content',
+  };
+
+  it('uses the label as the dialog name and renders the children', () => {
+    render(<Drawer {...sheetProps} />);
+
+    expect(
+      screen.getByRole('dialog', { name: 'Learn more' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Sheet content')).toBeVisible();
+  });
+
+  it('renders no back button and no heading', () => {
+    render(<Drawer {...sheetProps} />);
+
+    expect(
+      screen.queryByRole('button', { name: 'Back' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+  });
+
+  it('renders the action button and calls its handler', async () => {
+    const onClick = jest.fn();
+    render(<Drawer {...sheetProps} action={{ label: 'Close', onClick }} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('calls onClose on Escape', () => {
+    render(<Drawer {...sheetProps} />);
+
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+
+    expect(sheetProps.onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('calls onClose when the backdrop is clicked', () => {
+    render(<Drawer {...sheetProps} />);
+
+    fireEvent.click(screen.getByRole('dialog'));
+
+    expect(sheetProps.onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
 it('locks page scrolling while open and restores it on close', () => {
   document.body.style.overflow = 'auto';
   const { rerender } = render(<Drawer {...props} />);
