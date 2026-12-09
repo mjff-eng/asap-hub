@@ -133,11 +133,7 @@ const Description: React.FC<DescriptionProps> = ({ children, background }) => {
       {!isExpanded && needsExpansion && (
         <span css={readMoreStyles(background)}>
           …{' '}
-          <Button
-            linkStyle
-            overrideStyles={toggleStyles}
-            onClick={toggle}
-          >
+          <Button linkStyle overrideStyles={toggleStyles} onClick={toggle}>
             Read more
           </Button>
         </span>
