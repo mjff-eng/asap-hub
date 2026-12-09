@@ -113,6 +113,15 @@ const iconRowStyles = css({
   gap: rem(8),
 });
 
+// The separator span makes its li taller than the last one, and the list
+// stretches items to the top, so the authors would sit at different heights.
+const authorsStyles = css({
+  display: 'contents',
+  '& ul': {
+    alignItems: 'center',
+  },
+});
+
 const iconStyles = css({
   display: 'flex',
   flexShrink: 0,
@@ -252,18 +261,20 @@ const OutputListCard: React.FC<OutputListCardProps> = ({
         <div css={associationsStyles}>
           {authors.length > 0 && (
             <IconRow icon={userIcon}>
-              <UsersList
-                users={authors.map((author) => ({
-                  ...author,
-                  href:
-                    author.id &&
-                    gp2Routing.users({}).user({ userId: author.id }).$,
-                }))}
-                max={3}
-                label=""
-                separator="•"
-                noMargin
-              />
+              <div css={authorsStyles}>
+                <UsersList
+                  users={authors.map((author) => ({
+                    ...author,
+                    href:
+                      author.id &&
+                      gp2Routing.users({}).user({ userId: author.id }).$,
+                  }))}
+                  max={3}
+                  label=""
+                  separator="•"
+                  noMargin
+                />
+              </div>
             </IconRow>
           )}
           <OwnersRow

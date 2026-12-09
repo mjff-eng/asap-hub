@@ -121,6 +121,12 @@ describe('OutputListCard', () => {
       expect(screen.getByText('+2')).toBeVisible();
     });
 
+    it('centres the authors vertically so a separator does not offset them', () => {
+      renderCard({ authors: authors(2) });
+
+      expect(screen.getByRole('list')).toHaveStyle({ alignItems: 'center' });
+    });
+
     it('is hidden when the output has no authors', () => {
       renderCard({ authors: [] });
 
