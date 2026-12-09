@@ -9,6 +9,7 @@ export * from './entity';
 export * from './event';
 export * from './external-user';
 export * from './guides';
+export * from './interest-group';
 export * from './news';
 export * from './output';
 export * from './project';

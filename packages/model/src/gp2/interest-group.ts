@@ -1,0 +1,65 @@
+import { FetchPaginationOptions, ListResponse } from '../common';
+import { Calendar } from './common';
+import { TagDataObject } from './tag';
+
+export const interestGroupLeaderRole = ['Chair', 'Project Manager'] as const;
+export type InterestGroupLeaderRole = (typeof interestGroupLeaderRole)[number];
+
+export type InterestGroupLeader = {
+  userId: string;
+  firstName: string;
+  lastName: string;
+  role: InterestGroupLeaderRole;
+  inactiveSinceDate?: string;
+};
+
+export type InterestGroupProject = {
+  id: string;
+  title: string;
+};
+
+export type InterestGroupDataObject = {
+  id: string;
+  title: string;
+  shortDescription: string;
+  active: boolean;
+  description: string;
+  calendar?: Calendar;
+  leaders: InterestGroupLeader[];
+  contactEmail: string;
+  googleDrive?: string;
+  projects: InterestGroupProject[];
+  tags: TagDataObject[];
+  addedDate: string;
+  publishDate: string;
+  systemPublishedVersion?: number;
+};
+
+export type ListInterestGroupDataObject = ListResponse<InterestGroupDataObject>;
+
+export type InterestGroupResponse = InterestGroupDataObject;
+export type ListInterestGroupResponse = ListResponse<InterestGroupResponse>;
+
+export type FetchInterestGroupsOptions = FetchPaginationOptions;
+
+export type PublicInterestGroupResponse = Pick<
+  InterestGroupResponse,
+  | 'id'
+  | 'title'
+  | 'shortDescription'
+  | 'active'
+  | 'description'
+  | 'calendar'
+  | 'leaders'
+  | 'contactEmail'
+  | 'projects'
+  | 'tags'
+  | 'addedDate'
+  | 'publishDate'
+  | 'systemPublishedVersion'
+> & {
+  lastModifiedDate: string;
+};
+
+export type ListPublicInterestGroupResponse =
+  ListResponse<PublicInterestGroupResponse>;
