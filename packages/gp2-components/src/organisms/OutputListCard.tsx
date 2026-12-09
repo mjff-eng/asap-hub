@@ -1,5 +1,6 @@
 import { gp2 as gp2Model } from '@asap-hub/model';
 import {
+  Anchor,
   calendarIcon,
   Card,
   colour,
@@ -68,14 +69,31 @@ const pillsStyles = css({
   gap: rem(8),
 });
 
-const accessOutputStyles = css({
+const borderWidth = 1;
+
+const accessOutputStyles = css(text.headlineStyles['button/mid'], {
   flexShrink: 0,
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: rem(8),
+  boxSizing: 'border-box',
+  paddingTop: rem(8 - borderWidth),
+  paddingBottom: rem(8 - borderWidth),
+  paddingLeft: rem(12 - borderWidth),
+  paddingRight: rem(12 - borderWidth),
+  border: `${borderWidth}px solid ${colour.border.button.primary.default}`,
+  borderRadius: rem(4),
+  backgroundColor: colour.background.button.secondary.default,
+  color: colour.foreground.button.tertiary.default,
+  svg: {
+    stroke: colour.foreground.button.tertiary.default,
+  },
+  ':hover': {
+    borderColor: colour.border.button.primary.hover,
+  },
   [mediaBelow.tablet]: {
-    '&& a': {
-      minWidth: 'auto',
-      paddingLeft: rem(8),
-      paddingRight: rem(8),
-    },
+    paddingLeft: rem(8 - borderWidth),
+    paddingRight: rem(8 - borderWidth),
     span: {
       display: 'none',
     },
@@ -213,17 +231,14 @@ const OutputListCard: React.FC<OutputListCardProps> = ({
                 ))}
             </div>
             {link && (
-              <div css={accessOutputStyles}>
-                <Link
-                  href={link}
-                  label="Access Output"
-                  buttonStyle
-                  small
-                  noMargin
-                >
-                  <ExternalLinkIcon /> Access Output
-                </Link>
-              </div>
+              <Anchor
+                href={link}
+                aria-label="Access Output"
+                css={accessOutputStyles}
+              >
+                <span>Access Output</span>
+                <ExternalLinkIcon size={20} />
+              </Anchor>
             )}
           </div>
           <LinkHeadline
