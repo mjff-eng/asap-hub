@@ -54,7 +54,7 @@ describe('InterestGroupCard', () => {
   });
 
   describe('leaders', () => {
-    it('shows each active leader linked to their user page', () => {
+    it('links each active leader to their user page, separated by commas', () => {
       render(
         <InterestGroupCard
           {...props}
@@ -66,7 +66,7 @@ describe('InterestGroupCard', () => {
       );
 
       expect(screen.getByText('Led by')).toBeVisible();
-      expect(screen.getByRole('link', { name: 'Jane Doe' })).toHaveAttribute(
+      expect(screen.getByRole('link', { name: 'Jane Doe,' })).toHaveAttribute(
         'href',
         '/users/user-1',
       );

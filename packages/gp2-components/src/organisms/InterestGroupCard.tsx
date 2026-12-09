@@ -1,4 +1,5 @@
 import {
+  Avatar,
   Button,
   Card,
   colour,
@@ -12,7 +13,6 @@ import {
   pixels,
   TagList,
   text,
-  UsersList,
 } from '@asap-hub/react-components';
 import { gp2 } from '@asap-hub/routing';
 import { css } from '@emotion/react';
@@ -91,6 +91,22 @@ const ledByStyles = css({
   gap: rem(8),
 });
 
+const leadersStyles = css(ledByStyles, {
+  margin: 0,
+  padding: 0,
+  listStyle: 'none',
+});
+
+const leaderStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: rem(4),
+});
+
+const avatarStyles = css({
+  width: rem(24),
+});
+
 type DescriptionProps = {
   readonly children: string;
   readonly background: string;
@@ -162,15 +178,9 @@ const InterestGroupCard: React.FC<InterestGroupCardProps> = ({
   leaders,
   googleDrive,
 }) => {
-  const activeLeaders = leaders
-    .filter(({ inactiveSinceDate }) => !inactiveSinceDate)
-    .map((leader) => ({
-      ...leader,
-      firstName: leader.firstName ?? '',
-      lastName: leader.lastName ?? '',
-      email: '',
-      href: users({}).user({ userId: leader.id }).$,
-    }));
+  const activeLeaders = leaders.filter(
+    ({ inactiveSinceDate }) => !inactiveSinceDate,
+  );
 
   return (
     <Card accent={active ? 'default' : 'inactive'}>
@@ -206,7 +216,28 @@ const InterestGroupCard: React.FC<InterestGroupCardProps> = ({
             <Paragraph noMargin accent="tertiary">
               Led by
             </Paragraph>
-            <UsersList users={activeLeaders} separator=", " noMargin />
+            <ul css={leadersStyles}>
+              {activeLeaders.map(
+                (
+                  { id: userId, displayName, firstName, lastName, avatarUrl },
+                  index,
+                ) => (
+                  <li key={userId} css={leaderStyles}>
+                    <span css={avatarStyles}>
+                      <Avatar
+                        firstName={firstName}
+                        lastName={lastName}
+                        imageUrl={avatarUrl}
+                      />
+                    </span>
+                    <Link href={users({}).user({ userId }).$}>
+                      {displayName}
+                      {index < activeLeaders.length - 1 && ','}
+                    </Link>
+                  </li>
+                ),
+              )}
+            </ul>
           </div>
         )}
         {googleDrive && (
