@@ -4,7 +4,7 @@ import { ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { Button, Headline2 } from '../atoms';
 import { colour } from '../colors';
 import { chevronLeftIcon } from '../icons';
-import { menuTransitionMs } from '../layout';
+import { mediaBelow, menuTransitionMs } from '../layout';
 import { rem } from '../pixels';
 
 const transition = `${menuTransitionMs}ms ease`;
@@ -43,6 +43,19 @@ const styles = {
       opacity: 0.7,
     },
   }),
+  sheet: css({
+    [mediaBelow.tablet]: {
+      inset: 'auto 0 0 0',
+      width: '100%',
+      height: 'auto',
+      transform: 'translateY(100%)',
+    },
+  }),
+  sheetShown: css({
+    [mediaBelow.tablet]: {
+      transform: 'translateY(0)',
+    },
+  }),
   container: css({
     display: 'flex',
     flexDirection: 'column',
@@ -73,6 +86,9 @@ const styles = {
     overscrollBehavior: 'contain',
     padding: `0 ${rem(24)}`,
   }),
+  sheetBody: css({
+    paddingTop: rem(24),
+  }),
   footer: css({
     padding: rem(24),
   }),
@@ -85,24 +101,24 @@ type Action = {
   readonly loading?: boolean;
 };
 
+type DrawerVariantProps =
+  | { readonly variant?: 'panel'; readonly title: string }
+  | { readonly variant: 'sheet'; readonly label: string };
+
+type DrawerFooterProps =
+  | { readonly action: Action; readonly footer?: never }
+  | { readonly footer?: ReactNode; readonly action?: never };
+
 type DrawerProps = {
   readonly open: boolean;
-  readonly title: string;
   readonly onClose: () => void;
   readonly children: ReactNode;
-} & (
-  | { readonly action: Action; readonly footer?: never }
-  | { readonly footer?: ReactNode; readonly action?: never }
-);
+} & DrawerVariantProps &
+  DrawerFooterProps;
 
-const Drawer: React.FC<DrawerProps> = ({
-  open,
-  title,
-  onClose,
-  action,
-  footer,
-  children,
-}) => {
+const Drawer: React.FC<DrawerProps> = (props) => {
+  const { open, onClose, action, footer, children } = props;
+  const isSheet = props.variant === 'sheet';
   const ref = useRef<HTMLDialogElement>(null);
   const [shown, setShown] = useState(false);
   const titleID = useId();
@@ -155,27 +171,36 @@ const Drawer: React.FC<DrawerProps> = ({
   return (
     <dialog
       ref={ref}
-      aria-labelledby={titleID}
-      css={[styles.dialog, shown && styles.shown]}
+      {...(props.variant === 'sheet'
+        ? { 'aria-label': props.label }
+        : { 'aria-labelledby': titleID })}
+      css={[
+        styles.dialog,
+        shown && styles.shown,
+        isSheet && styles.sheet,
+        isSheet && shown && styles.sheetShown,
+      ]}
       onCancel={onCancel}
       onKeyDown={onKeyDown}
       onClick={onClick}
     >
       <div css={styles.container}>
-        <header css={styles.header}>
-          <button
-            type="button"
-            aria-label="Back"
-            css={styles.backButton}
-            onClick={onClose}
-          >
-            {chevronLeftIcon}
-          </button>
-          <Headline2 id={titleID} styleAsHeading={4}>
-            {title}
-          </Headline2>
-        </header>
-        <div css={styles.body}>{children}</div>
+        {props.variant !== 'sheet' && (
+          <header css={styles.header}>
+            <button
+              type="button"
+              aria-label="Back"
+              css={styles.backButton}
+              onClick={onClose}
+            >
+              {chevronLeftIcon}
+            </button>
+            <Headline2 id={titleID} styleAsHeading={4}>
+              {props.title}
+            </Headline2>
+          </header>
+        )}
+        <div css={[styles.body, isSheet && styles.sheetBody]}>{children}</div>
         {(action || footer) && (
           <footer css={styles.footer}>
             {action ? (
