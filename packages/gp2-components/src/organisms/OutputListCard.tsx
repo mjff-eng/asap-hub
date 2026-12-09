@@ -22,7 +22,7 @@ import { ReactNode } from 'react';
 
 import { projectIcon, userIcon, workingGroupIcon } from '../icons';
 
-const { rem, remUnit } = pixels;
+const { rem, remUnit, lineHeight } = pixels;
 
 export type OutputListCardProps = Pick<
   gp2Model.OutputResponse,
@@ -107,6 +107,14 @@ const associationsStyles = css(text.headlineStyles['body/regular'], {
 
 const iconRowStyles = css({
   display: 'flex',
+  alignItems: 'flex-start',
+  gap: rem(8),
+});
+
+const rowContentStyles = css({
+  display: 'flex',
+  flex: 1,
+  minWidth: 0,
   flexWrap: 'wrap',
   alignItems: 'center',
   gap: rem(8),
@@ -124,6 +132,8 @@ const authorsStyles = css({
 const iconStyles = css({
   display: 'flex',
   flexShrink: 0,
+  alignItems: 'center',
+  height: remUnit(lineHeight),
   svg: {
     width: remUnit(20),
     height: remUnit(20),
@@ -190,7 +200,7 @@ type IconRowProps = {
 const IconRow: React.FC<IconRowProps> = ({ icon, children }) => (
   <div css={iconRowStyles}>
     <span css={iconStyles}>{icon}</span>
-    {children}
+    <div css={rowContentStyles}>{children}</div>
   </div>
 );
 
