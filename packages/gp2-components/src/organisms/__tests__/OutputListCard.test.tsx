@@ -265,27 +265,13 @@ describe('OutputListCard', () => {
       name,
     }));
 
-    it('shows the first three tags and counts the rest', () => {
+    it('shows only the first three tags', () => {
       renderCard({ tags });
 
       expect(screen.getByText('One')).toBeVisible();
       expect(screen.getByText('Three')).toBeVisible();
-      expect(screen.queryByText('Four')).not.toBeInTheDocument();
-      expect(screen.queryByText('Five')).not.toBeInTheDocument();
-      expect(screen.getByText('+2')).toBeVisible();
-    });
-
-    it('does not count tags when all of them are shown', () => {
-      renderCard({ tags: tags.slice(0, 3) });
-
-      expect(screen.getByText('Three')).toBeVisible();
-      expect(screen.queryByText(/^\+\d/)).not.toBeInTheDocument();
-    });
-
-    it('shows tags as plain text, not links', () => {
-      renderCard({ tags });
-
-      expect(screen.getByText('One').closest('a')).toBeNull();
+      expect(screen.getByText('Four')).not.toBeVisible();
+      expect(screen.getByText('Five')).not.toBeVisible();
     });
 
     it('shows no tag list without tags', () => {

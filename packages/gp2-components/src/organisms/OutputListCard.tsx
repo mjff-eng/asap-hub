@@ -5,12 +5,15 @@ import {
   Avatar,
   Card,
   colour,
+  ExternalLinkIcon,
   getPlaceholderAvatarUrl,
   ImageLink,
+  InterestGroupsIcon,
   Link,
   LinkHeadline,
   mediaBelow,
   pixels,
+  TagList,
   text,
 } from '@asap-hub/react-components';
 import { gp2 as gp2Routing } from '@asap-hub/routing';
@@ -21,17 +24,13 @@ import { ReactNode } from 'react';
 
 import {
   dateAddedIcon,
-  externalReferenceIcon,
-  interestGroupIcon,
   lastUpdatedIcon,
-  projectOutlineIcon,
-  userOutlineIcon,
-  workingGroupOutlineIcon,
+  projectIcon,
+  userIcon,
+  workingGroupIcon,
 } from '../icons';
 
 const { rem, remUnit, lineHeight } = pixels;
-
-const maxTags = 3;
 
 const formatCardDate = (date: string) => format(new Date(date), 'd MMMM yyyy');
 
@@ -81,22 +80,12 @@ const pillsStyles = css({
 
 const borderWidth = 1;
 
-const labelStyles = css(text.headlineStyles['body/medium'], {
+const pillStyles = css(text.headlineStyles['body/medium'], {
   boxSizing: 'border-box',
   padding: `${rem(4 - borderWidth)} ${rem(8 - borderWidth)}`,
-  border: `${borderWidth}px solid`,
-  color: colour.foreground.primary,
-});
-
-const pillStyles = css(labelStyles, {
-  borderColor: colour.border.primary,
+  border: `${borderWidth}px solid ${colour.border.primary}`,
   borderRadius: rem(12),
-});
-
-const tagStyles = css(labelStyles, {
-  borderColor: colour.border.tertiary,
-  borderRadius: rem(16),
-  backgroundColor: colour.background.primary,
+  color: colour.foreground.primary,
 });
 
 const accessOutputStyles = css(text.headlineStyles['button/mid'], {
@@ -153,7 +142,10 @@ const iconStyles = css({
   flexShrink: 0,
   alignItems: 'center',
   height: remUnit(lineHeight),
-  color: colour.foreground.tertiary,
+  svg: {
+    width: remUnit(20),
+    height: remUnit(20),
+  },
 });
 
 const listStyles = css({
@@ -194,28 +186,19 @@ const avatarStyles = css({
   },
 });
 
-const counterStyles = (size: number) =>
-  css(text.headlineStyles['button/small'], {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    boxSizing: 'border-box',
-    minWidth: remUnit(size),
-    height: remUnit(size),
-    border: `${borderWidth}px solid ${colour.border.tertiary}`,
-    borderRadius: remUnit(size / 2),
-    backgroundColor: colour.background.primary,
-    color: colour.foreground.tertiary,
-  });
+const counterSize = 24;
 
-const tagsStyles = css({
-  display: 'flex',
-  flexWrap: 'wrap',
+const counterStyles = css(text.headlineStyles['button/small'], {
+  display: 'inline-flex',
   alignItems: 'center',
-  gap: rem(8),
-  margin: 0,
-  padding: 0,
-  listStyle: 'none',
+  justifyContent: 'center',
+  boxSizing: 'border-box',
+  minWidth: remUnit(counterSize),
+  height: remUnit(counterSize),
+  border: `${borderWidth}px solid ${colour.border.tertiary}`,
+  borderRadius: remUnit(counterSize / 2),
+  backgroundColor: colour.background.primary,
+  color: colour.foreground.tertiary,
 });
 
 const dividerStyles = css({
@@ -277,7 +260,7 @@ const AssociationRow: React.FC<AssociationRowProps> = ({
           ))}
         </ul>
         {items.length > max && (
-          <span css={counterStyles(24)}>{`+${items.length - max}`}</span>
+          <span css={counterStyles}>{`+${items.length - max}`}</span>
         )}
       </div>
     </IconRow>
@@ -381,7 +364,10 @@ const OutputListCard: React.FC<OutputListCardProps> = ({
                 css={accessOutputStyles}
               >
                 <span>Access Output</span>
-                {externalReferenceIcon}
+                <ExternalLinkIcon
+                  size={20}
+                  color={colour.foreground.button.tertiary.default}
+                />
               </Anchor>
             )}
           </div>
@@ -395,7 +381,7 @@ const OutputListCard: React.FC<OutputListCardProps> = ({
         </div>
         <div css={slotStyles}>
           <AssociationRow
-            icon={userOutlineIcon}
+            icon={userIcon}
             max={3}
             counterGap={24}
             items={authors.map((author) => ({
@@ -404,7 +390,7 @@ const OutputListCard: React.FC<OutputListCardProps> = ({
             }))}
           />
           <OwnersRow
-            icon={projectOutlineIcon}
+            icon={projectIcon}
             owners={projects}
             max={1}
             getHref={(projectId) =>
@@ -412,7 +398,7 @@ const OutputListCard: React.FC<OutputListCardProps> = ({
             }
           />
           <OwnersRow
-            icon={workingGroupOutlineIcon}
+            icon={workingGroupIcon}
             owners={workingGroups}
             max={3}
             getHref={(workingGroupId) =>
@@ -420,25 +406,14 @@ const OutputListCard: React.FC<OutputListCardProps> = ({
             }
           />
           <OwnersRow
-            icon={interestGroupIcon}
+            icon={<InterestGroupsIcon />}
             owners={interestGroups}
             max={3}
             getHref={(interestGroupId) =>
               gp2Routing.interestGroups({}).interestGroup({ interestGroupId }).$
             }
           />
-          {tags.length > 0 && (
-            <ul css={tagsStyles}>
-              {tags.slice(0, maxTags).map(({ id: tagId, name }) => (
-                <li key={tagId} css={tagStyles}>
-                  {name}
-                </li>
-              ))}
-              {tags.length > maxTags && (
-                <li css={counterStyles(32)}>{`+${tags.length - maxTags}`}</li>
-              )}
-            </ul>
-          )}
+          <TagList max={3} tags={tags.map((tag) => tag.name)} />
           <hr css={dividerStyles} />
         </div>
         <div css={footerStyles}>
