@@ -1,5 +1,6 @@
 import { createUserResponse } from '@asap-hub/fixtures';
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 
 import AboutWhosInvolved from '../AboutWhosInvolved';
 
@@ -13,8 +14,15 @@ const props = {
   ],
 };
 
+const renderWhosInvolved = () =>
+  render(
+    <MemoryRouter>
+      <AboutWhosInvolved {...props} />
+    </MemoryRouter>,
+  );
+
 it('renders the Scientific Advisory Board and CNS Quest members', () => {
-  render(<AboutWhosInvolved {...props} />);
+  renderWhosInvolved();
 
   expect(
     screen.getByRole('heading', { name: 'Meet the Scientific Advisory Board' }),
@@ -27,9 +35,19 @@ it('renders the Scientific Advisory Board and CNS Quest members', () => {
 });
 
 it('renders the tech support link', () => {
-  render(<AboutWhosInvolved {...props} />);
+  renderWhosInvolved();
 
   expect(
     screen.getByRole('link', { name: 'Contact tech support' }),
   ).toHaveAttribute('href', expect.stringMatching(/^mailto:/));
+});
+
+it('anchors the CNS Quest members card', () => {
+  renderWhosInvolved();
+
+  expect(
+    screen
+      .getByRole('heading', { name: 'Meet the CNS Quest Team' })
+      .closest('#cns-quest-members'),
+  ).toBeInTheDocument();
 });

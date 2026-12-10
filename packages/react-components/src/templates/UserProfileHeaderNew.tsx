@@ -194,6 +194,7 @@ type UserProfileHeaderNewProps = Pick<
   readonly sharedOutputsCount?: number;
   readonly upcomingEventsCount?: number;
   readonly pastEventsCount?: number;
+  readonly isCnsQuestProfile?: boolean;
 };
 
 const UserProfileHeaderNew: React.FC<UserProfileHeaderNewProps> = ({
@@ -225,10 +226,11 @@ const UserProfileHeaderNew: React.FC<UserProfileHeaderNewProps> = ({
   sharedOutputsCount,
   upcomingEventsCount,
   pastEventsCount,
+  isCnsQuestProfile = false,
 }) => {
   const tabRoutes = network({}).users({}).user({ userId: id });
   const { isOwnProfile } = useContext(UserProfileContext);
-  const latestAward = getLatestUserAward(teams);
+  const latestAward = isCnsQuestProfile ? undefined : getLatestUserAward(teams);
   const isAlumni = !!alumniSinceDate;
 
   return (
@@ -266,22 +268,29 @@ const UserProfileHeaderNew: React.FC<UserProfileHeaderNewProps> = ({
           nav={
             <TabNav>
               <TabLink href={tabRoutes.overview({}).$}>Overview</TabLink>
-              <TabLink href={tabRoutes.about({}).$}>Memberships</TabLink>
-              <TabLink href={tabRoutes.outputs({}).$}>
-                Outputs
-                {sharedOutputsCount !== undefined && ` (${sharedOutputsCount})`}
-              </TabLink>
-              {!isAlumni && (
+              {!isCnsQuestProfile && (
+                <TabLink href={tabRoutes.about({}).$}>Memberships</TabLink>
+              )}
+              {!isCnsQuestProfile && (
+                <TabLink href={tabRoutes.outputs({}).$}>
+                  Outputs
+                  {sharedOutputsCount !== undefined &&
+                    ` (${sharedOutputsCount})`}
+                </TabLink>
+              )}
+              {!isAlumni && (!isCnsQuestProfile || !!upcomingEventsCount) && (
                 <TabLink href={tabRoutes.upcoming({}).$}>
                   Upcoming Events
                   {upcomingEventsCount !== undefined &&
                     ` (${upcomingEventsCount})`}
                 </TabLink>
               )}
-              <TabLink href={tabRoutes.past({}).$}>
-                Past Events
-                {pastEventsCount !== undefined && ` (${pastEventsCount})`}
-              </TabLink>
+              {(!isCnsQuestProfile || !!pastEventsCount) && (
+                <TabLink href={tabRoutes.past({}).$}>
+                  Past Events
+                  {pastEventsCount !== undefined && ` (${pastEventsCount})`}
+                </TabLink>
+              )}
             </TabNav>
           }
         >
@@ -345,6 +354,11 @@ const UserProfileHeaderNew: React.FC<UserProfileHeaderNewProps> = ({
                 labs={labs}
                 isAlumni={isAlumni}
                 variant="compact"
+                positionOverride={
+                  isCnsQuestProfile
+                    ? [jobTitle, 'CNS Quest'].filter(Boolean).join(', ')
+                    : undefined
+                }
                 noTeamAffiliationTooltip={noTeamAffiliationTooltip}
                 locationIcon={
                   <MapPinIcon
@@ -362,27 +376,31 @@ const UserProfileHeaderNew: React.FC<UserProfileHeaderNewProps> = ({
                     <ExternalProfiles {...social} />
                   </div>
                 )}
-                <div css={contactStyles}>
-                  <Link
-                    buttonStyle
-                    small
-                    primary
-                    noMargin
-                    href={createMailTo(contactEmail || email)}
-                  >
-                    {`Contact ${firstName}`}
-                    {mailIcon}
-                  </Link>
-                </div>
-                <div css={copyStyles}>
-                  <CopyButton
-                    hoverTooltipText="Copy Email"
-                    clickTooltipText="Email Copied"
-                    onClick={() =>
-                      navigator.clipboard.writeText(contactEmail || email)
-                    }
-                  />
-                </div>
+                {!isCnsQuestProfile && (
+                  <>
+                    <div css={contactStyles}>
+                      <Link
+                        buttonStyle
+                        small
+                        primary
+                        noMargin
+                        href={createMailTo(contactEmail || email)}
+                      >
+                        {`Contact ${firstName}`}
+                        {mailIcon}
+                      </Link>
+                    </div>
+                    <div css={copyStyles}>
+                      <CopyButton
+                        hoverTooltipText="Copy Email"
+                        clickTooltipText="Email Copied"
+                        onClick={() =>
+                          navigator.clipboard.writeText(contactEmail || email)
+                        }
+                      />
+                    </div>
+                  </>
+                )}
                 {editContactInfoHref && (
                   <div css={[editButtonStyles, editContactStyles]}>
                     <Link buttonStyle small noMargin href={editContactInfoHref}>

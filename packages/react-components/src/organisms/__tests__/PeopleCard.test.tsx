@@ -1,6 +1,7 @@
 import { ComponentProps } from 'react';
 import { render, screen } from '@testing-library/react';
 import { createUserListItemResponse } from '@asap-hub/fixtures';
+import { disable, enable } from '@asap-hub/flags';
 
 import PeopleCard from '../PeopleCard';
 
@@ -114,5 +115,68 @@ describe('award badge', () => {
     expect(
       screen.queryByAltText('Open Science Champion'),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('CNS Quest member', () => {
+  const cnsQuestProps: ComponentProps<typeof PeopleCard> = {
+    ...props,
+    isCnsQuestMember: true,
+    jobTitle: 'Director',
+    institution: 'Some Institution',
+    labs: [{ id: 'lab-1', name: 'Brighton' }],
+    teams: [{ id: 'team-1', displayName: 'Alpha', role: 'Project Manager' }],
+    city: 'Toronto',
+    country: 'Canada',
+    tags: [{ id: 'tag-1', name: 'Neurology' }],
+  };
+
+  beforeEach(() => {
+    enable('ABOUT_ASAP_TABS');
+  });
+
+  it('renders the job title and the CNS Quest Team instead of the affiliations', () => {
+    render(<PeopleCard {...cnsQuestProps} />);
+
+    expect(screen.getByText('Director, CNS Quest Team')).toBeVisible();
+    expect(screen.queryByText(/Some Institution/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Brighton Lab/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Team Alpha/)).not.toBeInTheDocument();
+  });
+
+  it('renders only the CNS Quest Team when there is no job title', () => {
+    render(<PeopleCard {...cnsQuestProps} jobTitle={undefined} />);
+
+    expect(screen.getByText('CNS Quest Team')).toBeVisible();
+  });
+
+  it('does not render the no team affiliation message', () => {
+    render(<PeopleCard {...cnsQuestProps} teams={[]} />);
+
+    expect(screen.queryByText('No team affiliation')).not.toBeInTheDocument();
+  });
+
+  it('keeps the location, the tags and the joined date', () => {
+    render(<PeopleCard {...cnsQuestProps} createdDate="2021-01-01" />);
+
+    expect(screen.getByText(/Toronto/)).toBeVisible();
+    expect(screen.getByText('Neurology')).toBeVisible();
+    expect(screen.getByText('Joined: 1st January 2021')).toBeVisible();
+  });
+
+  it('renders the regular affiliations when the flag is disabled', () => {
+    disable('ABOUT_ASAP_TABS');
+    render(<PeopleCard {...cnsQuestProps} />);
+
+    expect(screen.queryByText(/CNS Quest Team/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Director at Some Institution/)).toBeVisible();
+    expect(screen.getByText('Team Alpha')).toBeVisible();
+  });
+
+  it('renders the regular affiliations for other users', () => {
+    render(<PeopleCard {...cnsQuestProps} isCnsQuestMember={false} />);
+
+    expect(screen.queryByText(/CNS Quest Team/)).not.toBeInTheDocument();
+    expect(screen.getByText('Team Alpha')).toBeVisible();
   });
 });

@@ -106,6 +106,7 @@ export interface UserDataObject extends Invitee {
   expertiseAndResourceDescription?: string;
   id: string;
   inactiveSinceDate?: string;
+  isCnsQuestMember?: boolean;
   labs: LabResponse[];
   lastModifiedDate: string;
   onboarded?: boolean | null;
@@ -202,6 +203,7 @@ export type UserListItemDataObject = Pick<
   | 'firstName'
   | 'id'
   | 'institution'
+  | 'isCnsQuestMember'
   | 'jobTitle'
   | 'labs'
   | 'lastName'
@@ -372,6 +374,7 @@ export const toUserListItem = (
     firstName,
     id,
     institution,
+    isCnsQuestMember,
     jobTitle,
     labs,
     lastName,
@@ -406,6 +409,7 @@ export const toUserListItem = (
     firstName,
     id,
     institution,
+    isCnsQuestMember,
     jobTitle,
     labs,
     lastName,

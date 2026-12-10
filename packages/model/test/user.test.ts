@@ -30,6 +30,31 @@ describe('User', () => {
   });
 
   describe('toUserListItem', () => {
+    it.each([true, false])(
+      'should keep isCnsQuestMember when it is %s',
+      (isCnsQuestMember) => {
+        expect(
+          toUserListItem({
+            id: 'user-1',
+            createdDate: '2020-09-07T17:36:54Z',
+            onboarded: true,
+            displayName: 'Jane Doe',
+            fullDisplayName: 'Jane Doe',
+            firstName: 'Jane',
+            lastName: 'Doe',
+            email: 'jane.doe@asap.com',
+            role: 'Grantee',
+            openScienceTeamMember: false,
+            techSupport: false,
+            labs: [],
+            teams: [],
+            individualProjects: [],
+            isCnsQuestMember,
+          }).isCnsQuestMember,
+        ).toBe(isCnsQuestMember);
+      },
+    );
+
     it('should convert user response to algolia user item response', () => {
       expect(
         toUserListItem({

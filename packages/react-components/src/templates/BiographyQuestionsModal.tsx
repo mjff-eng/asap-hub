@@ -37,6 +37,7 @@ type BiographyQuestionsModalProps = Pick<
 > & {
   onSave?: (data: UserPatchRequest) => void | Promise<void>;
   backHref: string;
+  hideQuestions?: boolean;
 };
 
 const BiographyQuestionsModal: React.FC<BiographyQuestionsModalProps> = ({
@@ -45,11 +46,12 @@ const BiographyQuestionsModal: React.FC<BiographyQuestionsModalProps> = ({
   role,
   onSave,
   backHref,
+  hideQuestions = false,
 }) => {
   const navigate = useNavigate();
   const [newBiography, setNewBiography] = useState(biography);
   const [newQuestions, setNewQuestions] = useState<string[]>(questions);
-  const showQuestions = role !== 'Staff';
+  const showQuestions = role !== 'Staff' && !hideQuestions;
 
   return (
     <EditUserModal

@@ -121,6 +121,10 @@ export const indexerFunctions: AWS['functions'] = {
       'ProjectMembershipUnpublished',
     ],
   ),
+  algoliaIndexDiscoverUsers: algoliaIndexer(
+    './src/handlers/user/algolia-index-discover-users-handler.handler',
+    ['DiscoverPublished', 'DiscoverUnpublished'],
+  ),
   algoliaIndexTutorials: algoliaIndexer(
     './src/handlers/tutorials/algolia-index-tutorials-handler.handler',
     ['TutorialsPublished', 'TutorialsUnpublished'],
