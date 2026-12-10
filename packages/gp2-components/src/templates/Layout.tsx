@@ -7,6 +7,7 @@ import {
   usePrevious,
   useScrollToHash,
 } from '@asap-hub/react-components';
+import { isModalRoute } from '@asap-hub/routing';
 import { css } from '@emotion/react';
 import {
   ComponentProps,
@@ -121,8 +122,10 @@ const Layout: FC<LayoutProps> = ({
     setMenuShown(false);
   }, [location]);
   useEffect(() => {
-    if (location?.pathname !== prevLocation?.pathname && mainRef.current) {
-      mainRef.current.scrollTo(0, 0);
+    const pathname = location?.pathname;
+    const prevPathname = prevLocation?.pathname;
+    if (pathname !== prevPathname && !isModalRoute(prevPathname, pathname)) {
+      mainRef.current?.scrollTo(0, 0);
     }
   }, [location, prevLocation, mainRef]);
 

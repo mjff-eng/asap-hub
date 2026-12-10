@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { useLocation } from 'react-router';
 import { css } from '@emotion/react';
-import { tags } from '@asap-hub/routing';
+import { isModalRoute, tags } from '@asap-hub/routing';
 import { ScrollContext } from '@asap-hub/react-context';
 
 import { colourWithAlpha, colour } from '../colors';
@@ -390,8 +390,10 @@ const Layout: FC<LayoutProps> = ({
     userMenuShown,
   );
   useEffect(() => {
-    if (location?.pathname !== prevLocation?.pathname && mainRef.current) {
-      mainRef.current.scrollTo(0, 0);
+    const pathname = location?.pathname;
+    const prevPathname = prevLocation?.pathname;
+    if (pathname !== prevPathname && !isModalRoute(prevPathname, pathname)) {
+      mainRef.current?.scrollTo(0, 0);
     }
   }, [location, prevLocation, mainRef]);
 

@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useNavigate } from 'react-router';
 import Layout from '../Layout';
 
 describe('Layout', () => {
@@ -89,5 +89,46 @@ describe('Layout', () => {
       screen.getAllByText(/people/i, { selector: 'nav *' })[0]!,
     );
     expect(screen.getByRole('main').scrollTo).toHaveBeenCalled();
+  });
+
+  describe('navigating to or from an edit modal', () => {
+    const overview = '/users/1/overview';
+
+    const NavigateTo = ({ to }: { to: string }) => {
+      const navigate = useNavigate();
+      return <button onClick={() => navigate(to)}>Navigate</button>;
+    };
+
+    const navigate = async (from: string, to: string) => {
+      render(
+        <MemoryRouter initialEntries={[from]}>
+          <Layout {...props}>
+            <NavigateTo to={to} />
+          </Layout>
+        </MemoryRouter>,
+      );
+      const { scrollTo } = screen.getByRole('main');
+      jest.mocked(scrollTo).mockClear();
+      await userEvent.click(screen.getByRole('button', { name: 'Navigate' }));
+      return scrollTo;
+    };
+
+    it('keeps the scroll position when opening the modal', async () => {
+      expect(
+        await navigate(overview, `${overview}/edit-key-info`),
+      ).not.toHaveBeenCalled();
+    });
+
+    it('keeps the scroll position when closing the modal', async () => {
+      expect(
+        await navigate(`${overview}/edit-key-info`, overview),
+      ).not.toHaveBeenCalled();
+    });
+
+    it('scrolls to top when opening a full-page edit', async () => {
+      expect(
+        await navigate('/outputs/1', '/outputs/1/edit'),
+      ).toHaveBeenCalledWith(0, 0);
+    });
   });
 });
