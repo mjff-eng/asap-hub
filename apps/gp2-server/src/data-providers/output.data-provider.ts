@@ -287,7 +287,7 @@ const getSubType = (
     ? (subtype as gp2Model.OutputSubtype)
     : undefined;
 
-const getEntity = (entity?: GraphQLEntity | null) =>
+const getEntity = (entity?: ProjectOrWorkingGroup | null) =>
   entity
     ? {
         type: entity.__typename,
@@ -299,15 +299,23 @@ type GraphQLEntities = NonNullable<
   OutputItem['relatedEntitiesCollection']
 >['items'];
 type GraphQLEntity = NonNullable<GraphQLEntities[number]>;
+type ProjectOrWorkingGroupTypename = 'Projects' | 'WorkingGroups';
+type ProjectOrWorkingGroup = Extract<
+  GraphQLEntity,
+  { __typename: ProjectOrWorkingGroupTypename }
+>;
 
 export const isProjectOrWorkingGroup = <
   T extends { __typename?: string } | null | undefined,
 >(
   entity: T,
-): entity is NonNullable<T> =>
+): entity is Extract<
+  NonNullable<T>,
+  { __typename: ProjectOrWorkingGroupTypename }
+> =>
   entity?.__typename === 'Projects' || entity?.__typename === 'WorkingGroups';
 
-const getRelatedEntities = (relatedEntities?: GraphQLEntity[]) =>
+const getRelatedEntities = (relatedEntities?: ProjectOrWorkingGroup[]) =>
   relatedEntities?.reduce(
     (acc, entity) => ({
       ...acc,
