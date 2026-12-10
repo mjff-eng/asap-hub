@@ -178,7 +178,7 @@ const authorStyles = css({
   gap: rem(4),
 });
 
-const avatarSize = 20;
+const avatarSize = 24;
 const avatarViewBoxSize = 90;
 const avatarInitialsSize = 14;
 
