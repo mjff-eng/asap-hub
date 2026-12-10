@@ -174,11 +174,11 @@ const listStyles = css({
 
 const authorStyles = css({
   display: 'flex',
-  alignItems: 'center',
+  alignItems: 'flex-start',
   gap: rem(4),
 });
 
-const avatarSize = 24;
+const avatarSize = 20;
 const avatarViewBoxSize = 90;
 const avatarInitialsSize = 14;
 
