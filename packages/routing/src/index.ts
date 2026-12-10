@@ -9,6 +9,7 @@ export { default as compliance } from './compliance';
 export { default as discover } from './discover';
 export { default as events } from './events';
 export { default as logout } from './logout';
+export { isModalRoute } from './modal-routes';
 export { default as network } from './network';
 export type { OutputDocumentTypeParameter } from './network';
 export { default as news } from './news';

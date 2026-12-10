@@ -68,7 +68,6 @@ const UserDetail: FC<UserDetailProps> = ({ currentTime }) => {
 
   const userRoute = users({}).user({ userId });
 
-  const backToUserDetails = users({}).user({ userId }).$;
   const userOverviewRoute = userRoute.overview({});
   const editHrefs = {
     editBiographyHref: userOverviewRoute.editBiography({}).$,
@@ -89,7 +88,7 @@ const UserDetail: FC<UserDetailProps> = ({ currentTime }) => {
   const navigate = useNavigate();
 
   const commonModalProps = {
-    backHref: backToUserDetails,
+    backHref: userOverviewRoute.$,
     onSave: async (patchedUser: UserPatchRequest) => {
       await patchUser(patchedUser);
       // TODO: This is a quickfix implemented to prevent https://asaphub.atlassian.net/browse/ASAP-1318
@@ -97,7 +96,7 @@ const UserDetail: FC<UserDetailProps> = ({ currentTime }) => {
       // but GP2 unmounts the whole app when the user's data is refreshed, causing the form to be unmounted
       // when it needs to perform the navigation.
       // So, this is a workaround that forces the navigation immediately after saving.
-      void navigate(backToUserDetails);
+      void navigate(userOverviewRoute.$);
     },
   };
 
