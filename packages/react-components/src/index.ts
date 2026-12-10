@@ -165,6 +165,7 @@ export {
   UserNavigationAssociationSection,
   UserProfilePersonalText,
   UsersList,
+  getPlaceholderAvatarUrl,
   UtilityBar,
   WorkingGroupsList,
   TabbedContent,
