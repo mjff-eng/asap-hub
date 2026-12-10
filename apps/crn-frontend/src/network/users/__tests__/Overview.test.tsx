@@ -279,3 +279,37 @@ describe('editing the role', () => {
     );
   });
 });
+
+describe('editing the role with NEW_USER_DETAIL_PAGE enabled', () => {
+  const user = {
+    ...createUserResponse(),
+    researchInterests: 'My Interests',
+    responsibilities: 'My Responsibilities',
+  };
+
+  beforeEach(() => enable('NEW_USER_DETAIL_PAGE'));
+
+  it('opens the drawer and saves the changes', async () => {
+    await renderOverview(user);
+
+    await userEvent.click(screen.getByLabelText('Edit role'));
+    expect(
+      await screen.findByRole('dialog', { name: 'Roles' }),
+    ).toBeInTheDocument();
+
+    await userEvent.type(screen.getByDisplayValue('My Interests'), ' 2');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(mockPatchUser).toHaveBeenCalledWith(
+        user.id,
+        {
+          researchInterests: 'My Interests 2',
+          responsibilities: 'My Responsibilities',
+          reachOut: '',
+        },
+        expect.any(String),
+      ),
+    );
+  });
+});
