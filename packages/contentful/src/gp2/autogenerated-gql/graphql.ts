@@ -15879,6 +15879,523 @@ export type FetchInterestGroupByIdQuery = {
   >;
 };
 
+export type FetchInterestGroupsByProjectQueryVariables = Exact<{
+  limit?: InputMaybe<Scalars['Int']>;
+  skip?: InputMaybe<Scalars['Int']>;
+  projectId: Scalars['String'];
+}>;
+
+export type FetchInterestGroupsByProjectQuery = {
+  interestGroupsCollection?: Maybe<
+    Pick<InterestGroupsCollection, 'total'> & {
+      items: Array<
+        Maybe<
+          Pick<
+            InterestGroups,
+            | 'title'
+            | 'shortDescription'
+            | 'active'
+            | 'contactEmail'
+            | 'googleDrive'
+          > & {
+            sys: Pick<
+              Sys,
+              'id' | 'firstPublishedAt' | 'publishedAt' | 'publishedVersion'
+            >;
+            description?: Maybe<
+              Pick<InterestGroupsDescription, 'json'> & {
+                links: {
+                  entries: {
+                    inline: Array<
+                      Maybe<
+                        | ({ __typename: 'Announcements' } & {
+                            sys: Pick<Sys, 'id'>;
+                          })
+                        | ({ __typename: 'Calendars' } & {
+                            sys: Pick<Sys, 'id'>;
+                          })
+                        | ({ __typename: 'ContributingCohorts' } & {
+                            sys: Pick<Sys, 'id'>;
+                          })
+                        | ({ __typename: 'ContributingCohortsMembership' } & {
+                            sys: Pick<Sys, 'id'>;
+                          })
+                        | ({ __typename: 'Dashboard' } & {
+                            sys: Pick<Sys, 'id'>;
+                          })
+                        | ({ __typename: 'EventSpeakers' } & {
+                            sys: Pick<Sys, 'id'>;
+                          })
+                        | ({ __typename: 'Events' } & { sys: Pick<Sys, 'id'> })
+                        | ({ __typename: 'ExternalUsers' } & {
+                            sys: Pick<Sys, 'id'>;
+                          })
+                        | ({ __typename: 'Guide' } & { sys: Pick<Sys, 'id'> })
+                        | ({ __typename: 'GuideDescription' } & {
+                            sys: Pick<Sys, 'id'>;
+                          })
+                        | ({ __typename: 'InterestGroupLeaders' } & {
+                            sys: Pick<Sys, 'id'>;
+                          })
+                        | ({ __typename: 'InterestGroups' } & {
+                            sys: Pick<Sys, 'id'>;
+                          })
+                        | ({ __typename: 'LatestStats' } & {
+                            sys: Pick<Sys, 'id'>;
+                          })
+                        | ({ __typename: 'Media' } & Pick<Media, 'url'> & {
+                              sys: Pick<Sys, 'id'>;
+                            })
+                        | ({ __typename: 'Migration' } & {
+                            sys: Pick<Sys, 'id'>;
+                          })
+                        | ({ __typename: 'Milestones' } & {
+                            sys: Pick<Sys, 'id'>;
+                          })
+                        | ({ __typename: 'News' } & { sys: Pick<Sys, 'id'> })
+                        | ({ __typename: 'OutputVersion' } & {
+                            sys: Pick<Sys, 'id'>;
+                          })
+                        | ({ __typename: 'Outputs' } & { sys: Pick<Sys, 'id'> })
+                        | ({ __typename: 'Pages' } & { sys: Pick<Sys, 'id'> })
+                        | ({ __typename: 'ProjectMembership' } & {
+                            sys: Pick<Sys, 'id'>;
+                          })
+                        | ({ __typename: 'Projects' } & {
+                            sys: Pick<Sys, 'id'>;
+                          })
+                        | ({ __typename: 'Resources' } & {
+                            sys: Pick<Sys, 'id'>;
+                          })
+                        | ({ __typename: 'Tags' } & { sys: Pick<Sys, 'id'> })
+                        | ({ __typename: 'Users' } & { sys: Pick<Sys, 'id'> })
+                        | ({ __typename: 'WorkingGroupMembership' } & {
+                            sys: Pick<Sys, 'id'>;
+                          })
+                        | ({ __typename: 'WorkingGroupNetwork' } & {
+                            sys: Pick<Sys, 'id'>;
+                          })
+                        | ({ __typename: 'WorkingGroups' } & {
+                            sys: Pick<Sys, 'id'>;
+                          })
+                      >
+                    >;
+                  };
+                  assets: {
+                    block: Array<
+                      Maybe<
+                        Pick<
+                          Asset,
+                          | 'url'
+                          | 'description'
+                          | 'contentType'
+                          | 'width'
+                          | 'height'
+                        > & { sys: Pick<Sys, 'id'> }
+                      >
+                    >;
+                  };
+                };
+              }
+            >;
+            calendar?: Maybe<
+              Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }
+            >;
+            leadersCollection?: Maybe<{
+              items: Array<
+                Maybe<
+                  Pick<InterestGroupLeaders, 'role' | 'inactiveSinceDate'> & {
+                    sys: Pick<Sys, 'id'>;
+                    user?: Maybe<
+                      Pick<Users, 'firstName' | 'nickname' | 'lastName'> & {
+                        sys: Pick<Sys, 'id'>;
+                        avatar?: Maybe<Pick<Asset, 'url'>>;
+                      }
+                    >;
+                  }
+                >
+              >;
+            }>;
+            projectsCollection?: Maybe<{
+              items: Array<
+                Maybe<Pick<Projects, 'title'> & { sys: Pick<Sys, 'id'> }>
+              >;
+            }>;
+            tagsCollection?: Maybe<{
+              items: Array<
+                Maybe<Pick<Tags, 'name'> & { sys: Pick<Sys, 'id'> }>
+              >;
+            }>;
+          }
+        >
+      >;
+    }
+  >;
+};
+
+export type FetchInterestGroupsByUserQueryVariables = Exact<{
+  limit?: InputMaybe<Scalars['Int']>;
+  skip?: InputMaybe<Scalars['Int']>;
+  userId: Scalars['String'];
+}>;
+
+export type FetchInterestGroupsByUserQuery = {
+  interestGroupLeadersCollection?: Maybe<
+    Pick<InterestGroupLeadersCollection, 'total'> & {
+      items: Array<
+        Maybe<{
+          linkedFrom?: Maybe<{
+            interestGroupsCollection?: Maybe<{
+              items: Array<
+                Maybe<
+                  Pick<
+                    InterestGroups,
+                    | 'title'
+                    | 'shortDescription'
+                    | 'active'
+                    | 'contactEmail'
+                    | 'googleDrive'
+                  > & {
+                    sys: Pick<
+                      Sys,
+                      | 'id'
+                      | 'firstPublishedAt'
+                      | 'publishedAt'
+                      | 'publishedVersion'
+                    >;
+                    description?: Maybe<
+                      Pick<InterestGroupsDescription, 'json'> & {
+                        links: {
+                          entries: {
+                            inline: Array<
+                              Maybe<
+                                | ({ __typename: 'Announcements' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'Calendars' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'ContributingCohorts' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({
+                                    __typename: 'ContributingCohortsMembership';
+                                  } & { sys: Pick<Sys, 'id'> })
+                                | ({ __typename: 'Dashboard' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'EventSpeakers' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'Events' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'ExternalUsers' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'Guide' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'GuideDescription' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'InterestGroupLeaders' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'InterestGroups' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'LatestStats' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'Media' } & Pick<
+                                    Media,
+                                    'url'
+                                  > & { sys: Pick<Sys, 'id'> })
+                                | ({ __typename: 'Migration' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'Milestones' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'News' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'OutputVersion' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'Outputs' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'Pages' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'ProjectMembership' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'Projects' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'Resources' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'Tags' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'Users' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'WorkingGroupMembership' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'WorkingGroupNetwork' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                                | ({ __typename: 'WorkingGroups' } & {
+                                    sys: Pick<Sys, 'id'>;
+                                  })
+                              >
+                            >;
+                          };
+                          assets: {
+                            block: Array<
+                              Maybe<
+                                Pick<
+                                  Asset,
+                                  | 'url'
+                                  | 'description'
+                                  | 'contentType'
+                                  | 'width'
+                                  | 'height'
+                                > & { sys: Pick<Sys, 'id'> }
+                              >
+                            >;
+                          };
+                        };
+                      }
+                    >;
+                    calendar?: Maybe<
+                      Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }
+                    >;
+                    leadersCollection?: Maybe<{
+                      items: Array<
+                        Maybe<
+                          Pick<
+                            InterestGroupLeaders,
+                            'role' | 'inactiveSinceDate'
+                          > & {
+                            sys: Pick<Sys, 'id'>;
+                            user?: Maybe<
+                              Pick<
+                                Users,
+                                'firstName' | 'nickname' | 'lastName'
+                              > & {
+                                sys: Pick<Sys, 'id'>;
+                                avatar?: Maybe<Pick<Asset, 'url'>>;
+                              }
+                            >;
+                          }
+                        >
+                      >;
+                    }>;
+                    projectsCollection?: Maybe<{
+                      items: Array<
+                        Maybe<
+                          Pick<Projects, 'title'> & { sys: Pick<Sys, 'id'> }
+                        >
+                      >;
+                    }>;
+                    tagsCollection?: Maybe<{
+                      items: Array<
+                        Maybe<Pick<Tags, 'name'> & { sys: Pick<Sys, 'id'> }>
+                      >;
+                    }>;
+                  }
+                >
+              >;
+            }>;
+          }>;
+        }>
+      >;
+    }
+  >;
+};
+
+export type FetchInterestGroupsByLeaderQueryVariables = Exact<{
+  limit?: InputMaybe<Scalars['Int']>;
+  skip?: InputMaybe<Scalars['Int']>;
+  leaderId: Scalars['String'];
+}>;
+
+export type FetchInterestGroupsByLeaderQuery = {
+  interestGroupLeaders?: Maybe<{
+    linkedFrom?: Maybe<{
+      interestGroupsCollection?: Maybe<
+        Pick<InterestGroupsCollection, 'total'> & {
+          items: Array<
+            Maybe<
+              Pick<
+                InterestGroups,
+                | 'title'
+                | 'shortDescription'
+                | 'active'
+                | 'contactEmail'
+                | 'googleDrive'
+              > & {
+                sys: Pick<
+                  Sys,
+                  'id' | 'firstPublishedAt' | 'publishedAt' | 'publishedVersion'
+                >;
+                description?: Maybe<
+                  Pick<InterestGroupsDescription, 'json'> & {
+                    links: {
+                      entries: {
+                        inline: Array<
+                          Maybe<
+                            | ({ __typename: 'Announcements' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'Calendars' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'ContributingCohorts' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({
+                                __typename: 'ContributingCohortsMembership';
+                              } & { sys: Pick<Sys, 'id'> })
+                            | ({ __typename: 'Dashboard' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'EventSpeakers' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'Events' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'ExternalUsers' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'Guide' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'GuideDescription' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'InterestGroupLeaders' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'InterestGroups' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'LatestStats' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'Media' } & Pick<Media, 'url'> & {
+                                  sys: Pick<Sys, 'id'>;
+                                })
+                            | ({ __typename: 'Migration' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'Milestones' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'News' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'OutputVersion' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'Outputs' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'Pages' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'ProjectMembership' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'Projects' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'Resources' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'Tags' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'Users' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'WorkingGroupMembership' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'WorkingGroupNetwork' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                            | ({ __typename: 'WorkingGroups' } & {
+                                sys: Pick<Sys, 'id'>;
+                              })
+                          >
+                        >;
+                      };
+                      assets: {
+                        block: Array<
+                          Maybe<
+                            Pick<
+                              Asset,
+                              | 'url'
+                              | 'description'
+                              | 'contentType'
+                              | 'width'
+                              | 'height'
+                            > & { sys: Pick<Sys, 'id'> }
+                          >
+                        >;
+                      };
+                    };
+                  }
+                >;
+                calendar?: Maybe<
+                  Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }
+                >;
+                leadersCollection?: Maybe<{
+                  items: Array<
+                    Maybe<
+                      Pick<
+                        InterestGroupLeaders,
+                        'role' | 'inactiveSinceDate'
+                      > & {
+                        sys: Pick<Sys, 'id'>;
+                        user?: Maybe<
+                          Pick<Users, 'firstName' | 'nickname' | 'lastName'> & {
+                            sys: Pick<Sys, 'id'>;
+                            avatar?: Maybe<Pick<Asset, 'url'>>;
+                          }
+                        >;
+                      }
+                    >
+                  >;
+                }>;
+                projectsCollection?: Maybe<{
+                  items: Array<
+                    Maybe<Pick<Projects, 'title'> & { sys: Pick<Sys, 'id'> }>
+                  >;
+                }>;
+                tagsCollection?: Maybe<{
+                  items: Array<
+                    Maybe<Pick<Tags, 'name'> & { sys: Pick<Sys, 'id'> }>
+                  >;
+                }>;
+              }
+            >
+          >;
+        }
+      >;
+    }>;
+  }>;
+};
+
 export type NewsContentDataFragment = Pick<
   News,
   'title' | 'shortText' | 'link' | 'linkText' | 'publishDate' | 'type'
@@ -24961,6 +25478,433 @@ export const FetchInterestGroupByIdDocument = {
 } as unknown as DocumentNode<
   FetchInterestGroupByIdQuery,
   FetchInterestGroupByIdQueryVariables
+>;
+export const FetchInterestGroupsByProjectDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'FetchInterestGroupsByProject' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'limit' },
+          },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'skip' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'projectId' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'String' },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'interestGroupsCollection' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'limit' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'limit' },
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'skip' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'skip' },
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'order' },
+                value: {
+                  kind: 'ListValue',
+                  values: [
+                    { kind: 'EnumValue', value: 'sys_publishedAt_DESC' },
+                  ],
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'where' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'projects' },
+                      value: {
+                        kind: 'ObjectValue',
+                        fields: [
+                          {
+                            kind: 'ObjectField',
+                            name: { kind: 'Name', value: 'sys' },
+                            value: {
+                              kind: 'ObjectValue',
+                              fields: [
+                                {
+                                  kind: 'ObjectField',
+                                  name: { kind: 'Name', value: 'id' },
+                                  value: {
+                                    kind: 'Variable',
+                                    name: { kind: 'Name', value: 'projectId' },
+                                  },
+                                },
+                              ],
+                            },
+                          },
+                        ],
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'total' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'items' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: {
+                          kind: 'Name',
+                          value: 'InterestGroupsContentData',
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    ...InterestGroupsContentDataFragmentDoc.definitions,
+  ],
+} as unknown as DocumentNode<
+  FetchInterestGroupsByProjectQuery,
+  FetchInterestGroupsByProjectQueryVariables
+>;
+export const FetchInterestGroupsByUserDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'FetchInterestGroupsByUser' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'limit' },
+          },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'skip' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'userId' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'String' },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'interestGroupLeadersCollection' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'limit' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'limit' },
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'skip' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'skip' },
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'where' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'user' },
+                      value: {
+                        kind: 'ObjectValue',
+                        fields: [
+                          {
+                            kind: 'ObjectField',
+                            name: { kind: 'Name', value: 'sys' },
+                            value: {
+                              kind: 'ObjectValue',
+                              fields: [
+                                {
+                                  kind: 'ObjectField',
+                                  name: { kind: 'Name', value: 'id' },
+                                  value: {
+                                    kind: 'Variable',
+                                    name: { kind: 'Name', value: 'userId' },
+                                  },
+                                },
+                              ],
+                            },
+                          },
+                        ],
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'total' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'items' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'linkedFrom' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: {
+                                kind: 'Name',
+                                value: 'interestGroupsCollection',
+                              },
+                              arguments: [
+                                {
+                                  kind: 'Argument',
+                                  name: { kind: 'Name', value: 'limit' },
+                                  value: { kind: 'IntValue', value: '1' },
+                                },
+                              ],
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'items' },
+                                    selectionSet: {
+                                      kind: 'SelectionSet',
+                                      selections: [
+                                        {
+                                          kind: 'FragmentSpread',
+                                          name: {
+                                            kind: 'Name',
+                                            value: 'InterestGroupsContentData',
+                                          },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    ...InterestGroupsContentDataFragmentDoc.definitions,
+  ],
+} as unknown as DocumentNode<
+  FetchInterestGroupsByUserQuery,
+  FetchInterestGroupsByUserQueryVariables
+>;
+export const FetchInterestGroupsByLeaderDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'FetchInterestGroupsByLeader' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'limit' },
+          },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'skip' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'leaderId' },
+          },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'String' },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'interestGroupLeaders' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'id' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'leaderId' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'linkedFrom' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: {
+                          kind: 'Name',
+                          value: 'interestGroupsCollection',
+                        },
+                        arguments: [
+                          {
+                            kind: 'Argument',
+                            name: { kind: 'Name', value: 'limit' },
+                            value: {
+                              kind: 'Variable',
+                              name: { kind: 'Name', value: 'limit' },
+                            },
+                          },
+                          {
+                            kind: 'Argument',
+                            name: { kind: 'Name', value: 'skip' },
+                            value: {
+                              kind: 'Variable',
+                              name: { kind: 'Name', value: 'skip' },
+                            },
+                          },
+                        ],
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'total' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'items' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'FragmentSpread',
+                                    name: {
+                                      kind: 'Name',
+                                      value: 'InterestGroupsContentData',
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    ...InterestGroupsContentDataFragmentDoc.definitions,
+  ],
+} as unknown as DocumentNode<
+  FetchInterestGroupsByLeaderQuery,
+  FetchInterestGroupsByLeaderQueryVariables
 >;
 export const FetchNewsByIdDocument = {
   kind: 'Document',

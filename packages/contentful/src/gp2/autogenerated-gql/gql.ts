@@ -55,6 +55,12 @@ const documents = {
     types.FetchInterestGroupsDocument,
   '\n  query FetchInterestGroupById($id: String!) {\n    interestGroups(id: $id) {\n      ...InterestGroupsContentData\n    }\n  }\n  \n':
     types.FetchInterestGroupByIdDocument,
+  '\n  query FetchInterestGroupsByProject(\n    $limit: Int\n    $skip: Int\n    $projectId: String!\n  ) {\n    interestGroupsCollection(\n      limit: $limit\n      skip: $skip\n      order: [sys_publishedAt_DESC]\n      where: { projects: { sys: { id: $projectId } } }\n    ) {\n      total\n      items {\n        ...InterestGroupsContentData\n      }\n    }\n  }\n  \n':
+    types.FetchInterestGroupsByProjectDocument,
+  '\n  query FetchInterestGroupsByUser($limit: Int, $skip: Int, $userId: String!) {\n    interestGroupLeadersCollection(\n      limit: $limit\n      skip: $skip\n      where: { user: { sys: { id: $userId } } }\n    ) {\n      total\n      items {\n        linkedFrom {\n          interestGroupsCollection(limit: 1) {\n            items {\n              ...InterestGroupsContentData\n            }\n          }\n        }\n      }\n    }\n  }\n  \n':
+    types.FetchInterestGroupsByUserDocument,
+  '\n  query FetchInterestGroupsByLeader(\n    $limit: Int\n    $skip: Int\n    $leaderId: String!\n  ) {\n    interestGroupLeaders(id: $leaderId) {\n      linkedFrom {\n        interestGroupsCollection(limit: $limit, skip: $skip) {\n          total\n          items {\n            ...InterestGroupsContentData\n          }\n        }\n      }\n    }\n  }\n  \n':
+    types.FetchInterestGroupsByLeaderDocument,
   '\n  fragment NewsContentData on News {\n    sys {\n      id\n      firstPublishedAt\n    }\n    title\n    shortText\n    thumbnail {\n      url\n    }\n    tagsCollection(limit: 20) {\n      total\n      items {\n        sys {\n          id\n        }\n        name\n      }\n    }\n    link\n    linkText\n    publishDate\n    type\n  }\n':
     types.NewsContentDataFragmentDoc,
   '\n  query FetchNewsById($id: String!) {\n    news(id: $id) {\n      ...NewsContentData\n    }\n  }\n  \n':
@@ -275,6 +281,24 @@ export function gql(
 export function gql(
   source: '\n  query FetchInterestGroupById($id: String!) {\n    interestGroups(id: $id) {\n      ...InterestGroupsContentData\n    }\n  }\n  \n',
 ): (typeof documents)['\n  query FetchInterestGroupById($id: String!) {\n    interestGroups(id: $id) {\n      ...InterestGroupsContentData\n    }\n  }\n  \n'];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: '\n  query FetchInterestGroupsByProject(\n    $limit: Int\n    $skip: Int\n    $projectId: String!\n  ) {\n    interestGroupsCollection(\n      limit: $limit\n      skip: $skip\n      order: [sys_publishedAt_DESC]\n      where: { projects: { sys: { id: $projectId } } }\n    ) {\n      total\n      items {\n        ...InterestGroupsContentData\n      }\n    }\n  }\n  \n',
+): (typeof documents)['\n  query FetchInterestGroupsByProject(\n    $limit: Int\n    $skip: Int\n    $projectId: String!\n  ) {\n    interestGroupsCollection(\n      limit: $limit\n      skip: $skip\n      order: [sys_publishedAt_DESC]\n      where: { projects: { sys: { id: $projectId } } }\n    ) {\n      total\n      items {\n        ...InterestGroupsContentData\n      }\n    }\n  }\n  \n'];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: '\n  query FetchInterestGroupsByUser($limit: Int, $skip: Int, $userId: String!) {\n    interestGroupLeadersCollection(\n      limit: $limit\n      skip: $skip\n      where: { user: { sys: { id: $userId } } }\n    ) {\n      total\n      items {\n        linkedFrom {\n          interestGroupsCollection(limit: 1) {\n            items {\n              ...InterestGroupsContentData\n            }\n          }\n        }\n      }\n    }\n  }\n  \n',
+): (typeof documents)['\n  query FetchInterestGroupsByUser($limit: Int, $skip: Int, $userId: String!) {\n    interestGroupLeadersCollection(\n      limit: $limit\n      skip: $skip\n      where: { user: { sys: { id: $userId } } }\n    ) {\n      total\n      items {\n        linkedFrom {\n          interestGroupsCollection(limit: 1) {\n            items {\n              ...InterestGroupsContentData\n            }\n          }\n        }\n      }\n    }\n  }\n  \n'];
+/**
+ * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function gql(
+  source: '\n  query FetchInterestGroupsByLeader(\n    $limit: Int\n    $skip: Int\n    $leaderId: String!\n  ) {\n    interestGroupLeaders(id: $leaderId) {\n      linkedFrom {\n        interestGroupsCollection(limit: $limit, skip: $skip) {\n          total\n          items {\n            ...InterestGroupsContentData\n          }\n        }\n      }\n    }\n  }\n  \n',
+): (typeof documents)['\n  query FetchInterestGroupsByLeader(\n    $limit: Int\n    $skip: Int\n    $leaderId: String!\n  ) {\n    interestGroupLeaders(id: $leaderId) {\n      linkedFrom {\n        interestGroupsCollection(limit: $limit, skip: $skip) {\n          total\n          items {\n            ...InterestGroupsContentData\n          }\n        }\n      }\n    }\n  }\n  \n'];
 /**
  * The gql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
