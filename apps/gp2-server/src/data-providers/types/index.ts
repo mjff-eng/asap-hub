@@ -2,6 +2,7 @@ export * from './asset.data-provider.type';
 export * from './contributing-cohort.data-provider.type';
 export * from './dashboard.data-provider.type';
 export * from './external-user.data-provider.type';
+export * from './interest-group.data-provider.type';
 export * from './tag.data-provider.type';
 export * from './news.data-provider.type';
 export * from './output.data-provider.type';
