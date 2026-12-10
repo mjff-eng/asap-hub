@@ -211,6 +211,10 @@ export class OutputContentfulDataProvider implements OutputDataProvider {
   ) {
     const environment = await this.getRestClient();
     const entry = await environment.getEntry(id);
+    const interestGroupIds = await getLinkedInterestGroupIds(
+      environment,
+      entry.fields.relatedEntities?.['en-US'],
+    );
     const data = input;
 
     if (updateOptions?.newVersion) {
@@ -242,6 +246,7 @@ export class OutputContentfulDataProvider implements OutputDataProvider {
         mainEntityId as string,
         ...(workingGroupIds || []),
         ...(projectIds || []),
+        ...interestGroupIds,
       ]),
     });
 
@@ -253,6 +258,20 @@ export class OutputContentfulDataProvider implements OutputDataProvider {
     );
   }
 }
+
+const getLinkedInterestGroupIds = async (
+  environment: Environment,
+  linkedEntities: Array<{ sys: { id: string } }> = [],
+) => {
+  if (linkedEntities.length === 0) {
+    return [];
+  }
+  const { items } = await environment.getEntries({
+    content_type: 'interestGroups',
+    'sys.id[in]': linkedEntities.map(({ sys }) => sys.id).join(','),
+  });
+  return items.map(({ sys }) => sys.id);
+};
 
 const getType = (
   documentType: gp2Model.OutputDocumentType,

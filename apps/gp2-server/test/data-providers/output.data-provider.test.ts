@@ -14,7 +14,7 @@ import {
   OutputItem,
 } from '../../src/data-providers/output.data-provider';
 import { OutputDataProvider } from '../../src/data-providers/types';
-import { getEntry } from '../fixtures/contentful.fixtures';
+import { getEntry, getEntryCollection } from '../fixtures/contentful.fixtures';
 import {
   getContentfulGraphqlOutput,
   getContentfulOutputsGraphqlResponse,
@@ -1223,6 +1223,73 @@ describe('Outputs data provider', () => {
       expect(environmentMock.createPublishBulkAction).not.toHaveBeenCalled();
       expect(environmentMock.createUnpublishBulkAction).not.toHaveBeenCalled();
       expect(environmentMock.getEntries).not.toHaveBeenCalled();
+    });
+
+    describe('Interest groups linked in the CMS', () => {
+      const outputUpdateData = {
+        ...getOutputUpdateDataObject(),
+        mainEntityId: 'main-entity-id',
+        workingGroupIds: ['working-group-id'],
+        projectIds: ['project-id'],
+      };
+      const entryWithRelatedEntities = getEntry({
+        fields: {
+          title: 'Test',
+          relatedEntities: {
+            'en-US': [makeLink('project-id'), makeLink('interest-group-id')],
+          },
+        },
+      });
+
+      beforeEach(() => {
+        environmentMock.getEntry.mockReset();
+        environmentMock.getEntry.mockResolvedValueOnce(
+          entryWithRelatedEntities,
+        );
+      });
+
+      test('Should keep the linked interest groups after the project and working groups', async () => {
+        environmentMock.getEntries.mockResolvedValueOnce(
+          getEntryCollection([getEntry({}, 'interest-group-id')]),
+        );
+
+        await outputDataProvider.update(outputId, outputUpdateData);
+
+        expect(environmentMock.getEntries).toHaveBeenCalledWith({
+          content_type: 'interestGroups',
+          'sys.id[in]': 'project-id,interest-group-id',
+        });
+        expect(patchAndPublish).toHaveBeenCalledWith(
+          entryWithRelatedEntities,
+          expect.objectContaining({
+            relatedEntities: [
+              'main-entity-id',
+              'working-group-id',
+              'project-id',
+              'interest-group-id',
+            ].map(makeLink),
+          }),
+        );
+      });
+
+      test('Should not add related entities when none of the linked entries is an interest group', async () => {
+        environmentMock.getEntries.mockResolvedValueOnce(
+          getEntryCollection([]),
+        );
+
+        await outputDataProvider.update(outputId, outputUpdateData);
+
+        expect(patchAndPublish).toHaveBeenCalledWith(
+          entryWithRelatedEntities,
+          expect.objectContaining({
+            relatedEntities: [
+              'main-entity-id',
+              'working-group-id',
+              'project-id',
+            ].map(makeLink),
+          }),
+        );
+      });
     });
 
     test('Should throw when fails to update the output', async () => {
