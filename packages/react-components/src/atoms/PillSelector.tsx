@@ -61,9 +61,7 @@ const pillStyles = (selected: boolean, error: boolean) =>
 
 const hoverStyles = css({
   ':hover': {
-    backgroundColor: colour.background.info,
-    borderColor: colour.border.info,
-    color: colour.foreground.info,
+    backgroundColor: colour.background.hover,
   },
 });
 
@@ -117,7 +115,7 @@ const PillSelector = <V extends string>({
             disabled={!enabled}
             css={[
               pillStyles(selected, error),
-              ...(enabled ? [hoverStyles] : [disabledStyles]),
+              enabled ? !selected && hoverStyles : disabledStyles,
               fullWidthOnMobile && fullWidthOnMobilePillStyles,
               overrideStyles,
             ]}

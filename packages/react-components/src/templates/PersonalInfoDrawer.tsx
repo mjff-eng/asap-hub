@@ -1,29 +1,13 @@
 import { UserDegree, UserPatchRequest } from '@asap-hub/model';
-import { css } from '@emotion/react';
 import { Controller } from 'react-hook-form';
 
-import { Headline3 } from '../atoms';
-import { colour } from '../colors';
 import {
   LabeledDropdown,
   LabeledTextField,
   LabeledTypeahead,
 } from '../molecules';
-import { EditDrawer } from '../organisms';
-import { rem } from '../pixels';
+import { DrawerSection, EditDrawer } from '../organisms';
 import { noop } from '../utils';
-
-const styles = {
-  section: css({
-    display: 'flex',
-    flexDirection: 'column',
-    gap: rem(24),
-    padding: `${rem(24)} 0`,
-    '& + &': {
-      borderTop: `1px solid ${colour.border.secondary}`,
-    },
-  }),
-};
 
 const degreeOptions: ReadonlyArray<{ label: string; value: UserDegree }> = [
   { label: 'BA', value: 'BA' },
@@ -132,8 +116,7 @@ const PersonalInfoDrawer: React.FC<PersonalInfoDrawerProps> = ({
   >
     {({ control, isSaving }) => (
       <>
-        <section css={styles.section}>
-          <Headline3 styleAsHeading={5}>Name</Headline3>
+        <DrawerSection title="Name">
           <Controller
             name="firstName"
             control={control}
@@ -194,9 +177,8 @@ const PersonalInfoDrawer: React.FC<PersonalInfoDrawerProps> = ({
               />
             )}
           />
-        </section>
-        <section css={styles.section}>
-          <Headline3 styleAsHeading={5}>Role</Headline3>
+        </DrawerSection>
+        <DrawerSection title="Role">
           <Controller
             name="degree"
             control={control}
@@ -248,9 +230,8 @@ const PersonalInfoDrawer: React.FC<PersonalInfoDrawerProps> = ({
               />
             )}
           />
-        </section>
-        <section css={styles.section}>
-          <Headline3 styleAsHeading={5}>Location</Headline3>
+        </DrawerSection>
+        <DrawerSection title="Location">
           <Controller
             name="country"
             control={control}
@@ -309,7 +290,7 @@ const PersonalInfoDrawer: React.FC<PersonalInfoDrawerProps> = ({
               />
             )}
           />
-        </section>
+        </DrawerSection>
       </>
     )}
   </EditDrawer>
