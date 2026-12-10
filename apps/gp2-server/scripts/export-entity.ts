@@ -3,6 +3,7 @@ import { gp2 as gp2Model, ListResponse } from '@asap-hub/model';
 import { promises as fs } from 'fs';
 import Events from '../src/controllers/event.controller';
 import ExternalUsers from '../src/controllers/external-user.controller';
+import InterestGroups from '../src/controllers/interest-group.controller';
 import News from '../src/controllers/news.controller';
 import Outputs from '../src/controllers/output.controller';
 import Projects from '../src/controllers/project.controller';
@@ -11,6 +12,7 @@ import WorkingGroups from '../src/controllers/working-group.controller';
 import { AssetContentfulDataProvider } from '../src/data-providers/asset.data-provider';
 import { EventContentfulDataProvider } from '../src/data-providers/event.data-provider';
 import { ExternalUserContentfulDataProvider } from '../src/data-providers/external-user.data-provider';
+import { InterestGroupContentfulDataProvider } from '../src/data-providers/interest-group.data-provider';
 import { NewsContentfulDataProvider } from '../src/data-providers/news.data-provider';
 import { OutputContentfulDataProvider } from '../src/data-providers/output.data-provider';
 import { ProjectContentfulDataProvider } from '../src/data-providers/project.data-provider';
@@ -35,6 +37,7 @@ const isWorkingGroupController = (
   controller:
     | Events
     | ExternalUsers
+    | InterestGroups
     | News
     | Outputs
     | Projects
@@ -46,6 +49,7 @@ const isUserController = (
   controller:
     | Events
     | ExternalUsers
+    | InterestGroups
     | News
     | Outputs
     | Projects
@@ -251,6 +255,10 @@ const getController = (entity: keyof EntityResponsesGP2) => {
     getContentfulRestClientFactory,
   );
 
+  const interestGroupDataProvider = new InterestGroupContentfulDataProvider(
+    graphQLClient,
+  );
+
   const controllerMap = {
     output: new Outputs(outputDataProvider, externalUserDataProvider),
     project: new Projects(projectDataProvider),
@@ -258,6 +266,7 @@ const getController = (entity: keyof EntityResponsesGP2) => {
     user: new Users(userDataProvider, assetDataProvider),
     news: new News(newsDataProvider),
     'external-user': new ExternalUsers(externalUserDataProvider),
+    'interest-group': new InterestGroups(interestGroupDataProvider),
     'working-group': new WorkingGroups(workingGroupDataProvider),
   };
 
