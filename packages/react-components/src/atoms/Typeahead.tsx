@@ -79,6 +79,7 @@ type TypeaheadProps = {
 
   readonly value: string;
   readonly onChange?: (newValue: string) => void;
+  readonly onBlur?: () => void;
 } & (
   | {
       readonly suggestions: ReadonlyArray<string>;
@@ -101,6 +102,7 @@ const Typeahead: FC<TypeaheadProps> = ({
 
   value,
   onChange = noop,
+  onBlur,
   ...rest
 }) => {
   const [inputValue, setInputValue] = useState(value);
@@ -133,6 +135,7 @@ const Typeahead: FC<TypeaheadProps> = ({
       LoadingIndicator,
     },
     styles: reactSelectStyles(!!validationMessage),
+    onBlur,
     onChange: (option: TypeaheadOption | null) => {
       const newValue = option?.value || '';
       onNewValue(newValue);

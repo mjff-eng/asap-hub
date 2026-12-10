@@ -78,7 +78,7 @@ const styles = {
   }),
 };
 
-type Action = {
+export type DrawerAction = {
   readonly label: string;
   readonly onClick: () => void | Promise<void>;
   readonly enabled?: boolean;
@@ -89,9 +89,11 @@ type DrawerProps = {
   readonly open: boolean;
   readonly title: string;
   readonly onClose: () => void;
+  /** Called once the slide-out has finished, e.g. to navigate away. */
+  readonly onCloseEnd?: () => void;
   readonly children: ReactNode;
 } & (
-  | { readonly action: Action; readonly footer?: never }
+  | { readonly action: DrawerAction; readonly footer?: never }
   | { readonly footer?: ReactNode; readonly action?: never }
 );
 
@@ -99,6 +101,7 @@ const Drawer: React.FC<DrawerProps> = ({
   open,
   title,
   onClose,
+  onCloseEnd,
   action,
   footer,
   children,
@@ -106,6 +109,9 @@ const Drawer: React.FC<DrawerProps> = ({
   const ref = useRef<HTMLDialogElement>(null);
   const [shown, setShown] = useState(false);
   const titleID = useId();
+  // Read at close time so a new callback each render doesn't restart the effect.
+  const onCloseEndRef = useRef(onCloseEnd);
+  onCloseEndRef.current = onCloseEnd;
 
   useEffect(() => {
     const dialog = ref.current;
@@ -119,8 +125,12 @@ const Drawer: React.FC<DrawerProps> = ({
     }
 
     setShown(false);
+    if (!dialog.open) return undefined;
     // close() hides the dialog at once, so let the slide-out finish first.
-    const timeout = setTimeout(() => dialog.close(), menuTransitionMs);
+    const timeout = setTimeout(() => {
+      dialog.close();
+      onCloseEndRef.current?.();
+    }, menuTransitionMs);
     return () => clearTimeout(timeout);
   }, [open]);
 
@@ -171,7 +181,7 @@ const Drawer: React.FC<DrawerProps> = ({
           >
             {chevronLeftIcon}
           </button>
-          <Headline2 id={titleID} styleAsHeading={4}>
+          <Headline2 id={titleID} styleAsHeading={3}>
             {title}
           </Headline2>
         </header>
