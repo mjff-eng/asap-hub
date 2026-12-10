@@ -1,13 +1,11 @@
-import { pixels } from '@asap-hub/react-components';
+import { pageSectionGap } from '@asap-hub/react-components';
 import { css } from '@emotion/react';
 import InterestGroupCard, { InterestGroupCardProps } from './InterestGroupCard';
-
-const { rem } = pixels;
 
 const listStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: rem(24),
+  gap: pageSectionGap,
 });
 
 type InterestGroupListProps = {

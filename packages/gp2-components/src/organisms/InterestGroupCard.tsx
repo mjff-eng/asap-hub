@@ -44,7 +44,14 @@ const containerStyles = css({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'flex-start',
+  gap: rem(24),
+});
+
+const headingStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
   gap: rem(16),
+  width: '100%',
 });
 
 const pillsStyles = css({
@@ -166,20 +173,22 @@ const InterestGroupCard: React.FC<InterestGroupCardProps> = ({
             Interest Group
           </Pill>
         </div>
-        <LinkHeadline
-          styleAsHeading={5}
-          level={3}
-          href={interestGroups({}).interestGroup({ interestGroupId: id }).$}
-        >
-          {title}
-        </LinkHeadline>
-        <Description
-          background={
-            active ? colour.background.primary : colour.background.tertiary
-          }
-        >
-          {shortDescription}
-        </Description>
+        <div css={headingStyles}>
+          <LinkHeadline
+            styleAsHeading={5}
+            level={3}
+            href={interestGroups({}).interestGroup({ interestGroupId: id }).$}
+          >
+            {title}
+          </LinkHeadline>
+          <Description
+            background={
+              active ? colour.background.primary : colour.background.tertiary
+            }
+          >
+            {shortDescription}
+          </Description>
+        </div>
         <div css={gradientBarStyles} />
         {tags.length > 0 && (
           <TagList max={3} tags={tags.map((tag) => tag.name)} />
