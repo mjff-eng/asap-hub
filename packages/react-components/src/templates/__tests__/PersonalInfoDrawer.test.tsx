@@ -178,6 +178,21 @@ it('shows the messages of empty required fields and does not save', async () => 
   expect(onSave).not.toHaveBeenCalled();
 });
 
+it('shows the message of an empty required field when leaving it', async () => {
+  const onSave = jest.fn();
+  await renderDrawer({ onSave });
+
+  await userEvent.clear(screen.getByLabelText(/^first name/i));
+  await userEvent.clear(screen.getByLabelText(/institution/i));
+  await userEvent.tab();
+
+  expect(
+    await screen.findByText('Please add your first name.'),
+  ).toBeInTheDocument();
+  expect(screen.getByText('Please add your institution.')).toBeInTheDocument();
+  expect(onSave).not.toHaveBeenCalled();
+});
+
 it('says when no country matches', async () => {
   await renderDrawer();
 

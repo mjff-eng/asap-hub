@@ -39,7 +39,7 @@ const EditDrawer = <T extends FieldValues>({
     control,
     handleSubmit,
     formState: { isDirty, isSubmitting },
-  } = useForm<T>({ defaultValues });
+  } = useForm<T>({ defaultValues, mode: 'onTouched' });
 
   const close = () => {
     setConfirming(false);

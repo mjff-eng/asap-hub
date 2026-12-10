@@ -223,6 +223,7 @@ const PersonalInfoDrawer: React.FC<PersonalInfoDrawerProps> = ({
                 maxLength={44}
                 value={field.value}
                 onChange={field.onChange}
+                onBlur={field.onBlur}
                 customValidationMessage={fieldState.error?.message}
                 enabled={!isSaving}
                 loadOptions={loadInstitutionOptions}
@@ -241,6 +242,7 @@ const PersonalInfoDrawer: React.FC<PersonalInfoDrawerProps> = ({
                 suggestions={positionSuggestions}
                 value={field.value}
                 onChange={field.onChange}
+                onBlur={field.onBlur}
                 customValidationMessage={fieldState.error?.message}
                 enabled={!isSaving}
               />
