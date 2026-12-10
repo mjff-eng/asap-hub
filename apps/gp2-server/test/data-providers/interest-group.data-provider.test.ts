@@ -94,6 +94,197 @@ describe('Interest Group Data Provider', () => {
     });
   });
 
+  describe('Filtered queries against the GraphQL schema', () => {
+    test.each([
+      ['user', { userId: 'user-1' }],
+      ['project', { projectId: 'project-1' }],
+      ['leader', { leaderId: 'leader-1' }],
+    ])('Should run the query by %s', async (_name, filter) => {
+      const result = await interestGroupDataProviderWithMockServer.fetch({
+        filter,
+      });
+
+      expect(result).toEqual({
+        total: expect.any(Number),
+        items: expect.any(Array),
+      });
+    });
+  });
+
+  describe('Fetch by project', () => {
+    test('Should fetch the interest groups linked to the project', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce(
+        getContentfulGraphqlInterestGroupsResponse(),
+      );
+
+      const result = await interestGroupDataProvider.fetch({
+        take: 8,
+        skip: 16,
+        filter: { projectId: 'project-1' },
+      });
+
+      expect(contentfulGraphqlClientMock.request).toHaveBeenCalledWith(
+        gp2Contentful.FETCH_INTEREST_GROUPS_BY_PROJECT,
+        { limit: 8, skip: 16, projectId: 'project-1' },
+      );
+      expect(result).toEqual(getListInterestGroupDataObject());
+    });
+
+    test('Should return an empty result when the collection is null', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        interestGroupsCollection: null,
+      });
+
+      const result = await interestGroupDataProvider.fetch({
+        filter: { projectId: 'project-1' },
+      });
+
+      expect(result).toEqual({ total: 0, items: [] });
+    });
+  });
+
+  describe('Fetch by leader', () => {
+    test('Should fetch the interest groups linked to the leader', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        interestGroupLeaders: {
+          linkedFrom: {
+            interestGroupsCollection: {
+              total: 1,
+              items: [getContentfulGraphqlInterestGroup()],
+            },
+          },
+        },
+      });
+
+      const result = await interestGroupDataProvider.fetch({
+        take: 8,
+        skip: 0,
+        filter: { leaderId: 'leader-1' },
+      });
+
+      expect(contentfulGraphqlClientMock.request).toHaveBeenCalledWith(
+        gp2Contentful.FETCH_INTEREST_GROUPS_BY_LEADER,
+        { limit: 8, skip: 0, leaderId: 'leader-1' },
+      );
+      expect(result).toEqual(getListInterestGroupDataObject());
+    });
+
+    test.each([
+      ['the leader is not found', { interestGroupLeaders: null }],
+      [
+        'the leader has no linked entries',
+        { interestGroupLeaders: { linkedFrom: null } },
+      ],
+    ])('Should return an empty result when %s', async (_name, response) => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce(response);
+
+      const result = await interestGroupDataProvider.fetch({
+        filter: { leaderId: 'leader-1' },
+      });
+
+      expect(result).toEqual({ total: 0, items: [] });
+    });
+  });
+
+  describe('Fetch by user', () => {
+    const getLeader = (
+      interestGroups: ReturnType<typeof getContentfulGraphqlInterestGroup>[],
+    ) => ({
+      linkedFrom: {
+        interestGroupsCollection: { items: interestGroups },
+      },
+    });
+
+    test('Should fetch the interest groups the user leads', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        interestGroupLeadersCollection: {
+          total: 1,
+          items: [getLeader([getContentfulGraphqlInterestGroup()])],
+        },
+      });
+
+      const result = await interestGroupDataProvider.fetch({
+        take: 8,
+        skip: 0,
+        filter: { userId: 'user-1' },
+      });
+
+      expect(contentfulGraphqlClientMock.request).toHaveBeenCalledWith(
+        gp2Contentful.FETCH_INTEREST_GROUPS_BY_USER,
+        { limit: 8, skip: 0, userId: 'user-1' },
+      );
+      expect(result).toEqual(getListInterestGroupDataObject());
+    });
+
+    test('Should return the total of leader entries so the caller can page through them', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        interestGroupLeadersCollection: {
+          total: 12,
+          items: [getLeader([])],
+        },
+      });
+
+      const result = await interestGroupDataProvider.fetch({
+        filter: { userId: 'user-1' },
+      });
+
+      expect(result).toEqual({ total: 12, items: [] });
+    });
+
+    test('Should skip null leaders, leaders without linked entries and null interest groups', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        interestGroupLeadersCollection: {
+          total: 4,
+          items: [
+            getLeader([getContentfulGraphqlInterestGroup()]),
+            null,
+            { linkedFrom: null },
+            { linkedFrom: { interestGroupsCollection: { items: [null] } } },
+          ],
+        },
+      });
+
+      const result = await interestGroupDataProvider.fetch({
+        filter: { userId: 'user-1' },
+      });
+
+      expect(result).toEqual({
+        total: 4,
+        items: [getInterestGroupDataObject()],
+      });
+    });
+
+    test('Should return each interest group once when the user has more than one leader entry in it', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        interestGroupLeadersCollection: {
+          total: 2,
+          items: [
+            getLeader([getContentfulGraphqlInterestGroup()]),
+            getLeader([getContentfulGraphqlInterestGroup()]),
+          ],
+        },
+      });
+
+      const result = await interestGroupDataProvider.fetch({
+        filter: { userId: 'user-1' },
+      });
+
+      expect(result.items).toEqual([getInterestGroupDataObject()]);
+    });
+
+    test('Should return an empty result when the collection is null', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        interestGroupLeadersCollection: null,
+      });
+
+      const result = await interestGroupDataProvider.fetch({
+        filter: { userId: 'user-1' },
+      });
+
+      expect(result).toEqual({ total: 0, items: [] });
+    });
+  });
+
   describe('FetchById', () => {
     test('Should fetch the interest group from graphql', async () => {
       const result =
