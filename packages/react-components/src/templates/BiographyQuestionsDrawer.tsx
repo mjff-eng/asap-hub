@@ -15,7 +15,7 @@ import { noop } from '../utils';
 const maxQuestions = 4;
 
 const styles = {
-  content: css({
+  biography: css({
     '& textarea': {
       fieldSizing: 'content',
       height: 'auto',
@@ -172,7 +172,7 @@ const BiographyQuestionsDrawer: React.FC<BiographyQuestionsDrawerProps> = ({
       }
     >
       {({ control, isSaving }) => (
-        <div css={styles.content}>
+        <>
           <DrawerSection>
             <Controller
               name="biography"
@@ -182,23 +182,25 @@ const BiographyQuestionsDrawer: React.FC<BiographyQuestionsDrawerProps> = ({
                   filled(value) || 'Please add your biography.',
               }}
               render={({ field, fieldState }) => (
-                <LabeledTextArea
-                  title="Biography Details"
-                  subtitle="(required)"
-                  tip="Summarize your background and highlight any past achievements. Tip: refer to yourself in the third person."
-                  placeholder="Example: Randy is a cell biologist whose early work in yeast identified key genes in vesicle transport. He now leads a lab applying these findings to protein spread in human cells."
-                  maxLength={1000}
-                  value={field.value}
-                  onChange={field.onChange}
-                  onBlur={field.onBlur}
-                  customValidationMessage={fieldState.error?.message}
-                  enabled={!isSaving}
-                />
+                <div css={styles.biography}>
+                  <LabeledTextArea
+                    title="Biography Details"
+                    subtitle="(required)"
+                    tip="Summarize your background and highlight any past achievements. Tip: refer to yourself in the third person."
+                    placeholder="Example: Randy is a cell biologist whose early work in yeast identified key genes in vesicle transport. He now leads a lab applying these findings to protein spread in human cells."
+                    maxLength={1000}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    customValidationMessage={fieldState.error?.message}
+                    enabled={!isSaving}
+                  />
+                </div>
               )}
             />
           </DrawerSection>
           {showQuestions && <Questions control={control} isSaving={isSaving} />}
-        </div>
+        </>
       )}
     </EditDrawer>
   );
