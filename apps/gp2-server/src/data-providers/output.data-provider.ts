@@ -281,27 +281,32 @@ type GraphQLEntities = NonNullable<
 >['items'];
 type GraphQLEntity = NonNullable<GraphQLEntities[number]>;
 
-const getRelatedEntities = (relatedEntities?: GraphQLEntities) =>
-  relatedEntities
-    ?.filter((entity): entity is GraphQLEntity => entity !== null)
-    .reduce(
-      (acc, entity) => ({
-        ...acc,
-        [entity.__typename === 'Projects' ? 'projects' : 'workingGroups']: [
-          ...(entity.__typename === 'Projects'
-            ? acc.projects
-            : acc.workingGroups),
-          {
-            id: entity.sys.id,
-            title: entity.title,
-          },
-        ],
-      }),
-      {
-        projects: [] as gp2Model.OutputOwner[],
-        workingGroups: [] as gp2Model.OutputOwner[],
-      },
-    );
+export const isProjectOrWorkingGroup = <
+  T extends { __typename?: string } | null | undefined,
+>(
+  entity: T,
+): entity is NonNullable<T> =>
+  entity?.__typename === 'Projects' || entity?.__typename === 'WorkingGroups';
+
+const getRelatedEntities = (relatedEntities?: GraphQLEntity[]) =>
+  relatedEntities?.reduce(
+    (acc, entity) => ({
+      ...acc,
+      [entity.__typename === 'Projects' ? 'projects' : 'workingGroups']: [
+        ...(entity.__typename === 'Projects'
+          ? acc.projects
+          : acc.workingGroups),
+        {
+          id: entity.sys.id,
+          title: entity.title,
+        },
+      ],
+    }),
+    {
+      projects: [] as gp2Model.OutputOwner[],
+      workingGroups: [] as gp2Model.OutputOwner[],
+    },
+  );
 
 type GraphQLEvents = NonNullable<
   OutputItem['relatedEventsCollection']
@@ -372,15 +377,18 @@ export const getRelatedOutputs = (outputs?: GraphQLOutputs) =>
         output.documentType !== null &&
         output.title !== null,
     )
-    .map(({ sys, documentType, title, type, relatedEntitiesCollection }) => ({
-      id: sys.id,
-      title: title ?? '',
-      documentType: documentType as gp2Model.OutputDocumentType,
-      ...(type ? { type: type as gp2Model.OutputType } : {}),
-      entity: relatedEntitiesCollection?.items.length
-        ? getEntity(relatedEntitiesCollection?.items[0])
-        : undefined,
-    })) || [];
+    .map(({ sys, documentType, title, type, relatedEntitiesCollection }) => {
+      const entity = relatedEntitiesCollection?.items.find(
+        isProjectOrWorkingGroup,
+      );
+      return {
+        id: sys.id,
+        title: title ?? '',
+        documentType: documentType as gp2Model.OutputDocumentType,
+        ...(type ? { type: type as gp2Model.OutputType } : {}),
+        entity: entity ? getEntity(entity) : undefined,
+      };
+    }) || [];
 type GraphQLOutputVersions = NonNullable<
   OutputItem['versionsCollection']
 >['items'];
@@ -413,10 +421,11 @@ export const parseContentfulGraphQLOutput = (
     ...getRelatedOutputs(data.relatedOutputsCollection?.items),
     ...getRelatedOutputs(data.linkedFrom?.outputsCollection?.items),
   ];
-  const mainEntity = getEntity(data.relatedEntitiesCollection?.items[0]);
-  const relatedEntities = getRelatedEntities(
-    data.relatedEntitiesCollection?.items,
+  const relatedEntityItems = data.relatedEntitiesCollection?.items.filter(
+    isProjectOrWorkingGroup,
   );
+  const mainEntity = getEntity(relatedEntityItems?.[0]);
+  const relatedEntities = getRelatedEntities(relatedEntityItems);
   const relatedEvents = getRelatedEvents(data.relatedEventsCollection?.items);
   const contributingCohorts = getCohorts(
     data.contributingCohortsCollection?.items,

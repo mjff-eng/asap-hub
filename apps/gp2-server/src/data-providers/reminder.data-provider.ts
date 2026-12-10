@@ -9,6 +9,7 @@ import {
   filterUndefined,
 } from '@asap-hub/server-common';
 import { DateTime } from 'luxon';
+import { isProjectOrWorkingGroup } from './output.data-provider';
 import { ReminderDataProvider } from './types';
 
 type OutputItem = NonNullable<
@@ -122,8 +123,8 @@ const getPublishedOutputRemindersFromQuery = (
       const userName = getUserName(output);
 
       const outputEntityIds = (output?.relatedEntitiesCollection?.items || [])
-        .filter((relatedEntityItem) => relatedEntityItem?.sys.id !== undefined)
-        .map((relatedEntityItem) => relatedEntityItem?.sys.id as string);
+        .filter(isProjectOrWorkingGroup)
+        .map((relatedEntityItem) => relatedEntityItem.sys.id);
 
       const isInProject = outputEntityIds.some((id) =>
         userProjectIds.includes(id),
@@ -206,8 +207,8 @@ const getPublishedOutputVersionRemindersFromQuery = (
       getAssociationNameAndType(output);
 
     const outputEntityIds = (output?.relatedEntitiesCollection?.items || [])
-      .filter((relatedEntityItem) => relatedEntityItem?.sys.id !== undefined)
-      .map((relatedEntityItem) => relatedEntityItem?.sys.id as string);
+      .filter(isProjectOrWorkingGroup)
+      .map((relatedEntityItem) => relatedEntityItem.sys.id);
 
     const isInProject = outputEntityIds.some((id) =>
       userProjectIds.includes(id),
@@ -299,7 +300,7 @@ const getAssociationNameAndType = (
 } => {
   const association = output.relatedEntitiesCollection?.items[0];
 
-  return association && association.__typename && association.title
+  return isProjectOrWorkingGroup(association) && association.title
     ? {
         associationType:
           association.__typename === 'Projects' ? 'project' : 'working group',

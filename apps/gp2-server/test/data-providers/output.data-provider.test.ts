@@ -208,6 +208,64 @@ describe('Outputs data provider', () => {
           });
         },
       );
+      test('should ignore interest groups of the related output', async () => {
+        const graphqlResponse = getContentfulGraphqlOutput();
+        graphqlClientMock.request.mockResolvedValueOnce({
+          outputs: {
+            ...graphqlResponse,
+            linkedFrom: undefined,
+            relatedOutputsCollection: {
+              total: 2,
+              items: [
+                {
+                  sys: { id: 'only-interest-group-output-id' },
+                  title: 'Only Interest Group',
+                  documentType: 'Dataset',
+                  relatedEntitiesCollection: {
+                    items: [{ __typename: 'InterestGroups' }],
+                  },
+                },
+                {
+                  sys: { id: 'interest-group-first-output-id' },
+                  title: 'Interest Group First',
+                  documentType: 'Dataset',
+                  relatedEntitiesCollection: {
+                    items: [
+                      { __typename: 'InterestGroups' },
+                      {
+                        __typename: 'Projects',
+                        sys: { id: 'entity-2' },
+                        title: 'Polygenic Risk',
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        });
+
+        const result = await outputDataProvider.fetchById(outputId);
+
+        expect(result!.relatedOutputs).toEqual([
+          {
+            documentType: 'Dataset',
+            entity: undefined,
+            id: 'only-interest-group-output-id',
+            title: 'Only Interest Group',
+          },
+          {
+            documentType: 'Dataset',
+            entity: {
+              id: 'entity-2',
+              title: 'Polygenic Risk',
+              type: 'Projects',
+            },
+            id: 'interest-group-first-output-id',
+            title: 'Interest Group First',
+          },
+        ]);
+      });
       test('should default to empty array', async () => {
         const graphqlResponse = getContentfulGraphqlOutput();
         graphqlClientMock.request.mockResolvedValueOnce({
@@ -540,6 +598,87 @@ describe('Outputs data provider', () => {
             title: 'a working group',
           },
         ]);
+      });
+      it('should ignore an interest group listed after a project', async () => {
+        const graphqlResponse = getContentfulGraphqlOutput();
+        graphqlResponse!.relatedEntitiesCollection = {
+          total: 2,
+          items: [
+            {
+              __typename: 'Projects',
+              sys: {
+                id: '42',
+              },
+              title: 'a project',
+            },
+            { __typename: 'InterestGroups' } as never,
+          ],
+        };
+        graphqlClientMock.request.mockResolvedValueOnce({
+          outputs: graphqlResponse,
+        });
+        const result = await outputDataProvider.fetchById(outputId);
+
+        expect(result!.workingGroups).toBeUndefined();
+        expect(result!.projects).toEqual([
+          {
+            id: '42',
+            title: 'a project',
+          },
+        ]);
+        expect(result!.mainEntity).toEqual({
+          type: 'Projects',
+          id: '42',
+          title: 'a project',
+        });
+      });
+      it('should use the first project or working group as main entity when an interest group comes first', async () => {
+        const graphqlResponse = getContentfulGraphqlOutput();
+        graphqlResponse!.relatedEntitiesCollection = {
+          total: 2,
+          items: [
+            { __typename: 'InterestGroups' } as never,
+            {
+              __typename: 'Projects',
+              sys: {
+                id: '42',
+              },
+              title: 'a project',
+            },
+          ],
+        };
+        graphqlClientMock.request.mockResolvedValueOnce({
+          outputs: graphqlResponse,
+        });
+        const result = await outputDataProvider.fetchById(outputId);
+
+        expect(result!.workingGroups).toBeUndefined();
+        expect(result!.projects).toEqual([
+          {
+            id: '42',
+            title: 'a project',
+          },
+        ]);
+        expect(result!.mainEntity).toEqual({
+          type: 'Projects',
+          id: '42',
+          title: 'a project',
+        });
+      });
+      it('should return no entities when only interest groups are related', async () => {
+        const graphqlResponse = getContentfulGraphqlOutput();
+        graphqlResponse!.relatedEntitiesCollection = {
+          total: 1,
+          items: [{ __typename: 'InterestGroups' } as never],
+        };
+        graphqlClientMock.request.mockResolvedValueOnce({
+          outputs: graphqlResponse,
+        });
+        const result = await outputDataProvider.fetchById(outputId);
+
+        expect(result!.projects).toBeUndefined();
+        expect(result!.workingGroups).toBeUndefined();
+        expect(result!.mainEntity).toEqual({});
       });
       it('should return empty if undefined', async () => {
         const graphqlResponse = getContentfulGraphqlOutput();
