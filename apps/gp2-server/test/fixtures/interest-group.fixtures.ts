@@ -1,5 +1,9 @@
+import type { ContentfulWebhookPayload } from '@asap-hub/contentful';
 import { gp2 as gp2Contentful } from '@asap-hub/contentful';
+import type { WebhookDetail } from '@asap-hub/model';
 import { gp2 as gp2Model } from '@asap-hub/model';
+import { EventBridgeEvent } from 'aws-lambda';
+import { createEventBridgeEventMock } from '../helpers/events';
 
 export const getContentfulGraphqlInterestGroup = (
   props: Partial<
@@ -202,3 +206,82 @@ export const getListPublicInterestGroupResponse =
     total: 1,
     items: [getPublicInterestGroupResponse()],
   });
+
+const getWebhookPayload = <T extends 'interestGroup' | 'interestGroupLeader'>(
+  id: string,
+  contentType: T,
+): WebhookDetail<ContentfulWebhookPayload<T>> => ({
+  resourceId: id,
+  metadata: {
+    tags: [],
+  },
+  sys: {
+    type: 'Entry',
+    id,
+    space: {
+      sys: {
+        type: 'Link',
+        linkType: 'Space',
+        id: '5v6w5j61tndm',
+      },
+    },
+    environment: {
+      sys: {
+        id: 'an-environment',
+        type: 'Link',
+        linkType: 'Environment',
+      },
+    },
+    contentType: {
+      sys: {
+        type: 'Link',
+        linkType: 'ContentType',
+        id: contentType,
+      },
+    },
+    createdBy: {
+      sys: {
+        type: 'Link',
+        linkType: 'User',
+        id: '3ZHvngTJ24kxZUAPDJ8J1z',
+      },
+    },
+    updatedBy: {
+      sys: {
+        type: 'Link',
+        linkType: 'User',
+        id: '3ZHvngTJ24kxZUAPDJ8J1z',
+      },
+    },
+    revision: 1,
+    createdAt: '2026-01-01T10:00:00.000Z',
+    updatedAt: '2026-01-01T10:00:00.000Z',
+  },
+  fields: {},
+});
+
+export const getInterestGroupEvent = (
+  id: string,
+  eventType: gp2Model.InterestGroupEvent,
+): EventBridgeEvent<
+  gp2Model.InterestGroupEvent,
+  WebhookDetail<ContentfulWebhookPayload<'interestGroup'>>
+> =>
+  createEventBridgeEventMock(
+    getWebhookPayload(id, 'interestGroup'),
+    eventType,
+    id,
+  );
+
+export const getInterestGroupLeaderEvent = (
+  id: string,
+  eventType: gp2Model.InterestGroupLeaderEvent,
+): EventBridgeEvent<
+  gp2Model.InterestGroupLeaderEvent,
+  WebhookDetail<ContentfulWebhookPayload<'interestGroupLeader'>>
+> =>
+  createEventBridgeEventMock(
+    getWebhookPayload(id, 'interestGroupLeader'),
+    eventType,
+    id,
+  );
