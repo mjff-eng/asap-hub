@@ -16,13 +16,13 @@ const styles = css({
 });
 
 type DrawerSectionProps = {
-  readonly title: string;
+  readonly title?: string;
   readonly children: ReactNode;
 };
 
 const DrawerSection: React.FC<DrawerSectionProps> = ({ title, children }) => (
   <section css={styles}>
-    <Headline3 styleAsHeading={5}>{title}</Headline3>
+    {title && <Headline3 styleAsHeading={5}>{title}</Headline3>}
     {children}
   </section>
 );

@@ -2,13 +2,12 @@ import { UserPatchRequest, UserResponse } from '@asap-hub/model';
 import { css } from '@emotion/react';
 import { Control, Controller, useFieldArray, useWatch } from 'react-hook-form';
 
-import { Button, Headline3, Paragraph } from '../atoms';
+import { Button, Paragraph } from '../atoms';
 import { casTextStyles } from '../cas-tokens.generated';
-import { colour } from '../colors';
 import { plusIcon } from '../icons';
 import { LabeledTextArea } from '../molecules';
 import { mediaFrom } from '../layout';
-import { EditDrawer } from '../organisms';
+import { DrawerSection, EditDrawer } from '../organisms';
 import { rem } from '../pixels';
 import { textStyle } from '../text';
 import { noop } from '../utils';
@@ -16,14 +15,7 @@ import { noop } from '../utils';
 const maxQuestions = 4;
 
 const styles = {
-  section: css({
-    display: 'flex',
-    flexDirection: 'column',
-    gap: rem(24),
-    padding: `${rem(24)} 0`,
-    '& + &': {
-      borderTop: `1px solid ${colour.border.secondary}`,
-    },
+  content: css({
     '& textarea': {
       fieldSizing: 'content',
       height: 'auto',
@@ -78,8 +70,7 @@ const Questions: React.FC<QuestionsProps> = ({ control, isSaving }) => {
   const count = questions.filter(({ value }) => filled(value)).length;
 
   return (
-    <>
-      <Headline3 styleAsHeading={5}>{`Open Questions (${count})`}</Headline3>
+    <DrawerSection title={`Open Questions (${count})`}>
       <Paragraph noMargin accent="tertiary">
         Share questions that drive your work or get you out of bed in the
         morning. Help other ASAP researchers get to know you and spark
@@ -102,7 +93,7 @@ const Questions: React.FC<QuestionsProps> = ({ control, isSaving }) => {
                 title={`Open Question ${index + 1}`}
                 subtitle={index < requiredQuestions ? '(required)' : undefined}
                 placeholder={placeholders[index]}
-                maxLength={400}
+                maxLength={200}
                 value={field.value}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
@@ -135,7 +126,7 @@ const Questions: React.FC<QuestionsProps> = ({ control, isSaving }) => {
           Add question
         </Button>
       </div>
-    </>
+    </DrawerSection>
   );
 };
 
@@ -181,8 +172,8 @@ const BiographyQuestionsDrawer: React.FC<BiographyQuestionsDrawerProps> = ({
       }
     >
       {({ control, isSaving }) => (
-        <>
-          <section css={styles.section}>
+        <div css={styles.content}>
+          <DrawerSection>
             <Controller
               name="biography"
               control={control}
@@ -205,13 +196,9 @@ const BiographyQuestionsDrawer: React.FC<BiographyQuestionsDrawerProps> = ({
                 />
               )}
             />
-          </section>
-          {showQuestions && (
-            <section css={styles.section}>
-              <Questions control={control} isSaving={isSaving} />
-            </section>
-          )}
-        </>
+          </DrawerSection>
+          {showQuestions && <Questions control={control} isSaving={isSaving} />}
+        </div>
       )}
     </EditDrawer>
   );
