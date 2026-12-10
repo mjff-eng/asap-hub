@@ -313,3 +313,131 @@ describe('alumni', () => {
     ).toStrictEqual(['Overview', 'Memberships', 'Outputs (0)', 'Past Events']);
   });
 });
+
+describe('CNS Quest profile', () => {
+  const getTabs = () =>
+    within(screen.getByRole('navigation', { name: 'tabs' }))
+      .getAllByRole('listitem')
+      .map(({ textContent }) => textContent);
+
+  it('renders the job title and CNS Quest instead of the affiliations', () => {
+    renderHeader({
+      isCnsQuestProfile: true,
+      jobTitle: 'Director',
+      institution: 'Some Institution',
+      labs: [{ id: 'lab-1', name: 'Brighton' }],
+      teams: [{ id: 't1', role: 'Project Manager', displayName: 'Alpha' }],
+    });
+
+    expect(screen.getByText('Director, CNS Quest')).toBeVisible();
+    expect(screen.queryByText(/Some Institution/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Brighton Lab/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Team Alpha/)).not.toBeInTheDocument();
+  });
+
+  it('renders only CNS Quest when there is no job title', () => {
+    renderHeader({ isCnsQuestProfile: true, jobTitle: undefined });
+
+    expect(screen.getByText('CNS Quest')).toBeVisible();
+  });
+
+  it('renders only the overview tab when the user has no events', () => {
+    renderHeader({
+      isCnsQuestProfile: true,
+      sharedOutputsCount: 5,
+      upcomingEventsCount: 0,
+      pastEventsCount: 0,
+    });
+
+    expect(getTabs()).toStrictEqual(['Overview']);
+  });
+
+  it('renders only the overview tab when the event counts are unknown', () => {
+    renderHeader({
+      isCnsQuestProfile: true,
+      upcomingEventsCount: undefined,
+      pastEventsCount: undefined,
+    });
+
+    expect(getTabs()).toStrictEqual(['Overview']);
+  });
+
+  it('renders the events tabs when the user has events', () => {
+    renderHeader({
+      isCnsQuestProfile: true,
+      upcomingEventsCount: 1,
+      pastEventsCount: 2,
+    });
+
+    expect(getTabs()).toStrictEqual([
+      'Overview',
+      'Upcoming Events (1)',
+      'Past Events (2)',
+    ]);
+  });
+
+  it('renders only the events tab that has events', () => {
+    renderHeader({
+      isCnsQuestProfile: true,
+      upcomingEventsCount: 0,
+      pastEventsCount: 2,
+    });
+
+    expect(getTabs()).toStrictEqual(['Overview', 'Past Events (2)']);
+  });
+
+  it('hides the contact button and the copy email button', () => {
+    renderHeader({ isCnsQuestProfile: true });
+
+    expect(
+      screen.queryByRole('link', { name: /Contact John/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Copy Email')).not.toBeInTheDocument();
+  });
+
+  it('keeps the external profiles', () => {
+    renderHeader({ isCnsQuestProfile: true, social: { github: 'john' } });
+
+    expect(screen.getByText('External profiles:')).toBeVisible();
+  });
+
+  it('keeps the edit buttons on your own profile', () => {
+    renderHeader(
+      {
+        isCnsQuestProfile: true,
+        editPersonalInfoHref: '/edit-personal',
+        editContactInfoHref: '/edit-contact',
+      },
+      { isOwnProfile: true },
+    );
+
+    expect(screen.getByRole('link', { name: /Edit profile/ })).toHaveAttribute(
+      'href',
+      '/edit-personal',
+    );
+    expect(screen.getByRole('link', { name: /Edit contact/ })).toHaveAttribute(
+      'href',
+      '/edit-contact',
+    );
+  });
+
+  it('does not show the award badge', () => {
+    renderHeader({
+      isCnsQuestProfile: true,
+      teams: [
+        {
+          id: 't1',
+          role: 'Project Manager',
+          displayName: 'Alpha',
+          awards: [
+            { name: 'Open Science Champion', date: '2024-01-01', iconUrl: 'x' },
+          ],
+        },
+      ],
+    });
+
+    expect(
+      screen.queryByAltText('Open Science Champion'),
+    ).not.toBeInTheDocument();
+  });
+});

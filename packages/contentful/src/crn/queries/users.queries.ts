@@ -398,13 +398,31 @@ export const FETCH_PUBLIC_USERS = gql`
   }
 `;
 
+export const cnsQuestMemberIdsQueryFragment = gql`
+  fragment CnsQuestMemberIds on Query {
+    discoverCollection(limit: 1, order: sys_publishedAt_DESC) {
+      items {
+        cnsQuestMembersCollection(limit: 100) {
+          items {
+            sys {
+              id
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
 export const FETCH_USER_BY_ID = gql`
   query FetchUserById($id: String!, $publicUser: Boolean = false) {
     users(id: $id) {
       ...UsersContent
     }
+    ...CnsQuestMemberIds
   }
   ${usersContentQueryFragment}
+  ${cnsQuestMemberIdsQueryFragment}
 `;
 
 export const userListItemContentQueryFragment = gql`
@@ -532,8 +550,10 @@ export const FETCH_USERS = gql`
         ...UserListItemContent
       }
     }
+    ...CnsQuestMemberIds
   }
   ${userListItemContentQueryFragment}
+  ${cnsQuestMemberIdsQueryFragment}
 `;
 
 export const FETCH_USERS_BY_TEAM_ID = gql`
@@ -554,8 +574,10 @@ export const FETCH_USERS_BY_TEAM_ID = gql`
         }
       }
     }
+    ...CnsQuestMemberIds
   }
   ${userListItemContentQueryFragment}
+  ${cnsQuestMemberIdsQueryFragment}
 `;
 
 export const FETCH_USERS_BY_TEAM_MEMBERSHIP_ID = gql`
@@ -576,8 +598,10 @@ export const FETCH_USERS_BY_TEAM_MEMBERSHIP_ID = gql`
         }
       }
     }
+    ...CnsQuestMemberIds
   }
   ${userListItemContentQueryFragment}
+  ${cnsQuestMemberIdsQueryFragment}
 `;
 
 export const FETCH_USERS_BY_LAB_ID = gql`
@@ -600,8 +624,10 @@ export const FETCH_USERS_BY_LAB_ID = gql`
         }
       }
     }
+    ...CnsQuestMemberIds
   }
   ${userListItemContentQueryFragment}
+  ${cnsQuestMemberIdsQueryFragment}
 `;
 
 export const FETCH_USER_BY_ID_FOR_ALGOLIA_LIST = gql`
@@ -710,5 +736,7 @@ export const FETCH_USER_BY_ID_FOR_ALGOLIA_LIST = gql`
         }
       }
     }
+    ...CnsQuestMemberIds
   }
+  ${cnsQuestMemberIdsQueryFragment}
 `;

@@ -80,6 +80,7 @@
     "publishingEntity",
     "complete",
     "openScienceTeamMember",
+    "isCnsQuestMember",
     "apcRequested",
     "apcCoverageRequestStatus",
     "teamid",

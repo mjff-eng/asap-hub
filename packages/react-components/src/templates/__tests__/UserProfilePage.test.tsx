@@ -40,3 +40,35 @@ it('renders the redesigned header when NEW_USER_DETAIL_PAGE is enabled', () => {
   expect(screen.getByText('Overview')).toBeVisible();
   expect(screen.queryByText('Research')).not.toBeInTheDocument();
 });
+
+describe('for a CNS Quest member', () => {
+  it('renders the simplified header when ABOUT_ASAP_TABS is enabled', () => {
+    enable('ABOUT_ASAP_TABS');
+    render(
+      <UserProfilePage
+        {...boilerplateProps}
+        isCnsQuestMember
+        jobTitle="Director"
+      >
+        Tab Content
+      </UserProfilePage>,
+    );
+
+    expect(screen.getByText('Director, CNS Quest')).toBeVisible();
+    expect(screen.getByText('Overview')).toBeVisible();
+    expect(screen.queryByText('Research')).not.toBeInTheDocument();
+    expect(screen.queryByText('Memberships')).not.toBeInTheDocument();
+  });
+
+  it('renders the regular header when ABOUT_ASAP_TABS is disabled', () => {
+    disable('ABOUT_ASAP_TABS');
+    render(
+      <UserProfilePage {...boilerplateProps} isCnsQuestMember>
+        Tab Content
+      </UserProfilePage>,
+    );
+
+    expect(screen.queryByText(/CNS Quest/)).not.toBeInTheDocument();
+    expect(screen.getByText('Research')).toBeVisible();
+  });
+});

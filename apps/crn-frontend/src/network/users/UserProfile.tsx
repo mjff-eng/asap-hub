@@ -26,6 +26,10 @@ const loadResearch = () =>
   import(/* webpackChunkName: "network-profile-research" */ './Research');
 const loadOverview = () =>
   import(/* webpackChunkName: "network-profile-overview" */ './Overview');
+const loadCnsQuestOverview = () =>
+  import(
+    /* webpackChunkName: "network-profile-cns-quest-overview" */ './CnsQuestOverview'
+  );
 const loadAbout = () =>
   import(/* webpackChunkName: "network-profile-about" */ './About');
 const loadMemberships = () =>
@@ -38,6 +42,7 @@ const loadEventsList = () =>
   import(/* webpackChunkName: "network-events" */ '../EventsEmbedList');
 const Research = lazy(loadResearch);
 const Overview = lazy(loadOverview);
+const CnsQuestOverview = lazy(loadCnsQuestOverview);
 const About = lazy(loadAbout);
 const Memberships = lazy(loadMemberships);
 const Outputs = lazy(loadOutputs);
@@ -93,6 +98,9 @@ const UserProfile: FC<UserProfileProps> = ({ currentTime }) => {
   );
 
   if (user) {
+    const isCnsQuestProfile =
+      !!user.isCnsQuestMember && isEnabled('ABOUT_ASAP_TABS');
+    const overviewHref = route({ userId }).overview({}).$;
     const profilePageProps: Omit<
       ComponentProps<typeof UserProfilePage>,
       'children'
@@ -125,6 +133,16 @@ const UserProfile: FC<UserProfileProps> = ({ currentTime }) => {
             {
               <>
                 <Routes key={pathname}>
+                  {isCnsQuestProfile &&
+                    ['research/*', 'about/*', 'memberships/*', 'outputs/*'].map(
+                      (path) => (
+                        <Route
+                          key={path}
+                          path={path}
+                          element={<Navigate to={overviewHref} replace />}
+                        />
+                      ),
+                    )}
                   <Route
                     path="research/*"
                     element={
@@ -138,13 +156,17 @@ const UserProfile: FC<UserProfileProps> = ({ currentTime }) => {
                       </Frame>
                     }
                   />
-                  {isNewUserDetailPageEnabled && (
+                  {(isNewUserDetailPageEnabled || isCnsQuestProfile) && (
                     <Route
                       path="overview/*"
                       element={
                         <Frame title="Overview">
                           <>
-                            <Overview user={user} />
+                            {isCnsQuestProfile ? (
+                              <CnsQuestOverview user={user} />
+                            ) : (
+                              <Overview user={user} />
+                            )}
                             {isOwnProfile && tabRoute && (
                               <Editing user={user} backHref={tabRoute({}).$} />
                             )}
@@ -246,8 +268,8 @@ const UserProfile: FC<UserProfileProps> = ({ currentTime }) => {
                     element={
                       <Navigate
                         to={
-                          isNewUserDetailPageEnabled
-                            ? route({ userId }).overview({}).$
+                          isNewUserDetailPageEnabled || isCnsQuestProfile
+                            ? overviewHref
                             : route({ userId }).research({}).$
                         }
                         replace
