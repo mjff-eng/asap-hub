@@ -5,6 +5,7 @@ import {
   BiographyQuestionsModal,
   ExpertiseAndResourcesDrawer,
   ExpertiseAndResourcesModal,
+  RoleDrawer,
   RoleModal,
   UserProfileOverview,
 } from '@asap-hub/react-components';
@@ -90,11 +91,19 @@ const Overview: React.FC<OverviewProps> = ({ user }) => {
             path={route.editRole.template}
             element={
               <Frame title="Edit Role">
-                <RoleModal
-                  {...user}
-                  backHref={route.$}
-                  onSave={(updates) => patchUser(updates)}
-                />
+                {isEnabled('NEW_USER_DETAIL_PAGE') ? (
+                  <RoleDrawer
+                    {...user}
+                    backHref={route.$}
+                    onSave={(updates) => patchUser(updates)}
+                  />
+                ) : (
+                  <RoleModal
+                    {...user}
+                    backHref={route.$}
+                    onSave={(updates) => patchUser(updates)}
+                  />
+                )}
               </Frame>
             }
           />

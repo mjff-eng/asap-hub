@@ -416,6 +416,7 @@ export {
   ResearchOutputForm,
   ResearchOutputsSearch,
   ResourceProjectsList,
+  RoleDrawer,
   RoleModal,
   SharedResearchList,
   SharedResearchOutput,
