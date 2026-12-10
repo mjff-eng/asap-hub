@@ -8,7 +8,7 @@ import { css } from '@emotion/react';
 import { FunctionComponent, useState } from 'react';
 import { Control, Controller, useWatch } from 'react-hook-form';
 
-import { Button, Headline3, Link, PillSelector } from '../atoms';
+import { Button, Link, PillSelector } from '../atoms';
 import { casTextStyles } from '../cas-tokens.generated';
 import { colour } from '../colors';
 import {
@@ -26,22 +26,13 @@ import {
 } from '../icons';
 import { mailToSupport } from '../mail';
 import { LabeledTextField } from '../molecules';
-import { EditDrawer } from '../organisms';
+import { DrawerSection, EditDrawer } from '../organisms';
 import { rem } from '../pixels';
 import { textStyle } from '../text';
 import { formatUserSocial, noop } from '../utils';
 import { invalidEmailMessage } from './ContactInfoModal';
 
 const styles = {
-  section: css({
-    display: 'flex',
-    flexDirection: 'column',
-    gap: rem(24),
-    padding: `${rem(24)} 0`,
-    '& + &': {
-      borderTop: `1px solid ${colour.border.secondary}`,
-    },
-  }),
   profile: css({
     position: 'relative',
   }),
@@ -52,9 +43,7 @@ const styles = {
     '& > button': textStyle(casTextStyles.button.small),
   }),
   icon: css({
-    width: 24,
     display: 'inline-flex',
-    textAlign: 'center',
     alignItems: 'center',
   }),
   // LockIcon is 64px.
@@ -67,16 +56,22 @@ const styles = {
   }),
 };
 
-const wrapIcon = (
-  Icon: FunctionComponent<{ color?: string }>,
-  adjustBackground?: boolean,
-) => (
-  <span
-    css={[styles.icon, adjustBackground && styles.transparentIconBackground]}
-  >
-    <Icon color={colour.neutral[600]} />
-  </span>
-);
+const inputIconSize = 24;
+const pillIconSize = 16;
+
+const wrapIcon =
+  (Icon: FunctionComponent<{ color?: string }>, adjustBackground?: boolean) =>
+  (size: number) => (
+    <span
+      css={[
+        styles.icon,
+        { '& svg': { width: rem(size), height: rem(size) } },
+        adjustBackground && styles.transparentIconBackground,
+      ]}
+    >
+      <Icon color={colour.foreground.primary} />
+    </span>
+  );
 
 type FormValues = {
   contactEmail: string;
@@ -98,7 +93,7 @@ type Profile = {
   title: string;
   description: string;
   placeholder: string;
-  icon: JSX.Element;
+  icon: (size: number) => JSX.Element;
   emptyMessage: string;
   pattern?: { value: RegExp; message: string };
 };
@@ -232,7 +227,7 @@ const Profiles: React.FC<ProfilesProps> = ({
                 title={profile.title}
                 description={profile.description}
                 placeholder={profile.placeholder}
-                labelIndicator={profile.icon}
+                labelIndicator={profile.icon(inputIconSize)}
                 value={field.value}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
@@ -265,7 +260,7 @@ const Profiles: React.FC<ProfilesProps> = ({
             icon: (
               <>
                 {plusIcon}
-                {icon}
+                {icon(pillIconSize)}
               </>
             ),
           }))}
@@ -318,8 +313,7 @@ const Fields: React.FC<FieldsProps> = ({
 
   return (
     <>
-      <section css={styles.section}>
-        <Headline3 styleAsHeading={5}>Email addresses</Headline3>
+      <DrawerSection title="Email addresses">
         <Controller
           name="contactEmail"
           control={control}
@@ -367,12 +361,9 @@ const Fields: React.FC<FieldsProps> = ({
             />
           )}
         />
-      </section>
+      </DrawerSection>
 
-      <section css={styles.section}>
-        <Headline3
-          styleAsHeading={5}
-        >{`Websites (${websitesCount})`}</Headline3>
+      <DrawerSection title={`Websites (${websitesCount})`}>
         {(['website1', 'website2'] as const)
           .filter((name) => name === 'website1' || showWebsite2)
           .map((name, index) => (
@@ -408,12 +399,9 @@ const Fields: React.FC<FieldsProps> = ({
             </Button>
           </div>
         )}
-      </section>
+      </DrawerSection>
 
-      <section css={styles.section}>
-        <Headline3 styleAsHeading={5}>
-          {`Research networks (${researchCount})`}
-        </Headline3>
+      <DrawerSection title={`Research networks (${researchCount})`}>
         <LabeledTextField
           title="ORCID iD"
           hint={
@@ -427,10 +415,10 @@ const Fields: React.FC<FieldsProps> = ({
             </>
           }
           placeholder="0000-0000-0000-0000"
-          labelIndicator={wrapIcon(OrcidSocialIcon)}
+          labelIndicator={wrapIcon(OrcidSocialIcon)(inputIconSize)}
           rightIndicator={
             <span css={styles.lock}>
-              <LockIcon color={colour.neutral[600]} />
+              <LockIcon color={colour.foreground.primary} />
             </span>
           }
           value={orcid}
@@ -444,12 +432,9 @@ const Fields: React.FC<FieldsProps> = ({
           onShow={show}
           onHide={hide}
         />
-      </section>
+      </DrawerSection>
 
-      <section css={styles.section}>
-        <Headline3 styleAsHeading={5}>
-          {`Social networks (${socialCount})`}
-        </Headline3>
+      <DrawerSection title={`Social networks (${socialCount})`}>
         <Profiles
           control={control}
           isSaving={isSaving}
@@ -458,7 +443,7 @@ const Fields: React.FC<FieldsProps> = ({
           onShow={show}
           onHide={hide}
         />
-      </section>
+      </DrawerSection>
     </>
   );
 };
