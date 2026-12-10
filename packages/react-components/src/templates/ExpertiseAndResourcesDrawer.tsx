@@ -120,6 +120,7 @@ const ExpertiseAndResourcesDrawer: React.FC<
                 noOptionsMessage={({ inputValue }) =>
                   `Sorry, No current tags match "${inputValue}"`
                 }
+                onBlur={field.onBlur}
                 customValidationMessage={fieldState.error?.message}
                 enabled={!isSaving}
               />

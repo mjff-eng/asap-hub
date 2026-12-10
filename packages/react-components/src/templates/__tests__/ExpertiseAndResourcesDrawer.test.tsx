@@ -77,6 +77,17 @@ it('requires the description and at least 5 tags', async () => {
   expect(onSave).not.toHaveBeenCalled();
 });
 
+it('shows the tags message when leaving the field with fewer than 5', async () => {
+  await renderDrawer({ tags: toTags(['1', '2', '3', '4']) });
+
+  await userEvent.click(tagsInput());
+  await userEvent.click(description());
+
+  expect(
+    await screen.findByText('Please select at least 5 tags.'),
+  ).toBeInTheDocument();
+});
+
 it('shows a message when no tag matches the search', async () => {
   await renderDrawer();
 
