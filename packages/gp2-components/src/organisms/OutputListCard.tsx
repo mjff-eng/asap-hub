@@ -1,12 +1,9 @@
 import { gp2 as gp2Model } from '@asap-hub/model';
 import {
   Anchor,
-  calendarIcon,
   Card,
   colour,
-  ExternalLinkIcon,
   formatDate,
-  InterestGroupsIcon,
   Link,
   LinkHeadline,
   mediaBelow,
@@ -20,7 +17,15 @@ import { gp2 as gp2Routing } from '@asap-hub/routing';
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
 
-import { projectIcon, userIcon, workingGroupIcon } from '../icons';
+import {
+  dateAddedIcon,
+  externalReferenceIcon,
+  interestGroupIcon,
+  lastUpdatedIcon,
+  projectOutlineIcon,
+  userOutlineIcon,
+  workingGroupOutlineIcon,
+} from '../icons';
 
 const { rem, remUnit, lineHeight } = pixels;
 
@@ -84,9 +89,6 @@ const accessOutputStyles = css(text.headlineStyles['button/mid'], {
   borderRadius: rem(4),
   backgroundColor: colour.background.button.secondary.default,
   color: colour.foreground.button.tertiary.default,
-  svg: {
-    stroke: colour.foreground.button.tertiary.default,
-  },
   ':hover': {
     borderColor: colour.border.button.primary.hover,
   },
@@ -132,10 +134,7 @@ const iconStyles = css({
   flexShrink: 0,
   alignItems: 'center',
   height: remUnit(lineHeight),
-  svg: {
-    width: remUnit(20),
-    height: remUnit(20),
-  },
+  color: colour.foreground.tertiary,
 });
 
 const ownersStyles = css({
@@ -181,6 +180,9 @@ const footerStyles = css(text.headlineStyles['body/regular'], {
   flexWrap: 'wrap',
   gap: rem(24),
   color: colour.foreground.disabled,
+  svg: {
+    color: colour.foreground.disabled,
+  },
   [mediaBelow.tablet]: {
     flexDirection: 'column',
     gap: rem(8),
@@ -275,7 +277,7 @@ const OutputListCard: React.FC<OutputListCardProps> = ({
                 css={accessOutputStyles}
               >
                 <span>Access Output</span>
-                <ExternalLinkIcon size={20} />
+                {externalReferenceIcon}
               </Anchor>
             )}
           </div>
@@ -290,7 +292,7 @@ const OutputListCard: React.FC<OutputListCardProps> = ({
         {hasAssociations && (
           <div css={associationsStyles}>
             {authors.length > 0 && (
-              <IconRow icon={userIcon}>
+              <IconRow icon={userOutlineIcon}>
                 <div css={authorsStyles}>
                   <UsersList
                     users={authors.map((author) => ({
@@ -308,7 +310,7 @@ const OutputListCard: React.FC<OutputListCardProps> = ({
               </IconRow>
             )}
             <OwnersRow
-              icon={projectIcon}
+              icon={projectOutlineIcon}
               owners={projects}
               max={1}
               getHref={(projectId) =>
@@ -316,7 +318,7 @@ const OutputListCard: React.FC<OutputListCardProps> = ({
               }
             />
             <OwnersRow
-              icon={workingGroupIcon}
+              icon={workingGroupOutlineIcon}
               owners={workingGroups}
               max={3}
               getHref={(workingGroupId) =>
@@ -324,7 +326,7 @@ const OutputListCard: React.FC<OutputListCardProps> = ({
               }
             />
             <OwnersRow
-              icon={<InterestGroupsIcon />}
+              icon={interestGroupIcon}
               owners={interestGroups}
               max={3}
               getHref={(interestGroupId) =>
@@ -339,12 +341,12 @@ const OutputListCard: React.FC<OutputListCardProps> = ({
         )}
         <hr css={dividerStyles} />
         <div css={footerStyles}>
-          <IconRow icon={calendarIcon}>
+          <IconRow icon={dateAddedIcon}>
             <span>
               Date added: {formatDate(new Date(addedDate || created))}
             </span>
           </IconRow>
-          <IconRow icon={calendarIcon}>
+          <IconRow icon={lastUpdatedIcon}>
             <span>
               Last updated: {formatDate(new Date(lastUpdatedPartial))}
             </span>
