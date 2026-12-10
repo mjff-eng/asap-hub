@@ -79,9 +79,9 @@ export class InterestGroupContentfulDataProvider
     );
   }
 
-  // The pagination is over the user's leader entries, so `total` counts
-  // leader entries, not interest groups. It still lets the caller page
-  // through every interest group the user leads.
+  // `total` counts the user's leader entries, not interest groups, because
+  // `skip` pages over leader entries. The caller loops until `skip >= total`,
+  // so it still reaches every interest group the user leads.
   private async fetchByUserId(
     take: number,
     skip: number,
