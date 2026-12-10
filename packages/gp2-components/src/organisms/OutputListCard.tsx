@@ -79,12 +79,11 @@ const pillsStyles = css({
 
 const borderWidth = 1;
 
-const labelStyles = css(text.headlineStyles['body/regular'], {
+const labelStyles = css(text.headlineStyles['body/medium'], {
   boxSizing: 'border-box',
   padding: `${rem(4 - borderWidth)} ${rem(8 - borderWidth)}`,
   border: `${borderWidth}px solid`,
   color: colour.foreground.primary,
-  fontWeight: 500,
 });
 
 const pillStyles = css(labelStyles, {
