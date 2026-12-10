@@ -114,6 +114,7 @@ type UserProfilePersonalTextProps = Pick<
     'icon' | 'overrideTooltipStyles' | 'width'
   >;
   variant?: 'default' | 'compact';
+  positionOverride?: string;
 };
 const UserProfilePersonalText: FC<UserProfilePersonalTextProps> = ({
   institution,
@@ -128,6 +129,7 @@ const UserProfilePersonalText: FC<UserProfilePersonalTextProps> = ({
   locationIcon: locationIconOverride = locationIcon,
   noTeamAffiliationTooltip,
   variant = 'default',
+  positionOverride,
 }) => {
   const { isOwnProfile } = useContext(UserProfileContext);
   const [showAllActive, setShowAllActive] = useState(false);
@@ -163,112 +165,124 @@ const UserProfilePersonalText: FC<UserProfilePersonalTextProps> = ({
   return (
     <div>
       <div css={[paragraphStyles, isCompact && compactParagraphStyles]}>
-        {jobTitle || institution ? (
+        {positionOverride || (
           <>
-            {jobTitle}
-            {jobTitle && institution && ' at '}
-            {institution}
-          </>
-        ) : isOwnProfile ? (
-          <span css={{ color: colour.foreground.disabled }}>
-            Where do you work and what's your position?
-          </span>
-        ) : null}
-
-        {labsList && <div>{labsList}</div>}
-        {teams.length === 0 ? (
-          <div style={{ display: 'flex', alignItems: 'center' }}>
-            <em>No team affiliation</em>
-            <TooltipInfo {...noTeamAffiliationTooltip}>
-              Some members are not linked to a team because they work directly
-              under a project.
-            </TooltipInfo>
-          </div>
-        ) : (
-          <>
-            {visibleActiveTeams.map(({ id, roles: teamRoles, displayName }) => (
-              <div key={id}>
-                {formatInlineList(teamRoles, { trailingSpace: true })}on{' '}
-                <Link href={network({}).teams({}).team({ teamId: id }).$}>
-                  Team {displayName}
-                </Link>
-              </div>
-            ))}
-            {activeTeams.length > MAX_TEAMS && (
-              <Anchor
-                href="#"
-                onClick={(e: React.MouseEvent<HTMLAnchorElement>) => {
-                  e.preventDefault();
-                  if (showAllActive) {
-                    setShowAllActive(false);
-                  } else {
-                    const teamsCard = document.getElementById(
-                      'user-teams-tabbed-card',
-                    );
-                    if (teamsCard) {
-                      teamsCard.scrollIntoView({ behavior: 'smooth' });
-                    } else {
-                      setShowAllActive(true);
-                    }
-                  }
-                }}
-                css={(theme) => [styles, getLinkColors(theme.colors, 'light')]}
-              >
-                {showAllActive ? 'View less roles' : 'View all roles'}
-              </Anchor>
-            )}
-            {inactiveTeams.length ? (
-              <div
-                css={css({
-                  display: 'flex',
-                  alignItems: 'center',
-                  marginTop: hasContentAboveFormerRoles ? rem(16) : 0,
-                })}
-              >
-                {isCompact ? (
-                  <Subtitle>Former roles</Subtitle>
-                ) : (
-                  <>
-                    <Subtitle>Former Roles</Subtitle>
-                    <span css={badgeStyles}>{alumniBadgeIcon}</span>
-                  </>
-                )}
-              </div>
+            {jobTitle || institution ? (
+              <>
+                {jobTitle}
+                {jobTitle && institution && ' at '}
+                {institution}
+              </>
+            ) : isOwnProfile ? (
+              <span css={{ color: colour.foreground.disabled }}>
+                Where do you work and what's your position?
+              </span>
             ) : null}
-            {visibleInactiveTeams.map(
-              ({ id, roles: teamRoles, displayName }) => (
-                <div key={id}>
-                  {formatInlineList(teamRoles, { trailingSpace: true })}on{' '}
-                  <Link href={network({}).teams({}).team({ teamId: id }).$}>
-                    Team {displayName}
-                  </Link>
-                </div>
-              ),
-            )}
-            {inactiveTeams.length > MAX_TEAMS && (
-              <Anchor
-                href="#"
-                onClick={(e: React.MouseEvent<HTMLAnchorElement>) => {
-                  e.preventDefault();
-                  if (showAllInactive) {
-                    setShowAllInactive(false);
-                  } else {
-                    const teamsCard = document.getElementById(
-                      'user-teams-tabbed-card',
-                    );
-                    if (teamsCard) {
-                      teamsCard.scrollIntoView({ behavior: 'smooth' });
-                    } else {
-                      setShowAllInactive(true);
-                    }
-                  }
-                }}
-                css={(theme) => [styles, getLinkColors(theme.colors, 'light')]}
-              >
-                {showAllInactive
-                  ? 'View less former roles'
-                  : 'View all former roles'}
-              </Anchor>
+
+            {labsList && <div>{labsList}</div>}
+            {teams.length === 0 ? (
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                <em>No team affiliation</em>
+                <TooltipInfo {...noTeamAffiliationTooltip}>
+                  Some members are not linked to a team because they work
+                  directly under a project.
+                </TooltipInfo>
+              </div>
+            ) : (
+              <>
+                {visibleActiveTeams.map(
+                  ({ id, roles: teamRoles, displayName }) => (
+                    <div key={id}>
+                      {formatInlineList(teamRoles, { trailingSpace: true })}on{' '}
+                      <Link href={network({}).teams({}).team({ teamId: id }).$}>
+                        Team {displayName}
+                      </Link>
+                    </div>
+                  ),
+                )}
+                {activeTeams.length > MAX_TEAMS && (
+                  <Anchor
+                    href="#"
+                    onClick={(e: React.MouseEvent<HTMLAnchorElement>) => {
+                      e.preventDefault();
+                      if (showAllActive) {
+                        setShowAllActive(false);
+                      } else {
+                        const teamsCard = document.getElementById(
+                          'user-teams-tabbed-card',
+                        );
+                        if (teamsCard) {
+                          teamsCard.scrollIntoView({ behavior: 'smooth' });
+                        } else {
+                          setShowAllActive(true);
+                        }
+                      }
+                    }}
+                    css={(theme) => [
+                      styles,
+                      getLinkColors(theme.colors, 'light'),
+                    ]}
+                  >
+                    {showAllActive ? 'View less roles' : 'View all roles'}
+                  </Anchor>
+                )}
+                {inactiveTeams.length ? (
+                  <div
+                    css={css({
+                      display: 'flex',
+                      alignItems: 'center',
+                      marginTop: hasContentAboveFormerRoles ? rem(16) : 0,
+                    })}
+                  >
+                    {isCompact ? (
+                      <Subtitle>Former roles</Subtitle>
+                    ) : (
+                      <>
+                        <Subtitle>Former Roles</Subtitle>
+                        <span css={badgeStyles}>{alumniBadgeIcon}</span>
+                      </>
+                    )}
+                  </div>
+                ) : null}
+                {visibleInactiveTeams.map(
+                  ({ id, roles: teamRoles, displayName }) => (
+                    <div key={id}>
+                      {formatInlineList(teamRoles, { trailingSpace: true })}on{' '}
+                      <Link href={network({}).teams({}).team({ teamId: id }).$}>
+                        Team {displayName}
+                      </Link>
+                    </div>
+                  ),
+                )}
+                {inactiveTeams.length > MAX_TEAMS && (
+                  <Anchor
+                    href="#"
+                    onClick={(e: React.MouseEvent<HTMLAnchorElement>) => {
+                      e.preventDefault();
+                      if (showAllInactive) {
+                        setShowAllInactive(false);
+                      } else {
+                        const teamsCard = document.getElementById(
+                          'user-teams-tabbed-card',
+                        );
+                        if (teamsCard) {
+                          teamsCard.scrollIntoView({ behavior: 'smooth' });
+                        } else {
+                          setShowAllInactive(true);
+                        }
+                      }
+                    }}
+                    css={(theme) => [
+                      styles,
+                      getLinkColors(theme.colors, 'light'),
+                    ]}
+                  >
+                    {showAllInactive
+                      ? 'View less former roles'
+                      : 'View all former roles'}
+                  </Anchor>
+                )}
+              </>
             )}
           </>
         )}

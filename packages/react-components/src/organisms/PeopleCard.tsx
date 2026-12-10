@@ -1,4 +1,5 @@
 import { css } from '@emotion/react';
+import { isEnabled } from '@asap-hub/flags';
 import { getLatestUserAward, UserListItemResponse } from '@asap-hub/model';
 import { network } from '@asap-hub/routing';
 
@@ -57,9 +58,11 @@ const PeopleCard: React.FC<UserListItemResponse> = ({
   lastName,
   avatarUrl,
   degree,
+  isCnsQuestMember,
   ...props
 }) => {
   const userHref = network({}).users({}).user({ userId: id }).$;
+  const isCnsQuestProfile = !!isCnsQuestMember && isEnabled('ABOUT_ASAP_TABS');
   const latestAward = getLatestUserAward(props.teams);
 
   return (
@@ -93,7 +96,16 @@ const PeopleCard: React.FC<UserListItemResponse> = ({
           </div>
 
           <div css={profileTextStyles}>
-            <UserProfilePersonalText {...props} />
+            <UserProfilePersonalText
+              {...props}
+              positionOverride={
+                isCnsQuestProfile
+                  ? [props.jobTitle, 'CNS Quest Team']
+                      .filter(Boolean)
+                      .join(', ')
+                  : undefined
+              }
+            />
           </div>
           <Caption accent="tertiary" asParagraph>
             {alumniSinceDate

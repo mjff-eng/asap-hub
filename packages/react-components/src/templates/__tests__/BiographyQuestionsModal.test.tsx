@@ -110,3 +110,28 @@ describe('for staff', () => {
     );
   });
 });
+
+describe('when hideQuestions is set', () => {
+  it('does not render the open questions', () => {
+    const { queryByLabelText } = renderModal({ hideQuestions: true });
+    expect(queryByLabelText(/Open Question 1/)).not.toBeInTheDocument();
+  });
+
+  it('saves only the biography', async () => {
+    const onSave = jest.fn();
+    const { getByLabelText, getByText } = renderModal({
+      onSave,
+      hideQuestions: true,
+      questions: [],
+    });
+
+    await userEvent.type(getByLabelText(/Biography Details/), ' updated');
+    await userEvent.click(getByText('Save'));
+
+    await waitFor(() =>
+      expect(onSave).toHaveBeenCalledWith({
+        biography: 'My biography updated',
+      }),
+    );
+  });
+});

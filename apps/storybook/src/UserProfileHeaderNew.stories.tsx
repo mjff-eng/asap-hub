@@ -71,6 +71,17 @@ export const Alumni = () =>
     alumniLocation: 'Yale University',
   });
 
+export const CnsQuestProfile = () =>
+  render({ ...baseProps, isCnsQuestProfile: true });
+
+export const CnsQuestProfileWithoutEvents = () =>
+  render({
+    ...baseProps,
+    isCnsQuestProfile: true,
+    upcomingEventsCount: 0,
+    pastEventsCount: 0,
+  });
+
 export const NoTeamAffiliation = () =>
   render({ ...baseProps, teams: [], labs: [] });
 

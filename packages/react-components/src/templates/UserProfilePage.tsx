@@ -6,15 +6,19 @@ import UserProfileHeaderNew from './UserProfileHeaderNew';
 import PageConstraints from './PageConstraints';
 
 type UserProfilePageProps = ComponentProps<typeof UserProfileHeader> & {
+  isCnsQuestMember?: boolean;
   children: React.ReactNode;
 };
 
 const UserProfilePage: React.FC<UserProfilePageProps> = ({
   children,
+  isCnsQuestMember,
   ...profile
 }) => (
   <article>
-    {isEnabled('NEW_USER_DETAIL_PAGE') ? (
+    {isCnsQuestMember && isEnabled('ABOUT_ASAP_TABS') ? (
+      <UserProfileHeaderNew {...profile} isCnsQuestProfile />
+    ) : isEnabled('NEW_USER_DETAIL_PAGE') ? (
       <UserProfileHeaderNew {...profile} />
     ) : (
       <UserProfileHeader {...profile} />

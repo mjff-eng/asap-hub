@@ -1,3 +1,4 @@
+import { enable } from '@asap-hub/flags';
 import { PeopleCard } from '@asap-hub/react-components';
 
 import { text, boolean, date, number, select } from './knobs';
@@ -102,3 +103,7 @@ export const MultipleLabs = () => (
     ]}
   />
 );
+export const CnsQuestMember = () => {
+  enable('ABOUT_ASAP_TABS');
+  return <PeopleCard {...props} isCnsQuestMember />;
+};

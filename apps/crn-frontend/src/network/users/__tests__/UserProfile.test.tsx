@@ -108,6 +108,7 @@ const renderUserProfile = async (
     onboarded = true,
     routeProfileId = userResponse.id,
     currentTime = new Date(),
+    tabPath = '',
   } = {},
   auth0Overrides?: (
     auth0Client?: Auth0Client,
@@ -139,7 +140,9 @@ const renderUserProfile = async (
             <WhenReady>
               <MemoryRouter
                 initialEntries={[
-                  network({}).users({}).user({ userId: routeProfileId }).$,
+                  `${
+                    network({}).users({}).user({ userId: routeProfileId }).$
+                  }${tabPath}`,
                 ]}
               >
                 <Routes>
@@ -615,5 +618,111 @@ describe('for a non onboarded user', () => {
     expect(
       screen.getByRole('link', { name: /^Shared Outputs$/ }),
     ).toBeVisible();
+  });
+});
+
+describe('for a CNS Quest member', () => {
+  const cnsQuestUser: UserResponse = {
+    ...createUserResponse(),
+    isCnsQuestMember: true,
+    jobTitle: 'Director',
+    biography: 'CNS Quest biography',
+  };
+
+  beforeEach(() => {
+    enable('ABOUT_ASAP_TABS');
+    mockGetResearchOutputs.mockResolvedValue({
+      ...createResearchOutputListAlgoliaResponse(0),
+    });
+    mockUserEventsFromAlgolia.mockResolvedValue(createListEventResponse(0));
+  });
+
+  it('renders the simplified header and overview', async () => {
+    await renderUserProfile(cnsQuestUser, { ownUserId: 'someone-else' });
+
+    expect(await screen.findByText('Director, CNS Quest')).toBeVisible();
+    expect(await screen.findByText('CNS Quest biography')).toBeVisible();
+    expect(
+      screen.getByRole('heading', { name: 'About the CNS Quest team' }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('heading', { name: 'Expertise and Resources' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('renders only the overview tab when the user has no events', async () => {
+    await renderUserProfile(cnsQuestUser, { ownUserId: 'someone-else' });
+
+    expect(await screen.findByRole('link', { name: 'Overview' })).toBeVisible();
+    expect(
+      screen.queryByRole('link', { name: /Memberships/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /Outputs/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /Events/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('renders the events tabs when the user has events', async () => {
+    mockUserEventsFromAlgolia.mockResolvedValue(createListEventResponse(3));
+    await renderUserProfile(cnsQuestUser, { ownUserId: 'someone-else' });
+
+    expect(await screen.findByText(/Upcoming Events \(3\)/)).toBeVisible();
+    expect(await screen.findByText(/Past Events \(3\)/)).toBeVisible();
+  });
+
+  it.each(['/research', '/about', '/outputs'])(
+    'redirects %s to the overview tab',
+    async (tabPath) => {
+      await renderUserProfile(cnsQuestUser, {
+        ownUserId: 'someone-else',
+        tabPath,
+      });
+
+      expect(await screen.findByText('CNS Quest biography')).toBeVisible();
+      expect(
+        screen.getByRole('heading', { name: 'About the CNS Quest team' }),
+      ).toBeVisible();
+    },
+  );
+
+  it('lets the user edit the biography on their own profile', async () => {
+    await renderUserProfile(cnsQuestUser);
+
+    await userEvent.click(
+      await screen.findByRole('link', { name: 'Edit biography' }),
+    );
+    expect(await screen.findByRole('dialog')).toBeVisible();
+  });
+
+  it('saves the biography on their own profile', async () => {
+    await renderUserProfile(cnsQuestUser);
+
+    await userEvent.click(
+      await screen.findByRole('link', { name: 'Edit biography' }),
+    );
+    await userEvent.type(
+      await screen.findByDisplayValue('CNS Quest biography'),
+      ' 2',
+    );
+    await userEvent.click(screen.getByText(/save/i));
+
+    await waitFor(() =>
+      expect(mockPatchUser).toHaveBeenCalledWith(
+        cnsQuestUser.id,
+        { biography: 'CNS Quest biography 2' },
+        expect.any(String),
+      ),
+    );
+  });
+
+  it('renders the regular profile when ABOUT_ASAP_TABS is disabled', async () => {
+    disable('ABOUT_ASAP_TABS');
+    await renderUserProfile(cnsQuestUser, { ownUserId: 'someone-else' });
+
+    expect(await screen.findByText(/Shared Outputs/)).toBeVisible();
+    expect(screen.queryByText(/CNS Quest/)).not.toBeInTheDocument();
   });
 });
