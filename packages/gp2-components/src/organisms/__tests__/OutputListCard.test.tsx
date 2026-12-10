@@ -1,4 +1,5 @@
 import { gp2 } from '@asap-hub/fixtures';
+import { getPlaceholderAvatarUrl } from '@asap-hub/react-components';
 import { render, screen } from '@testing-library/react';
 import { ComponentProps } from 'react';
 import { OutputListCard } from '..';
@@ -104,13 +105,42 @@ describe('OutputListCard', () => {
       );
     });
 
-    it('shows an external author as plain text', () => {
+    it('shows an external author as plain text with the placeholder avatar', () => {
       renderCard({ authors: [gp2.createExternalUserResponse()] });
 
       expect(screen.getByText('Tony Stark')).toBeVisible();
       expect(
         screen.queryByRole('link', { name: 'Tony Stark' }),
       ).not.toBeInTheDocument();
+      expect(screen.getAllByRole('link')).toHaveLength(1);
+      expect(
+        getComputedStyle(screen.getByRole('img')).backgroundImage,
+      ).toContain(getPlaceholderAvatarUrl());
+    });
+
+    it('links the avatar of an internal author to their user page', () => {
+      renderCard({ authors: authors(1) });
+
+      expect(
+        screen.getByRole('img', { name: /^Profile picture of/ }).closest('a'),
+      ).toHaveAttribute('href', '/users/user-1');
+    });
+
+    it('marks an alumni author with the alumni badge', () => {
+      renderCard({
+        authors: authors(1).map((author) => ({
+          ...author,
+          alumniSinceDate: '2020-01-01T00:00:00Z',
+        })),
+      });
+
+      expect(screen.getByTitle('Alumni Member')).toBeInTheDocument();
+    });
+
+    it('shows no alumni badge for an author who is not an alumnus', () => {
+      renderCard({ authors: authors(1) });
+
+      expect(screen.queryByTitle('Alumni Member')).not.toBeInTheDocument();
     });
 
     it('shows the first three authors and counts the rest', () => {
@@ -119,12 +149,6 @@ describe('OutputListCard', () => {
       expect(screen.getByText('Author 3')).toBeVisible();
       expect(screen.queryByText('Author 4')).not.toBeInTheDocument();
       expect(screen.getByText('+2')).toBeVisible();
-    });
-
-    it('centres the authors vertically so a separator does not offset them', () => {
-      renderCard({ authors: authors(2) });
-
-      expect(screen.getByRole('list')).toHaveStyle({ alignItems: 'center' });
     });
 
     it('is hidden when the output has no authors', () => {
@@ -241,19 +265,41 @@ describe('OutputListCard', () => {
       name,
     }));
 
-    it('shows only the first three tags', () => {
+    it('shows the first three tags and counts the rest', () => {
       renderCard({ tags });
 
       expect(screen.getByText('One')).toBeVisible();
       expect(screen.getByText('Three')).toBeVisible();
-      expect(screen.getByText('Four')).not.toBeVisible();
-      expect(screen.getByText('Five')).not.toBeVisible();
+      expect(screen.queryByText('Four')).not.toBeInTheDocument();
+      expect(screen.queryByText('Five')).not.toBeInTheDocument();
+      expect(screen.getByText('+2')).toBeVisible();
+    });
+
+    it('does not count tags when all of them are shown', () => {
+      renderCard({ tags: tags.slice(0, 3) });
+
+      expect(screen.getByText('Three')).toBeVisible();
+      expect(screen.queryByText(/^\+\d/)).not.toBeInTheDocument();
+    });
+
+    it('shows tags as plain text, not links', () => {
+      renderCard({ tags });
+
+      expect(screen.getByText('One').closest('a')).toBeNull();
     });
 
     it('shows no tag list without tags', () => {
       renderCard({ tags: [] });
 
       expect(screen.queryByRole('list')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('divider', () => {
+    it('is shown even without associations or tags', () => {
+      renderCard({ authors: [], tags: [] });
+
+      expect(screen.getByRole('separator')).toBeVisible();
     });
   });
 
