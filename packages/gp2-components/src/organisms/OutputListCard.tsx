@@ -5,7 +5,6 @@ import {
   Avatar,
   Card,
   colour,
-  formatDate,
   getPlaceholderAvatarUrl,
   ImageLink,
   Link,
@@ -16,6 +15,7 @@ import {
 } from '@asap-hub/react-components';
 import { gp2 as gp2Routing } from '@asap-hub/routing';
 import { isInternalUser } from '@asap-hub/validation';
+import { format } from 'date-fns';
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
 
@@ -32,6 +32,8 @@ import {
 const { rem, remUnit, lineHeight } = pixels;
 
 const maxTags = 3;
+
+const formatCardDate = (date: string) => format(new Date(date), 'd MMMM yyyy');
 
 export type OutputListCardProps = Pick<
   gp2Model.OutputResponse,
@@ -441,14 +443,10 @@ const OutputListCard: React.FC<OutputListCardProps> = ({
         </div>
         <div css={footerStyles}>
           <IconRow icon={dateAddedIcon} gap={12}>
-            <span>
-              Date added: {formatDate(new Date(addedDate || created))}
-            </span>
+            <span>Date added: {formatCardDate(addedDate || created)}</span>
           </IconRow>
           <IconRow icon={lastUpdatedIcon} gap={12}>
-            <span>
-              Last updated: {formatDate(new Date(lastUpdatedPartial))}
-            </span>
+            <span>Last updated: {formatCardDate(lastUpdatedPartial)}</span>
           </IconRow>
         </div>
       </div>

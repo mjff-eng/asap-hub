@@ -307,14 +307,14 @@ describe('OutputListCard', () => {
     it('shows when the output was added and last updated', () => {
       renderCard();
 
-      expect(screen.getByText('Date added: 8th October 2020')).toBeVisible();
-      expect(screen.getByText('Last updated: 9th November 2020')).toBeVisible();
+      expect(screen.getByText('Date added: 8 October 2020')).toBeVisible();
+      expect(screen.getByText('Last updated: 9 November 2020')).toBeVisible();
     });
 
     it('falls back to the creation date when the output has no added date', () => {
       renderCard({ addedDate: '' });
 
-      expect(screen.getByText('Date added: 7th September 2020')).toBeVisible();
+      expect(screen.getByText('Date added: 7 September 2020')).toBeVisible();
     });
   });
 });
