@@ -257,6 +257,7 @@ const getController = (entity: keyof EntityResponsesGP2) => {
 
   const interestGroupDataProvider = new InterestGroupContentfulDataProvider(
     graphQLClient,
+    getContentfulRestClientFactory,
   );
 
   const controllerMap = {

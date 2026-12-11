@@ -1,18 +1,22 @@
 import {
+  Environment,
   gp2 as gp2Contentful,
   GraphQLClient,
   parseRichText,
   RichTextFromQuery,
 } from '@asap-hub/contentful';
 import { gp2 as gp2Model } from '@asap-hub/model';
-import { parseUserDisplayName } from '@asap-hub/server-common';
+import { cleanArray, parseUserDisplayName } from '@asap-hub/server-common';
 import { parseTag, TagItem } from './tag.data-provider';
 import { InterestGroupDataProvider } from './types';
 
 export class InterestGroupContentfulDataProvider
   implements InterestGroupDataProvider
 {
-  constructor(private graphQLClient: GraphQLClient) {}
+  constructor(
+    private graphQLClient: GraphQLClient,
+    private getRestClient: () => Promise<Environment>,
+  ) {}
 
   async fetch({
     take = 50,
@@ -60,23 +64,28 @@ export class InterestGroupContentfulDataProvider
     return parseInterestGroupsCollection(interestGroupsCollection);
   }
 
+  // The leader and user lookups use the Management API because the Delivery
+  // API drops unpublished entries. After a leader or user is unpublished, the
+  // interest group still links to it, so `links_to_entry` still finds it.
   private async fetchByLeaderId(
     take: number,
     skip: number,
     leaderId: string,
   ): Promise<gp2Model.ListInterestGroupDataObject> {
-    const { interestGroupLeaders } = await this.graphQLClient.request<
-      gp2Contentful.FetchInterestGroupsByLeaderQuery,
-      gp2Contentful.FetchInterestGroupsByLeaderQueryVariables
-    >(gp2Contentful.FETCH_INTEREST_GROUPS_BY_LEADER, {
+    const environment = await this.getRestClient();
+    const interestGroups = await environment.getEntries({
+      content_type: 'interestGroups',
+      links_to_entry: leaderId,
       limit: take,
       skip,
-      leaderId,
     });
 
-    return parseInterestGroupsCollection(
-      interestGroupLeaders?.linkedFrom?.interestGroupsCollection,
-    );
+    return {
+      total: interestGroups.total,
+      items: await this.fetchByIds(
+        interestGroups.items.map(({ sys }) => sys.id),
+      ),
+    };
   }
 
   // `total` counts the user's leader entries, not interest groups, because
@@ -87,36 +96,53 @@ export class InterestGroupContentfulDataProvider
     skip: number,
     userId: string,
   ): Promise<gp2Model.ListInterestGroupDataObject> {
-    const { interestGroupLeadersCollection } = await this.graphQLClient.request<
-      gp2Contentful.FetchInterestGroupsByUserQuery,
-      gp2Contentful.FetchInterestGroupsByUserQueryVariables
-    >(gp2Contentful.FETCH_INTEREST_GROUPS_BY_USER, {
+    const environment = await this.getRestClient();
+    const leaders = await environment.getEntries({
+      content_type: 'interestGroupLeaders',
+      links_to_entry: userId,
       limit: take,
       skip,
-      userId,
     });
 
-    if (!interestGroupLeadersCollection) {
-      return { total: 0, items: [] };
-    }
+    const interestGroupsByLeader = await Promise.all(
+      leaders.items.map(({ sys }) =>
+        environment.getEntries({
+          content_type: 'interestGroups',
+          links_to_entry: sys.id,
+        }),
+      ),
+    );
 
-    const interestGroups = interestGroupLeadersCollection.items
-      .flatMap(
-        (leader) => leader?.linkedFrom?.interestGroupsCollection?.items ?? [],
-      )
-      .filter(
-        (interestGroup): interestGroup is GraphQLInterestGroup =>
-          interestGroup !== null,
-      )
-      .filter(
-        (interestGroup, index, all) =>
-          all.findIndex(({ sys }) => sys.id === interestGroup.sys.id) === index,
-      );
+    const interestGroupIds = [
+      ...new Set(
+        interestGroupsByLeader.flatMap(({ items }) =>
+          items.map(({ sys }) => sys.id),
+        ),
+      ),
+    ];
 
     return {
-      total: interestGroupLeadersCollection.total,
-      items: interestGroups.map(parseInterestGroupToDataObject),
+      total: leaders.total,
+      items: await this.fetchByIds(interestGroupIds),
     };
+  }
+
+  // Interest groups that are not published are left out.
+  private async fetchByIds(
+    ids: string[],
+  ): Promise<gp2Model.InterestGroupDataObject[]> {
+    if (ids.length === 0) {
+      return [];
+    }
+
+    const { interestGroupsCollection } = await this.graphQLClient.request<
+      gp2Contentful.FetchInterestGroupsByIdsQuery,
+      gp2Contentful.FetchInterestGroupsByIdsQueryVariables
+    >(gp2Contentful.FETCH_INTEREST_GROUPS_BY_IDS, { ids });
+
+    return cleanArray(interestGroupsCollection?.items).map(
+      parseInterestGroupToDataObject,
+    );
   }
 
   async fetchById(
@@ -149,12 +175,9 @@ const parseInterestGroupsCollection = (
   interestGroupsCollection
     ? {
         total: interestGroupsCollection.total,
-        items: interestGroupsCollection.items
-          .filter(
-            (interestGroup): interestGroup is GraphQLInterestGroup =>
-              interestGroup !== null,
-          )
-          .map(parseInterestGroupToDataObject),
+        items: cleanArray(interestGroupsCollection.items).map(
+          parseInterestGroupToDataObject,
+        ),
       }
     : { total: 0, items: [] };
 

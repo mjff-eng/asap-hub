@@ -8,7 +8,10 @@ import { EventBridgeEvent } from 'aws-lambda';
 import { algoliaApiKey, algoliaAppId, algoliaIndex } from '../../config';
 import InterestGroupController from '../../controllers/interest-group.controller';
 import { InterestGroupContentfulDataProvider } from '../../data-providers/interest-group.data-provider';
-import { getContentfulGraphQLClientFactory } from '../../dependencies/clients.dependency';
+import {
+  getContentfulGraphQLClientFactory,
+  getContentfulRestClientFactory,
+} from '../../dependencies/clients.dependency';
 import logger from '../../utils/logger';
 import { sentryWrapper } from '../../utils/sentry-wrapper';
 import { InterestGroupLeaderPayload } from '../event-bus';
@@ -49,6 +52,7 @@ export const indexInterestGroupLeaderHandler = (
 
 const interestGroupDataProvider = new InterestGroupContentfulDataProvider(
   getContentfulGraphQLClientFactory(),
+  getContentfulRestClientFactory,
 );
 
 export const handler = sentryWrapper(

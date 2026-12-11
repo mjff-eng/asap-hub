@@ -6,7 +6,10 @@ import { isBoom } from '@hapi/boom';
 import { algoliaApiKey, algoliaAppId, algoliaIndex } from '../../config';
 import InterestGroupController from '../../controllers/interest-group.controller';
 import { InterestGroupContentfulDataProvider } from '../../data-providers/interest-group.data-provider';
-import { getContentfulGraphQLClientFactory } from '../../dependencies/clients.dependency';
+import {
+  getContentfulGraphQLClientFactory,
+  getContentfulRestClientFactory,
+} from '../../dependencies/clients.dependency';
 import logger from '../../utils/logger';
 import { sentryWrapper } from '../../utils/sentry-wrapper';
 import { getTagsNames } from '../../utils/tag-names';
@@ -72,6 +75,7 @@ export const indexInterestGroupHandler =
 const contentfulGraphQLClient = getContentfulGraphQLClientFactory();
 const interestGroupDataProvider = new InterestGroupContentfulDataProvider(
   contentfulGraphQLClient,
+  getContentfulRestClientFactory,
 );
 
 export const handler = sentryWrapper(

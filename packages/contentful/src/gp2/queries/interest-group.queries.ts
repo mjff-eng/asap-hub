@@ -134,42 +134,16 @@ export const FETCH_INTEREST_GROUPS_BY_PROJECT = gql`
   ${interestGroupsContentQueryFragment}
 `;
 
-export const FETCH_INTEREST_GROUPS_BY_USER = gql`
-  query FetchInterestGroupsByUser($limit: Int, $skip: Int, $userId: String!) {
-    interestGroupLeadersCollection(
-      limit: $limit
-      skip: $skip
-      where: { user: { sys: { id: $userId } } }
+export const FETCH_INTEREST_GROUPS_BY_IDS = gql`
+  query FetchInterestGroupsByIds($ids: [String]!) {
+    interestGroupsCollection(
+      limit: 100
+      order: [sys_publishedAt_DESC]
+      where: { sys: { id_in: $ids } }
     ) {
       total
       items {
-        linkedFrom {
-          interestGroupsCollection(limit: 1) {
-            items {
-              ...InterestGroupsContentData
-            }
-          }
-        }
-      }
-    }
-  }
-  ${interestGroupsContentQueryFragment}
-`;
-
-export const FETCH_INTEREST_GROUPS_BY_LEADER = gql`
-  query FetchInterestGroupsByLeader(
-    $limit: Int
-    $skip: Int
-    $leaderId: String!
-  ) {
-    interestGroupLeaders(id: $leaderId) {
-      linkedFrom {
-        interestGroupsCollection(limit: $limit, skip: $skip) {
-          total
-          items {
-            ...InterestGroupsContentData
-          }
-        }
+        ...InterestGroupsContentData
       }
     }
   }

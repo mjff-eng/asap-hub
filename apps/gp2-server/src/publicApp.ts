@@ -83,6 +83,7 @@ export const publicAppFactory = (
   );
   const interestGroupDataProvider = new InterestGroupContentfulDataProvider(
     contentfulGraphQLClient,
+    getContentfulRestClientFactory,
   );
   const userController =
     dependencies.userController ||
