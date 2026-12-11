@@ -39,6 +39,7 @@ export {
   FundingProviderModal,
   InterestGroupCard,
   InterestGroupList,
+  InterestGroupsBody,
   InterestGroupsHeader,
   KeyInformationModal,
   TagsModal,
