@@ -87,7 +87,7 @@ describe('Reminders data provider', () => {
         expect(result).toEqual({ items: [], total: 0 });
       });
 
-      test('Should not fetch the reminders if user does not belong to the output project or working group', async () => {
+      test('Should not fetch the reminders if user is not a member of the output main project or working group', async () => {
         publishedResearchOutputItem!.relatedEntitiesCollection!.items[0] = {
           __typename: 'Projects',
           sys: {
@@ -157,6 +157,27 @@ describe('Reminders data provider', () => {
           total: 1,
         });
       });
+
+      test.each`
+        entity             | typename           | mainId            | memberId
+        ${'project'}       | ${'Projects'}      | ${'Project-1027'} | ${'Project-1'}
+        ${'working group'} | ${'WorkingGroups'} | ${'WG-1027'}      | ${'WG-1'}
+      `(
+        'Should not fetch the reminders if user only belongs to a secondary output $entity',
+        async ({ typename, mainId, memberId }) => {
+          publishedResearchOutputItem!.relatedEntitiesCollection!.items = [
+            { __typename: typename, sys: { id: mainId }, title: 'Main' },
+            { __typename: typename, sys: { id: memberId }, title: 'Secondary' },
+          ];
+          setContentfulMock({ items: [publishedResearchOutputItem] });
+
+          const result = await remindersDataProvider.fetch(
+            fetchRemindersOptions,
+          );
+
+          expect(result).toEqual({ items: [], total: 0 });
+        },
+      );
 
       test('Should not fetch the reminders if output entity is not defined', async () => {
         publishedResearchOutputItem!.relatedEntitiesCollection!.items.fill(
@@ -395,6 +416,32 @@ describe('Reminders data provider', () => {
         });
       });
 
+      test.each`
+        entity             | typename           | mainId            | memberId
+        ${'project'}       | ${'Projects'}      | ${'Project-1027'} | ${'Project-1'}
+        ${'working group'} | ${'WorkingGroups'} | ${'WG-1027'}      | ${'WG-1'}
+      `(
+        'Should not fetch the reminders if user only belongs to a secondary related output $entity',
+        async ({ typename, mainId, memberId }) => {
+          publishedOutputVersionItem!.linkedFrom!.outputsCollection!.items[0]!.relatedEntitiesCollection!.items =
+            [
+              { __typename: typename, sys: { id: mainId }, title: 'Main' },
+              {
+                __typename: typename,
+                sys: { id: memberId },
+                title: 'Secondary',
+              },
+            ];
+          setContentfulMock({ items: [publishedOutputVersionItem] });
+
+          const result = await remindersDataProvider.fetch(
+            fetchRemindersOptions,
+          );
+
+          expect(result).toEqual({ items: [], total: 0 });
+        },
+      );
+
       test('Should not fetch the reminders if output entity is not defined', async () => {
         publishedOutputVersionItem!.linkedFrom!.outputsCollection!.items[0] =
           null;
@@ -451,7 +498,7 @@ describe('Reminders data provider', () => {
         expect(result).toEqual({ items: [], total: 0 });
       });
 
-      test('Should not fetch the reminders if user does not belong to the related output project or working group', async () => {
+      test('Should not fetch the reminders if user is not a member of the related output main project or working group', async () => {
         publishedOutputVersionItem!.linkedFrom!.outputsCollection!.items[0]!.relatedEntitiesCollection!.items[0] =
           {
             __typename: 'Projects',

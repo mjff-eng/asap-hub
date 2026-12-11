@@ -118,28 +118,14 @@ const getPublishedOutputRemindersFromQuery = (
       )
         return outputReminders;
 
-      const { associationName, associationType } =
-        getAssociationNameAndType(output);
+      const association = getUserAssociation(
+        output,
+        userProjectIds,
+        userWorkingGroupIds,
+      );
       const userName = getUserName(output);
 
-      const outputEntityIds = (output?.relatedEntitiesCollection?.items || [])
-        .filter(isProjectOrWorkingGroup)
-        .map((relatedEntityItem) => relatedEntityItem.sys.id);
-
-      const isInProject = outputEntityIds.some((id) =>
-        userProjectIds.includes(id),
-      );
-
-      const isInWorkingGroup = outputEntityIds.some((id) =>
-        userWorkingGroupIds.includes(id),
-      );
-      if (
-        associationName &&
-        associationType &&
-        userName &&
-        ((associationType === 'project' && isInProject) ||
-          (associationType === 'working group' && isInWorkingGroup))
-      ) {
+      if (association && userName) {
         outputReminders.push({
           id: `output-published-${output.sys.id}`,
           entity: 'Output',
@@ -150,8 +136,7 @@ const getPublishedOutputRemindersFromQuery = (
             title: output.title,
             addedDate: output.addedDate,
             statusChangedBy: userName,
-            associationType,
-            associationName,
+            ...association,
           },
         });
       }
@@ -203,26 +188,13 @@ const getPublishedOutputVersionRemindersFromQuery = (
     )
       return outputVersionReminders;
 
-    const { associationName, associationType } =
-      getAssociationNameAndType(output);
-
-    const outputEntityIds = (output?.relatedEntitiesCollection?.items || [])
-      .filter(isProjectOrWorkingGroup)
-      .map((relatedEntityItem) => relatedEntityItem.sys.id);
-
-    const isInProject = outputEntityIds.some((id) =>
-      userProjectIds.includes(id),
+    const association = getUserAssociation(
+      output,
+      userProjectIds,
+      userWorkingGroupIds,
     );
 
-    const isInWorkingGroup = outputEntityIds.some((id) =>
-      userWorkingGroupIds.includes(id),
-    );
-    if (
-      associationName &&
-      associationType &&
-      ((associationType === 'project' && isInProject) ||
-        (associationType === 'working group' && isInWorkingGroup))
-    ) {
+    if (association) {
       seenOutputList.push(output.sys.id);
       outputVersionReminders.push({
         id: `output-version-published-${outputVersion.sys.id}`,
@@ -233,8 +205,7 @@ const getPublishedOutputVersionRemindersFromQuery = (
           documentType: output.documentType,
           title: output.title,
           publishedAt: outputVersion.sys.publishedAt,
-          associationType,
-          associationName,
+          ...association,
         },
       });
     }
@@ -292,24 +263,28 @@ export const getUserWorkingGroupIds = (
     ) || [],
   );
 
-const getAssociationNameAndType = (
+const getUserAssociation = (
   output: OutputItem,
+  userProjectIds: string[],
+  userWorkingGroupIds: string[],
 ): {
-  associationType: 'project' | 'working group' | null;
-  associationName: string | null;
-} => {
-  const association = output.relatedEntitiesCollection?.items.find(
+  associationType: 'project' | 'working group';
+  associationName: string;
+} | null => {
+  const main = output.relatedEntitiesCollection?.items.find(
     isProjectOrWorkingGroup,
   );
+  if (!main?.title) {
+    return null;
+  }
 
-  return association?.title
+  const isProject = main.__typename === 'Projects';
+  const userEntityIds = isProject ? userProjectIds : userWorkingGroupIds;
+
+  return userEntityIds.includes(main.sys.id)
     ? {
-        associationType:
-          association.__typename === 'Projects' ? 'project' : 'working group',
-        associationName: association.title,
+        associationType: isProject ? 'project' : 'working group',
+        associationName: main.title,
       }
-    : {
-        associationType: null,
-        associationName: null,
-      };
+    : null;
 };

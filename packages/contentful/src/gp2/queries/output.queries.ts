@@ -10,7 +10,7 @@ export const relatedOutputQueryFragment = gql`
     title
     documentType
     type
-    relatedEntitiesCollection(limit: 10) {
+    relatedEntitiesCollection(limit: 3) {
       items {
         __typename
         ... on WorkingGroups {
