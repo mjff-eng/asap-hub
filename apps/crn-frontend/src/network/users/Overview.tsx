@@ -3,6 +3,7 @@ import { UserResponse } from '@asap-hub/model';
 import {
   BiographyQuestionsDrawer,
   BiographyQuestionsModal,
+  ExpertiseAndResourcesDrawer,
   ExpertiseAndResourcesModal,
   RoleModal,
   UserProfileOverview,
@@ -67,12 +68,21 @@ const Overview: React.FC<OverviewProps> = ({ user }) => {
             path={route.editExpertiseAndResources.template}
             element={
               <Frame title="Edit Expertise and Resources">
-                <ExpertiseAndResourcesModal
-                  {...user}
-                  backHref={route.$}
-                  onSave={(updates) => patchUser(updates)}
-                  suggestions={researchTags}
-                />
+                {isEnabled('NEW_USER_DETAIL_PAGE') ? (
+                  <ExpertiseAndResourcesDrawer
+                    {...user}
+                    backHref={route.$}
+                    onSave={(updates) => patchUser(updates)}
+                    suggestions={researchTags}
+                  />
+                ) : (
+                  <ExpertiseAndResourcesModal
+                    {...user}
+                    backHref={route.$}
+                    onSave={(updates) => patchUser(updates)}
+                    suggestions={researchTags}
+                  />
+                )}
               </Frame>
             }
           />

@@ -211,6 +211,48 @@ describe('editing expertise and resources', () => {
   });
 });
 
+describe('editing expertise and resources with NEW_USER_DETAIL_PAGE enabled', () => {
+  const tags = ['1', '2', '3', '4', '5'].map((id) => ({ id, name: id }));
+  const user = {
+    ...createUserResponse(),
+    expertiseAndResourceDescription: 'Expertise Description',
+    tags,
+  };
+
+  beforeEach(() => enable('NEW_USER_DETAIL_PAGE'));
+
+  it('opens the drawer and saves the changes', async () => {
+    mockGetResearchTags.mockResolvedValue(tags);
+    await renderOverview(user);
+
+    await userEvent.click(
+      screen.getByLabelText('Edit expertise and resources'),
+    );
+    expect(
+      await screen.findByRole('dialog', {
+        name: 'Expertise, resources and tags',
+      }),
+    ).toBeInTheDocument();
+
+    await userEvent.type(
+      screen.getByDisplayValue('Expertise Description'),
+      ' 2',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(mockPatchUser).toHaveBeenCalledWith(
+        user.id,
+        {
+          expertiseAndResourceDescription: 'Expertise Description 2',
+          tagIds: ['1', '2', '3', '4', '5'],
+        },
+        expect.any(String),
+      ),
+    );
+  });
+});
+
 describe('editing the role', () => {
   const user = {
     ...createUserResponse(),
