@@ -90,6 +90,7 @@ export {
   default as ResearchOutputsSearch,
   outputTypeFilters,
 } from './ResearchOutputsSearch';
+export { default as RoleDrawer } from './RoleDrawer';
 export { default as RoleModal } from './RoleModal';
 export { default as SharedResearchList } from './SharedResearchList';
 export { default as SharedResearchOutput } from './SharedResearchOutput';
