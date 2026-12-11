@@ -4,6 +4,7 @@ export * from './contributing-cohorts';
 export * from './dashboard';
 export * from './events';
 export * from './external-users';
+export * from './interest-groups';
 export * from './news';
 export * from './outputs';
 export * from './projects';
