@@ -31,6 +31,7 @@ export { default as OutputCard } from './OutputCard';
 export { default as OutputCohortsCard } from './OutputCohortsCard';
 export { default as OutputDropdown } from './OutputDropdown';
 export { default as OutputIdentifier } from './OutputIdentifier';
+export { default as OutputListCard } from './OutputListCard';
 export { default as PageBanner } from './PageBanner';
 export { default as ProjectCard } from './ProjectCard';
 export { default as ProjectDetailHeader } from './ProjectDetailHeader';
