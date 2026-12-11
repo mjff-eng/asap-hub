@@ -23,6 +23,7 @@ import ContributingCohortController from './controllers/contributing-cohort.cont
 import DashboardController from './controllers/dashboard.controller';
 import Events from './controllers/event.controller';
 import ExternalUserController from './controllers/external-user.controller';
+import InterestGroupController from './controllers/interest-group.controller';
 import TagController from './controllers/tag.controller';
 import NewsController from './controllers/news.controller';
 import OutputController from './controllers/output.controller';
@@ -36,6 +37,7 @@ import { AssetContentfulDataProvider } from './data-providers/asset.data-provide
 import { ContributingCohortContentfulDataProvider } from './data-providers/contributing-cohort.data-provider';
 import { DashboardContentfulDataProvider } from './data-providers/dashboard.data-provider';
 import { ExternalUserContentfulDataProvider } from './data-providers/external-user.data-provider';
+import { InterestGroupContentfulDataProvider } from './data-providers/interest-group.data-provider';
 import { TagContentfulDataProvider } from './data-providers/tag.data-provider';
 import { NewsContentfulDataProvider } from './data-providers/news.data-provider';
 import { OutputContentfulDataProvider } from './data-providers/output.data-provider';
@@ -46,6 +48,7 @@ import {
   AssetDataProvider,
   ContributingCohortDataProvider,
   DashboardDataProvider,
+  InterestGroupDataProvider,
   TagDataProvider,
   NewsDataProvider,
   OutputDataProvider,
@@ -71,6 +74,7 @@ import { contributingCohortRouteFactory } from './routes/contributing-cohort.rou
 import { dashboardRouteFactory } from './routes/dashboard.route';
 import { eventRouteFactory } from './routes/event.route';
 import { externalUserRouteFactory } from './routes/external-user.route';
+import { interestGroupRouteFactory } from './routes/interest-group.route';
 import { tagRouteFactory } from './routes/tag.route';
 import { newsRouteFactory } from './routes/news.route';
 import { outputRouteFactory } from './routes/output.route';
@@ -126,6 +130,9 @@ export const appFactory = (libs: Libs = {}): Express => {
   const workingGroupNetworkContentfulDataProvider =
     libs.workingGroupNetworkContentfulDataProvider ||
     new WorkingGroupNetworkContentfulDataProvider(contentfulGraphQLClient);
+  const interestGroupContentfulDataProvider =
+    libs.interestGroupContentfulDataProvider ||
+    new InterestGroupContentfulDataProvider(contentfulGraphQLClient);
   const projectContentfulDataProvider =
     libs.projectContentfulDataProvider ||
     new ProjectContentfulDataProvider(
@@ -174,6 +181,8 @@ export const appFactory = (libs: Libs = {}): Express => {
     libs.projectDataProvider || projectContentfulDataProvider;
   const workingGroupDataProvider =
     libs.workingGroupDataProvider || workingGroupContentfulDataProvider;
+  const interestGroupDataProvider =
+    libs.interestGroupDataProvider || interestGroupContentfulDataProvider;
   const workingGroupNetworkDataProvider =
     libs.workingGroupNetworkDataProvider ||
     workingGroupNetworkContentfulDataProvider;
@@ -205,6 +214,9 @@ export const appFactory = (libs: Libs = {}): Express => {
   const workingGroupNetworkController =
     libs.workingGroupNetworkController ||
     new WorkingGroupNetworkController(workingGroupNetworkDataProvider);
+  const interestGroupController =
+    libs.interestGroupController ||
+    new InterestGroupController(interestGroupDataProvider);
   const projectController =
     libs.projectController || new ProjectController(projectDataProvider);
   const dashboardController =
@@ -269,6 +281,9 @@ export const appFactory = (libs: Libs = {}): Express => {
   const workingGroupNetworkRoutes = workingGroupNetworkRouteFactory(
     workingGroupNetworkController,
   );
+  const interestGroupRoutes = interestGroupRouteFactory(
+    interestGroupController,
+  );
   const projectRoutes = projectRouteFactory(projectController);
   const reminderRoutes = reminderRouteFactory(reminderController);
   const eventRoutes = eventRouteFactory(eventController);
@@ -316,6 +331,7 @@ export const appFactory = (libs: Libs = {}): Express => {
   app.use(newsRoutes);
   app.use(workingGroupRoutes);
   app.use(workingGroupNetworkRoutes);
+  app.use(interestGroupRoutes);
   app.use(projectRoutes);
   app.use(reminderRoutes);
   app.use(eventRoutes);
@@ -361,6 +377,9 @@ export type Libs = {
   externalUserContentfulDataProvider?: ExternalUserDataProvider;
   externalUserController?: ExternalUserController;
   externalUserDataProvider?: ExternalUserDataProvider;
+  interestGroupContentfulDataProvider?: InterestGroupDataProvider;
+  interestGroupController?: InterestGroupController;
+  interestGroupDataProvider?: InterestGroupDataProvider;
   tagDataProvider?: TagDataProvider;
   tagController?: TagController;
   logger?: Logger;
