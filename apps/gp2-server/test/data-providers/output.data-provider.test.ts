@@ -584,7 +584,7 @@ describe('Outputs data provider', () => {
             },
             title: 'a project',
           };
-          const interestGroup = { __typename: 'InterestGroups' } as never;
+          const interestGroup = { __typename: 'InterestGroups' as const };
           const graphqlResponse = getContentfulGraphqlOutput();
           graphqlResponse!.relatedEntitiesCollection = {
             total: 2,
@@ -616,7 +616,7 @@ describe('Outputs data provider', () => {
         const graphqlResponse = getContentfulGraphqlOutput();
         graphqlResponse!.relatedEntitiesCollection = {
           total: 1,
-          items: [{ __typename: 'InterestGroups' } as never],
+          items: [{ __typename: 'InterestGroups' }],
         };
         graphqlClientMock.request.mockResolvedValueOnce({
           outputs: graphqlResponse,

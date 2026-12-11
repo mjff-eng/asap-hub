@@ -121,7 +121,7 @@ describe('Reminders data provider', () => {
 
       test('Should not fetch the reminders if the output is only related to interest groups', async () => {
         publishedResearchOutputItem!.relatedEntitiesCollection!.items = [
-          { __typename: 'InterestGroups' } as never,
+          { __typename: 'InterestGroups' },
         ];
         publishedResearchOutputItem!.addedDate! = addedDate;
         setContentfulMock({ items: [publishedResearchOutputItem] });
@@ -330,7 +330,7 @@ describe('Reminders data provider', () => {
 
       test('Should not fetch the reminders if the output is only related to interest groups', async () => {
         publishedOutputVersionItem!.linkedFrom!.outputsCollection!.items[0]!.relatedEntitiesCollection!.items =
-          [{ __typename: 'InterestGroups' } as never];
+          [{ __typename: 'InterestGroups' }];
         setContentfulMock({ items: [publishedOutputVersionItem] });
 
         const result = await remindersDataProvider.fetch(fetchRemindersOptions);
