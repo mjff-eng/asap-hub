@@ -162,12 +162,18 @@ const Drawer: React.FC<DrawerProps> = ({
     if (event.target === event.currentTarget) onClose();
   }
 
+  function onDialogClose() {
+    // The browser closed it on its own, e.g. after repeated Esc.
+    if (open) onCloseEndRef.current?.();
+  }
+
   return (
     <dialog
       ref={ref}
       aria-labelledby={titleID}
       css={[styles.dialog, shown && styles.shown]}
       onCancel={onCancel}
+      onClose={onDialogClose}
       onKeyDown={onKeyDown}
       onClick={onClick}
     >

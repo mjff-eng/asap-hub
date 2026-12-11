@@ -163,3 +163,26 @@ it('locks page scrolling while open and restores it on close', () => {
   rerender(<Drawer {...props} open={false} />);
   expect(document.body.style.overflow).toBe('auto');
 });
+
+describe('when the browser closes the dialog itself', () => {
+  it('finishes closing', () => {
+    const onCloseEnd = jest.fn();
+    render(<Drawer {...props} onCloseEnd={onCloseEnd} />);
+
+    fireEvent(screen.getByRole('dialog'), new Event('close'));
+
+    expect(onCloseEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not finish twice after a normal close', async () => {
+    const onCloseEnd = jest.fn();
+    const { rerender } = render(<Drawer {...props} onCloseEnd={onCloseEnd} />);
+    const dialog = screen.getByRole('dialog');
+
+    rerender(<Drawer {...props} open={false} onCloseEnd={onCloseEnd} />);
+    await waitFor(() => expect(onCloseEnd).toHaveBeenCalledTimes(1));
+    fireEvent(dialog, new Event('close'));
+
+    expect(onCloseEnd).toHaveBeenCalledTimes(1);
+  });
+});

@@ -16,6 +16,7 @@ export { default as BiographyModal } from './BiographyModal';
 export { default as BiographyQuestionsModal } from './BiographyQuestionsModal';
 export { default as ComplianceDashboard } from './ComplianceDashboard';
 export { default as ComplianceReportForm } from './ComplianceReportForm';
+export { default as ContactInfoDrawer } from './ContactInfoDrawer';
 export {
   default as ContactInfoModal,
   contactInfoServerErrorPaths,
