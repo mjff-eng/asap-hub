@@ -15,6 +15,7 @@ export const useCurrentUserProfileTabRoute = () => {
     tabRoutes.about,
     tabRoutes.research,
     tabRoutes.overview,
+    tabRoutes.memberships,
     tabRoutes.outputs,
   ].find(
     (possibleTabRoute) =>

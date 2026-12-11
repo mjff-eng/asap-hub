@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { css } from '@emotion/react';
 import { UserAwardWithTeam } from '@asap-hub/model';
 
-import { Button, Card, Headline2, Paragraph } from '../atoms';
+import { Button, Card, Headline3, Paragraph } from '../atoms';
 import { colour } from '../colors';
 import { rem } from '../pixels';
 
@@ -126,7 +126,7 @@ const UserProfileBadges: React.FC<UserProfileBadgesProps> = ({ badges }) => {
   return (
     <div id={badgesAnchorId}>
       <Card>
-        <Headline2 styleAsHeading={5}>Badges</Headline2>
+        <Headline3 styleAsHeading={5}>Badges</Headline3>
         <Paragraph accent="tertiary" noMargin styles={paragraphStyles}>
           Explore all badges this member has achieved.
         </Paragraph>

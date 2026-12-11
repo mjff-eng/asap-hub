@@ -1,4 +1,10 @@
-import { ReactNode, useCallback, useLayoutEffect, useState } from 'react';
+import {
+  ComponentProps,
+  ReactNode,
+  useCallback,
+  useLayoutEffect,
+  useState,
+} from 'react';
 import { css } from '@emotion/react';
 
 import { Tooltip } from '../atoms';
@@ -13,6 +19,11 @@ const buttonStyles = css({
   backgroundColor: 'unset',
 
   cursor: 'pointer',
+});
+
+const bottomButtonStyles = css({
+  display: 'inline-flex',
+  flexDirection: 'column-reverse',
 });
 
 // A zero-sized anchor pinned over the icon. The bubble is absolute inside it,
@@ -37,6 +48,9 @@ interface InfoProps {
   floating?: boolean;
   icon?: ReactNode;
   label?: string;
+  // Where the bubble opens. `bottom` is not supported with `floating`.
+  position?: ComponentProps<typeof Tooltip>['position'];
+  fixedWidth?: ComponentProps<typeof Tooltip>['fixedWidth'];
 }
 const Info: React.FC<InfoProps> = ({
   children,
@@ -46,6 +60,8 @@ const Info: React.FC<InfoProps> = ({
   openOnHover = false,
   floating = false,
   label,
+  position,
+  fixedWidth,
 }) => {
   const {
     shown: tooltipShown,
@@ -80,13 +96,23 @@ const Info: React.FC<InfoProps> = ({
   }, [floating, tooltipShown, measureAnchor]);
 
   const tooltip = (
-    <Tooltip shown={tooltipShown} width={width} background={background}>
+    <Tooltip
+      shown={tooltipShown}
+      width={width}
+      background={background}
+      position={position}
+      fixedWidth={fixedWidth}
+    >
       {children}
     </Tooltip>
   );
 
   return (
-    <button css={buttonStyles} aria-label={label} {...triggerProps}>
+    <button
+      css={[buttonStyles, position === 'bottom' && bottomButtonStyles]}
+      aria-label={label}
+      {...triggerProps}
+    >
       {floating
         ? anchor && (
             <Portal>

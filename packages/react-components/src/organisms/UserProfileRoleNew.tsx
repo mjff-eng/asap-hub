@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { UserResponse } from '@asap-hub/model';
 
-import { Card, Headline2, Link } from '../atoms';
+import { Card, Headline3, Link } from '../atoms';
 import { colour } from '../colors';
 import { editSquareIcon } from '../icons';
 import { rem } from '../pixels';
@@ -62,7 +62,7 @@ const UserProfileRoleNew: React.FC<Props> = ({
     <Card title={title}>
       <div css={cardContentLayoutStyles}>
         <div css={cardHeaderStyles}>
-          <Headline2 styleAsHeading={3}>{title}</Headline2>
+          <Headline3 styleAsHeading={5}>{title}</Headline3>
           {editHref && (
             <div>
               <Link

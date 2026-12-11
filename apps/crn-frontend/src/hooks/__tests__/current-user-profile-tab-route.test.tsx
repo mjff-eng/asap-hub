@@ -68,6 +68,23 @@ describe('match logged in user on their own profile tab', () => {
     );
   });
 
+  it('returns route when on memberships', async () => {
+    const userId = 'test123';
+    const route = network({}).users({}).user({ userId }).memberships({});
+
+    const { result } = renderHook(() => useCurrentUserProfileTabRoute(), {
+      wrapper: wrapper({ currentRoute: route.$, user: { id: userId } }),
+    });
+
+    await waitFor(
+      () => {
+        expect(result.current).toBeTruthy();
+        expect(result.current && result.current({}).$).toEqual(route.$);
+      },
+      { timeout: 10000 },
+    );
+  });
+
   it('returns route when on outputs', async () => {
     const userId = 'test123';
     const route = network({}).users({}).user({ userId }).outputs({});

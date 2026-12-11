@@ -85,7 +85,7 @@ const UserTeamsMembershipCard: React.FC<TeamsMembershipCardProps> = ({
 
   return (
     <MembershipCard
-      title="Teams and Roles"
+      title="Teams"
       description="Teams are a constellation of labs focus on a specific grant proposal. Find out teams status and the member's current and past roles within them."
       activeTabIndex={userAlumni ? 1 : 0}
       tabs={[

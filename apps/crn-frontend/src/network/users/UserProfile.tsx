@@ -28,6 +28,8 @@ const loadOverview = () =>
   import(/* webpackChunkName: "network-profile-overview" */ './Overview');
 const loadAbout = () =>
   import(/* webpackChunkName: "network-profile-about" */ './About');
+const loadMemberships = () =>
+  import(/* webpackChunkName: "network-profile-memberships" */ './Memberships');
 const loadOutputs = () =>
   import(/* webpackChunkName: "network-profile-outputs" */ './Outputs');
 const loadEditing = () =>
@@ -37,6 +39,7 @@ const loadEventsList = () =>
 const Research = lazy(loadResearch);
 const Overview = lazy(loadOverview);
 const About = lazy(loadAbout);
+const Memberships = lazy(loadMemberships);
 const Outputs = lazy(loadOutputs);
 const Editing = lazy(loadEditing);
 const EventsList = lazy(loadEventsList);
@@ -142,6 +145,21 @@ const UserProfile: FC<UserProfileProps> = ({ currentTime }) => {
                         <Frame title="Overview">
                           <>
                             <Overview user={user} />
+                            {isOwnProfile && tabRoute && (
+                              <Editing user={user} backHref={tabRoute({}).$} />
+                            )}
+                          </>
+                        </Frame>
+                      }
+                    />
+                  )}
+                  {isNewUserDetailPageEnabled && (
+                    <Route
+                      path="memberships/*"
+                      element={
+                        <Frame title="Memberships">
+                          <>
+                            <Memberships user={user} />
                             {isOwnProfile && tabRoute && (
                               <Editing user={user} backHref={tabRoute({}).$} />
                             )}

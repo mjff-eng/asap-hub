@@ -45,6 +45,12 @@ const user = (() => {
     },
   );
 
+  const memberships = route(
+    '/memberships',
+    {},
+    { editPersonalInfo, editContactInfo, editOnboarded },
+  );
+
   const research = route(
     '/research',
     {},
@@ -80,7 +86,7 @@ const user = (() => {
   return route(
     '/:userId',
     { userId: stringParser },
-    { about, research, overview, outputs, upcoming, past },
+    { about, research, overview, memberships, outputs, upcoming, past },
   );
 })();
 const users = route('/users', {}, { user });
