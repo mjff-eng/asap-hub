@@ -131,8 +131,37 @@ describe('Reminders data provider', () => {
         expect(result).toEqual({ items: [], total: 0 });
       });
 
+      test('Should use the project after an interest group listed first', async () => {
+        publishedResearchOutputItem!.relatedEntitiesCollection!.items = [
+          { __typename: 'InterestGroups' },
+          {
+            __typename: 'Projects',
+            sys: { id: 'Project-1' },
+            title: 'Sample Prioritization',
+          },
+        ];
+        setContentfulMock({ items: [publishedResearchOutputItem] });
+
+        const result = await remindersDataProvider.fetch(fetchRemindersOptions);
+
+        expect(result).toEqual({
+          items: [
+            expect.objectContaining({
+              entity: 'Output',
+              data: expect.objectContaining({
+                associationType: 'project',
+                associationName: 'Sample Prioritization',
+              }),
+            }),
+          ],
+          total: 1,
+        });
+      });
+
       test('Should not fetch the reminders if output entity is not defined', async () => {
-        publishedResearchOutputItem!.relatedEntitiesCollection!.items[0] = null;
+        publishedResearchOutputItem!.relatedEntitiesCollection!.items.fill(
+          null,
+        );
         const outputsCollection = {
           items: [publishedResearchOutputItem],
         };
@@ -336,6 +365,34 @@ describe('Reminders data provider', () => {
         const result = await remindersDataProvider.fetch(fetchRemindersOptions);
 
         expect(result).toEqual({ items: [], total: 0 });
+      });
+
+      test('Should use the working group after an interest group listed first', async () => {
+        publishedOutputVersionItem!.linkedFrom!.outputsCollection!.items[0]!.relatedEntitiesCollection!.items =
+          [
+            { __typename: 'InterestGroups' },
+            {
+              __typename: 'WorkingGroups',
+              sys: { id: 'WG-1' },
+              title: 'Data and Code Dissemination',
+            },
+          ];
+        setContentfulMock({ items: [publishedOutputVersionItem] });
+
+        const result = await remindersDataProvider.fetch(fetchRemindersOptions);
+
+        expect(result).toEqual({
+          items: [
+            expect.objectContaining({
+              entity: 'Output Version',
+              data: expect.objectContaining({
+                associationType: 'working group',
+                associationName: 'Data and Code Dissemination',
+              }),
+            }),
+          ],
+          total: 1,
+        });
       });
 
       test('Should not fetch the reminders if output entity is not defined', async () => {

@@ -19959,7 +19959,7 @@ export const RelatedOutputDataFragmentDoc = {
               {
                 kind: 'Argument',
                 name: { kind: 'Name', value: 'limit' },
-                value: { kind: 'IntValue', value: '1' },
+                value: { kind: 'IntValue', value: '10' },
               },
             ],
             selectionSet: {
@@ -26925,7 +26925,7 @@ export const FetchRemindersDocument = {
                           {
                             kind: 'Argument',
                             name: { kind: 'Name', value: 'limit' },
-                            value: { kind: 'IntValue', value: '1' },
+                            value: { kind: 'IntValue', value: '10' },
                           },
                         ],
                         selectionSet: {
@@ -27164,7 +27164,7 @@ export const FetchRemindersDocument = {
                                               },
                                               value: {
                                                 kind: 'IntValue',
-                                                value: '1',
+                                                value: '10',
                                               },
                                             },
                                           ],

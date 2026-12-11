@@ -298,9 +298,11 @@ const getAssociationNameAndType = (
   associationType: 'project' | 'working group' | null;
   associationName: string | null;
 } => {
-  const association = output.relatedEntitiesCollection?.items[0];
+  const association = output.relatedEntitiesCollection?.items.find(
+    isProjectOrWorkingGroup,
+  );
 
-  return isProjectOrWorkingGroup(association) && association.title
+  return association?.title
     ? {
         associationType:
           association.__typename === 'Projects' ? 'project' : 'working group',

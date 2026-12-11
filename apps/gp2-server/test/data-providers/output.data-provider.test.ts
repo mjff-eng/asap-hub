@@ -241,6 +241,50 @@ describe('Outputs data provider', () => {
           },
         ]);
       });
+      test('should use the project of the related output when an interest group is listed first', async () => {
+        const graphqlResponse = getContentfulGraphqlOutput();
+        graphqlClientMock.request.mockResolvedValueOnce({
+          outputs: {
+            ...graphqlResponse,
+            linkedFrom: undefined,
+            relatedOutputsCollection: {
+              total: 1,
+              items: [
+                {
+                  sys: { id: 'interest-group-first-output-id' },
+                  title: 'Interest Group First',
+                  documentType: 'Dataset',
+                  relatedEntitiesCollection: {
+                    items: [
+                      { __typename: 'InterestGroups' },
+                      {
+                        __typename: 'Projects',
+                        sys: { id: 'project-id' },
+                        title: 'Polygenic Risk',
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        });
+
+        const result = await outputDataProvider.fetchById(outputId);
+
+        expect(result!.relatedOutputs).toEqual([
+          {
+            documentType: 'Dataset',
+            entity: {
+              id: 'project-id',
+              title: 'Polygenic Risk',
+              type: 'Projects',
+            },
+            id: 'interest-group-first-output-id',
+            title: 'Interest Group First',
+          },
+        ]);
+      });
       test('should default to empty array', async () => {
         const graphqlResponse = getContentfulGraphqlOutput();
         graphqlClientMock.request.mockResolvedValueOnce({
