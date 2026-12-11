@@ -41,9 +41,11 @@ const alumniToastStyles = css({
 });
 
 const noTeamAffiliationTooltip = {
-  icon: <MessageAlertIcon />,
+  icon: <MessageAlertIcon color={colour.foreground.primary} />,
   width: 296,
   background: colour.foreground.secondary,
+  position: 'bottom' as const,
+  fixedWidth: true,
   overrideTooltipStyles: css(captionRegularStyles, {
     textAlign: 'center',
     background: colour.foreground.secondary,
@@ -52,37 +54,14 @@ const noTeamAffiliationTooltip = {
   }),
 };
 
-const gapAbove = (mobile: number, desktop: number = 0) =>
-  css({
-    marginTop: rem(mobile),
-    [desktopQuery]: { marginTop: rem(desktop) },
-  });
-
 const containerStyles = css({
-  display: 'grid',
-  rowGap: 0,
-  columnGap: rem(16),
-  alignItems: 'start',
-  grid: `
-    "avatar       avatar      " auto
-    "name         name        " auto
-    "edit-profile edit-profile" auto
-    "personal     personal    " auto
-    "social       social      " auto
-    "contact      contact     " auto
-    "copy         edit-contact" auto
-      / max-content 1fr
-  `,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: rem(32),
 
   [desktopQuery]: {
-    columnGap: rem(12),
-    grid: `
-      "avatar name     name  edit-profile" auto
-      "avatar personal personal .       " auto
-      "avatar social   social   .       " auto
-      "avatar contact  copy     edit-contact" auto
-        / max-content max-content 1fr max-content
-    `,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
   },
 });
 
@@ -94,14 +73,32 @@ const avatarSizeStyles = css({
 });
 
 const avatarStyles = css({
-  gridArea: 'avatar',
+  flexShrink: 0,
+});
+
+const dataStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: rem(24),
+  flexGrow: 1,
+  minWidth: 0,
+});
+
+const nameRowStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: rem(24),
+
   [desktopQuery]: {
-    marginRight: rem(20),
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    columnGap: rem(16),
   },
 });
 
-const nameStyles = css(gapAbove(32), {
-  gridArea: 'name',
+const nameStyles = css({
+  minWidth: 0,
 });
 
 const alumniTagStyles = css(fontStyles, {
@@ -128,38 +125,42 @@ const buttonIconStyles = css({
 });
 
 const editButtonStyles = css(buttonIconStyles, {
-  justifySelf: 'start',
+  flexShrink: 0,
+});
+
+const infoStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: rem(16),
+});
+
+const contactRowStyles = css({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: rem(16),
+  // 32px above the contact row on mobile: the 24px gap plus 8px.
+  marginTop: rem(8),
+
   [desktopQuery]: {
-    justifySelf: 'end',
+    marginTop: 0,
   },
 });
 
-const editProfileStyles = css(gapAbove(24), {
-  gridArea: 'edit-profile',
-});
-
-const personalStyles = css(gapAbove(24, 24), {
-  gridArea: 'personal',
-});
-
-const socialStyles = css(gapAbove(16, 16), {
-  gridArea: 'social',
-});
-
-const contactStyles = css(gapAbove(32, 24), buttonIconStyles, {
-  gridArea: 'contact',
+const contactStyles = css(buttonIconStyles, {
   display: 'flex',
+  flexBasis: '100%',
   '> a': { flexGrow: 1 },
+
+  [desktopQuery]: {
+    flexBasis: 'auto',
+  },
 });
 
-const copyStyles = css(gapAbove(16, 24), {
-  gridArea: 'copy',
-  display: 'flex',
-  alignItems: 'center',
-});
-
-const editContactStyles = css(gapAbove(16, 24), {
-  gridArea: 'edit-contact',
+const editContactStyles = css({
+  [desktopQuery]: {
+    marginLeft: 'auto',
+  },
 });
 
 type UserProfileHeaderNewProps = Pick<
@@ -307,74 +308,77 @@ const UserProfileHeaderNew: React.FC<UserProfileHeaderNewProps> = ({
               />
             </div>
 
-            <div css={nameStyles}>
-              <Display styleAsHeading={2}>
-                {fullDisplayName}
-                {degree ? (
-                  <span css={degreeStyles}>, {degree}</span>
-                ) : isOwnProfile ? (
-                  <span css={[degreeStyles, degreePlaceholderStyles]}>
-                    , Degree
-                  </span>
-                ) : null}
-                {isAlumni && (
-                  <span css={alumniTagStyles}>
-                    <StateTag icon={alumniBadgeIcon} label="Alumni" />
-                  </span>
-                )}
-              </Display>
-            </div>
+            <div css={dataStyles}>
+              <div css={nameRowStyles}>
+                <div css={nameStyles}>
+                  <Display styleAsHeading={2}>
+                    {fullDisplayName}
+                    {degree ? (
+                      <span css={degreeStyles}>, {degree}</span>
+                    ) : isOwnProfile ? (
+                      <span css={[degreeStyles, degreePlaceholderStyles]}>
+                        , Degree
+                      </span>
+                    ) : null}
+                    {isAlumni && (
+                      <span css={alumniTagStyles}>
+                        <StateTag icon={alumniBadgeIcon} label="Alumni" />
+                      </span>
+                    )}
+                  </Display>
+                </div>
 
-            {editPersonalInfoHref && (
-              <div css={[editButtonStyles, editProfileStyles]}>
-                <Link buttonStyle small noMargin href={editPersonalInfoHref}>
-                  {editSquareIcon}
-                  Edit profile
-                </Link>
-              </div>
-            )}
-
-            <div css={personalStyles}>
-              <UserProfilePersonalText
-                institution={institution}
-                country={country}
-                stateOrProvince={stateOrProvince}
-                city={city}
-                jobTitle={jobTitle}
-                teams={teams}
-                labs={labs}
-                isAlumni={isAlumni}
-                variant="compact"
-                noTeamAffiliationTooltip={noTeamAffiliationTooltip}
-                locationIcon={
-                  <MapPinIcon
-                    size={LOCATION_ICON_SIZE}
-                    color={colour.foreground.tertiary}
-                  />
-                }
-              />
-            </div>
-
-            {!isAlumni && (
-              <>
-                {social && (
-                  <div css={socialStyles}>
-                    <ExternalProfiles {...social} />
+                {editPersonalInfoHref && (
+                  <div css={editButtonStyles}>
+                    <Link
+                      buttonStyle
+                      small
+                      noMargin
+                      href={editPersonalInfoHref}
+                    >
+                      {editSquareIcon}
+                      Edit profile
+                    </Link>
                   </div>
                 )}
-                <div css={contactStyles}>
-                  <Link
-                    buttonStyle
-                    small
-                    primary
-                    noMargin
-                    href={createMailTo(contactEmail || email)}
-                  >
-                    {`Contact ${firstName}`}
-                    {mailIcon}
-                  </Link>
-                </div>
-                <div css={copyStyles}>
+              </div>
+
+              <div css={infoStyles}>
+                <UserProfilePersonalText
+                  institution={institution}
+                  country={country}
+                  stateOrProvince={stateOrProvince}
+                  city={city}
+                  jobTitle={jobTitle}
+                  teams={teams}
+                  labs={labs}
+                  isAlumni={isAlumni}
+                  variant="compact"
+                  noTeamAffiliationTooltip={noTeamAffiliationTooltip}
+                  locationIcon={
+                    <MapPinIcon
+                      size={LOCATION_ICON_SIZE}
+                      color={colour.foreground.tertiary}
+                    />
+                  }
+                />
+                {!isAlumni && social && <ExternalProfiles {...social} />}
+              </div>
+
+              {!isAlumni && (
+                <div css={contactRowStyles}>
+                  <div css={contactStyles}>
+                    <Link
+                      buttonStyle
+                      small
+                      primary
+                      noMargin
+                      href={createMailTo(contactEmail || email)}
+                    >
+                      {`Contact ${firstName}`}
+                      {mailIcon}
+                    </Link>
+                  </div>
                   <CopyButton
                     hoverTooltipText="Copy Email"
                     clickTooltipText="Email Copied"
@@ -382,17 +386,22 @@ const UserProfileHeaderNew: React.FC<UserProfileHeaderNewProps> = ({
                       navigator.clipboard.writeText(contactEmail || email)
                     }
                   />
+                  {editContactInfoHref && (
+                    <div css={[editButtonStyles, editContactStyles]}>
+                      <Link
+                        buttonStyle
+                        small
+                        noMargin
+                        href={editContactInfoHref}
+                      >
+                        {editSquareIcon}
+                        Edit contact
+                      </Link>
+                    </div>
+                  )}
                 </div>
-                {editContactInfoHref && (
-                  <div css={[editButtonStyles, editContactStyles]}>
-                    <Link buttonStyle small noMargin href={editContactInfoHref}>
-                      {editSquareIcon}
-                      Edit contact
-                    </Link>
-                  </div>
-                )}
-              </>
-            )}
+              )}
+            </div>
           </div>
         </PageInfoContainer>
       </header>

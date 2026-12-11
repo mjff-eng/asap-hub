@@ -59,6 +59,12 @@ const bottomTooltipStyles = css({
     bottom: 'auto',
   },
 });
+const fixedWidthBubbleStyles = css({
+  [mediaBelow.tablet]: {
+    marginLeft: 0,
+    marginRight: 0,
+  },
+});
 const bubbleStyles = css({
   backgroundColor: colour.brand.gp2[900],
   color: colour.foreground['primary-inverse'],
@@ -88,6 +94,7 @@ interface TooltipProps {
   // Recolours the bubble and its tail together; the tail is drawn by a
   // pseudo-element that no style prop can reach from the outside.
   background?: string;
+  fixedWidth?: boolean;
 }
 const Tooltip: React.FC<TooltipProps> = ({
   children,
@@ -98,6 +105,7 @@ const Tooltip: React.FC<TooltipProps> = ({
   textStyles,
   width,
   background,
+  fixedWidth = false,
 }) => {
   const widthValue =
     width !== undefined
@@ -121,6 +129,7 @@ const Tooltip: React.FC<TooltipProps> = ({
                     : { borderTopColor: background },
               }
             : {},
+          fixedWidth && { [mediaBelow.tablet]: { width: widthValue } },
           shown || { display: 'none' },
           maxContent && { width: 'max-content' },
           bottom && { bottom },
@@ -134,6 +143,8 @@ const Tooltip: React.FC<TooltipProps> = ({
             background ? { backgroundColor: background } : {},
             maxContent && { width: 'max-content', maxWidth: 'fit-content' },
             textStyles,
+            fixedWidth && fixedWidthBubbleStyles,
+            fixedWidth && { [mediaBelow.tablet]: { maxWidth: widthValue } },
           ]}
         >
           {children}

@@ -1,5 +1,5 @@
 import { css, SerializedStyles } from '@emotion/react';
-import { ReactNode } from 'react';
+import { ComponentProps, ReactNode } from 'react';
 
 import { Info } from '..';
 import { rem } from '../pixels';
@@ -26,6 +26,8 @@ type TooltipInfoProps = {
   openOnHover?: boolean;
   floating?: boolean;
   icon?: ReactNode;
+  position?: ComponentProps<typeof Info>['position'];
+  fixedWidth?: ComponentProps<typeof Info>['fixedWidth'];
 };
 
 const TooltipInfo: React.FC<TooltipInfoProps> = ({
@@ -37,6 +39,8 @@ const TooltipInfo: React.FC<TooltipInfoProps> = ({
   openOnHover,
   floating,
   icon,
+  position,
+  fixedWidth,
 }) => (
   <span
     css={[infoWrapperStyle, overrideWrapperStyles]}
@@ -48,6 +52,8 @@ const TooltipInfo: React.FC<TooltipInfoProps> = ({
       openOnHover={openOnHover}
       floating={floating}
       icon={icon}
+      position={position}
+      fixedWidth={fixedWidth}
     >
       <span css={[infoStyle, overrideTooltipStyles]}>{children}</span>
     </Info>
