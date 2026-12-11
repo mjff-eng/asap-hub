@@ -4,6 +4,7 @@ export { default as CreateOutputPage } from './CreateOutputPage';
 export { default as DashboardPage } from './DashboardPage';
 export { default as DashboardPageBody } from './DashboardPageBody';
 export { default as EventsPage } from './EventsPage';
+export { default as InterestGroupDetailPage } from './InterestGroupDetailPage';
 export { default as InterestGroupsPage } from './InterestGroupsPage';
 export { default as Layout } from './Layout';
 export { default as NewsPage } from './NewsPage';
