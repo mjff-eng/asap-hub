@@ -52,7 +52,6 @@ const invalidStyles = css({
 
 const limitStyles = css({
   textAlign: 'right',
-  fontWeight: 'bold',
   paddingTop: rem(16),
   flex: 1,
 });
