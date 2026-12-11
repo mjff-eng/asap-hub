@@ -54,6 +54,9 @@ const styles = {
   transparentIconBackground: css({
     '& > svg > path:first-of-type': { fill: 'transparent' },
   }),
+  invalidIcon: css({
+    '& rect + path': { fill: colour.background['error-inverse'] },
+  }),
 };
 
 const inputIconSize = 24;
@@ -61,12 +64,13 @@ const pillIconSize = 16;
 
 const wrapIcon =
   (Icon: FunctionComponent<{ color?: string }>, adjustBackground?: boolean) =>
-  (size: number) => (
+  (size: number, invalid?: boolean) => (
     <span
       css={[
         styles.icon,
         { '& svg': { width: rem(size), height: rem(size) } },
         adjustBackground && styles.transparentIconBackground,
+        invalid && styles.invalidIcon,
       ]}
     >
       <Icon color={colour.foreground.primary} />
@@ -93,7 +97,7 @@ type Profile = {
   title: string;
   description: string;
   placeholder: string;
-  icon: (size: number) => JSX.Element;
+  icon: (size: number, invalid?: boolean) => JSX.Element;
   emptyMessage: string;
   pattern?: { value: RegExp; message: string };
 };
@@ -227,7 +231,7 @@ const Profiles: React.FC<ProfilesProps> = ({
                 title={profile.title}
                 description={profile.description}
                 placeholder={profile.placeholder}
-                labelIndicator={profile.icon(inputIconSize)}
+                labelIndicator={profile.icon(inputIconSize, !!fieldState.error)}
                 value={field.value}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
