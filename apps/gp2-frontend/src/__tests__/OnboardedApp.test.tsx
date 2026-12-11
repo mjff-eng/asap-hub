@@ -1,3 +1,4 @@
+import { disable, enable } from '@asap-hub/flags';
 import { gp2 as gp2Fixtures } from '@asap-hub/fixtures';
 import { createTestQueryClient } from '@asap-hub/frontend-utils';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -20,14 +21,14 @@ beforeEach(jest.resetAllMocks);
 beforeEach(() => {
   MockDashboard.mockImplementation(() => null);
 });
-const renderAuthenticatedApp = async () => {
+const renderAuthenticatedApp = async (location = '/') => {
   const id = '42';
   render(
     <QueryClientProvider client={createTestQueryClient()}>
       <Suspense fallback="loading">
         <Auth0Provider user={{ id }}>
           <WhenReady>
-            <StaticRouter location="/">
+            <StaticRouter location={location}>
               <OnboardedApp />
             </StaticRouter>
           </WhenReady>
@@ -68,4 +69,31 @@ it('handles empty user', async () => {
   mockGetUser.mockResolvedValueOnce(undefined);
   await renderAuthenticatedApp();
   expect(screen.getByRole('banner')).toBeVisible();
+});
+
+describe('interest groups', () => {
+  beforeEach(() => {
+    mockGetUser.mockResolvedValueOnce(gp2Fixtures.createUserResponse());
+  });
+
+  it('renders the interest groups page when the flag is on', async () => {
+    enable('GP2_INTEREST_GROUPS');
+    await renderAuthenticatedApp('/interest-groups');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Interest Groups' }),
+    ).toBeVisible();
+  });
+
+  it('does not render the interest groups page when the flag is off', async () => {
+    disable('GP2_INTEREST_GROUPS');
+    await renderAuthenticatedApp('/interest-groups');
+
+    expect(
+      await screen.findByText(/can’t seem to find that page/i),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('heading', { name: 'Interest Groups' }),
+    ).not.toBeInTheDocument();
+  });
 });
