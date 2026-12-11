@@ -39,6 +39,24 @@ describe('Interest Group controller', () => {
       });
     });
 
+    test('Should pass the filter to the data provider', async () => {
+      interestGroupDataProviderMock.fetch.mockResolvedValueOnce(
+        getListInterestGroupDataObject(),
+      );
+
+      await interestGroupController.fetch({
+        take: 8,
+        skip: 0,
+        filter: { userId: 'user-1' },
+      });
+
+      expect(interestGroupDataProviderMock.fetch).toHaveBeenCalledWith({
+        take: 8,
+        skip: 0,
+        filter: { userId: 'user-1' },
+      });
+    });
+
     test('Should default to empty options', async () => {
       interestGroupDataProviderMock.fetch.mockResolvedValueOnce(
         getListInterestGroupDataObject(),

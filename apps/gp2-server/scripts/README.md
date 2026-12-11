@@ -42,7 +42,7 @@ yarn user:invitations
 
 ### Entity export
 
-Exports an entity (`user`, `project`, `event`, `output`, `news`, `external-user`, `working-group`) to a file. The default format is JSON; `csv` writes a flat table with one row per record.
+Exports an entity (`user`, `project`, `event`, `output`, `news`, `external-user`, `interest-group`, `working-group`) to a file. The default format is JSON; `csv` writes a flat table with one row per record.
 
 ```bash
 yarn workspace @asap-hub/gp2-server export:entity user --format csv -f gp2-users.csv

@@ -112,3 +112,40 @@ export const FETCH_INTEREST_GROUP_BY_ID = gql`
   }
   ${interestGroupsContentQueryFragment}
 `;
+
+export const FETCH_INTEREST_GROUPS_BY_PROJECT = gql`
+  query FetchInterestGroupsByProject(
+    $limit: Int
+    $skip: Int
+    $projectId: String!
+  ) {
+    interestGroupsCollection(
+      limit: $limit
+      skip: $skip
+      order: [sys_publishedAt_DESC]
+      where: { projects: { sys: { id: $projectId } } }
+    ) {
+      total
+      items {
+        ...InterestGroupsContentData
+      }
+    }
+  }
+  ${interestGroupsContentQueryFragment}
+`;
+
+export const FETCH_INTEREST_GROUPS_BY_IDS = gql`
+  query FetchInterestGroupsByIds($ids: [String]!) {
+    interestGroupsCollection(
+      limit: 100
+      order: [sys_publishedAt_DESC]
+      where: { sys: { id_in: $ids } }
+    ) {
+      total
+      items {
+        ...InterestGroupsContentData
+      }
+    }
+  }
+  ${interestGroupsContentQueryFragment}
+`;

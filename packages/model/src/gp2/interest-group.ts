@@ -42,7 +42,15 @@ export type ListInterestGroupDataObject = ListResponse<InterestGroupDataObject>;
 export type InterestGroupResponse = InterestGroupDataObject;
 export type ListInterestGroupResponse = ListResponse<InterestGroupResponse>;
 
-export type FetchInterestGroupsOptions = FetchPaginationOptions;
+export type FetchInterestGroupFilter = {
+  userId?: string;
+  projectId?: string;
+  leaderId?: string;
+};
+
+export type FetchInterestGroupsOptions = FetchPaginationOptions & {
+  filter?: FetchInterestGroupFilter;
+};
 
 export type PublicInterestGroupResponse = Pick<
   InterestGroupResponse,

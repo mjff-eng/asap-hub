@@ -8,6 +8,12 @@ export type EventPayload = WebhookDetail<ContentfulWebhookPayload<'event'>>;
 export type ExternalUserPayload = WebhookDetail<
   ContentfulWebhookPayload<'externalUser'>
 >;
+export type InterestGroupPayload = WebhookDetail<
+  ContentfulWebhookPayload<'interestGroup'>
+>;
+export type InterestGroupLeaderPayload = WebhookDetail<
+  ContentfulWebhookPayload<'interestGroupLeader'>
+>;
 export type NewsPayload = WebhookDetail<ContentfulWebhookPayload<'news'>>;
 export type OutputPayload = WebhookDetail<ContentfulWebhookPayload<'output'>>;
 export type ProjectPayload = WebhookDetail<ContentfulWebhookPayload<'project'>>;

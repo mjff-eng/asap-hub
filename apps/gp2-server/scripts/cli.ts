@@ -10,6 +10,7 @@ type Entity =
   | 'user'
   | 'news'
   | 'external-user'
+  | 'interest-group'
   | 'working-group';
 
 // eslint-disable-next-line no-unused-expressions
@@ -35,6 +36,7 @@ yargs(hideBin(process.argv))
             'user',
             'news',
             'external-user',
+            'interest-group',
             'working-group',
           ],
           demandOption: true,
