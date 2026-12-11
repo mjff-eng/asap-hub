@@ -4045,6 +4045,8 @@ export enum InterestGroupsLeadersCursorCollectionOrder {
 export type InterestGroupsLinkingCollections = {
   entryCollection?: Maybe<EntryCollection>;
   entryCursorCollection?: Maybe<EntryCursorCollection>;
+  outputsCollection?: Maybe<OutputsCollection>;
+  outputsCursorCollection?: Maybe<OutputsCursorCollection>;
 };
 
 export type InterestGroupsLinkingCollectionsEntryCollectionArgs = {
@@ -4063,6 +4065,109 @@ export type InterestGroupsLinkingCollectionsEntryCursorCollectionArgs = {
   preview?: InputMaybe<Scalars['Boolean']>;
   useFallbackLocale?: InputMaybe<Scalars['Boolean']>;
 };
+
+export type InterestGroupsLinkingCollectionsOutputsCollectionArgs = {
+  limit?: InputMaybe<Scalars['Int']>;
+  locale?: InputMaybe<Scalars['String']>;
+  order?: InputMaybe<
+    Array<InputMaybe<InterestGroupsLinkingCollectionsOutputsCollectionOrder>>
+  >;
+  preview?: InputMaybe<Scalars['Boolean']>;
+  skip?: InputMaybe<Scalars['Int']>;
+  useFallbackLocale?: InputMaybe<Scalars['Boolean']>;
+};
+
+export type InterestGroupsLinkingCollectionsOutputsCursorCollectionArgs = {
+  limit?: InputMaybe<Scalars['Int']>;
+  locale?: InputMaybe<Scalars['String']>;
+  order?: InputMaybe<
+    Array<
+      InputMaybe<InterestGroupsLinkingCollectionsOutputsCursorCollectionOrder>
+    >
+  >;
+  pageNext?: InputMaybe<Scalars['String']>;
+  pagePrev?: InputMaybe<Scalars['String']>;
+  preview?: InputMaybe<Scalars['Boolean']>;
+  useFallbackLocale?: InputMaybe<Scalars['Boolean']>;
+};
+
+export enum InterestGroupsLinkingCollectionsOutputsCollectionOrder {
+  AccessionNumberAsc = 'accessionNumber_ASC',
+  AccessionNumberDesc = 'accessionNumber_DESC',
+  AddedDateAsc = 'addedDate_ASC',
+  AddedDateDesc = 'addedDate_DESC',
+  AdminNotesAsc = 'adminNotes_ASC',
+  AdminNotesDesc = 'adminNotes_DESC',
+  DocumentTypeAsc = 'documentType_ASC',
+  DocumentTypeDesc = 'documentType_DESC',
+  DoiAsc = 'doi_ASC',
+  DoiDesc = 'doi_DESC',
+  Gp2SupportedAsc = 'gp2Supported_ASC',
+  Gp2SupportedDesc = 'gp2Supported_DESC',
+  LastUpdatedPartialAsc = 'lastUpdatedPartial_ASC',
+  LastUpdatedPartialDesc = 'lastUpdatedPartial_DESC',
+  LinkAsc = 'link_ASC',
+  LinkDesc = 'link_DESC',
+  PublishDateAsc = 'publishDate_ASC',
+  PublishDateDesc = 'publishDate_DESC',
+  RridAsc = 'rrid_ASC',
+  RridDesc = 'rrid_DESC',
+  SharingStatusAsc = 'sharingStatus_ASC',
+  SharingStatusDesc = 'sharingStatus_DESC',
+  SubtypeAsc = 'subtype_ASC',
+  SubtypeDesc = 'subtype_DESC',
+  SysFirstPublishedAtAsc = 'sys_firstPublishedAt_ASC',
+  SysFirstPublishedAtDesc = 'sys_firstPublishedAt_DESC',
+  SysIdAsc = 'sys_id_ASC',
+  SysIdDesc = 'sys_id_DESC',
+  SysPublishedAtAsc = 'sys_publishedAt_ASC',
+  SysPublishedAtDesc = 'sys_publishedAt_DESC',
+  SysPublishedVersionAsc = 'sys_publishedVersion_ASC',
+  SysPublishedVersionDesc = 'sys_publishedVersion_DESC',
+  TitleAsc = 'title_ASC',
+  TitleDesc = 'title_DESC',
+  TypeAsc = 'type_ASC',
+  TypeDesc = 'type_DESC',
+}
+
+export enum InterestGroupsLinkingCollectionsOutputsCursorCollectionOrder {
+  AccessionNumberAsc = 'accessionNumber_ASC',
+  AccessionNumberDesc = 'accessionNumber_DESC',
+  AddedDateAsc = 'addedDate_ASC',
+  AddedDateDesc = 'addedDate_DESC',
+  AdminNotesAsc = 'adminNotes_ASC',
+  AdminNotesDesc = 'adminNotes_DESC',
+  DocumentTypeAsc = 'documentType_ASC',
+  DocumentTypeDesc = 'documentType_DESC',
+  DoiAsc = 'doi_ASC',
+  DoiDesc = 'doi_DESC',
+  Gp2SupportedAsc = 'gp2Supported_ASC',
+  Gp2SupportedDesc = 'gp2Supported_DESC',
+  LastUpdatedPartialAsc = 'lastUpdatedPartial_ASC',
+  LastUpdatedPartialDesc = 'lastUpdatedPartial_DESC',
+  LinkAsc = 'link_ASC',
+  LinkDesc = 'link_DESC',
+  PublishDateAsc = 'publishDate_ASC',
+  PublishDateDesc = 'publishDate_DESC',
+  RridAsc = 'rrid_ASC',
+  RridDesc = 'rrid_DESC',
+  SharingStatusAsc = 'sharingStatus_ASC',
+  SharingStatusDesc = 'sharingStatus_DESC',
+  SubtypeAsc = 'subtype_ASC',
+  SubtypeDesc = 'subtype_DESC',
+  SysFirstPublishedAtAsc = 'sys_firstPublishedAt_ASC',
+  SysFirstPublishedAtDesc = 'sys_firstPublishedAt_DESC',
+  SysIdAsc = 'sys_id_ASC',
+  SysIdDesc = 'sys_id_DESC',
+  SysPublishedAtAsc = 'sys_publishedAt_ASC',
+  SysPublishedAtDesc = 'sys_publishedAt_DESC',
+  SysPublishedVersionAsc = 'sys_publishedVersion_ASC',
+  SysPublishedVersionDesc = 'sys_publishedVersion_DESC',
+  TitleAsc = 'title_ASC',
+  TitleDesc = 'title_DESC',
+  TypeAsc = 'type_ASC',
+  TypeDesc = 'type_DESC',
+}
 
 export enum InterestGroupsOrder {
   ActiveAsc = 'active_ASC',
@@ -6119,8 +6224,6 @@ export type OutputsRelatedEntitiesFilter = {
   OR?: InputMaybe<Array<InputMaybe<OutputsRelatedEntitiesFilter>>>;
   calendar_exists?: InputMaybe<Scalars['Boolean']>;
   contentfulMetadata?: InputMaybe<ContentfulMetadataFilter>;
-  milestonesCollection_exists?: InputMaybe<Scalars['Boolean']>;
-  resourcesCollection_exists?: InputMaybe<Scalars['Boolean']>;
   sys?: InputMaybe<SysFilter>;
   tagsCollection_exists?: InputMaybe<Scalars['Boolean']>;
   title?: InputMaybe<Scalars['String']>;
@@ -6132,7 +6235,10 @@ export type OutputsRelatedEntitiesFilter = {
   title_not_in?: InputMaybe<Array<InputMaybe<Scalars['String']>>>;
 };
 
-export type OutputsRelatedEntitiesItem = Projects | WorkingGroups;
+export type OutputsRelatedEntitiesItem =
+  | InterestGroups
+  | Projects
+  | WorkingGroups;
 
 export type OutputsRelatedEventsCollection = {
   items: Array<Maybe<Events>>;
@@ -13251,8 +13357,6 @@ export type CfrelatedEntitiesMultiTypeNestedFilter = {
   OR?: InputMaybe<Array<InputMaybe<CfrelatedEntitiesMultiTypeNestedFilter>>>;
   calendar_exists?: InputMaybe<Scalars['Boolean']>;
   contentfulMetadata?: InputMaybe<ContentfulMetadataFilter>;
-  milestonesCollection_exists?: InputMaybe<Scalars['Boolean']>;
-  resourcesCollection_exists?: InputMaybe<Scalars['Boolean']>;
   sys?: InputMaybe<SysFilter>;
   tagsCollection_exists?: InputMaybe<Scalars['Boolean']>;
   title?: InputMaybe<Scalars['String']>;
@@ -13748,6 +13852,7 @@ export type EventsContentDataFragment = Pick<
             relatedEntitiesCollection?: Maybe<{
               items: Array<
                 Maybe<
+                  | { __typename: 'InterestGroups' }
                   | ({ __typename: 'Projects' } & Pick<Projects, 'title'> & {
                         sys: Pick<Sys, 'id'>;
                       })
@@ -14058,6 +14163,7 @@ export type FetchEventByIdQuery = {
                 relatedEntitiesCollection?: Maybe<{
                   items: Array<
                     Maybe<
+                      | { __typename: 'InterestGroups' }
                       | ({ __typename: 'Projects' } & Pick<
                           Projects,
                           'title'
@@ -14467,6 +14573,7 @@ export type FetchEventsQuery = {
                       relatedEntitiesCollection?: Maybe<{
                         items: Array<
                           Maybe<
+                            | { __typename: 'InterestGroups' }
                             | ({ __typename: 'Projects' } & Pick<
                                 Projects,
                                 'title'
@@ -14942,6 +15049,7 @@ export type FetchEventsByUserIdQuery = {
                                   relatedEntitiesCollection?: Maybe<{
                                     items: Array<
                                       Maybe<
+                                        | { __typename: 'InterestGroups' }
                                         | ({ __typename: 'Projects' } & Pick<
                                             Projects,
                                             'title'
@@ -15424,6 +15532,7 @@ export type FetchEventsByExternalUserIdQuery = {
                                   relatedEntitiesCollection?: Maybe<{
                                     items: Array<
                                       Maybe<
+                                        | { __typename: 'InterestGroups' }
                                         | ({ __typename: 'Projects' } & Pick<
                                             Projects,
                                             'title'
@@ -15953,6 +16062,7 @@ export type RelatedOutputDataFragment = Pick<
   relatedEntitiesCollection?: Maybe<{
     items: Array<
       Maybe<
+        | { __typename: 'InterestGroups' }
         | ({ __typename: 'Projects' } & Pick<Projects, 'title'> & {
               sys: Pick<Sys, 'id'>;
             })
@@ -16019,6 +16129,7 @@ export type OutputsContentDataFragment = Pick<
           relatedEntitiesCollection?: Maybe<{
             items: Array<
               Maybe<
+                | { __typename: 'InterestGroups' }
                 | ({ __typename: 'Projects' } & Pick<Projects, 'title'> & {
                       sys: Pick<Sys, 'id'>;
                     })
@@ -16042,6 +16153,7 @@ export type OutputsContentDataFragment = Pick<
             relatedEntitiesCollection?: Maybe<{
               items: Array<
                 Maybe<
+                  | { __typename: 'InterestGroups' }
                   | ({ __typename: 'Projects' } & Pick<Projects, 'title'> & {
                         sys: Pick<Sys, 'id'>;
                       })
@@ -16068,6 +16180,7 @@ export type OutputsContentDataFragment = Pick<
     Pick<OutputsRelatedEntitiesCollection, 'total'> & {
       items: Array<
         Maybe<
+          | { __typename: 'InterestGroups' }
           | ({ __typename: 'Projects' } & Pick<Projects, 'title'> & {
                 sys: Pick<Sys, 'id'>;
               })
@@ -16175,6 +16288,7 @@ export type FetchOutputByIdQuery = {
               relatedEntitiesCollection?: Maybe<{
                 items: Array<
                   Maybe<
+                    | { __typename: 'InterestGroups' }
                     | ({ __typename: 'Projects' } & Pick<Projects, 'title'> & {
                           sys: Pick<Sys, 'id'>;
                         })
@@ -16198,6 +16312,7 @@ export type FetchOutputByIdQuery = {
                 relatedEntitiesCollection?: Maybe<{
                   items: Array<
                     Maybe<
+                      | { __typename: 'InterestGroups' }
                       | ({ __typename: 'Projects' } & Pick<
                           Projects,
                           'title'
@@ -16225,6 +16340,7 @@ export type FetchOutputByIdQuery = {
         Pick<OutputsRelatedEntitiesCollection, 'total'> & {
           items: Array<
             Maybe<
+              | { __typename: 'InterestGroups' }
               | ({ __typename: 'Projects' } & Pick<Projects, 'title'> & {
                     sys: Pick<Sys, 'id'>;
                   })
@@ -16346,6 +16462,7 @@ export type FetchOutputsQuery = {
                     relatedEntitiesCollection?: Maybe<{
                       items: Array<
                         Maybe<
+                          | { __typename: 'InterestGroups' }
                           | ({ __typename: 'Projects' } & Pick<
                               Projects,
                               'title'
@@ -16370,6 +16487,7 @@ export type FetchOutputsQuery = {
                       relatedEntitiesCollection?: Maybe<{
                         items: Array<
                           Maybe<
+                            | { __typename: 'InterestGroups' }
                             | ({ __typename: 'Projects' } & Pick<
                                 Projects,
                                 'title'
@@ -16399,6 +16517,7 @@ export type FetchOutputsQuery = {
               Pick<OutputsRelatedEntitiesCollection, 'total'> & {
                 items: Array<
                   Maybe<
+                    | { __typename: 'InterestGroups' }
                     | ({ __typename: 'Projects' } & Pick<Projects, 'title'> & {
                           sys: Pick<Sys, 'id'>;
                         })
@@ -16522,6 +16641,7 @@ export type FetchOutputsByWorkingGroupIdQuery = {
                         relatedEntitiesCollection?: Maybe<{
                           items: Array<
                             Maybe<
+                              | { __typename: 'InterestGroups' }
                               | ({ __typename: 'Projects' } & Pick<
                                   Projects,
                                   'title'
@@ -16546,6 +16666,7 @@ export type FetchOutputsByWorkingGroupIdQuery = {
                           relatedEntitiesCollection?: Maybe<{
                             items: Array<
                               Maybe<
+                                | { __typename: 'InterestGroups' }
                                 | ({ __typename: 'Projects' } & Pick<
                                     Projects,
                                     'title'
@@ -16577,6 +16698,7 @@ export type FetchOutputsByWorkingGroupIdQuery = {
                   Pick<OutputsRelatedEntitiesCollection, 'total'> & {
                     items: Array<
                       Maybe<
+                        | { __typename: 'InterestGroups' }
                         | ({ __typename: 'Projects' } & Pick<
                             Projects,
                             'title'
@@ -16703,6 +16825,7 @@ export type FetchOutputsByUserIdQuery = {
                         relatedEntitiesCollection?: Maybe<{
                           items: Array<
                             Maybe<
+                              | { __typename: 'InterestGroups' }
                               | ({ __typename: 'Projects' } & Pick<
                                   Projects,
                                   'title'
@@ -16727,6 +16850,7 @@ export type FetchOutputsByUserIdQuery = {
                           relatedEntitiesCollection?: Maybe<{
                             items: Array<
                               Maybe<
+                                | { __typename: 'InterestGroups' }
                                 | ({ __typename: 'Projects' } & Pick<
                                     Projects,
                                     'title'
@@ -16758,6 +16882,7 @@ export type FetchOutputsByUserIdQuery = {
                   Pick<OutputsRelatedEntitiesCollection, 'total'> & {
                     items: Array<
                       Maybe<
+                        | { __typename: 'InterestGroups' }
                         | ({ __typename: 'Projects' } & Pick<
                             Projects,
                             'title'
@@ -16884,6 +17009,7 @@ export type FetchOutputsByExternalUserIdQuery = {
                         relatedEntitiesCollection?: Maybe<{
                           items: Array<
                             Maybe<
+                              | { __typename: 'InterestGroups' }
                               | ({ __typename: 'Projects' } & Pick<
                                   Projects,
                                   'title'
@@ -16908,6 +17034,7 @@ export type FetchOutputsByExternalUserIdQuery = {
                           relatedEntitiesCollection?: Maybe<{
                             items: Array<
                               Maybe<
+                                | { __typename: 'InterestGroups' }
                                 | ({ __typename: 'Projects' } & Pick<
                                     Projects,
                                     'title'
@@ -16939,6 +17066,7 @@ export type FetchOutputsByExternalUserIdQuery = {
                   Pick<OutputsRelatedEntitiesCollection, 'total'> & {
                     items: Array<
                       Maybe<
+                        | { __typename: 'InterestGroups' }
                         | ({ __typename: 'Projects' } & Pick<
                             Projects,
                             'title'
@@ -17065,6 +17193,7 @@ export type FetchOutputsByProjectIdQuery = {
                         relatedEntitiesCollection?: Maybe<{
                           items: Array<
                             Maybe<
+                              | { __typename: 'InterestGroups' }
                               | ({ __typename: 'Projects' } & Pick<
                                   Projects,
                                   'title'
@@ -17089,6 +17218,7 @@ export type FetchOutputsByProjectIdQuery = {
                           relatedEntitiesCollection?: Maybe<{
                             items: Array<
                               Maybe<
+                                | { __typename: 'InterestGroups' }
                                 | ({ __typename: 'Projects' } & Pick<
                                     Projects,
                                     'title'
@@ -17120,6 +17250,7 @@ export type FetchOutputsByProjectIdQuery = {
                   Pick<OutputsRelatedEntitiesCollection, 'total'> & {
                     items: Array<
                       Maybe<
+                        | { __typename: 'InterestGroups' }
                         | ({ __typename: 'Projects' } & Pick<
                             Projects,
                             'title'
@@ -17246,6 +17377,7 @@ export type FetchOutputsByEventIdQuery = {
                         relatedEntitiesCollection?: Maybe<{
                           items: Array<
                             Maybe<
+                              | { __typename: 'InterestGroups' }
                               | ({ __typename: 'Projects' } & Pick<
                                   Projects,
                                   'title'
@@ -17270,6 +17402,7 @@ export type FetchOutputsByEventIdQuery = {
                           relatedEntitiesCollection?: Maybe<{
                             items: Array<
                               Maybe<
+                                | { __typename: 'InterestGroups' }
                                 | ({ __typename: 'Projects' } & Pick<
                                     Projects,
                                     'title'
@@ -17301,6 +17434,7 @@ export type FetchOutputsByEventIdQuery = {
                   Pick<OutputsRelatedEntitiesCollection, 'total'> & {
                     items: Array<
                       Maybe<
+                        | { __typename: 'InterestGroups' }
                         | ({ __typename: 'Projects' } & Pick<
                             Projects,
                             'title'
@@ -17992,6 +18126,7 @@ export type FetchRemindersQuery = {
           relatedEntitiesCollection?: Maybe<{
             items: Array<
               Maybe<
+                | { __typename: 'InterestGroups' }
                 | ({ __typename: 'Projects' } & Pick<Projects, 'title'> & {
                       sys: Pick<Sys, 'id'>;
                     })
@@ -18020,6 +18155,7 @@ export type FetchRemindersQuery = {
                   relatedEntitiesCollection?: Maybe<{
                     items: Array<
                       Maybe<
+                        | { __typename: 'InterestGroups' }
                         | ({ __typename: 'Projects' } & Pick<
                             Projects,
                             'title'
@@ -19823,7 +19959,7 @@ export const RelatedOutputDataFragmentDoc = {
               {
                 kind: 'Argument',
                 name: { kind: 'Name', value: 'limit' },
-                value: { kind: 'IntValue', value: '1' },
+                value: { kind: 'IntValue', value: '3' },
               },
             ],
             selectionSet: {
@@ -26789,7 +26925,7 @@ export const FetchRemindersDocument = {
                           {
                             kind: 'Argument',
                             name: { kind: 'Name', value: 'limit' },
-                            value: { kind: 'IntValue', value: '1' },
+                            value: { kind: 'IntValue', value: '10' },
                           },
                         ],
                         selectionSet: {
@@ -27028,7 +27164,7 @@ export const FetchRemindersDocument = {
                                               },
                                               value: {
                                                 kind: 'IntValue',
-                                                value: '1',
+                                                value: '10',
                                               },
                                             },
                                           ],
