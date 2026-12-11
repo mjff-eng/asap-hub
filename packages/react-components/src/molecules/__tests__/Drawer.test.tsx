@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { mediaBelow } from '../../layout';
 import Drawer from '../Drawer';
 
 const props = {
@@ -151,6 +152,42 @@ describe('footer', () => {
     const { container } = render(<Drawer {...props} />);
 
     expect(container.querySelector('footer')).not.toBeInTheDocument();
+  });
+});
+
+describe('sheet variant', () => {
+  const sheetProps = {
+    open: true,
+    variant: 'sheet' as const,
+    label: 'Learn more',
+    onClose: jest.fn(),
+    children: 'Sheet content',
+  };
+
+  it('uses the label as the dialog name and renders the children', () => {
+    render(<Drawer {...sheetProps} />);
+
+    expect(
+      screen.getByRole('dialog', { name: 'Learn more' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Sheet content')).toBeVisible();
+  });
+
+  it('renders no back button and no heading', () => {
+    render(<Drawer {...sheetProps} />);
+
+    expect(
+      screen.queryByRole('button', { name: 'Back' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+  });
+
+  it('sits at the bottom of the screen below tablet', () => {
+    render(<Drawer {...sheetProps} />);
+
+    expect(screen.getByRole('dialog')).toHaveStyleRule('inset', 'auto 0 0 0', {
+      media: mediaBelow.tablet.replace('@media ', ''),
+    });
   });
 });
 

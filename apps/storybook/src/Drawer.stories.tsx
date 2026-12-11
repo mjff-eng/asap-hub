@@ -36,6 +36,16 @@ export const Normal = () => (
   </DrawerStory>
 );
 
+export const Sheet = () => (
+  <DrawerStory
+    variant="sheet"
+    label="Learn more"
+    action={{ label: 'Close', onClick: () => {} }}
+  >
+    <Paragraph>{lorem}</Paragraph>
+  </DrawerStory>
+);
+
 export const Scrollable = () => (
   <DrawerStory
     title="Main details"
