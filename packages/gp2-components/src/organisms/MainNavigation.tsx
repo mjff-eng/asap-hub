@@ -12,7 +12,7 @@ import {
   eventsIcon,
   outputsIcon,
   projectIcon,
-  userIcon,
+  UserIcon,
   workingGroupIcon,
 } from '../icons';
 import newsIcon from '../icons/news-icon';
@@ -79,7 +79,7 @@ const MainNavigation: React.FC = () => (
   <nav>
     <ul css={listStyles}>
       <li>
-        <NavigationLink href={users({}).$} icon={userIcon}>
+        <NavigationLink href={users({}).$} icon={<UserIcon />}>
           People
         </NavigationLink>
       </li>

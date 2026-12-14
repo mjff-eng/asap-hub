@@ -1,6 +1,6 @@
 import {
   InfoCard,
-  userIcon,
+  UserIcon,
   usersIcon,
   projectIcon,
   outputsIcon,
@@ -16,7 +16,7 @@ export default {
 };
 
 export const Normal = () => (
-  <InfoCard icon={userIcon} total={42} title="Active Users" />
+  <InfoCard icon={<UserIcon />} total={42} title="Active Users" />
 );
 
 export const WithUsers = () => (
@@ -48,7 +48,7 @@ export const WithGraduates = () => (
 );
 
 export const SingleDigit = () => (
-  <InfoCard icon={userIcon} total={5} title="New Members This Week" />
+  <InfoCard icon={<UserIcon />} total={5} title="New Members This Week" />
 );
 
 export const DoubleDigit = () => (

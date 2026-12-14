@@ -12,7 +12,7 @@ import {
 } from '@asap-hub/react-components';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router';
-import { projectIcon, userIcon, workingGroupIcon } from '../icons';
+import { projectIcon, UserIcon, workingGroupIcon } from '../icons';
 import { nonMobileQuery } from '../layout';
 
 const { rem } = pixels;
@@ -81,7 +81,7 @@ const UserMenu: React.FC<UserMenuProps> = ({
         <li>
           <NavigationLink
             href={usersRoutes({}).user({ userId }).$}
-            icon={userIcon}
+            icon={<UserIcon />}
           >
             My Profile
           </NavigationLink>

@@ -1,10 +1,15 @@
 /* istanbul ignore file */
+import { FC } from 'react';
 
-const userIcon = (
+interface UserIconProps {
+  readonly color?: string;
+}
+
+const UserIcon: FC<UserIconProps> = ({ color = '#00202C' }) => (
   <svg
     viewBox="0 0 24 24"
     xmlns="http://www.w3.org/2000/svg"
-    fill="#00202C"
+    fill={color}
     width="1.5rem"
     height="1.5rem"
   >
@@ -18,4 +23,4 @@ const userIcon = (
   </svg>
 );
 
-export default userIcon;
+export default UserIcon;

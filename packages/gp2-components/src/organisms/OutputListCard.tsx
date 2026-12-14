@@ -26,7 +26,7 @@ import {
   dateAddedIcon,
   lastUpdatedIcon,
   projectIcon,
-  userIcon,
+  UserIcon,
   workingGroupIcon,
 } from '../icons';
 
@@ -381,7 +381,7 @@ const OutputListCard: React.FC<OutputListCardProps> = ({
         </div>
         <div css={slotStyles}>
           <AssociationRow
-            icon={userIcon}
+            icon={<UserIcon color={colour.foreground.tertiary} />}
             max={3}
             counterGap={24}
             items={authors.map((author) => ({
