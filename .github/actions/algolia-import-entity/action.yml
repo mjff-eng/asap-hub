@@ -42,7 +42,7 @@ runs:
       shell: bash
       run: |
         crn_entities=(event external-author interest-group manuscript manuscript-version news project research-output team tutorial user working-group)
-        gp2_entities=(event external-user news output project user working-group)
+        gp2_entities=(event external-user interest-group news output project user working-group)
 
         [ "${{ inputs.app }}" == "crn" ] && entities=("${crn_entities[@]}") || entities=("${gp2_entities[@]}")
 

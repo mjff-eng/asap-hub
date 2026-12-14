@@ -1,8 +1,10 @@
 import {
+  Environment,
   getGP2ContentfulGraphqlClientMockServer,
   gp2 as gp2Contentful,
 } from '@asap-hub/contentful';
 import { InterestGroupContentfulDataProvider } from '../../src/data-providers/interest-group.data-provider';
+import { getEntry, getEntryCollection } from '../fixtures/contentful.fixtures';
 import {
   getContentfulGraphqlInterestGroup,
   getContentfulGraphqlInterestGroupsResponse,
@@ -10,11 +12,21 @@ import {
   getListInterestGroupDataObject,
 } from '../fixtures/interest-group.fixtures';
 import { getContentfulGraphqlClientMock } from '../mocks/contentful-graphql-client.mock';
+import { getContentfulEnvironmentMock } from '../mocks/contentful-rest-client.mock';
+
+const getEntriesResponse = (ids: string[], total = ids.length) => ({
+  ...getEntryCollection(ids.map((id) => getEntry({}, id))),
+  total,
+});
 
 describe('Interest Group Data Provider', () => {
   const contentfulGraphqlClientMock = getContentfulGraphqlClientMock();
+  const environmentMock = getContentfulEnvironmentMock();
+  const contentfulRestClientMock: () => Promise<Environment> = () =>
+    Promise.resolve(environmentMock);
   const interestGroupDataProvider = new InterestGroupContentfulDataProvider(
     contentfulGraphqlClientMock,
+    contentfulRestClientMock,
   );
 
   const contentfulGraphqlClientMockServer =
@@ -22,7 +34,10 @@ describe('Interest Group Data Provider', () => {
       InterestGroups: () => getContentfulGraphqlInterestGroup(),
     });
   const interestGroupDataProviderWithMockServer =
-    new InterestGroupContentfulDataProvider(contentfulGraphqlClientMockServer);
+    new InterestGroupContentfulDataProvider(
+      contentfulGraphqlClientMockServer,
+      contentfulRestClientMock,
+    );
 
   beforeEach(jest.resetAllMocks);
 
@@ -91,6 +106,214 @@ describe('Interest Group Data Provider', () => {
         total: 2,
         items: [getInterestGroupDataObject()],
       });
+    });
+  });
+
+  describe('Filtered queries against the GraphQL schema', () => {
+    test.each([
+      ['user', { userId: 'user-1' }],
+      ['project', { projectId: 'project-1' }],
+      ['leader', { leaderId: 'leader-1' }],
+    ])('Should run the query by %s', async (_name, filter) => {
+      environmentMock.getEntries.mockResolvedValue(
+        getEntriesResponse(['entry-1']),
+      );
+
+      const result = await interestGroupDataProviderWithMockServer.fetch({
+        filter,
+      });
+
+      expect(result).toEqual({
+        total: expect.any(Number),
+        items: expect.any(Array),
+      });
+    });
+  });
+
+  describe('Fetch by project', () => {
+    test('Should fetch the interest groups linked to the project', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce(
+        getContentfulGraphqlInterestGroupsResponse(),
+      );
+
+      const result = await interestGroupDataProvider.fetch({
+        take: 8,
+        skip: 16,
+        filter: { projectId: 'project-1' },
+      });
+
+      expect(contentfulGraphqlClientMock.request).toHaveBeenCalledWith(
+        gp2Contentful.FETCH_INTEREST_GROUPS_BY_PROJECT,
+        { limit: 8, skip: 16, projectId: 'project-1' },
+      );
+      expect(result).toEqual(getListInterestGroupDataObject());
+    });
+
+    test('Should return an empty result when the collection is null', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        interestGroupsCollection: null,
+      });
+
+      const result = await interestGroupDataProvider.fetch({
+        filter: { projectId: 'project-1' },
+      });
+
+      expect(result).toEqual({ total: 0, items: [] });
+    });
+  });
+
+  describe('Fetch by leader', () => {
+    test('Should find the interest groups linking to the leader with the Management API and fetch them from graphql', async () => {
+      environmentMock.getEntries.mockResolvedValueOnce(
+        getEntriesResponse(['interest-group-1']),
+      );
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce(
+        getContentfulGraphqlInterestGroupsResponse(),
+      );
+
+      const result = await interestGroupDataProvider.fetch({
+        take: 8,
+        skip: 16,
+        filter: { leaderId: 'leader-1' },
+      });
+
+      expect(environmentMock.getEntries).toHaveBeenCalledWith({
+        content_type: 'interestGroups',
+        links_to_entry: 'leader-1',
+        limit: 8,
+        skip: 16,
+      });
+      expect(contentfulGraphqlClientMock.request).toHaveBeenCalledWith(
+        gp2Contentful.FETCH_INTEREST_GROUPS_BY_IDS,
+        { ids: ['interest-group-1'] },
+      );
+      expect(result).toEqual(getListInterestGroupDataObject());
+    });
+
+    test('Should return the Management API total and leave out interest groups that are not published', async () => {
+      environmentMock.getEntries.mockResolvedValueOnce(
+        getEntriesResponse(['interest-group-1', 'interest-group-2']),
+      );
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        interestGroupsCollection: {
+          total: 1,
+          items: [getContentfulGraphqlInterestGroup(), null],
+        },
+      });
+
+      const result = await interestGroupDataProvider.fetch({
+        filter: { leaderId: 'leader-1' },
+      });
+
+      expect(result).toEqual({
+        total: 2,
+        items: [getInterestGroupDataObject()],
+      });
+    });
+
+    test('Should return an empty result without calling graphql when no interest group links to the leader', async () => {
+      environmentMock.getEntries.mockResolvedValueOnce(getEntriesResponse([]));
+
+      const result = await interestGroupDataProvider.fetch({
+        filter: { leaderId: 'leader-1' },
+      });
+
+      expect(contentfulGraphqlClientMock.request).not.toHaveBeenCalled();
+      expect(result).toEqual({ total: 0, items: [] });
+    });
+
+    test('Should return no items when the graphql collection is null', async () => {
+      environmentMock.getEntries.mockResolvedValueOnce(
+        getEntriesResponse(['interest-group-1']),
+      );
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        interestGroupsCollection: null,
+      });
+
+      const result = await interestGroupDataProvider.fetch({
+        filter: { leaderId: 'leader-1' },
+      });
+
+      expect(result).toEqual({ total: 1, items: [] });
+    });
+  });
+
+  describe('Fetch by user', () => {
+    test('Should find the user leader entries and their interest groups with the Management API and fetch them from graphql', async () => {
+      environmentMock.getEntries
+        .mockResolvedValueOnce(getEntriesResponse(['leader-1']))
+        .mockResolvedValueOnce(getEntriesResponse(['interest-group-1']));
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce(
+        getContentfulGraphqlInterestGroupsResponse(),
+      );
+
+      const result = await interestGroupDataProvider.fetch({
+        take: 8,
+        skip: 16,
+        filter: { userId: 'user-1' },
+      });
+
+      expect(environmentMock.getEntries).toHaveBeenNthCalledWith(1, {
+        content_type: 'interestGroupLeaders',
+        links_to_entry: 'user-1',
+        limit: 8,
+        skip: 16,
+      });
+      expect(environmentMock.getEntries).toHaveBeenNthCalledWith(2, {
+        content_type: 'interestGroups',
+        links_to_entry: 'leader-1',
+      });
+      expect(contentfulGraphqlClientMock.request).toHaveBeenCalledWith(
+        gp2Contentful.FETCH_INTEREST_GROUPS_BY_IDS,
+        { ids: ['interest-group-1'] },
+      );
+      expect(result).toEqual(getListInterestGroupDataObject());
+    });
+
+    test('Should return the total of leader entries so the caller can page through them', async () => {
+      environmentMock.getEntries
+        .mockResolvedValueOnce(getEntriesResponse(['leader-1'], 12))
+        .mockResolvedValueOnce(getEntriesResponse([]));
+
+      const result = await interestGroupDataProvider.fetch({
+        filter: { userId: 'user-1' },
+      });
+
+      expect(contentfulGraphqlClientMock.request).not.toHaveBeenCalled();
+      expect(result).toEqual({ total: 12, items: [] });
+    });
+
+    test('Should fetch each interest group once when the user has more than one leader entry in it', async () => {
+      environmentMock.getEntries
+        .mockResolvedValueOnce(getEntriesResponse(['leader-1', 'leader-2']))
+        .mockResolvedValueOnce(getEntriesResponse(['interest-group-1']))
+        .mockResolvedValueOnce(
+          getEntriesResponse(['interest-group-1', 'interest-group-2']),
+        );
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce(
+        getContentfulGraphqlInterestGroupsResponse(),
+      );
+
+      await interestGroupDataProvider.fetch({
+        filter: { userId: 'user-1' },
+      });
+
+      expect(contentfulGraphqlClientMock.request).toHaveBeenCalledWith(
+        gp2Contentful.FETCH_INTEREST_GROUPS_BY_IDS,
+        { ids: ['interest-group-1', 'interest-group-2'] },
+      );
+    });
+
+    test('Should return an empty result when the user has no leader entries', async () => {
+      environmentMock.getEntries.mockResolvedValueOnce(getEntriesResponse([]));
+
+      const result = await interestGroupDataProvider.fetch({
+        filter: { userId: 'user-1' },
+      });
+
+      expect(environmentMock.getEntries).toHaveBeenCalledTimes(1);
+      expect(contentfulGraphqlClientMock.request).not.toHaveBeenCalled();
+      expect(result).toEqual({ total: 0, items: [] });
     });
   });
 

@@ -106,6 +106,7 @@ export type EntityResponses = {
   [GP2]: {
     [EVENT_ENTITY_TYPE]: gp2Model.EventResponse;
     [EXTERNAL_USER_ENTITY_TYPE]: gp2Model.ExternalUserResponse;
+    [INTEREST_GROUP_ENTITY_TYPE]: gp2Model.InterestGroupResponse;
     [NEWS_ENTITY_TYPE]: gp2Model.NewsResponse;
     [OUTPUT_ENTITY_TYPE]: gp2Model.OutputResponse;
     [PROJECT_ENTITY_TYPE]: gp2Model.ProjectResponse;

@@ -2,6 +2,7 @@ import { gp2 as gp2Model } from '@asap-hub/model';
 
 export const EVENT_ENTITY_TYPE = 'event';
 export const EXTERNAL_USER_ENTITY_TYPE = 'external-user';
+export const INTEREST_GROUP_ENTITY_TYPE = 'interest-group';
 export const NEWS_ENTITY_TYPE = 'news';
 export const OUTPUT_ENTITY_TYPE = 'output';
 export const PROJECT_ENTITY_TYPE = 'project';
@@ -16,6 +17,10 @@ export type Payload =
   | {
       data: gp2Model.ExternalUserResponse;
       type: typeof EXTERNAL_USER_ENTITY_TYPE;
+    }
+  | {
+      data: gp2Model.InterestGroupResponse;
+      type: typeof INTEREST_GROUP_ENTITY_TYPE;
     }
   | {
       data: gp2Model.NewsResponse;

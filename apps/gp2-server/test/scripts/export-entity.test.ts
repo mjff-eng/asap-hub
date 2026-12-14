@@ -1,4 +1,5 @@
 import { transformRecords } from '../../scripts/export-entity';
+import { getInterestGroupResponse } from '../fixtures/interest-group.fixtures';
 import { getUserResponse } from '../fixtures/user.fixtures';
 
 describe('transformRecords', () => {
@@ -38,5 +39,18 @@ describe('transformRecords', () => {
     const result = transformRecords(user, 'user');
 
     expect(result).toMatchObject({ _tags: ['tag-one', 'tag-two'] });
+  });
+
+  it('builds the interest group record with its type and _tags', () => {
+    const interestGroup = getInterestGroupResponse();
+
+    const result = transformRecords(interestGroup, 'interest-group');
+
+    expect(result).toEqual({
+      ...interestGroup,
+      objectID: interestGroup.id,
+      __meta: { type: 'interest-group' },
+      _tags: ['Genetics'],
+    });
   });
 });
