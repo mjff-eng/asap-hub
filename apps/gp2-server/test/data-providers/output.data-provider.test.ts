@@ -14,7 +14,7 @@ import {
   OutputItem,
 } from '../../src/data-providers/output.data-provider';
 import { OutputDataProvider } from '../../src/data-providers/types';
-import { getEntry } from '../fixtures/contentful.fixtures';
+import { getEntry, getEntryCollection } from '../fixtures/contentful.fixtures';
 import {
   getContentfulGraphqlOutput,
   getContentfulOutputsGraphqlResponse,
@@ -208,6 +208,83 @@ describe('Outputs data provider', () => {
           });
         },
       );
+      test('should ignore interest groups of the related output', async () => {
+        const graphqlResponse = getContentfulGraphqlOutput();
+        graphqlClientMock.request.mockResolvedValueOnce({
+          outputs: {
+            ...graphqlResponse,
+            linkedFrom: undefined,
+            relatedOutputsCollection: {
+              total: 1,
+              items: [
+                {
+                  sys: { id: 'only-interest-group-output-id' },
+                  title: 'Only Interest Group',
+                  documentType: 'Dataset',
+                  relatedEntitiesCollection: {
+                    items: [{ __typename: 'InterestGroups' }],
+                  },
+                },
+              ],
+            },
+          },
+        });
+
+        const result = await outputDataProvider.fetchById(outputId);
+
+        expect(result!.relatedOutputs).toEqual([
+          {
+            documentType: 'Dataset',
+            entity: undefined,
+            id: 'only-interest-group-output-id',
+            title: 'Only Interest Group',
+          },
+        ]);
+      });
+      test('should use the project of the related output when an interest group is listed first', async () => {
+        const graphqlResponse = getContentfulGraphqlOutput();
+        graphqlClientMock.request.mockResolvedValueOnce({
+          outputs: {
+            ...graphqlResponse,
+            linkedFrom: undefined,
+            relatedOutputsCollection: {
+              total: 1,
+              items: [
+                {
+                  sys: { id: 'interest-group-first-output-id' },
+                  title: 'Interest Group First',
+                  documentType: 'Dataset',
+                  relatedEntitiesCollection: {
+                    items: [
+                      { __typename: 'InterestGroups' },
+                      {
+                        __typename: 'Projects',
+                        sys: { id: 'project-id' },
+                        title: 'Polygenic Risk',
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        });
+
+        const result = await outputDataProvider.fetchById(outputId);
+
+        expect(result!.relatedOutputs).toEqual([
+          {
+            documentType: 'Dataset',
+            entity: {
+              id: 'project-id',
+              title: 'Polygenic Risk',
+              type: 'Projects',
+            },
+            id: 'interest-group-first-output-id',
+            title: 'Interest Group First',
+          },
+        ]);
+      });
       test('should default to empty array', async () => {
         const graphqlResponse = getContentfulGraphqlOutput();
         graphqlClientMock.request.mockResolvedValueOnce({
@@ -540,6 +617,59 @@ describe('Outputs data provider', () => {
             title: 'a working group',
           },
         ]);
+      });
+      it.each(['before', 'after'] as const)(
+        'should use the project as main entity when an interest group is listed %s it',
+        async (position) => {
+          const project = {
+            __typename: 'Projects' as const,
+            sys: {
+              id: '42',
+            },
+            title: 'a project',
+          };
+          const interestGroup = { __typename: 'InterestGroups' as const };
+          const graphqlResponse = getContentfulGraphqlOutput();
+          graphqlResponse!.relatedEntitiesCollection = {
+            total: 2,
+            items:
+              position === 'before'
+                ? [interestGroup, project]
+                : [project, interestGroup],
+          };
+          graphqlClientMock.request.mockResolvedValueOnce({
+            outputs: graphqlResponse,
+          });
+          const result = await outputDataProvider.fetchById(outputId);
+
+          expect(result!.workingGroups).toBeUndefined();
+          expect(result!.projects).toEqual([
+            {
+              id: '42',
+              title: 'a project',
+            },
+          ]);
+          expect(result!.mainEntity).toEqual({
+            type: 'Projects',
+            id: '42',
+            title: 'a project',
+          });
+        },
+      );
+      it('should return no entities when only interest groups are related', async () => {
+        const graphqlResponse = getContentfulGraphqlOutput();
+        graphqlResponse!.relatedEntitiesCollection = {
+          total: 1,
+          items: [{ __typename: 'InterestGroups' }],
+        };
+        graphqlClientMock.request.mockResolvedValueOnce({
+          outputs: graphqlResponse,
+        });
+        const result = await outputDataProvider.fetchById(outputId);
+
+        expect(result!.projects).toBeUndefined();
+        expect(result!.workingGroups).toBeUndefined();
+        expect(result!.mainEntity).toEqual({});
       });
       it('should return empty if undefined', async () => {
         const graphqlResponse = getContentfulGraphqlOutput();
@@ -1084,6 +1214,73 @@ describe('Outputs data provider', () => {
       expect(environmentMock.createPublishBulkAction).not.toHaveBeenCalled();
       expect(environmentMock.createUnpublishBulkAction).not.toHaveBeenCalled();
       expect(environmentMock.getEntries).not.toHaveBeenCalled();
+    });
+
+    describe('Interest groups linked in the CMS', () => {
+      const outputUpdateData = {
+        ...getOutputUpdateDataObject(),
+        mainEntityId: 'main-entity-id',
+        workingGroupIds: ['working-group-id'],
+        projectIds: ['project-id'],
+      };
+      const entryWithRelatedEntities = getEntry({
+        fields: {
+          title: 'Test',
+          relatedEntities: {
+            'en-US': [makeLink('project-id'), makeLink('interest-group-id')],
+          },
+        },
+      });
+
+      beforeEach(() => {
+        environmentMock.getEntry.mockReset();
+        environmentMock.getEntry.mockResolvedValueOnce(
+          entryWithRelatedEntities,
+        );
+      });
+
+      test('Should keep the linked interest groups after the project and working groups', async () => {
+        environmentMock.getEntries.mockResolvedValueOnce(
+          getEntryCollection([getEntry({}, 'interest-group-id')]),
+        );
+
+        await outputDataProvider.update(outputId, outputUpdateData);
+
+        expect(environmentMock.getEntries).toHaveBeenCalledWith({
+          content_type: 'interestGroups',
+          'sys.id[in]': 'project-id,interest-group-id',
+        });
+        expect(patchAndPublish).toHaveBeenCalledWith(
+          entryWithRelatedEntities,
+          expect.objectContaining({
+            relatedEntities: [
+              'main-entity-id',
+              'working-group-id',
+              'project-id',
+              'interest-group-id',
+            ].map(makeLink),
+          }),
+        );
+      });
+
+      test('Should write only the Hub entities when no linked entry is an interest group', async () => {
+        environmentMock.getEntries.mockResolvedValueOnce(
+          getEntryCollection([]),
+        );
+
+        await outputDataProvider.update(outputId, outputUpdateData);
+
+        expect(patchAndPublish).toHaveBeenCalledWith(
+          entryWithRelatedEntities,
+          expect.objectContaining({
+            relatedEntities: [
+              'main-entity-id',
+              'working-group-id',
+              'project-id',
+            ].map(makeLink),
+          }),
+        );
+      });
     });
 
     test('Should throw when fails to update the output', async () => {

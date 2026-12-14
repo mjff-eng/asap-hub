@@ -87,7 +87,7 @@ describe('Reminders data provider', () => {
         expect(result).toEqual({ items: [], total: 0 });
       });
 
-      test('Should not fetch the reminders if user does not belong to the output project or working group', async () => {
+      test('Should not fetch the reminders if user is not a member of the output main project or working group', async () => {
         publishedResearchOutputItem!.relatedEntitiesCollection!.items[0] = {
           __typename: 'Projects',
           sys: {
@@ -119,8 +119,70 @@ describe('Reminders data provider', () => {
         expect(result).toEqual({ items: [], total: 0 });
       });
 
+      test('Should not fetch the reminders if the output is only related to interest groups', async () => {
+        publishedResearchOutputItem!.relatedEntitiesCollection!.items = [
+          { __typename: 'InterestGroups' },
+        ];
+        publishedResearchOutputItem!.addedDate! = addedDate;
+        setContentfulMock({ items: [publishedResearchOutputItem] });
+
+        const result = await remindersDataProvider.fetch(fetchRemindersOptions);
+
+        expect(result).toEqual({ items: [], total: 0 });
+      });
+
+      test('Should use the project after an interest group listed first', async () => {
+        publishedResearchOutputItem!.relatedEntitiesCollection!.items = [
+          { __typename: 'InterestGroups' },
+          {
+            __typename: 'Projects',
+            sys: { id: 'Project-1' },
+            title: 'Sample Prioritization',
+          },
+        ];
+        setContentfulMock({ items: [publishedResearchOutputItem] });
+
+        const result = await remindersDataProvider.fetch(fetchRemindersOptions);
+
+        expect(result).toEqual({
+          items: [
+            expect.objectContaining({
+              entity: 'Output',
+              data: expect.objectContaining({
+                associationType: 'project',
+                associationName: 'Sample Prioritization',
+              }),
+            }),
+          ],
+          total: 1,
+        });
+      });
+
+      test.each`
+        entity             | typename           | mainId            | memberId
+        ${'project'}       | ${'Projects'}      | ${'Project-1027'} | ${'Project-1'}
+        ${'working group'} | ${'WorkingGroups'} | ${'WG-1027'}      | ${'WG-1'}
+      `(
+        'Should not fetch the reminders if user only belongs to a secondary output $entity',
+        async ({ typename, mainId, memberId }) => {
+          publishedResearchOutputItem!.relatedEntitiesCollection!.items = [
+            { __typename: typename, sys: { id: mainId }, title: 'Main' },
+            { __typename: typename, sys: { id: memberId }, title: 'Secondary' },
+          ];
+          setContentfulMock({ items: [publishedResearchOutputItem] });
+
+          const result = await remindersDataProvider.fetch(
+            fetchRemindersOptions,
+          );
+
+          expect(result).toEqual({ items: [], total: 0 });
+        },
+      );
+
       test('Should not fetch the reminders if output entity is not defined', async () => {
-        publishedResearchOutputItem!.relatedEntitiesCollection!.items[0] = null;
+        publishedResearchOutputItem!.relatedEntitiesCollection!.items.fill(
+          null,
+        );
         const outputsCollection = {
           items: [publishedResearchOutputItem],
         };
@@ -316,6 +378,70 @@ describe('Reminders data provider', () => {
         expect(result).toEqual({ items: [], total: 0 });
       });
 
+      test('Should not fetch the reminders if the output is only related to interest groups', async () => {
+        publishedOutputVersionItem!.linkedFrom!.outputsCollection!.items[0]!.relatedEntitiesCollection!.items =
+          [{ __typename: 'InterestGroups' }];
+        setContentfulMock({ items: [publishedOutputVersionItem] });
+
+        const result = await remindersDataProvider.fetch(fetchRemindersOptions);
+
+        expect(result).toEqual({ items: [], total: 0 });
+      });
+
+      test('Should use the working group after an interest group listed first', async () => {
+        publishedOutputVersionItem!.linkedFrom!.outputsCollection!.items[0]!.relatedEntitiesCollection!.items =
+          [
+            { __typename: 'InterestGroups' },
+            {
+              __typename: 'WorkingGroups',
+              sys: { id: 'WG-1' },
+              title: 'Data and Code Dissemination',
+            },
+          ];
+        setContentfulMock({ items: [publishedOutputVersionItem] });
+
+        const result = await remindersDataProvider.fetch(fetchRemindersOptions);
+
+        expect(result).toEqual({
+          items: [
+            expect.objectContaining({
+              entity: 'Output Version',
+              data: expect.objectContaining({
+                associationType: 'working group',
+                associationName: 'Data and Code Dissemination',
+              }),
+            }),
+          ],
+          total: 1,
+        });
+      });
+
+      test.each`
+        entity             | typename           | mainId            | memberId
+        ${'project'}       | ${'Projects'}      | ${'Project-1027'} | ${'Project-1'}
+        ${'working group'} | ${'WorkingGroups'} | ${'WG-1027'}      | ${'WG-1'}
+      `(
+        'Should not fetch the reminders if user only belongs to a secondary related output $entity',
+        async ({ typename, mainId, memberId }) => {
+          publishedOutputVersionItem!.linkedFrom!.outputsCollection!.items[0]!.relatedEntitiesCollection!.items =
+            [
+              { __typename: typename, sys: { id: mainId }, title: 'Main' },
+              {
+                __typename: typename,
+                sys: { id: memberId },
+                title: 'Secondary',
+              },
+            ];
+          setContentfulMock({ items: [publishedOutputVersionItem] });
+
+          const result = await remindersDataProvider.fetch(
+            fetchRemindersOptions,
+          );
+
+          expect(result).toEqual({ items: [], total: 0 });
+        },
+      );
+
       test('Should not fetch the reminders if output entity is not defined', async () => {
         publishedOutputVersionItem!.linkedFrom!.outputsCollection!.items[0] =
           null;
@@ -372,7 +498,7 @@ describe('Reminders data provider', () => {
         expect(result).toEqual({ items: [], total: 0 });
       });
 
-      test('Should not fetch the reminders if user does not belong to the related output project or working group', async () => {
+      test('Should not fetch the reminders if user is not a member of the related output main project or working group', async () => {
         publishedOutputVersionItem!.linkedFrom!.outputsCollection!.items[0]!.relatedEntitiesCollection!.items[0] =
           {
             __typename: 'Projects',

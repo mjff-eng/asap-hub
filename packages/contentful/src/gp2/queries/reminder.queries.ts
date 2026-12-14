@@ -50,7 +50,7 @@ export const FETCH_REMINDERS = gql`
           firstName
           lastName
         }
-        relatedEntitiesCollection(limit: 1) {
+        relatedEntitiesCollection(limit: 10) {
           items {
             __typename
             ... on Projects {
@@ -87,7 +87,7 @@ export const FETCH_REMINDERS = gql`
                 firstName
                 lastName
               }
-              relatedEntitiesCollection(limit: 1) {
+              relatedEntitiesCollection(limit: 10) {
                 items {
                   __typename
                   ... on Projects {
