@@ -169,7 +169,7 @@ const InterestGroupCard: React.FC<InterestGroupCardProps> = ({
           <Pill small={false} noMargin accent={active ? 'info' : 'warning'}>
             {active ? 'Active' : 'Inactive'}
           </Pill>
-          <Pill small={false} noMargin accent="default">
+          <Pill small={false} noMargin accent="white">
             Interest Group
           </Pill>
         </div>

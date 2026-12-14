@@ -1,3 +1,4 @@
+import { colour } from '@asap-hub/react-components';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
@@ -38,6 +39,15 @@ describe('InterestGroupCard', () => {
       render(<InterestGroupCard {...props} />);
 
       expect(screen.getByText('Interest Group')).toBeVisible();
+    });
+
+    it('keeps the Interest Group label white on an inactive card', () => {
+      render(<InterestGroupCard {...props} active={false} />);
+
+      expect(screen.getByText('Interest Group').parentElement).toHaveStyleRule(
+        'background-color',
+        colour.background.primary,
+      );
     });
   });
 
