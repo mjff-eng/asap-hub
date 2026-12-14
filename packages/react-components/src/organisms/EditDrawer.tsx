@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router';
 import { ConfirmDialog, Drawer, InlineToast } from '../molecules';
 import type { DrawerAction } from '../molecules/Drawer';
 
-type DrawerProps = ComponentProps<typeof Drawer>;
+type DrawerProps = Extract<ComponentProps<typeof Drawer>, { title: string }>;
 
 type EditDrawerProps<T extends FieldValues> = Omit<
   DrawerProps,
