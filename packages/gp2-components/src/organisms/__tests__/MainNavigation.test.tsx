@@ -1,34 +1,177 @@
 import '@emotion/jest';
+import { disable, enable } from '@asap-hub/flags';
+import { colour } from '@asap-hub/react-components';
 import { screen, render } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import MainNavigation from '../MainNavigation';
 
+const renderNavigation = (path = '/') =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <MainNavigation />
+    </MemoryRouter>,
+  );
+
 describe('MainNavigation', () => {
-  it('renders the navigation items', () => {
-    render(
-      <MemoryRouter>
-        <MainNavigation />
-      </MemoryRouter>,
+  describe('without the interest groups flag', () => {
+    beforeEach(() => {
+      disable('GP2_INTEREST_GROUPS');
+    });
+
+    it('renders the navigation items', () => {
+      renderNavigation();
+      expect(
+        screen.getAllByRole('listitem').map(({ textContent }) => textContent),
+      ).toEqual([
+        expect.stringMatching(/people/i),
+        expect.stringMatching(/working groups/i),
+        expect.stringMatching(/projects/i),
+        expect.stringMatching(/outputs/i),
+        expect.stringMatching(/events/i),
+        expect.stringMatching(/news/i),
+        expect.stringMatching(/tags search/i),
+      ]);
+    });
+
+    it('links Groups straight to the working groups', () => {
+      renderNavigation();
+
+      const links = screen.getAllByRole('link', { name: /groups/i });
+      expect(links.length).toBeGreaterThan(0);
+      links.forEach((link) =>
+        expect(link).toHaveAttribute('href', '/working-groups'),
+      );
+      expect(
+        screen.queryByRole('button', { name: /groups/i }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('link', { name: 'Interest Groups' }),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  describe('with the interest groups flag', () => {
+    beforeEach(() => {
+      enable('GP2_INTEREST_GROUPS');
+    });
+
+    it('renders Groups as a collapsed menu button', () => {
+      renderNavigation();
+
+      expect(screen.getByRole('button', { name: 'Groups' })).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      );
+      expect(
+        screen.queryByRole('link', { name: 'Interest Groups' }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('link', { name: 'Working Groups' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('reveals the interest groups and working groups links on click', async () => {
+      renderNavigation();
+
+      const button = screen.getByRole('button', { name: 'Groups' });
+      await userEvent.click(button);
+
+      expect(button).toHaveAttribute('aria-expanded', 'true');
+      expect(
+        screen.getByRole('link', { name: 'Interest Groups' }),
+      ).toHaveAttribute('href', '/interest-groups');
+      expect(
+        screen.getByRole('link', { name: 'Working Groups' }),
+      ).toHaveAttribute('href', '/working-groups');
+    });
+
+    it('closes the menu when the button is clicked again', async () => {
+      renderNavigation();
+
+      const button = screen.getByRole('button', { name: 'Groups' });
+      await userEvent.click(button);
+      await userEvent.click(button);
+
+      expect(
+        screen.queryByRole('link', { name: 'Interest Groups' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('closes the menu when clicking outside of it', async () => {
+      renderNavigation();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
+      await userEvent.click(document.body);
+
+      expect(
+        screen.queryByRole('link', { name: 'Interest Groups' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('closes the menu after following a link', async () => {
+      renderNavigation();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
+      await userEvent.click(
+        screen.getByRole('link', { name: 'Working Groups' }),
+      );
+
+      expect(
+        screen.queryByRole('link', { name: 'Interest Groups' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('closes the menu after following the link to the current page', async () => {
+      renderNavigation('/interest-groups');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
+      await userEvent.click(
+        screen.getByRole('link', { name: 'Interest Groups' }),
+      );
+
+      expect(
+        screen.queryByRole('link', { name: 'Working Groups' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('closes the menu on Escape', async () => {
+      renderNavigation();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
+      await userEvent.keyboard('{Escape}');
+
+      expect(
+        screen.queryByRole('link', { name: 'Interest Groups' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it.each(['/interest-groups', '/working-groups/operational'])(
+      'highlights Groups on %s',
+      (path) => {
+        renderNavigation(path);
+
+        expect(screen.getByRole('button', { name: 'Groups' })).toHaveStyleRule(
+          'background-color',
+          colour.background['color-brand'],
+        );
+      },
     );
-    expect(
-      screen.getAllByRole('listitem').map(({ textContent }) => textContent),
-    ).toEqual([
-      expect.stringMatching(/people/i),
-      expect.stringMatching(/working groups/i),
-      expect.stringMatching(/projects/i),
-      expect.stringMatching(/outputs/i),
-      expect.stringMatching(/events/i),
-      expect.stringMatching(/news/i),
-      expect.stringMatching(/tags search/i),
-    ]);
+
+    it('does not highlight Groups on other pages', () => {
+      renderNavigation('/projects');
+
+      expect(
+        screen.getByRole('button', { name: 'Groups' }),
+      ).not.toHaveStyleRule(
+        'background-color',
+        colour.background['color-brand'],
+      );
+    });
   });
 
   it('shows the tags search link in the menu only, below laptop', () => {
-    render(
-      <MemoryRouter>
-        <MainNavigation />
-      </MemoryRouter>,
-    );
+    renderNavigation();
     const [tagsSearch] = screen.getAllByRole('listitem').slice(-1);
     expect(tagsSearch).toHaveStyleRule('display', 'none', {
       media: '(min-width: 64.0625em)',
