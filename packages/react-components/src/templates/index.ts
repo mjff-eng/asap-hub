@@ -78,6 +78,7 @@ export { default as NoOutputsPage } from './NoOutputsPage';
 export { default as NotFoundPage } from './NotFoundPage';
 export { default as OpenQuestionsModal } from './OpenQuestionsModal';
 export { default as PasswordResetEmailSentPage } from './PasswordResetEmailSentPage';
+export { default as PersonalInfoDrawer } from './PersonalInfoDrawer';
 export { default as PersonalInfoModal } from './PersonalInfoModal';
 export { default as ProfileOutputs } from './ProfileOutputs';
 export { default as ProjectOutputList } from './ProjectOutputList';

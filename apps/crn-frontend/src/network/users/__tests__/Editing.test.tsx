@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { render, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createUserResponse } from '@asap-hub/fixtures';
+import { disable } from '@asap-hub/flags';
 import { invalidEmailMessage } from '@asap-hub/react-components';
 import { network } from '@asap-hub/routing';
 import { User } from '@auth0/auth0-spa-js';
@@ -70,6 +71,10 @@ const aboutPath =
 const { editPersonalInfo, editContactInfo, editOnboarded } = aboutRoute({});
 
 beforeEach(() => jest.resetAllMocks());
+
+beforeEach(() => {
+  disable('NEW_USER_DETAIL_PAGE');
+});
 
 describe.each([editPersonalInfo, editContactInfo])('the %s modal', (route) => {
   it('goes back when closed', async () => {

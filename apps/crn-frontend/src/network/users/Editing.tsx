@@ -1,11 +1,13 @@
 import { Route, Routes, useNavigate } from 'react-router';
 import {
+  PersonalInfoDrawer,
   PersonalInfoModal,
   ContactInfoModal,
   contactInfoServerErrorPaths,
   ConfirmModal,
 } from '@asap-hub/react-components';
 import { UserResponse } from '@asap-hub/model';
+import { useFlags } from '@asap-hub/react-context';
 import { network } from '@asap-hub/routing';
 import {
   Frame,
@@ -24,6 +26,7 @@ interface EditingProps {
 
 const Editing: React.FC<EditingProps> = ({ user, backHref }) => {
   const navigate = useNavigate();
+  const { isEnabled } = useFlags();
   const route = network({}).users({}).user({ userId: user.id }).about({});
 
   const patchUser = usePatchUserById(user.id);
@@ -39,17 +42,29 @@ const Editing: React.FC<EditingProps> = ({ user, backHref }) => {
         path={route.editPersonalInfo.template}
         element={
           <Frame title="Edit Personal Information">
-            <PersonalInfoModal
-              {...user}
-              countrySuggestions={countrySuggestions.map(
-                ({ countryName }) => countryName,
-              )}
-              loadInstitutionOptions={loadInstitutionOptions}
-              backHref={backHref}
-              onSave={patchUser}
-              onImageSelect={onImageSelect}
-              onImageRemove={onImageRemove}
-            />
+            {isEnabled('NEW_USER_DETAIL_PAGE') ? (
+              <PersonalInfoDrawer
+                {...user}
+                countrySuggestions={countrySuggestions.map(
+                  ({ countryName }) => countryName,
+                )}
+                loadInstitutionOptions={loadInstitutionOptions}
+                backHref={backHref}
+                onSave={patchUser}
+              />
+            ) : (
+              <PersonalInfoModal
+                {...user}
+                countrySuggestions={countrySuggestions.map(
+                  ({ countryName }) => countryName,
+                )}
+                loadInstitutionOptions={loadInstitutionOptions}
+                backHref={backHref}
+                onSave={patchUser}
+                onImageSelect={onImageSelect}
+                onImageRemove={onImageRemove}
+              />
+            )}
           </Frame>
         }
       />
