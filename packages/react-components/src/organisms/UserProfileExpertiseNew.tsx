@@ -1,6 +1,6 @@
 import { UserResponse } from '@asap-hub/model';
 
-import { Card, Headline2, Link } from '../atoms';
+import { Card, Headline3, Link } from '../atoms';
 import { editSquareIcon } from '../icons';
 import { ExpandableText, TagList } from '../molecules';
 import {
@@ -23,7 +23,7 @@ const UserProfileExpertiseNew: React.FC<Props> = ({
   <Card padding={false} title="Expertise and Resources">
     <div css={cardContentStyles}>
       <div css={cardHeaderStyles}>
-        <Headline2 styleAsHeading={3}>Expertise and Resources</Headline2>
+        <Headline3 styleAsHeading={5}>Expertise and Resources</Headline3>
         {editHref && (
           <div>
             <Link
@@ -48,7 +48,7 @@ const UserProfileExpertiseNew: React.FC<Props> = ({
     </div>
     {tags.length > 0 && (
       <div css={[cardSectionStyles, cardContentStyles]}>
-        <Headline2 styleAsHeading={3}>Tags</Headline2>
+        <Headline3 styleAsHeading={5}>Tags</Headline3>
         <p css={bodyTextStyles}>
           Explore keywords related to skills, techniques, resources, and tools.
         </p>

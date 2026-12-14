@@ -52,7 +52,19 @@ const compactParagraphStyles = css({
   flexDirection: 'column',
   alignItems: 'flex-start',
   rowGap: rem(4),
-  marginBottom: rem(16),
+  marginBottom: 0,
+});
+
+const compactContainerStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  rowGap: rem(16),
+});
+
+const noTeamAffiliation = css({
+  display: 'flex',
+  alignItems: 'center',
+  color: colour.foreground.secondary,
 });
 
 const compactLocationStyles = css({
@@ -111,7 +123,12 @@ type UserProfilePersonalTextProps = Pick<
   locationIcon?: ReactNode;
   noTeamAffiliationTooltip?: Pick<
     ComponentProps<typeof TooltipInfo>,
-    'icon' | 'overrideTooltipStyles' | 'width'
+    | 'icon'
+    | 'overrideTooltipStyles'
+    | 'width'
+    | 'background'
+    | 'position'
+    | 'fixedWidth'
   >;
   variant?: 'default' | 'compact';
 };
@@ -161,7 +178,7 @@ const UserProfilePersonalText: FC<UserProfilePersonalTextProps> = ({
   );
 
   return (
-    <div>
+    <div css={isCompact && compactContainerStyles}>
       <div css={[paragraphStyles, isCompact && compactParagraphStyles]}>
         {jobTitle || institution ? (
           <>
@@ -177,7 +194,7 @@ const UserProfilePersonalText: FC<UserProfilePersonalTextProps> = ({
 
         {labsList && <div>{labsList}</div>}
         {teams.length === 0 ? (
-          <div style={{ display: 'flex', alignItems: 'center' }}>
+          <div css={noTeamAffiliation}>
             <em>No team affiliation</em>
             <TooltipInfo {...noTeamAffiliationTooltip}>
               Some members are not linked to a team because they work directly

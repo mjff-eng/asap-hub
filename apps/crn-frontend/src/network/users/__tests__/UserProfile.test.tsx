@@ -194,6 +194,19 @@ it('by default renders the overview tab with the new user detail page', async ()
   ).toBeInTheDocument();
 });
 
+it('navigates to the memberships tab with the new user detail page', async () => {
+  enable('NEW_USER_DETAIL_PAGE');
+  await renderUserProfile(createUserResponse());
+
+  await userEvent.click(
+    await screen.findByRole('link', { name: 'Memberships' }),
+  );
+  expect(
+    await screen.findByRole('region', { name: 'Working Groups' }),
+  ).toBeVisible();
+  expect(screen.getByRole('region', { name: 'Teams' })).toBeVisible();
+});
+
 it('navigates to the background tab', async () => {
   await renderUserProfile({
     ...createUserResponse(),

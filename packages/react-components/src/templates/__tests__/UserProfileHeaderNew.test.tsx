@@ -234,7 +234,7 @@ describe('tabs', () => {
     ]);
   });
 
-  it('points overview and memberships at the overview and about routes', () => {
+  it('points overview and memberships at their routes', () => {
     renderHeader({ id: 'u1' });
     const tabRoutes = network({}).users({}).user({ userId: 'u1' });
     expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute(
@@ -243,7 +243,7 @@ describe('tabs', () => {
     );
     expect(screen.getByRole('link', { name: 'Memberships' })).toHaveAttribute(
       'href',
-      tabRoutes.about({}).$,
+      tabRoutes.memberships({}).$,
     );
   });
 });

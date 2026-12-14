@@ -9,26 +9,25 @@ import TabNav from './TabNav';
 
 const PADDING = 24;
 
+const headerStyles = css({
+  padding: `${rem(PADDING)} ${rem(PADDING)} 0`,
+});
+
 const descriptionStyles = css({
   marginTop: rem(16),
 });
 
 const tabsStyles = css({
-  marginTop: rem(16),
+  marginTop: rem(40),
   padding: `0 ${rem(PADDING)}`,
   borderBottom: `1px solid ${colour.border.tertiary}`,
 });
 
-const bodyStyles = css({
-  padding: `0 ${rem(PADDING)} ${rem(PADDING)}`,
-});
-
-const belowTabsStyles = css({
-  paddingTop: rem(24),
+const childrenContainerStyles = css({
+  padding: rem(PADDING),
 });
 
 const emptyStyles = css({
-  padding: `0 ${rem(PADDING)} ${rem(PADDING)}`,
   fontWeight: 500,
 });
 
@@ -103,14 +102,15 @@ const MembershipCard = <T,>({
   const activeItems = activeTab?.items ?? items ?? [];
   const hasMore = activeItems.length > truncateFrom;
   const data = showMore ? activeItems : activeItems.slice(0, truncateFrom);
-  const hasTabs = tabs !== undefined;
 
   return (
-    <Card title={title}>
-      <Headline3>{title}</Headline3>
-      <Paragraph noMargin accent="tertiary" styles={descriptionStyles}>
-        {description}
-      </Paragraph>
+    <Card title={title} padding={false}>
+      <div css={headerStyles}>
+        <Headline3 styleAsHeading={5}>{title}</Headline3>
+        <Paragraph noMargin accent="tertiary" styles={descriptionStyles}>
+          {description}
+        </Paragraph>
+      </div>
       {tabs && (
         <div css={tabsStyles}>
           <TabNav>
@@ -134,12 +134,12 @@ const MembershipCard = <T,>({
       {activeItems.length === 0 ? (
         <Paragraph
           noMargin
-          styles={css([emptyStyles, hasTabs && belowTabsStyles])}
+          styles={css([emptyStyles, childrenContainerStyles])}
         >
           {activeTab?.empty ?? empty}
         </Paragraph>
       ) : (
-        <div css={[bodyStyles, hasTabs && belowTabsStyles]}>
+        <div css={childrenContainerStyles}>
           {children({ data, activeTabIndex: active })}
         </div>
       )}

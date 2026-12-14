@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
 import { getUserAwards, UserResponse } from '@asap-hub/model';
+import { useUserProfileContext } from '@asap-hub/react-context';
 
 import {
   UserProfileBadges,
@@ -8,6 +9,8 @@ import {
   UserProfileRecentWorksNew,
   UserProfileRoleNew,
 } from '../organisms';
+import { CtaCard } from '../molecules';
+import { createMailTo } from '../mail';
 import { pageSectionGap } from '../layout';
 
 const containerStyles = css({
@@ -24,21 +27,35 @@ type Props = UserResponse & {
   };
 };
 
-const UserProfileOverview: React.FC<Props> = ({ editHrefs, ...props }) => (
-  <div css={containerStyles}>
-    <UserProfileBiographyNew
-      {...props}
-      questions={props.role === 'Staff' ? [] : props.questions}
-      editHref={editHrefs?.biography}
-    />
-    <UserProfileExpertiseNew
-      {...props}
-      editHref={editHrefs?.expertiseAndResources}
-    />
-    <UserProfileRoleNew {...props} editHref={editHrefs?.role} />
-    <UserProfileBadges badges={getUserAwards(props.teams)} />
-    <UserProfileRecentWorksNew {...props} />
-  </div>
-);
+const UserProfileOverview: React.FC<Props> = ({ editHrefs, ...props }) => {
+  const { isOwnProfile } = useUserProfileContext();
+
+  return (
+    <div css={containerStyles}>
+      <UserProfileBiographyNew
+        {...props}
+        questions={props.role === 'Staff' ? [] : props.questions}
+        editHref={editHrefs?.biography}
+      />
+      <UserProfileExpertiseNew
+        {...props}
+        editHref={editHrefs?.expertiseAndResources}
+      />
+      <UserProfileRoleNew {...props} editHref={editHrefs?.role} />
+      <UserProfileBadges badges={getUserAwards(props.teams)} />
+      <UserProfileRecentWorksNew {...props} />
+      {!isOwnProfile && !props.alumniSinceDate && (
+        <CtaCard
+          href={createMailTo(props.contactEmail || props.email)}
+          buttonText="Contact"
+          displayCopy
+        >
+          <strong>Have additional questions?</strong> <br />
+          {props.displayName} is available to help.
+        </CtaCard>
+      )}
+    </div>
+  );
+};
 
 export default UserProfileOverview;

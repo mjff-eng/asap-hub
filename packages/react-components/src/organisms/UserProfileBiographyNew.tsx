@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { UserResponse } from '@asap-hub/model';
 
-import { Card, Headline2, Link } from '../atoms';
+import { Card, Headline3, Link } from '../atoms';
 import { colour } from '../colors';
 import { editSquareIcon } from '../icons';
 import { ExpandableText } from '../molecules';
@@ -44,7 +44,7 @@ const UserProfileBiographyNew: React.FC<Props> = ({
   <Card padding={false} title="Biography">
     <div css={cardContentStyles}>
       <div css={cardHeaderStyles}>
-        <Headline2 styleAsHeading={3}>Biography</Headline2>
+        <Headline3 styleAsHeading={5}>Biography</Headline3>
         {editHref && (
           <div>
             <Link
@@ -69,7 +69,7 @@ const UserProfileBiographyNew: React.FC<Props> = ({
     </div>
     {questions.length > 0 && (
       <div css={[cardSectionStyles, cardContentStyles]}>
-        <Headline2 styleAsHeading={3}>Open Questions</Headline2>
+        <Headline3 styleAsHeading={5}>Open Questions</Headline3>
         <p css={bodyTextStyles}>
           This member is interested in answering the following questions within
           their work.

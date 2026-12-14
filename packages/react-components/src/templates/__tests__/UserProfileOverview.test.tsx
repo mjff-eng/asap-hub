@@ -1,6 +1,7 @@
 import { ComponentProps } from 'react';
 import { render, screen } from '@testing-library/react';
 import { createUserResponse } from '@asap-hub/fixtures';
+import { UserProfileContext } from '@asap-hub/react-context';
 
 import UserProfileOverview from '../UserProfileOverview';
 
@@ -94,4 +95,61 @@ it('passes each edit href to its card', () => {
     'href',
     '/edit-role',
   );
+});
+
+describe('contact card', () => {
+  it('renders for an active member on another profile', () => {
+    render(
+      <UserProfileOverview
+        {...props}
+        displayName="John Doe"
+        email="john@example.com"
+        contactEmail="contact@example.com"
+        alumniSinceDate={undefined}
+      />,
+    );
+
+    expect(screen.getByText(/John Doe is available to help/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Contact' })).toHaveAttribute(
+      'href',
+      'mailto:contact@example.com',
+    );
+  });
+
+  it('falls back to the email when there is no contact email', () => {
+    render(
+      <UserProfileOverview
+        {...props}
+        email="john@example.com"
+        contactEmail={undefined}
+        alumniSinceDate={undefined}
+      />,
+    );
+
+    expect(screen.getByRole('link', { name: 'Contact' })).toHaveAttribute(
+      'href',
+      'mailto:john@example.com',
+    );
+  });
+
+  it('is hidden on your own profile', () => {
+    render(
+      <UserProfileContext.Provider value={{ isOwnProfile: true }}>
+        <UserProfileOverview {...props} alumniSinceDate={undefined} />
+      </UserProfileContext.Provider>,
+    );
+
+    expect(screen.queryByText(/is available to help/)).not.toBeInTheDocument();
+  });
+
+  it('is hidden for alumni', () => {
+    render(
+      <UserProfileOverview
+        {...props}
+        alumniSinceDate="2020-01-01T00:00:00.000Z"
+      />,
+    );
+
+    expect(screen.queryByText(/is available to help/)).not.toBeInTheDocument();
+  });
 });
