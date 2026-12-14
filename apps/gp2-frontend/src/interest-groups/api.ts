@@ -1,4 +1,5 @@
-import { createSentryHeaders } from '@asap-hub/frontend-utils';
+import { AlgoliaClient } from '@asap-hub/algolia';
+import { createSentryHeaders, GetListOptions } from '@asap-hub/frontend-utils';
 import { gp2 } from '@asap-hub/model';
 import { API_BASE_URL } from '../config';
 
@@ -19,3 +20,16 @@ export const getInterestGroup = async (
   }
   return resp.json();
 };
+
+export const getInterestGroups = async (
+  client: AlgoliaClient<'gp2'>,
+  options: GetListOptions,
+) =>
+  client
+    .search(['interest-group'], options.searchQuery, {
+      page: options.currentPage ?? 0,
+      hitsPerPage: options.pageSize ?? 10,
+    })
+    .catch((error: Error) => {
+      throw new Error(`Could not search: ${error.message}`);
+    });

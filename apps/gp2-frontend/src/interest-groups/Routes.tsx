@@ -5,11 +5,16 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 import Frame from '../Frame';
 
+const loadInterestGroupDirectory = () =>
+  import(
+    /* webpackChunkName: "interest-group-directory" */ './InterestGroupDirectory'
+  );
 const loadInterestGroupDetail = () =>
   import(
     /* webpackChunkName: "interest-group-detail" */ './InterestGroupDetail'
   );
 
+const InterestGroupDirectory = lazy(loadInterestGroupDirectory);
 const InterestGroupDetail = lazy(loadInterestGroupDetail);
 
 const { interestGroups } = gp2;
@@ -17,10 +22,10 @@ const { interestGroups } = gp2;
 const RoutesComponent: React.FC<Record<string, never>> = () => {
   useEffect(() => {
     // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    loadInterestGroupDetail();
+    loadInterestGroupDirectory().then(loadInterestGroupDetail);
   }, []);
 
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
 
   return (
     <Suspense key={pathname} fallback={<Loading />}>
@@ -28,9 +33,11 @@ const RoutesComponent: React.FC<Record<string, never>> = () => {
         <Route
           index
           element={
-            <Frame title="Interest Groups">
-              <InterestGroupsPage />
-            </Frame>
+            <InterestGroupsPage>
+              <Frame key={search} title="Interest Groups">
+                <InterestGroupDirectory />
+              </Frame>
+            </InterestGroupsPage>
           }
         />
         <Route
