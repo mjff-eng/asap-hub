@@ -33,11 +33,17 @@ export type AccentVariant =
   | 'success'
   | 'warning'
   | 'gray'
-  | 'blue';
+  | 'blue'
+  | 'white';
 
 export const accents = (isLink: boolean): Record<AccentVariant, CSSObject> => ({
   default: {
     backgroundColor: 'transparent',
+    borderColor: colour.border.tertiary,
+    color: colour.foreground.tertiary,
+  },
+  white: {
+    backgroundColor: colour.background.primary,
     borderColor: colour.border.tertiary,
     color: colour.foreground.tertiary,
   },
