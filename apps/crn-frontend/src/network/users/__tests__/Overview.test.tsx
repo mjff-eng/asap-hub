@@ -294,7 +294,7 @@ describe('editing the role with NEW_USER_DETAIL_PAGE enabled', () => {
 
     await userEvent.click(screen.getByLabelText('Edit role'));
     expect(
-      await screen.findByRole('dialog', { name: 'Roles' }),
+      await screen.findByRole('dialog', { name: 'Role' }),
     ).toBeInTheDocument();
 
     await userEvent.type(screen.getByDisplayValue('My Interests'), ' 2');

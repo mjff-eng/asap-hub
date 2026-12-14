@@ -37,7 +37,7 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({
 
   return (
     <EditDrawer<FormValues>
-      title="Roles"
+      title="Role"
       backHref={backHref}
       defaultValues={{ researchInterests, responsibilities, reachOut }}
       onSave={(values) =>

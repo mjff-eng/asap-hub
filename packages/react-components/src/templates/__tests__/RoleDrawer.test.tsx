@@ -26,7 +26,7 @@ const renderDrawer = async (overrides: Partial<typeof props> = {}) => {
       </Routes>
     </MemoryRouter>,
   );
-  await screen.findByRole('dialog', { name: 'Roles' });
+  await screen.findByRole('dialog', { name: 'Role' });
 };
 
 const saveButton = () => screen.getByRole('button', { name: 'Save' });
