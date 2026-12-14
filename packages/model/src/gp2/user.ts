@@ -1,6 +1,7 @@
 import { FetchOptions, ListResponse, OrcidWork } from '../common';
 import { Connection, UserSocialLinks } from '../user';
 import { TagDataObject } from './tag';
+import { InterestGroupDataObject, InterestGroupLeader } from './interest-group';
 import { ProjectDataObject, ProjectMember } from './project';
 import { WorkingGroupDataObject, WorkingGroupMember } from './working-group';
 import { OutputResponse } from './output';
@@ -73,6 +74,11 @@ export type UserWorkingGroup = Pick<WorkingGroupDataObject, 'id' | 'title'> & {
   members: UserWorkingGroupMember[];
   role: UserWorkingGroupMember['role'];
 };
+export type UserInterestGroup = Pick<
+  InterestGroupDataObject,
+  'id' | 'title' | 'active'
+> &
+  Pick<InterestGroupLeader, 'role' | 'inactiveSinceDate'>;
 
 type Telephone = { countryCode?: string; number?: string };
 
@@ -117,6 +123,7 @@ export type UserDataObject = {
   firstName: string;
   fundingStreams?: string;
   id: string;
+  interestGroups: UserInterestGroup[];
   lastModifiedDate: string;
   lastName: string;
   middleName?: string;
@@ -149,6 +156,7 @@ export type UserCreateDataObject = Omit<
   | 'outputs'
   | 'projects'
   | 'workingGroups'
+  | 'interestGroups'
   | 'contributingCohorts'
   | 'connections'
   | 'tags'

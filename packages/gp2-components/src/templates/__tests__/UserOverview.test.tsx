@@ -11,6 +11,7 @@ describe('UserOverview', () => {
     questions: [],
     projects: [],
     workingGroups: [],
+    interestGroups: [],
     contributingCohorts: [],
   };
 
@@ -21,6 +22,31 @@ describe('UserOverview', () => {
       screen.getByRole('heading', { name: 'Contact Details' }),
     ).toBeVisible();
     expect(screen.getByRole('heading', { name: 'Tags' })).toBeVisible();
+  });
+
+  it('renders the interest groups card with its empty state when the user has no interest groups', () => {
+    render(<UserOverview {...defaultProps} />);
+    expect(
+      screen.getByRole('heading', { name: 'Interest Groups' }),
+    ).toBeVisible();
+    expect(screen.getByText('No active memberships.')).toBeVisible();
+  });
+
+  it('renders the interest groups of the user', () => {
+    render(
+      <UserOverview
+        {...defaultProps}
+        interestGroups={[
+          {
+            id: 'ig-1',
+            title: 'An interest group',
+            active: true,
+            role: 'Chair',
+          },
+        ]}
+      />,
+    );
+    expect(screen.getAllByText('An interest group')[0]).toBeVisible();
   });
 
   it('renders the biography', () => {

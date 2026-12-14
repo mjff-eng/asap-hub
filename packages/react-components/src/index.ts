@@ -137,6 +137,8 @@ export {
   LinkHeadline,
   Loading,
   LabsList,
+  MembershipCard,
+  MembershipName,
   MembersList,
   MenuButton,
   Drawer,

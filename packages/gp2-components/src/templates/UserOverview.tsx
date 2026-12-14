@@ -7,6 +7,7 @@ import {
   UserContactInformation,
   UserContributingCohorts,
   UserFundingStreams,
+  UserInterestGroups,
   UserTags,
   UserProjects,
   UserQuestions,
@@ -23,6 +24,7 @@ type UserOverviewProps = Pick<
   | 'fundingStreams'
   | 'projects'
   | 'workingGroups'
+  | 'interestGroups'
   | 'contributingCohorts'
 > &
   ComponentProps<typeof UserQuestions> & {
@@ -61,6 +63,7 @@ const UserOverview: React.FC<UserOverviewProps> = ({
   questions,
   projects,
   workingGroups,
+  interestGroups,
   contributingCohorts,
   editBiographyHref,
   editContactInfoHref,
@@ -83,6 +86,7 @@ const UserOverview: React.FC<UserOverviewProps> = ({
     {workingGroups.length > 0 && (
       <UserWorkingGroups workingGroups={workingGroups} id={id} />
     )}
+    <UserInterestGroups interestGroups={interestGroups} />
     {(editQuestionsHref || questions.length > 0) && (
       <UserQuestions questions={questions} editHref={editQuestionsHref} />
     )}
