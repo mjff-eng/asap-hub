@@ -29,7 +29,7 @@ import { LabeledTextField } from '../molecules';
 import { DrawerSection, EditDrawer } from '../organisms';
 import { rem } from '../pixels';
 import { textStyle } from '../text';
-import { formatUserSocial, noop } from '../utils';
+import { formatUserSocial, noop, toUserSocialUrl } from '../utils';
 import { invalidEmailMessage } from './ContactInfoModal';
 
 const styles = {
@@ -102,6 +102,15 @@ type Profile = {
   pattern?: { value: RegExp; message: string };
 };
 
+// The profile's URL with at least the handle after `path`.
+const profileUrl = (host: string, path = '') =>
+  new RegExp(`^https?://${host}/${path}[^/\\s?#&]+\\S*$`, 'i');
+
+const urlPattern = (title: string, value: RegExp) => ({
+  value,
+  message: `Please enter a valid ${title} profile URL.`,
+});
+
 const researchProfiles: ReadonlyArray<Profile> = [
   {
     name: 'googleScholar',
@@ -112,6 +121,10 @@ const researchProfiles: ReadonlyArray<Profile> = [
     icon: wrapIcon(GoogleScholarIcon, true),
     emptyMessage:
       'Please enter your Google Scholar profile URL, or remove this profile.',
+    pattern: urlPattern(
+      'Google Scholar',
+      profileUrl('scholar\\.google\\.[a-z.]+', 'citations\\?(\\S*&)?user='),
+    ),
   },
   {
     name: 'researchGate',
@@ -122,13 +135,17 @@ const researchProfiles: ReadonlyArray<Profile> = [
     icon: wrapIcon(ResearchGateIcon, true),
     emptyMessage:
       'Please enter your Research Gate profile URL, or remove this profile.',
+    pattern: urlPattern(
+      'Research Gate',
+      profileUrl('(www\\.)?researchgate\\.net', 'profile/'),
+    ),
   },
   {
     name: 'researcherId',
     label: 'ResearcherID',
     title: 'Researcher ID',
     description: 'Type your Researcher ID.',
-    placeholder: '0-0000-0000',
+    placeholder: 'A-1234-2015',
     icon: wrapIcon(ResearcherIdIcon, true),
     emptyMessage: 'Please enter your Researcher ID, or remove this profile.',
     pattern: {
@@ -148,6 +165,10 @@ const socialProfiles: ReadonlyArray<Profile> = [
     icon: wrapIcon(BlueSkyIcon),
     emptyMessage:
       'Please enter your Bluesky profile URL, or remove this profile.',
+    pattern: urlPattern(
+      'Bluesky',
+      profileUrl('(www\\.)?bsky\\.app', 'profile/'),
+    ),
   },
   {
     name: 'github',
@@ -158,6 +179,7 @@ const socialProfiles: ReadonlyArray<Profile> = [
     icon: wrapIcon(GithubIcon, true),
     emptyMessage:
       'Please enter your GitHub profile URL, or remove this profile.',
+    pattern: urlPattern('GitHub', profileUrl('(www\\.)?github\\.com')),
   },
   {
     name: 'linkedIn',
@@ -168,6 +190,10 @@ const socialProfiles: ReadonlyArray<Profile> = [
     icon: wrapIcon(LinkedInIcon, true),
     emptyMessage:
       'Please enter your LinkedIn profile URL, or remove this profile.',
+    pattern: urlPattern(
+      'LinkedIn',
+      profileUrl('([a-z]{2,3}\\.)?linkedin\\.com'),
+    ),
   },
   {
     name: 'twitter',
@@ -177,6 +203,7 @@ const socialProfiles: ReadonlyArray<Profile> = [
     placeholder: 'https://twitter.com/yourprofilename',
     icon: wrapIcon(XIcon),
     emptyMessage: 'Please enter your X profile URL, or remove this profile.',
+    pattern: urlPattern('X', profileUrl('(www\\.)?(twitter|x)\\.com')),
   },
 ];
 
@@ -489,13 +516,13 @@ const ContactInfoDrawer: React.FC<ContactInfoDrawerProps> = ({
     personalEmail,
     website1,
     website2,
-    googleScholar,
-    researchGate,
+    googleScholar: toUserSocialUrl(googleScholar, 'googleScholar'),
+    researchGate: toUserSocialUrl(researchGate, 'researchGate'),
     researcherId,
-    blueSky,
-    github,
-    linkedIn,
-    twitter,
+    blueSky: toUserSocialUrl(blueSky, 'blueSky'),
+    github: toUserSocialUrl(github, 'github'),
+    linkedIn: toUserSocialUrl(linkedIn, 'linkedIn'),
+    twitter: toUserSocialUrl(twitter, 'twitter'),
   };
 
   return (

@@ -48,6 +48,8 @@ const queryPill = (name: string) =>
   screen.queryByRole('button', { name: new RegExp(`${name}$`) });
 const removeButtons = () =>
   screen.getAllByRole('button', { name: 'Remove profile' });
+const profileField = (title: string) =>
+  screen.getByRole('textbox', { name: new RegExp(`^${title}\\b`) });
 
 it('renders the sections with a count of filled fields', () => {
   renderDrawer();
@@ -94,8 +96,12 @@ it('shows ORCID as read-only with a link to request a change', () => {
 it('opens the profiles that have a value and offers the rest as pills', () => {
   renderDrawer();
 
-  expect(screen.getByDisplayValue('scholarId')).toBeVisible();
-  expect(screen.getByDisplayValue('jane')).toBeVisible();
+  expect(
+    screen.getByDisplayValue(
+      'https://scholar.google.com/citations?user=scholarId',
+    ),
+  ).toBeVisible();
+  expect(screen.getByDisplayValue('https://github.com/jane')).toBeVisible();
   expect(queryPill('Google Scholar')).not.toBeInTheDocument();
   expect(pill('ResearchGate')).toBeVisible();
   expect(pill('ResearcherID')).toBeVisible();
@@ -117,7 +123,7 @@ it('adds a profile from its pill and counts it once filled', async () => {
     screen.getByRole('heading', { name: 'Social networks (1)' }),
   ).toBeVisible();
 
-  await userEvent.type(field, 'jane.bsky.social');
+  await userEvent.type(field, 'https://bsky.app/profile/jane.bsky.social');
 
   expect(
     screen.getByRole('heading', { name: 'Social networks (2)' }),
@@ -147,13 +153,87 @@ it('checks the format of the Researcher ID', async () => {
   renderDrawer();
 
   await userEvent.click(pill('ResearcherID'));
-  await userEvent.type(screen.getByPlaceholderText('0-0000-0000'), 'nope');
+  await userEvent.type(screen.getByPlaceholderText('A-1234-2015'), 'nope');
   await userEvent.click(saveButton());
 
   expect(
     await screen.findByText('Please enter a valid Researcher ID'),
   ).toBeVisible();
 });
+
+it.each(['A-1234-2015', '123456'])(
+  'accepts the Researcher ID %s',
+  async (researcherId) => {
+    const onSave = jest.fn();
+    renderDrawer({ onSave });
+
+    await userEvent.click(pill('ResearcherID'));
+    await userEvent.type(
+      screen.getByPlaceholderText('A-1234-2015'),
+      researcherId,
+    );
+    await userEvent.click(saveButton());
+
+    await waitFor(() =>
+      expect(onSave).toHaveBeenCalledWith(
+        expect.objectContaining({
+          social: expect.objectContaining({ researcherId }),
+        }),
+      ),
+    );
+  },
+);
+
+it.each`
+  profile             | title               | value
+  ${'Google Scholar'} | ${'Google Scholar'} | ${'https://scholar.google.com/citations?user='}
+  ${'ResearchGate'}   | ${'Research Gate'}  | ${'https://www.github.com/profile/jane'}
+  ${'Bluesky'}        | ${'Bluesky'}        | ${'jane.bsky.social'}
+  ${'GitHub'}         | ${'GitHub'}         | ${'random text'}
+  ${'LinkedIn'}       | ${'LinkedIn'}       | ${'https://www.linkedin.com/'}
+  ${'X'}              | ${'X'}              | ${'https://facebook.com/jane'}
+`(
+  'asks for a valid $title profile URL instead of $value',
+  async ({ profile, title, value }) => {
+    const onSave = jest.fn();
+    renderDrawer({ social: undefined, onSave });
+
+    await userEvent.click(pill(profile));
+    await userEvent.click(profileField(title));
+    await userEvent.paste(value);
+    await userEvent.click(saveButton());
+
+    expect(
+      await screen.findByText(`Please enter a valid ${title} profile URL.`),
+    ).toBeVisible();
+    expect(onSave).not.toHaveBeenCalled();
+  },
+);
+
+it.each`
+  profile             | title               | value                                                       | saved
+  ${'Google Scholar'} | ${'Google Scholar'} | ${'https://scholar.google.co.uk/citations?hl=en&user=jane'} | ${{ googleScholar: 'https://scholar.google.co.uk/citations?hl=en&user=jane' }}
+  ${'ResearchGate'}   | ${'Research Gate'}  | ${'https://www.researchgate.net/profile/Jane_Doe'}          | ${{ researchGate: 'Jane_Doe' }}
+  ${'LinkedIn'}       | ${'LinkedIn'}       | ${'https://www.linkedin.com/company/acme'}                  | ${{ linkedIn: 'https://www.linkedin.com/company/acme' }}
+  ${'X'}              | ${'X'}              | ${'https://x.com/jane'}                                     | ${{ twitter: 'https://x.com/jane' }}
+`(
+  'accepts the $title profile URL $value',
+  async ({ profile, title, value, saved }) => {
+    const onSave = jest.fn();
+    renderDrawer({ social: undefined, onSave });
+
+    await userEvent.click(pill(profile));
+    await userEvent.click(profileField(title));
+    await userEvent.paste(value);
+    await userEvent.click(saveButton());
+
+    await waitFor(() =>
+      expect(onSave).toHaveBeenCalledWith(
+        expect.objectContaining({ social: expect.objectContaining(saved) }),
+      ),
+    );
+  },
+);
 
 it('removes a profile, brings its pill back and saves it as empty', async () => {
   const onSave = jest.fn();
@@ -162,7 +242,9 @@ it('removes a profile, brings its pill back and saves it as empty', async () => 
   const [, githubRemove] = removeButtons();
   await userEvent.click(githubRemove!);
 
-  expect(screen.queryByDisplayValue('jane')).not.toBeInTheDocument();
+  expect(
+    screen.queryByDisplayValue('https://github.com/jane'),
+  ).not.toBeInTheDocument();
   expect(pill('GitHub')).toBeVisible();
   expect(
     screen.getByRole('heading', { name: 'Social networks (0)' }),
@@ -240,7 +322,7 @@ it('saves the contact details and goes back', async () => {
   await userEvent.click(pill('X'));
   await userEvent.type(
     screen.getByPlaceholderText('https://twitter.com/yourprofilename'),
-    'janex',
+    'https://twitter.com/janex',
   );
   await userEvent.click(saveButton());
 
