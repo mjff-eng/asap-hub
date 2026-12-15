@@ -201,7 +201,10 @@ describe('Users controller', () => {
       expect(result).toEqual(['user-1']);
       expect(
         userDataProviderMock.fetchUserIdsByLabMembershipDates,
-      ).toHaveBeenCalledWith('2026-12-13T00:00:00.000Z', '2026-12-15T00:00:00.000Z');
+      ).toHaveBeenCalledWith(
+        '2026-12-13T00:00:00.000Z',
+        '2026-12-15T00:00:00.000Z',
+      );
     });
   });
 
