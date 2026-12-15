@@ -187,6 +187,24 @@ describe('Users controller', () => {
     });
   });
 
+  describe('FetchUserIdsByLabMembershipDates', () => {
+    test('Should return the ids of the users whose memberships match the dates', async () => {
+      userDataProviderMock.fetchUserIdsByLabMembershipDates.mockResolvedValue([
+        'user-1',
+      ]);
+
+      const result = await userController.fetchUserIdsByLabMembershipDates(
+        '2026-12-13T00:00:00.000Z',
+        '2026-12-15T00:00:00.000Z',
+      );
+
+      expect(result).toEqual(['user-1']);
+      expect(
+        userDataProviderMock.fetchUserIdsByLabMembershipDates,
+      ).toHaveBeenCalledWith('2026-12-13T00:00:00.000Z', '2026-12-15T00:00:00.000Z');
+    });
+  });
+
   describe('FetchByIdForAlgoliaList', () => {
     test('Should throw when user is not found', async () => {
       userDataProviderMock.fetchByIdForAlgoliaList.mockResolvedValue(null);
