@@ -71,6 +71,20 @@ export const Alumni = () =>
     alumniLocation: 'Yale University',
   });
 
+export const CnsQuestProfile = () =>
+  render({ ...baseProps, aboutGroup: 'cnsQuest' });
+
+export const ScientificAdvisoryBoardProfile = () =>
+  render({ ...baseProps, aboutGroup: 'scientificAdvisoryBoard' });
+
+export const CnsQuestProfileWithoutEvents = () =>
+  render({
+    ...baseProps,
+    aboutGroup: 'cnsQuest',
+    upcomingEventsCount: 0,
+    pastEventsCount: 0,
+  });
+
 export const NoTeamAffiliation = () =>
   render({ ...baseProps, teams: [], labs: [] });
 

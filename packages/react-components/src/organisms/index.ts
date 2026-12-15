@@ -202,6 +202,7 @@ export { default as UserLabsMembershipCard } from './UserLabsMembershipCard';
 export type { LabMembership } from './UserLabsMembershipCard';
 export { default as UserNavigation } from './UserNavigation';
 export { default as UserProductivityTable } from './UserProductivityTable';
+export { default as UserProfileAboutGroupCard } from './UserProfileAboutGroupCard';
 export { default as UserProfileBadges } from './UserProfileBadges';
 export { default as UserProfileBiography } from './UserProfileBiography';
 export { default as UserProfileBiographyNew } from './UserProfileBiographyNew';

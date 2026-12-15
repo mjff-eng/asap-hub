@@ -142,6 +142,8 @@ export default class UserController {
       fullDisplayName,
       id: user.id,
       institution: user.institution,
+      isCnsQuestMember: user.isCnsQuestMember,
+      isScientificAdvisoryBoardMember: user.isScientificAdvisoryBoardMember,
       jobTitle: user.jobTitle,
       labs: user.labs,
       onboarded: typeof user.onboarded === 'boolean' ? user.onboarded : true,

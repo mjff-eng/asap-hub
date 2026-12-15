@@ -1,3 +1,4 @@
+export * from './about-group';
 export * from './analytics';
 export * from './common';
 export * from './contributor-teams';

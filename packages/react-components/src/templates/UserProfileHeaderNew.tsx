@@ -28,6 +28,11 @@ import { badgesAnchorId } from '../organisms/UserProfileBadges';
 import { rem } from '../pixels';
 import { mediaFrom } from '../layout';
 import { captionRegularStyles, fontStyles } from '../text';
+import {
+  AboutGroup,
+  aboutGroups,
+  formatAboutGroupPosition,
+} from '../utils/about-group';
 import PageInfoContainer from './PageInfoContainer';
 
 const desktopQuery = mediaFrom.tablet;
@@ -195,6 +200,7 @@ type UserProfileHeaderNewProps = Pick<
   readonly sharedOutputsCount?: number;
   readonly upcomingEventsCount?: number;
   readonly pastEventsCount?: number;
+  readonly aboutGroup?: AboutGroup;
 };
 
 const UserProfileHeaderNew: React.FC<UserProfileHeaderNewProps> = ({
@@ -226,10 +232,14 @@ const UserProfileHeaderNew: React.FC<UserProfileHeaderNewProps> = ({
   sharedOutputsCount,
   upcomingEventsCount,
   pastEventsCount,
+  aboutGroup,
 }) => {
   const tabRoutes = network({}).users({}).user({ userId: id });
   const { isOwnProfile } = useContext(UserProfileContext);
-  const latestAward = getLatestUserAward(teams);
+  const isAboutGroupProfile = !!aboutGroup;
+  const latestAward = isAboutGroupProfile
+    ? undefined
+    : getLatestUserAward(teams);
   const isAlumni = !!alumniSinceDate;
 
   return (
@@ -267,22 +277,31 @@ const UserProfileHeaderNew: React.FC<UserProfileHeaderNewProps> = ({
           nav={
             <TabNav>
               <TabLink href={tabRoutes.overview({}).$}>Overview</TabLink>
-              <TabLink href={tabRoutes.memberships({}).$}>Memberships</TabLink>
-              <TabLink href={tabRoutes.outputs({}).$}>
-                Outputs
-                {sharedOutputsCount !== undefined && ` (${sharedOutputsCount})`}
-              </TabLink>
-              {!isAlumni && (
+              {!isAboutGroupProfile && (
+                <TabLink href={tabRoutes.memberships({}).$}>
+                  Memberships
+                </TabLink>
+              )}
+              {!isAboutGroupProfile && (
+                <TabLink href={tabRoutes.outputs({}).$}>
+                  Outputs
+                  {sharedOutputsCount !== undefined &&
+                    ` (${sharedOutputsCount})`}
+                </TabLink>
+              )}
+              {!isAlumni && (!isAboutGroupProfile || !!upcomingEventsCount) && (
                 <TabLink href={tabRoutes.upcoming({}).$}>
                   Upcoming Events
                   {upcomingEventsCount !== undefined &&
                     ` (${upcomingEventsCount})`}
                 </TabLink>
               )}
-              <TabLink href={tabRoutes.past({}).$}>
-                Past Events
-                {pastEventsCount !== undefined && ` (${pastEventsCount})`}
-              </TabLink>
+              {(!isAboutGroupProfile || !!pastEventsCount) && (
+                <TabLink href={tabRoutes.past({}).$}>
+                  Past Events
+                  {pastEventsCount !== undefined && ` (${pastEventsCount})`}
+                </TabLink>
+              )}
             </TabNav>
           }
         >
@@ -354,6 +373,13 @@ const UserProfileHeaderNew: React.FC<UserProfileHeaderNewProps> = ({
                   labs={labs}
                   isAlumni={isAlumni}
                   variant="compact"
+                  positionOverride={
+                    aboutGroup &&
+                    formatAboutGroupPosition(
+                      jobTitle,
+                      aboutGroups[aboutGroup].profileLabel,
+                    )
+                  }
                   noTeamAffiliationTooltip={noTeamAffiliationTooltip}
                   locationIcon={
                     <MapPinIcon
@@ -365,27 +391,31 @@ const UserProfileHeaderNew: React.FC<UserProfileHeaderNewProps> = ({
                 {!isAlumni && social && <ExternalProfiles {...social} />}
               </div>
 
-              {!isAlumni && (
+              {!isAlumni && (!isAboutGroupProfile || editContactInfoHref) && (
                 <div css={contactRowStyles}>
-                  <div css={contactStyles}>
-                    <Link
-                      buttonStyle
-                      small
-                      primary
-                      noMargin
-                      href={createMailTo(contactEmail || email)}
-                    >
-                      {`Contact ${firstName}`}
-                      {mailIcon}
-                    </Link>
-                  </div>
-                  <CopyButton
-                    hoverTooltipText="Copy Email"
-                    clickTooltipText="Email Copied"
-                    onClick={() =>
-                      navigator.clipboard.writeText(contactEmail || email)
-                    }
-                  />
+                  {!isAboutGroupProfile && (
+                    <>
+                      <div css={contactStyles}>
+                        <Link
+                          buttonStyle
+                          small
+                          primary
+                          noMargin
+                          href={createMailTo(contactEmail || email)}
+                        >
+                          {`Contact ${firstName}`}
+                          {mailIcon}
+                        </Link>
+                      </div>
+                      <CopyButton
+                        hoverTooltipText="Copy Email"
+                        clickTooltipText="Email Copied"
+                        onClick={() =>
+                          navigator.clipboard.writeText(contactEmail || email)
+                        }
+                      />
+                    </>
+                  )}
                   {editContactInfoHref && (
                     <div css={[editButtonStyles, editContactStyles]}>
                       <Link

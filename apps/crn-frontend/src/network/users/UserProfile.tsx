@@ -1,5 +1,6 @@
 import { Frame, getEventListOptions } from '@asap-hub/frontend-utils';
 import {
+  getAboutGroup,
   NotFoundPage,
   UserProfilePage,
   NoEvents,
@@ -26,6 +27,10 @@ const loadResearch = () =>
   import(/* webpackChunkName: "network-profile-research" */ './Research');
 const loadOverview = () =>
   import(/* webpackChunkName: "network-profile-overview" */ './Overview');
+const loadAboutGroupOverview = () =>
+  import(
+    /* webpackChunkName: "network-profile-about-group-overview" */ './AboutGroupOverview'
+  );
 const loadAbout = () =>
   import(/* webpackChunkName: "network-profile-about" */ './About');
 const loadMemberships = () =>
@@ -38,6 +43,7 @@ const loadEventsList = () =>
   import(/* webpackChunkName: "network-events" */ '../EventsEmbedList');
 const Research = lazy(loadResearch);
 const Overview = lazy(loadOverview);
+const AboutGroupOverview = lazy(loadAboutGroupOverview);
 const About = lazy(loadAbout);
 const Memberships = lazy(loadMemberships);
 const Outputs = lazy(loadOutputs);
@@ -93,6 +99,10 @@ const UserProfile: FC<UserProfileProps> = ({ currentTime }) => {
   );
 
   if (user) {
+    const aboutGroup = isEnabled('ABOUT_ASAP_TABS')
+      ? getAboutGroup(user)
+      : undefined;
+    const overviewHref = route({ userId }).overview({}).$;
     const profilePageProps: Omit<
       ComponentProps<typeof UserProfilePage>,
       'children'
@@ -125,6 +135,16 @@ const UserProfile: FC<UserProfileProps> = ({ currentTime }) => {
             {
               <>
                 <Routes key={pathname}>
+                  {aboutGroup &&
+                    ['research/*', 'about/*', 'memberships/*', 'outputs/*'].map(
+                      (path) => (
+                        <Route
+                          key={path}
+                          path={path}
+                          element={<Navigate to={overviewHref} replace />}
+                        />
+                      ),
+                    )}
                   <Route
                     path="research/*"
                     element={
@@ -138,13 +158,20 @@ const UserProfile: FC<UserProfileProps> = ({ currentTime }) => {
                       </Frame>
                     }
                   />
-                  {isNewUserDetailPageEnabled && (
+                  {(isNewUserDetailPageEnabled || aboutGroup) && (
                     <Route
                       path="overview/*"
                       element={
                         <Frame title="Overview">
                           <>
-                            <Overview user={user} />
+                            {aboutGroup ? (
+                              <AboutGroupOverview
+                                user={user}
+                                group={aboutGroup}
+                              />
+                            ) : (
+                              <Overview user={user} />
+                            )}
                             {isOwnProfile && tabRoute && (
                               <Editing user={user} backHref={tabRoute({}).$} />
                             )}
@@ -246,8 +273,8 @@ const UserProfile: FC<UserProfileProps> = ({ currentTime }) => {
                     element={
                       <Navigate
                         to={
-                          isNewUserDetailPageEnabled
-                            ? route({ userId }).overview({}).$
+                          isNewUserDetailPageEnabled || aboutGroup
+                            ? overviewHref
                             : route({ userId }).research({}).$
                         }
                         replace

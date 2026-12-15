@@ -23,6 +23,7 @@ export type SupplementGrantEvent = `SupplementGrant${EntityEventAction}`;
 export type ComplianceReportEvent = `ComplianceReports${EntityEventAction}`;
 export type ImpactEvent = `Impact${EntityEventAction}`;
 export type CategoryEvent = `Category${EntityEventAction}`;
+export type DiscoverEvent = `Discover${EntityEventAction}`;
 
 export type WebhookDetailType =
   | CalendarEvent
@@ -47,6 +48,7 @@ export type WebhookDetailType =
   | SupplementGrantEvent
   | ComplianceReportEvent
   | CategoryEvent
+  | DiscoverEvent
   | ImpactEvent;
 
 export type WebhookDetail<T extends object = object> = {

@@ -315,6 +315,7 @@ export {
   UserLabsMembershipCard,
   UserNavigation,
   UserProductivityTable,
+  UserProfileAboutGroupCard,
   UserProfileBadges,
   UserProfileBiography,
   UserProfileBiographyNew,
@@ -433,6 +434,7 @@ export {
   TutorialsPageHeader,
   UnsupportedBrowserPage,
   UserProfileAbout,
+  UserProfileAboutGroupOverview,
   UserProfileHeaderNew,
   UserProfileOverview,
   UserProfilePage,
@@ -452,6 +454,8 @@ export {
   getIconForDocumentType,
   formatUserLocation,
   toUserSocialUrl,
+  aboutGroups,
+  getAboutGroup,
   considerEndedAfter,
   getMemberHref,
   withMemberHref,
@@ -501,6 +505,7 @@ export {
 } from './organisms';
 export type { EventMonthFilterSelection } from './organisms';
 export type {
+  AboutGroup,
   OriginProject,
   OriginProjectLocationState,
   ResearchOutputOption,

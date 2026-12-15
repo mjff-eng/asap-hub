@@ -398,13 +398,38 @@ export const FETCH_PUBLIC_USERS = gql`
   }
 `;
 
+export const aboutMemberIdsQueryFragment = gql`
+  fragment AboutMemberIds on Query {
+    discoverCollection(limit: 1, order: sys_publishedAt_DESC) {
+      items {
+        scientificAdvisoryBoardCollection(limit: 100) {
+          items {
+            sys {
+              id
+            }
+          }
+        }
+        cnsQuestMembersCollection(limit: 100) {
+          items {
+            sys {
+              id
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
 export const FETCH_USER_BY_ID = gql`
   query FetchUserById($id: String!, $publicUser: Boolean = false) {
     users(id: $id) {
       ...UsersContent
     }
+    ...AboutMemberIds
   }
   ${usersContentQueryFragment}
+  ${aboutMemberIdsQueryFragment}
 `;
 
 export const userListItemContentQueryFragment = gql`
@@ -532,8 +557,10 @@ export const FETCH_USERS = gql`
         ...UserListItemContent
       }
     }
+    ...AboutMemberIds
   }
   ${userListItemContentQueryFragment}
+  ${aboutMemberIdsQueryFragment}
 `;
 
 export const FETCH_USERS_BY_TEAM_ID = gql`
@@ -554,8 +581,10 @@ export const FETCH_USERS_BY_TEAM_ID = gql`
         }
       }
     }
+    ...AboutMemberIds
   }
   ${userListItemContentQueryFragment}
+  ${aboutMemberIdsQueryFragment}
 `;
 
 export const FETCH_USERS_BY_TEAM_MEMBERSHIP_ID = gql`
@@ -576,8 +605,10 @@ export const FETCH_USERS_BY_TEAM_MEMBERSHIP_ID = gql`
         }
       }
     }
+    ...AboutMemberIds
   }
   ${userListItemContentQueryFragment}
+  ${aboutMemberIdsQueryFragment}
 `;
 
 export const FETCH_USERS_BY_LAB_ID = gql`
@@ -600,8 +631,10 @@ export const FETCH_USERS_BY_LAB_ID = gql`
         }
       }
     }
+    ...AboutMemberIds
   }
   ${userListItemContentQueryFragment}
+  ${aboutMemberIdsQueryFragment}
 `;
 
 export const FETCH_USER_BY_ID_FOR_ALGOLIA_LIST = gql`
@@ -710,5 +743,7 @@ export const FETCH_USER_BY_ID_FOR_ALGOLIA_LIST = gql`
         }
       }
     }
+    ...AboutMemberIds
   }
+  ${aboutMemberIdsQueryFragment}
 `;

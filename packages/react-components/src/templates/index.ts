@@ -109,6 +109,7 @@ export { default as TutorialsPageBody } from './TutorialsPageBody';
 export { default as TutorialsPageHeader } from './TutorialsPageHeader';
 export { default as UnsupportedBrowserPage } from './UnsupportedBrowserPage';
 export { default as UserProfileAbout } from './UserProfileAbout';
+export { default as UserProfileAboutGroupOverview } from './UserProfileAboutGroupOverview';
 export { default as UserProfileHeader } from './UserProfileHeader';
 export { default as UserProfileHeaderNew } from './UserProfileHeaderNew';
 export { default as UserProfileOverview } from './UserProfileOverview';

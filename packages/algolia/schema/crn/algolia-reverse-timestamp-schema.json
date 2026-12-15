@@ -21,6 +21,8 @@
     "publishingEntity",
     "complete",
     "openScienceTeamMember",
+    "isCnsQuestMember",
+    "isScientificAdvisoryBoardMember",
     "apcRequested",
     "apcCoverageRequestStatus",
     "project.id",

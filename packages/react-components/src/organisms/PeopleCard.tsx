@@ -13,6 +13,11 @@ import { rem, remUnit } from '../pixels';
 import { mediaBelow, mediaFrom } from '../layout';
 import { formatDate } from '../date';
 import { alumniBadgeIcon } from '../icons';
+import {
+  aboutGroups,
+  formatAboutGroupPosition,
+  getAboutGroup,
+} from '../utils/about-group';
 
 const containerStyles = css({
   display: 'grid',
@@ -57,9 +62,15 @@ const PeopleCard: React.FC<UserListItemResponse> = ({
   lastName,
   avatarUrl,
   degree,
+  isCnsQuestMember,
+  isScientificAdvisoryBoardMember,
   ...props
 }) => {
   const userHref = network({}).users({}).user({ userId: id }).$;
+  const aboutGroup = getAboutGroup({
+    isCnsQuestMember,
+    isScientificAdvisoryBoardMember,
+  });
   const latestAward = getLatestUserAward(props.teams);
 
   return (
@@ -93,7 +104,16 @@ const PeopleCard: React.FC<UserListItemResponse> = ({
           </div>
 
           <div css={profileTextStyles}>
-            <UserProfilePersonalText {...props} />
+            <UserProfilePersonalText
+              {...props}
+              positionOverride={
+                aboutGroup &&
+                formatAboutGroupPosition(
+                  props.jobTitle,
+                  aboutGroups[aboutGroup].listLabel,
+                )
+              }
+            />
           </div>
           <Caption accent="tertiary" asParagraph>
             {alumniSinceDate

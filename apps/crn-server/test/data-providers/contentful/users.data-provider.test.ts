@@ -39,6 +39,22 @@ jest.mock('@asap-hub/contentful', () => ({
   patchAndPublish: jest.fn().mockResolvedValue(undefined),
 }));
 
+const getDiscoverCollection = (
+  cnsQuestMemberIds: string[],
+  scientificAdvisoryBoardIds: string[] = [],
+) => ({
+  items: [
+    {
+      cnsQuestMembersCollection: {
+        items: cnsQuestMemberIds.map((id) => ({ sys: { id } })),
+      },
+      scientificAdvisoryBoardCollection: {
+        items: scientificAdvisoryBoardIds.map((id) => ({ sys: { id } })),
+      },
+    },
+  ],
+});
+
 describe('User data provider', () => {
   const contentfulGraphqlClientMock = getContentfulGraphqlClientMock();
   const environmentMock = getContentfulEnvironmentMock();
@@ -438,6 +454,42 @@ describe('User data provider', () => {
       );
     });
 
+    test.each([
+      { memberIds: ['other-user', 'user-id-1'], expected: true },
+      { memberIds: ['other-user'], expected: false },
+    ])(
+      'sets isCnsQuestMember to $expected when the CNS Quest members are $memberIds',
+      async ({ memberIds, expected }) => {
+        contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+          users: getContentfulGraphqlUser(),
+          discoverCollection: getDiscoverCollection(memberIds),
+        });
+
+        const result = await userDataProvider.fetchById('123');
+
+        expect(result?.isCnsQuestMember).toBe(expected);
+        expect(result?.isScientificAdvisoryBoardMember).toBe(false);
+      },
+    );
+
+    test.each([
+      { memberIds: ['other-user', 'user-id-1'], expected: true },
+      { memberIds: ['other-user'], expected: false },
+    ])(
+      'sets isScientificAdvisoryBoardMember to $expected when the Scientific Advisory Board members are $memberIds',
+      async ({ memberIds, expected }) => {
+        contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+          users: getContentfulGraphqlUser(),
+          discoverCollection: getDiscoverCollection([], memberIds),
+        });
+
+        const result = await userDataProvider.fetchById('123');
+
+        expect(result?.isScientificAdvisoryBoardMember).toBe(expected);
+        expect(result?.isCnsQuestMember).toBe(false);
+      },
+    );
+
     describe('default values', () => {
       const stringFields = {
         email: null,
@@ -548,6 +600,40 @@ describe('User data provider', () => {
       );
     });
 
+    test.each([
+      { memberIds: ['other-user', 'user-id-1'], expected: true },
+      { memberIds: ['other-user'], expected: false },
+    ])(
+      'sets isCnsQuestMember to $expected when the CNS Quest members are $memberIds',
+      async ({ memberIds, expected }) => {
+        contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+          users: getContentfulGraphqlUserListItem(),
+          discoverCollection: getDiscoverCollection(memberIds),
+        });
+
+        const result = await userDataProvider.fetchByIdForAlgoliaList('123');
+
+        expect(result?.isCnsQuestMember).toBe(expected);
+      },
+    );
+
+    test.each([
+      { memberIds: ['other-user', 'user-id-1'], expected: true },
+      { memberIds: ['other-user'], expected: false },
+    ])(
+      'sets isScientificAdvisoryBoardMember to $expected when the Scientific Advisory Board members are $memberIds',
+      async ({ memberIds, expected }) => {
+        contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+          users: getContentfulGraphqlUserListItem(),
+          discoverCollection: getDiscoverCollection([], memberIds),
+        });
+
+        const result = await userDataProvider.fetchByIdForAlgoliaList('123');
+
+        expect(result?.isScientificAdvisoryBoardMember).toBe(expected);
+      },
+    );
+
     test('returns null if user does not exist', async () => {
       contentfulGraphqlClientMock.request.mockResolvedValueOnce({
         users: null,
@@ -599,6 +685,131 @@ describe('User data provider', () => {
       expect(result.total).toEqual(1);
       expect(result.items).toEqual([getUserListItemDataObject()]);
     });
+
+    test('should set isCnsQuestMember on the users in the CNS Quest members list', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        usersCollection: {
+          total: 2,
+          items: [
+            getContentfulGraphqlUserListItem(),
+            {
+              ...getContentfulGraphqlUserListItem(),
+              sys: { id: 'user-2', firstPublishedAt: '2020-09-23T20:45:22Z' },
+            },
+          ],
+        },
+        discoverCollection: getDiscoverCollection(['user-2']),
+      });
+
+      const result = await userDataProvider.fetch({});
+
+      expect(
+        result.items.map(({ id, isCnsQuestMember }) => ({
+          id,
+          isCnsQuestMember,
+        })),
+      ).toEqual([
+        { id: 'user-id-1', isCnsQuestMember: false },
+        { id: 'user-2', isCnsQuestMember: true },
+      ]);
+    });
+
+    test('should set isScientificAdvisoryBoardMember on the users in the Scientific Advisory Board list', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        usersCollection: {
+          total: 2,
+          items: [
+            getContentfulGraphqlUserListItem(),
+            {
+              ...getContentfulGraphqlUserListItem(),
+              sys: { id: 'user-2', firstPublishedAt: '2020-09-23T20:45:22Z' },
+            },
+          ],
+        },
+        discoverCollection: getDiscoverCollection([], ['user-2']),
+      });
+
+      const result = await userDataProvider.fetch({});
+
+      expect(
+        result.items.map(
+          ({ id, isCnsQuestMember, isScientificAdvisoryBoardMember }) => ({
+            id,
+            isCnsQuestMember,
+            isScientificAdvisoryBoardMember,
+          }),
+        ),
+      ).toEqual([
+        {
+          id: 'user-id-1',
+          isCnsQuestMember: false,
+          isScientificAdvisoryBoardMember: false,
+        },
+        {
+          id: 'user-2',
+          isCnsQuestMember: false,
+          isScientificAdvisoryBoardMember: true,
+        },
+      ]);
+    });
+
+    test.each([
+      {
+        name: 'team',
+        filter: { teamId: 'team-1' },
+        response: (user: unknown): object => ({
+          teamMembershipCollection: {
+            total: 1,
+            items: [{ linkedFrom: { usersCollection: { items: [user] } } }],
+          },
+        }),
+      },
+      {
+        name: 'team membership',
+        filter: { teamMembershipId: 'membership-1' },
+        response: (user: unknown): object => ({
+          teamMembershipCollection: {
+            items: [{ linkedFrom: { usersCollection: { items: [user] } } }],
+          },
+        }),
+      },
+      {
+        name: 'lab',
+        filter: { labId: 'lab-1' },
+        response: (user: unknown): object => ({
+          labs: {
+            linkedFrom: {
+              labMembershipCollection: {
+                total: 1,
+                items: [
+                  {
+                    startDate: '2020-01-01T00:00:00.000Z',
+                    endDate: null,
+                    linkedFrom: { usersCollection: { items: [user] } },
+                  },
+                ],
+              },
+            },
+          },
+        }),
+      },
+    ])(
+      'should set isCnsQuestMember and isScientificAdvisoryBoardMember when fetching by $name',
+      async ({ filter, response }) => {
+        contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+          ...response(getContentfulGraphqlUserListItem()),
+          discoverCollection: getDiscoverCollection(
+            ['user-id-1'],
+            ['user-id-1'],
+          ),
+        });
+
+        const result = await userDataProvider.fetch({ filter });
+
+        expect(result.items[0]?.isCnsQuestMember).toBe(true);
+        expect(result.items[0]?.isScientificAdvisoryBoardMember).toBe(true);
+      },
+    );
 
     test('should return empty social links when userSocials is null', async () => {
       contentfulGraphqlClientMock.request.mockResolvedValueOnce({

@@ -141,6 +141,28 @@ export type DirectProjectMembershipItem = NonNullable<
   >['items'][number]
 >;
 
+const parseAboutMemberships = (
+  userId: string,
+  discoverCollection: FetchUsersQuery['discoverCollection'],
+): Pick<
+  UserDataObject,
+  'isCnsQuestMember' | 'isScientificAdvisoryBoardMember'
+> => {
+  const discover = discoverCollection?.items[0];
+  const isMember = (
+    members:
+      | NonNullable<typeof discover>['cnsQuestMembersCollection']
+      | undefined,
+  ) => cleanArray(members?.items).some((member) => member.sys.id === userId);
+
+  return {
+    isCnsQuestMember: isMember(discover?.cnsQuestMembersCollection),
+    isScientificAdvisoryBoardMember: isMember(
+      discover?.scientificAdvisoryBoardCollection,
+    ),
+  };
+};
+
 type OrcidWorkContentful = {
   id: string;
   doi?: string;
@@ -170,25 +192,36 @@ export class UserContentfulDataProvider implements UserDataProvider {
   async fetchByIdForAlgoliaList(
     id: string,
   ): Promise<UserListItemDataObject | null> {
-    const { users } = await this.fetchUserById(
+    const { users, discoverCollection } = await this.fetchUserById(
       id,
       false,
       FETCH_USER_BY_ID_FOR_ALGOLIA_LIST,
     );
-    return users ? parseContentfulGraphQlUserListItem(users) : null;
+    return users
+      ? {
+          ...parseContentfulGraphQlUserListItem(users),
+          ...parseAboutMemberships(users.sys.id, discoverCollection),
+        }
+      : null;
   }
 
   async fetchById(
     id: string,
     publicUser: boolean = false,
   ): Promise<UserDataObject | null> {
-    const { users } = await this.fetchUserById(id, publicUser);
+    const { users, discoverCollection } = await this.fetchUserById(
+      id,
+      publicUser,
+    );
 
     if (!users) {
       return null;
     }
 
-    return parseContentfulGraphQlUsers(users);
+    return {
+      ...parseContentfulGraphQlUsers(users),
+      ...parseAboutMemberships(users.sys.id, discoverCollection),
+    };
   }
 
   async fetch(options: FetchUsersOptions): Promise<ListUserDataObject> {
@@ -198,7 +231,10 @@ export class UserContentfulDataProvider implements UserDataProvider {
       total: result?.total,
       items: result?.items
         .filter((user): user is QueryUserListItem => user !== null)
-        .map(parseContentfulGraphQlUserListItem),
+        .map((user) => ({
+          ...parseContentfulGraphQlUserListItem(user),
+          ...parseAboutMemberships(user.sys.id, result.discoverCollection),
+        })),
     };
   }
 
@@ -235,7 +271,7 @@ export class UserContentfulDataProvider implements UserDataProvider {
     }
 
     if (options.filter?.labId) {
-      const { labs } = await this.contentfulClient.request<
+      const { labs, discoverCollection } = await this.contentfulClient.request<
         FetchUsersByLabIdQuery,
         FetchUsersByLabIdQueryVariables
       >(FETCH_USERS_BY_LAB_ID, {
@@ -254,19 +290,21 @@ export class UserContentfulDataProvider implements UserDataProvider {
                 (labMembership) =>
                   labMembership?.linkedFrom?.usersCollection?.items[0],
               ),
+            discoverCollection,
           }
-        : { total: 0, items: [] };
+        : { total: 0, items: [], discoverCollection };
     }
 
     if (options.filter?.teamId) {
-      const { teamMembershipCollection } = await this.contentfulClient.request<
-        FetchUsersByTeamIdQuery,
-        FetchUsersByTeamIdQueryVariables
-      >(FETCH_USERS_BY_TEAM_ID, {
-        limit: take,
-        skip,
-        id: options.filter.teamId,
-      });
+      const { teamMembershipCollection, discoverCollection } =
+        await this.contentfulClient.request<
+          FetchUsersByTeamIdQuery,
+          FetchUsersByTeamIdQueryVariables
+        >(FETCH_USERS_BY_TEAM_ID, {
+          limit: take,
+          skip,
+          id: options.filter.teamId,
+        });
       const users =
         teamMembershipCollection?.items
           ?.map((item) => item?.linkedFrom?.usersCollection?.items[0])
@@ -277,18 +315,20 @@ export class UserContentfulDataProvider implements UserDataProvider {
         // paging after the first page.
         total: teamMembershipCollection?.total ?? 0,
         items: users,
+        discoverCollection,
       };
     }
 
     if (options.filter?.teamMembershipId) {
-      const { teamMembershipCollection } = await this.contentfulClient.request<
-        FetchUsersByTeamMembershipIdQuery,
-        FetchUsersByTeamMembershipIdQueryVariables
-      >(FETCH_USERS_BY_TEAM_MEMBERSHIP_ID, {
-        limit: take,
-        skip,
-        id: options.filter.teamMembershipId,
-      });
+      const { teamMembershipCollection, discoverCollection } =
+        await this.contentfulClient.request<
+          FetchUsersByTeamMembershipIdQuery,
+          FetchUsersByTeamMembershipIdQueryVariables
+        >(FETCH_USERS_BY_TEAM_MEMBERSHIP_ID, {
+          limit: take,
+          skip,
+          id: options.filter.teamMembershipId,
+        });
       const users =
         teamMembershipCollection?.items
           ?.map((item) => item?.linkedFrom?.usersCollection?.items[0])
@@ -297,19 +337,25 @@ export class UserContentfulDataProvider implements UserDataProvider {
       return {
         total: users.length,
         items: users,
+        discoverCollection,
       };
     }
 
-    const { usersCollection } = await this.contentfulClient.request<
-      FetchUsersQuery,
-      FetchUsersQueryVariables
-    >(FETCH_USERS, {
-      limit: take,
-      skip,
-      where,
-      order: [UsersOrder.LastNameAsc],
-    });
-    return usersCollection || { total: 0, items: [] };
+    const { usersCollection, discoverCollection } =
+      await this.contentfulClient.request<
+        FetchUsersQuery,
+        FetchUsersQueryVariables
+      >(FETCH_USERS, {
+        limit: take,
+        skip,
+        where,
+        order: [UsersOrder.LastNameAsc],
+      });
+    return {
+      total: usersCollection?.total ?? 0,
+      items: usersCollection?.items ?? [],
+      discoverCollection,
+    };
   }
 
   private async fetchPublicUsersData(options: FetchUsersOptions) {

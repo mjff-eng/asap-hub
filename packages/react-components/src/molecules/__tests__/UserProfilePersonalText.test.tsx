@@ -103,6 +103,34 @@ it('shows placeholder text on your own profile', () => {
   expect(queryByText(/your position/i)).toBeInTheDocument();
 });
 
+it('renders the position override instead of the position, labs and teams', () => {
+  const { container, queryByText } = render(
+    <UserProfilePersonalText
+      {...props}
+      positionOverride="Director, CNS Quest Team"
+      jobTitle="Job"
+      institution="Inst"
+      labs={[{ id: 'lab-1', name: 'Brighton' }]}
+      teams={[{ id: 'team-1', displayName: 'Alpha', role: 'Project Manager' }]}
+      city="Toronto"
+    />,
+  );
+
+  expect(container).toHaveTextContent('Director, CNS Quest Team');
+  expect(container).toHaveTextContent('Toronto');
+  expect(queryByText(/Job at Inst/)).not.toBeInTheDocument();
+  expect(queryByText(/Brighton Lab/)).not.toBeInTheDocument();
+  expect(queryByText(/Team Alpha/)).not.toBeInTheDocument();
+});
+
+it('does not show "No team affiliation" when a position override is provided', () => {
+  const { queryByText } = render(
+    <UserProfilePersonalText {...props} positionOverride="CNS Quest Team" />,
+  );
+
+  expect(queryByText('No team affiliation')).not.toBeInTheDocument();
+});
+
 it('renders tags when present', async () => {
   const { queryByText, rerender } = render(
     <UserProfileContext.Provider value={{ isOwnProfile: false }}>

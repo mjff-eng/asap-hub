@@ -41321,6 +41321,21 @@ export type FetchPublicUsersQuery = {
   >;
 };
 
+export type AboutMemberIdsFragment = {
+  discoverCollection?: Maybe<{
+    items: Array<
+      Maybe<{
+        scientificAdvisoryBoardCollection?: Maybe<{
+          items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+        }>;
+        cnsQuestMembersCollection?: Maybe<{
+          items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+        }>;
+      }>
+    >;
+  }>;
+};
+
 export type FetchUserByIdQueryVariables = Exact<{
   id: Scalars['String'];
   publicUser?: InputMaybe<Scalars['Boolean']>;
@@ -41566,6 +41581,18 @@ export type FetchUserByIdQuery = {
       }>;
     }
   >;
+  discoverCollection?: Maybe<{
+    items: Array<
+      Maybe<{
+        scientificAdvisoryBoardCollection?: Maybe<{
+          items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+        }>;
+        cnsQuestMembersCollection?: Maybe<{
+          items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+        }>;
+      }>
+    >;
+  }>;
 };
 
 export type UserListItemContentFragment = Pick<
@@ -41799,6 +41826,18 @@ export type FetchUsersQuery = {
       >;
     }
   >;
+  discoverCollection?: Maybe<{
+    items: Array<
+      Maybe<{
+        scientificAdvisoryBoardCollection?: Maybe<{
+          items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+        }>;
+        cnsQuestMembersCollection?: Maybe<{
+          items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+        }>;
+      }>
+    >;
+  }>;
 };
 
 export type FetchUsersByTeamIdQueryVariables = Exact<{
@@ -41935,6 +41974,18 @@ export type FetchUsersByTeamIdQuery = {
       >;
     }
   >;
+  discoverCollection?: Maybe<{
+    items: Array<
+      Maybe<{
+        scientificAdvisoryBoardCollection?: Maybe<{
+          items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+        }>;
+        cnsQuestMembersCollection?: Maybe<{
+          items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+        }>;
+      }>
+    >;
+  }>;
 };
 
 export type FetchUsersByTeamMembershipIdQueryVariables = Exact<{
@@ -42071,6 +42122,18 @@ export type FetchUsersByTeamMembershipIdQuery = {
       >;
     }
   >;
+  discoverCollection?: Maybe<{
+    items: Array<
+      Maybe<{
+        scientificAdvisoryBoardCollection?: Maybe<{
+          items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+        }>;
+        cnsQuestMembersCollection?: Maybe<{
+          items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+        }>;
+      }>
+    >;
+  }>;
 };
 
 export type FetchUsersByLabIdQueryVariables = Exact<{
@@ -42217,6 +42280,18 @@ export type FetchUsersByLabIdQuery = {
       >;
     }>;
   }>;
+  discoverCollection?: Maybe<{
+    items: Array<
+      Maybe<{
+        scientificAdvisoryBoardCollection?: Maybe<{
+          items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+        }>;
+        cnsQuestMembersCollection?: Maybe<{
+          items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+        }>;
+      }>
+    >;
+  }>;
 };
 
 export type FetchUserByIdForAlgoliaListQueryVariables = Exact<{
@@ -42328,6 +42403,18 @@ export type FetchUserByIdForAlgoliaListQuery = {
       }>;
     }
   >;
+  discoverCollection?: Maybe<{
+    items: Array<
+      Maybe<{
+        scientificAdvisoryBoardCollection?: Maybe<{
+          items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+        }>;
+        cnsQuestMembersCollection?: Maybe<{
+          items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+        }>;
+      }>
+    >;
+  }>;
 };
 
 export type WorkingGroupsContentFragment = Pick<
@@ -53718,6 +53805,136 @@ export const UsersContentFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<UsersContentFragment, unknown>;
+export const AboutMemberIdsFragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'AboutMemberIds' },
+      typeCondition: {
+        kind: 'NamedType',
+        name: { kind: 'Name', value: 'Query' },
+      },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'discoverCollection' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'limit' },
+                value: { kind: 'IntValue', value: '1' },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'order' },
+                value: { kind: 'EnumValue', value: 'sys_publishedAt_DESC' },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'items' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: {
+                          kind: 'Name',
+                          value: 'scientificAdvisoryBoardCollection',
+                        },
+                        arguments: [
+                          {
+                            kind: 'Argument',
+                            name: { kind: 'Name', value: 'limit' },
+                            value: { kind: 'IntValue', value: '100' },
+                          },
+                        ],
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'items' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'sys' },
+                                    selectionSet: {
+                                      kind: 'SelectionSet',
+                                      selections: [
+                                        {
+                                          kind: 'Field',
+                                          name: { kind: 'Name', value: 'id' },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: 'Field',
+                        name: {
+                          kind: 'Name',
+                          value: 'cnsQuestMembersCollection',
+                        },
+                        arguments: [
+                          {
+                            kind: 'Argument',
+                            name: { kind: 'Name', value: 'limit' },
+                            value: { kind: 'IntValue', value: '100' },
+                          },
+                        ],
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'items' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'sys' },
+                                    selectionSet: {
+                                      kind: 'SelectionSet',
+                                      selections: [
+                                        {
+                                          kind: 'Field',
+                                          name: { kind: 'Name', value: 'id' },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<AboutMemberIdsFragment, unknown>;
 export const UserListItemContentFragmentDoc = {
   kind: 'Document',
   definitions: [
@@ -80722,10 +80939,15 @@ export const FetchUserByIdDocument = {
               ],
             },
           },
+          {
+            kind: 'FragmentSpread',
+            name: { kind: 'Name', value: 'AboutMemberIds' },
+          },
         ],
       },
     },
     ...UsersContentFragmentDoc.definitions,
+    ...AboutMemberIdsFragmentDoc.definitions,
   ],
 } as unknown as DocumentNode<FetchUserByIdQuery, FetchUserByIdQueryVariables>;
 export const FetchUsersDocument = {
@@ -80835,10 +81057,15 @@ export const FetchUsersDocument = {
               ],
             },
           },
+          {
+            kind: 'FragmentSpread',
+            name: { kind: 'Name', value: 'AboutMemberIds' },
+          },
         ],
       },
     },
     ...UserListItemContentFragmentDoc.definitions,
+    ...AboutMemberIdsFragmentDoc.definitions,
   ],
 } as unknown as DocumentNode<FetchUsersQuery, FetchUsersQueryVariables>;
 export const FetchUsersByTeamIdDocument = {
@@ -80990,10 +81217,15 @@ export const FetchUsersByTeamIdDocument = {
               ],
             },
           },
+          {
+            kind: 'FragmentSpread',
+            name: { kind: 'Name', value: 'AboutMemberIds' },
+          },
         ],
       },
     },
     ...UserListItemContentFragmentDoc.definitions,
+    ...AboutMemberIdsFragmentDoc.definitions,
   ],
 } as unknown as DocumentNode<
   FetchUsersByTeamIdQuery,
@@ -81139,10 +81371,15 @@ export const FetchUsersByTeamMembershipIdDocument = {
               ],
             },
           },
+          {
+            kind: 'FragmentSpread',
+            name: { kind: 'Name', value: 'AboutMemberIds' },
+          },
         ],
       },
     },
     ...UserListItemContentFragmentDoc.definitions,
+    ...AboutMemberIdsFragmentDoc.definitions,
   ],
 } as unknown as DocumentNode<
   FetchUsersByTeamMembershipIdQuery,
@@ -81317,10 +81554,15 @@ export const FetchUsersByLabIdDocument = {
               ],
             },
           },
+          {
+            kind: 'FragmentSpread',
+            name: { kind: 'Name', value: 'AboutMemberIds' },
+          },
         ],
       },
     },
     ...UserListItemContentFragmentDoc.definitions,
+    ...AboutMemberIdsFragmentDoc.definitions,
   ],
 } as unknown as DocumentNode<
   FetchUsersByLabIdQuery,
@@ -81847,9 +82089,14 @@ export const FetchUserByIdForAlgoliaListDocument = {
               ],
             },
           },
+          {
+            kind: 'FragmentSpread',
+            name: { kind: 'Name', value: 'AboutMemberIds' },
+          },
         ],
       },
     },
+    ...AboutMemberIdsFragmentDoc.definitions,
   ],
 } as unknown as DocumentNode<
   FetchUserByIdForAlgoliaListQuery,

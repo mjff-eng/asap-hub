@@ -1,5 +1,6 @@
 export type ContentfulWebhookPayloadType =
   | 'calendars'
+  | 'discover'
   | 'events'
   | 'externalAuthors'
   | 'interestGroups'
