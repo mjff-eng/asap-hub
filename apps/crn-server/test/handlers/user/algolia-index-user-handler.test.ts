@@ -5,12 +5,15 @@ import {
   getUserEvent,
   getUserListItemResponse,
 } from '../../fixtures/users.fixtures';
+import { getLabMembershipEvent } from '../../fixtures/lab-memberships.fixtures';
 import {
   getTeamMembershipPublishedEvent,
   getTeamMembershipUnpublishedEvent,
+  getTeamResponse,
   TeamMembershipEventGenerator,
 } from '../../fixtures/teams.fixtures';
 import { getAlgoliaSearchClientMock } from '../../mocks/algolia-client.mock';
+import { teamControllerMock } from '../../mocks/team.controller.mock';
 import { userControllerMock } from '../../mocks/user.controller.mock';
 import logger from '../../../src/utils/logger';
 
@@ -20,6 +23,7 @@ describe('User index handler', () => {
   const indexHandler = indexUserHandler(
     userControllerMock,
     algoliaSearchClientMock,
+    teamControllerMock,
   );
 
   afterEach(() => jest.clearAllMocks());
@@ -301,8 +305,116 @@ describe('User index handler', () => {
         detailType: expect.stringContaining('TeamMembership'),
         resourceId: membershipId,
       }),
-      'TeamMembership event received but no associated user found',
+      'Membership event received but no associated user found',
     );
+  });
+
+  describe('LabMembership events', () => {
+    test.each(['LabMembershipPublished', 'LabMembershipUnpublished'] as const)(
+      'Should reindex the user who links the membership on %s',
+      async (eventType) => {
+        const membershipId = 'lab-membership-1';
+        const userResponse = getUserListItemResponse();
+        userControllerMock.fetchUserIdsByLabMembershipId.mockResolvedValueOnce([
+          userResponse.id,
+        ]);
+        userControllerMock.fetchByIdForAlgoliaList.mockResolvedValueOnce(
+          userResponse,
+        );
+
+        await indexHandler(getLabMembershipEvent(membershipId, eventType));
+
+        expect(
+          userControllerMock.fetchUserIdsByLabMembershipId,
+        ).toHaveBeenCalledWith(membershipId);
+        expect(userControllerMock.fetchByIdForAlgoliaList).toHaveBeenCalledWith(
+          userResponse.id,
+        );
+        expect(algoliaSearchClientMock.save).toHaveBeenCalledWith({
+          data: userResponse,
+          type: 'user',
+        });
+      },
+    );
+
+    test('Should skip the event when no user links the membership', async () => {
+      const membershipId = 'lab-membership-2';
+      userControllerMock.fetchUserIdsByLabMembershipId.mockResolvedValueOnce(
+        [],
+      );
+
+      await expect(
+        indexHandler(
+          getLabMembershipEvent(membershipId, 'LabMembershipUnpublished'),
+        ),
+      ).resolves.toBeUndefined();
+
+      expect(userControllerMock.fetchByIdForAlgoliaList).not.toHaveBeenCalled();
+      expect(algoliaSearchClientMock.save).not.toHaveBeenCalled();
+      expect(algoliaSearchClientMock.remove).not.toHaveBeenCalled();
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.objectContaining({
+          detailType: 'LabMembershipUnpublished',
+          resourceId: membershipId,
+        }),
+        'Membership event received but no associated user found',
+      );
+    });
+  });
+
+  describe('Team records', () => {
+    test('Should reindex the teams where the user is a PI so their lab counter follows', async () => {
+      const team = getTeamResponse();
+      const userResponse = {
+        ...getUserListItemResponse(),
+        teams: [
+          {
+            id: team.id,
+            displayName: team.displayName,
+            role: 'Lead PI (Core Leadership)' as const,
+          },
+          {
+            id: 'team-managed',
+            displayName: 'Managed team',
+            role: 'Project Manager' as const,
+          },
+        ],
+      };
+      userControllerMock.fetchByIdForAlgoliaList.mockResolvedValueOnce(
+        userResponse,
+      );
+      teamControllerMock.fetchById.mockResolvedValueOnce(team);
+
+      await indexHandler(publishedEvent());
+
+      expect(teamControllerMock.fetchById).toHaveBeenCalledTimes(1);
+      expect(teamControllerMock.fetchById).toHaveBeenCalledWith(team.id);
+      expect(algoliaSearchClientMock.save).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          id: team.id,
+          labCount: team.labCount,
+        }),
+        type: 'team',
+      });
+    });
+
+    test('Should leave team records alone when the user is not a PI', async () => {
+      userControllerMock.fetchByIdForAlgoliaList.mockResolvedValueOnce({
+        ...getUserListItemResponse(),
+        teams: [
+          {
+            id: 'team-managed',
+            displayName: 'Managed team',
+            role: 'Project Manager' as const,
+          },
+        ],
+      });
+
+      await indexHandler(publishedEvent());
+
+      expect(teamControllerMock.fetchById).not.toHaveBeenCalled();
+      expect(algoliaSearchClientMock.save).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('Should process the events, handle race conditions and not rely on the order of the events', () => {

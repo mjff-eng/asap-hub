@@ -4,4 +4,5 @@ export const userDataProviderMock = {
   ...getDataProviderMock(),
   fetchPublicUsers: jest.fn(),
   fetchByIdForAlgoliaList: jest.fn(),
+  fetchUserIdsByLabMembershipId: jest.fn(),
 };

@@ -1,7 +1,7 @@
 import { AlgoliaClient, algoliaSearchClientFactory } from '@asap-hub/algolia';
 import { NotFoundError } from '@asap-hub/errors';
 import {
-  toUserListItem,
+  LabMembershipEvent,
   UserEvent,
   TeamMembershipEvent,
   UserListItemSource,
@@ -10,7 +10,9 @@ import { EventBridgeHandler, UserPayload } from '@asap-hub/server-common';
 import { isBoom } from '@hapi/boom';
 import { EventBridgeEvent } from 'aws-lambda';
 import { algoliaApiKey, algoliaAppId, algoliaIndex } from '../../config';
+import TeamController from '../../controllers/team.controller';
 import UserController from '../../controllers/user.controller';
+import { getTeamDataProvider } from '../../dependencies/team.dependencies';
 import {
   getAssetDataProvider,
   getUserDataProvider,
@@ -18,6 +20,7 @@ import {
 } from '../../dependencies/users.dependencies';
 import logger from '../../utils/logger';
 import { sentryWrapper } from '../../utils/sentry-wrapper';
+import { reindexUser } from './reindex-user';
 
 type TeamMembershipPayload = {
   resourceId: string;
@@ -30,18 +33,24 @@ type TeamMembershipPayload = {
   };
 };
 
-type IndexUserEvent = UserEvent | TeamMembershipEvent;
-type IndexUserPayload = UserPayload | TeamMembershipPayload;
+type LabMembershipPayload = {
+  resourceId: string;
+};
+
+type IndexUserEvent = UserEvent | TeamMembershipEvent | LabMembershipEvent;
+type IndexUserPayload =
+  | UserPayload
+  | TeamMembershipPayload
+  | LabMembershipPayload;
 
 const isTeamMembershipEvent = (type: string): type is TeamMembershipEvent =>
   type.startsWith('TeamMembership');
 
+const isLabMembershipEvent = (type: string): type is LabMembershipEvent =>
+  type.startsWith('LabMembership');
+
 const isNotFoundError = (e: unknown): e is Error =>
   (isBoom(e) && e.output.statusCode === 404) || e instanceof NotFoundError;
-
-const shouldIndexUser = (
-  user: Pick<UserListItemSource, 'onboarded' | 'role'>,
-): boolean => Boolean(user.onboarded) && user.role !== 'Hidden';
 
 async function fetchUserFromTeamMembership(
   userController: UserController,
@@ -69,30 +78,41 @@ async function fetchUserFromTeamMembership(
   return userController.fetchByIdForAlgoliaList(first.id);
 }
 
+async function fetchUserFromLabMembership(
+  userController: UserController,
+  membershipId: string,
+): Promise<UserListItemSource> {
+  const [userId] =
+    await userController.fetchUserIdsByLabMembershipId(membershipId);
+  if (!userId) {
+    throw new NotFoundError(
+      undefined,
+      `user with labMembershipId ${membershipId} not found`,
+    );
+  }
+
+  logger.debug(
+    { membershipId, userId, detailType: 'LabMembership' },
+    'Successfully resolved user from LabMembership',
+  );
+
+  return userController.fetchByIdForAlgoliaList(userId);
+}
+
 async function fetchUserFromEvent(
   userController: UserController,
   detailType: string,
-  payload: IndexUserPayload | TeamMembershipPayload,
+  payload: IndexUserPayload,
 ): Promise<UserListItemSource> {
   logger.info({ payload, detailType }, 'Fetching user from event payload');
   if (isTeamMembershipEvent(detailType)) {
     return fetchUserFromTeamMembership(userController, payload.resourceId);
   }
+  if (isLabMembershipEvent(detailType)) {
+    return fetchUserFromLabMembership(userController, payload.resourceId);
+  }
   const user = await userController.fetchByIdForAlgoliaList(payload.resourceId);
   return user;
-}
-
-async function syncUserToAlgolia(
-  algolia: AlgoliaClient<'crn'>,
-  user: UserListItemSource,
-): Promise<void> {
-  if (shouldIndexUser(user)) {
-    await algolia.save({ data: toUserListItem(user), type: 'user' });
-    logger.info({ userId: user.id }, 'User indexed');
-  } else {
-    await algolia.remove(user.id);
-    logger.info({ userId: user.id }, 'User removed (not indexable)');
-  }
 }
 
 async function handleNotFoundError(
@@ -101,14 +121,14 @@ async function handleNotFoundError(
   resourceId: string,
   originalError: Error,
 ): Promise<void> {
-  if (isTeamMembershipEvent(detailType)) {
+  if (isTeamMembershipEvent(detailType) || isLabMembershipEvent(detailType)) {
     logger.warn(
       {
         detailType,
         resourceId,
         originalError: originalError.message,
       },
-      'TeamMembership event received but no associated user found',
+      'Membership event received but no associated user found',
     );
     return;
   }
@@ -124,6 +144,7 @@ export const indexUserHandler =
   (
     userController: UserController,
     algoliaClient: AlgoliaClient<'crn'>,
+    teamController: TeamController,
   ): EventBridgeHandler<IndexUserEvent, IndexUserPayload> =>
   async (event) => {
     const detailType = event['detail-type'];
@@ -135,7 +156,7 @@ export const indexUserHandler =
         detailType,
         event.detail,
       );
-      await syncUserToAlgolia(algoliaClient, user);
+      await reindexUser(algoliaClient, teamController, user);
     } catch (error) {
       if (isNotFoundError(error)) {
         await handleNotFoundError(
@@ -159,10 +180,11 @@ export const handler = sentryWrapper(
       getResearchTagsDataProvider(),
     ),
     algoliaSearchClientFactory({ algoliaApiKey, algoliaAppId, algoliaIndex }),
+    new TeamController(getTeamDataProvider()),
   ),
 );
 
 export type UserIndexEventBridgeEvent = EventBridgeEvent<
-  UserEvent | TeamMembershipEvent,
-  UserPayload | TeamMembershipPayload
+  IndexUserEvent,
+  IndexUserPayload
 >;

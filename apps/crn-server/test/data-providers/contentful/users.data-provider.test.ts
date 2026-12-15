@@ -9,6 +9,7 @@ import {
   FETCH_USERS_BY_TEAM_ID,
   FETCH_USERS_BY_TEAM_MEMBERSHIP_ID,
   FETCH_USER_BY_ID_FOR_ALGOLIA_LIST,
+  FETCH_USER_IDS_BY_LAB_MEMBERSHIP_ID,
   patchAndPublish,
   patchAndPublishConflict,
 } from '@asap-hub/contentful';
@@ -669,6 +670,38 @@ describe('User data provider', () => {
         FETCH_USER_BY_ID_FOR_ALGOLIA_LIST,
         { id: 'user-id', publicUser: false },
       );
+    });
+  });
+
+  describe('FetchUserIdsByLabMembershipId', () => {
+    test('returns the id of the user who links the membership', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        labMembership: {
+          linkedFrom: {
+            usersCollection: { items: [{ sys: { id: 'user-1' } }, null] },
+          },
+        },
+      });
+
+      const result =
+        await userDataProvider.fetchUserIdsByLabMembershipId('membership-1');
+
+      expect(result).toEqual(['user-1']);
+      expect(contentfulGraphqlClientMock.request).toHaveBeenCalledWith(
+        FETCH_USER_IDS_BY_LAB_MEMBERSHIP_ID,
+        { id: 'membership-1' },
+      );
+    });
+
+    test('returns no ids when the membership is not published', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        labMembership: null,
+      });
+
+      const result =
+        await userDataProvider.fetchUserIdsByLabMembershipId('membership-2');
+
+      expect(result).toEqual([]);
     });
   });
 
