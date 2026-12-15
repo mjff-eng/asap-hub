@@ -380,6 +380,72 @@ describe('User data provider', () => {
       expect(result!.labs).toEqual([
         { id: '1', name: 'Current', labPrincipalInvestigatorId: undefined },
       ]);
+      expect(result!.labMemberships).toEqual([
+        {
+          id: '1',
+          name: 'Current',
+          labPrincipalInvestigatorId: undefined,
+          teams: [],
+        },
+        {
+          id: '2',
+          name: 'Ended',
+          labPrincipalInvestigatorId: undefined,
+          teams: [],
+          inactiveSinceDate: '2021-01-01T00:00:00.000Z',
+        },
+      ]);
+    });
+
+    test("should list the teams in which the lab's PI has a PI role", async () => {
+      const piTeam = (id: string, role: string, teamType?: string) => ({
+        role,
+        team: { sys: { id }, displayName: `Team ${id}`, teamType },
+      });
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        users: getContentfulGraphqlUser({
+          labMembershipsCollection: getCurrentLabMemberships({
+            items: [
+              {
+                sys: { id: '1' },
+                name: 'My lab',
+                labPi: {
+                  sys: { id: 'pi-1' },
+                  teamsCollection: {
+                    items: [
+                      piTeam('a', 'Lead PI (Core Leadership)', 'Resource Team'),
+                      piTeam('b', 'Key Personnel'),
+                      piTeam('c', 'Collaborating PI'),
+                      piTeam('a', 'Co-PI (Core Leadership)'),
+                      { role: 'Collaborating PI', team: null },
+                      {
+                        role: 'Collaborating PI',
+                        team: { sys: { id: 'd' }, displayName: null },
+                      },
+                      null,
+                    ],
+                  },
+                },
+              } as any,
+            ],
+          }),
+        }),
+      });
+
+      const result = await userDataProvider.fetchById('123');
+
+      expect(result!.labMemberships).toEqual([
+        {
+          id: '1',
+          name: 'My lab',
+          labPrincipalInvestigatorId: 'pi-1',
+          teams: [
+            { id: 'a', displayName: 'Team a', teamType: 'Resource Team' },
+            { id: 'c', displayName: 'Team c', teamType: undefined },
+            { id: 'd', displayName: '', teamType: undefined },
+          ],
+        },
+      ]);
     });
 
     test('should map labPrincipalInvestigatorId when present', async () => {
