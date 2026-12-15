@@ -291,6 +291,50 @@ it('shows the second website when it already has a value', () => {
   ).not.toBeInTheDocument();
 });
 
+it('only lets the second website be removed', async () => {
+  renderDrawer();
+
+  expect(
+    screen.queryByRole('button', { name: 'Remove website' }),
+  ).not.toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole('button', { name: /add website/i }));
+
+  expect(
+    screen.getAllByRole('button', { name: 'Remove website' }),
+  ).toHaveLength(1);
+});
+
+it('removes the second website, brings back the add button and saves it as empty', async () => {
+  const onSave = jest.fn();
+  renderDrawer({
+    social: { ...social, website2: 'https://two.example.com' },
+    onSave,
+  });
+
+  await userEvent.click(screen.getByRole('button', { name: 'Remove website' }));
+
+  expect(screen.queryByText('Website 2')).not.toBeInTheDocument();
+  expect(
+    screen.queryByDisplayValue('https://two.example.com'),
+  ).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /add website/i })).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Websites (1)' })).toBeVisible();
+
+  await userEvent.click(saveButton());
+
+  await waitFor(() =>
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        social: expect.objectContaining({
+          website1: 'https://example.com',
+          website2: undefined,
+        }),
+      }),
+    ),
+  );
+});
+
 it('checks the format of websites and emails', async () => {
   renderDrawer();
 

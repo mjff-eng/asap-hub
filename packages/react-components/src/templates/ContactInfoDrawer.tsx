@@ -404,16 +404,32 @@ const Fields: React.FC<FieldsProps> = ({
               control={control}
               rules={websiteRules}
               render={({ field, fieldState }) => (
-                <LabeledTextField
-                  title={`Website ${index + 1}`}
-                  placeholder="https://example.com"
-                  labelIndicator={<GlobeIcon />}
-                  value={field.value}
-                  onChange={field.onChange}
-                  onBlur={field.onBlur}
-                  customValidationMessage={fieldState.error?.message}
-                  enabled={!isSaving}
-                />
+                <div css={styles.profile}>
+                  <LabeledTextField
+                    title={`Website ${index + 1}`}
+                    placeholder="https://example.com"
+                    labelIndicator={<GlobeIcon />}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    customValidationMessage={fieldState.error?.message}
+                    enabled={!isSaving}
+                  />
+                  {name === 'website2' && (
+                    <span css={styles.remove}>
+                      <Button
+                        linkStyle
+                        enabled={!isSaving}
+                        onClick={() => {
+                          field.onChange('');
+                          setShowWebsite2(false);
+                        }}
+                      >
+                        Remove website
+                      </Button>
+                    </span>
+                  )}
+                </div>
               )}
             />
           ))}
