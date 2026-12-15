@@ -34,15 +34,35 @@ describe('Index Users on Discover event handler', () => {
     algoliaSearchClientMock,
   );
 
-  const mockCnsQuestMembers = (ids: string[]) =>
+  const mockMembers = (
+    cnsQuestIds: string[],
+    scientificAdvisoryBoardIds: string[] = [],
+  ) =>
     discoverControllerMock.fetch.mockResolvedValueOnce({
       ...getDiscoverResponse(),
-      cnsQuestMembers: ids.map((id) => ({ ...getUserResponse(), id })),
+      cnsQuestMembers: cnsQuestIds.map((id) => ({ ...getUserResponse(), id })),
+      scientificAdvisoryBoard: scientificAdvisoryBoardIds.map((id) => ({
+        ...getUserResponse(),
+        id,
+      })),
     });
+  const mockCnsQuestMembers = (ids: string[]) => mockMembers(ids);
 
-  const mockAlgoliaMembers = (ids: string[]) =>
+  const mockAlgoliaMembers = (
+    cnsQuestIds: string[],
+    scientificAdvisoryBoardIds: string[] = [],
+  ) =>
     algoliaSearchClientMock.search.mockResolvedValueOnce({
-      hits: ids.map((id) => toUserListItem(getUser(id))),
+      hits: [
+        ...cnsQuestIds.map((id) => ({
+          ...toUserListItem(getUser(id)),
+          isCnsQuestMember: true,
+        })),
+        ...scientificAdvisoryBoardIds.map((id) => ({
+          ...toUserListItem(getUser(id)),
+          isScientificAdvisoryBoardMember: true,
+        })),
+      ],
     } as never);
 
   beforeEach(() => {
@@ -53,14 +73,14 @@ describe('Index Users on Discover event handler', () => {
 
   afterEach(() => jest.resetAllMocks());
 
-  test('Should search Algolia for the users indexed as CNS Quest members', async () => {
+  test('Should search Algolia for the users indexed as CNS Quest or Scientific Advisory Board members', async () => {
     mockCnsQuestMembers([]);
     mockAlgoliaMembers([]);
 
     await indexHandler(getDiscoverEvent());
 
     expect(algoliaSearchClientMock.search).toHaveBeenCalledWith(['user'], '', {
-      filters: 'isCnsQuestMember:true',
+      filters: 'isCnsQuestMember:true OR isScientificAdvisoryBoardMember:true',
       hitsPerPage: 1000,
     });
   });
@@ -75,6 +95,31 @@ describe('Index Users on Discover event handler', () => {
     expect(algoliaSearchClientMock.saveMany).toHaveBeenCalledWith([
       { data: toUserListItem(getUser('user-added')), type: 'user' },
       { data: toUserListItem(getUser('user-removed')), type: 'user' },
+    ]);
+  });
+
+  test('Should reindex the users added to and removed from the Scientific Advisory Board', async () => {
+    mockMembers([], ['user-kept', 'user-added']);
+    mockAlgoliaMembers([], ['user-kept', 'user-removed']);
+
+    await indexHandler(getDiscoverEvent());
+
+    expect(userControllerMock.fetchByIdForAlgoliaList).toHaveBeenCalledTimes(2);
+    expect(algoliaSearchClientMock.saveMany).toHaveBeenCalledWith([
+      { data: toUserListItem(getUser('user-added')), type: 'user' },
+      { data: toUserListItem(getUser('user-removed')), type: 'user' },
+    ]);
+  });
+
+  test('Should reindex once a user moved from one group to the other', async () => {
+    mockMembers(['user-kept'], ['user-moved']);
+    mockAlgoliaMembers(['user-kept', 'user-moved'], []);
+
+    await indexHandler(getDiscoverEvent());
+
+    expect(userControllerMock.fetchByIdForAlgoliaList).toHaveBeenCalledTimes(1);
+    expect(algoliaSearchClientMock.saveMany).toHaveBeenCalledWith([
+      { data: toUserListItem(getUser('user-moved')), type: 'user' },
     ]);
   });
 

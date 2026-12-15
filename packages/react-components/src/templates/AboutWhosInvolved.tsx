@@ -4,7 +4,7 @@ import { DiscoverResponse } from '@asap-hub/model';
 import { Link, Paragraph } from '../atoms';
 import { mailToSupport } from '../mail';
 import { AboutMembersCard, MeetAsapTeam } from '../organisms';
-import { cnsQuestMembersAnchorId } from '../organisms/UserProfileCnsQuestCard';
+import { aboutGroups } from '../utils/about-group';
 import { useScrollToHash } from '../routing';
 import { rem } from '../pixels';
 
@@ -29,12 +29,14 @@ const AboutWhosInvolved: React.FC<AboutWhosInvolvedProps> = ({
   return (
     <div css={containerStyles}>
       <MeetAsapTeam areas={asapAreas} />
-      <AboutMembersCard
-        title="Meet the Scientific Advisory Board"
-        description="External scientists who advise ASAP on research strategy and priorities."
-        members={scientificAdvisoryBoard}
-      />
-      <div id={cnsQuestMembersAnchorId}>
+      <div id={aboutGroups.scientificAdvisoryBoard.membersAnchorId}>
+        <AboutMembersCard
+          title="Meet the Scientific Advisory Board"
+          description="External scientists who advise ASAP on research strategy and priorities."
+          members={scientificAdvisoryBoard}
+        />
+      </div>
+      <div id={aboutGroups.cnsQuest.membersAnchorId}>
         <AboutMembersCard
           title="Meet the CNS Quest Team"
           description="CNS Quest is the wider initiative ASAP sits within, covering central nervous system conditions beyond Parkinson's."

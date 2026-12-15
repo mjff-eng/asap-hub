@@ -35,15 +35,35 @@ const ignoreNotFound = <T>(promise: Promise<T>): Promise<T | null> =>
     throw error;
   });
 
+type MemberIds = {
+  cnsQuest: string[];
+  scientificAdvisoryBoard: string[];
+};
+
 const fetchIndexedMemberIds = async (
   algoliaClient: AlgoliaClient<'crn'>,
-): Promise<string[]> => {
+): Promise<MemberIds> => {
   const { hits } = await algoliaClient.search(['user'], '', {
-    filters: 'isCnsQuestMember:true',
+    filters: 'isCnsQuestMember:true OR isScientificAdvisoryBoardMember:true',
     hitsPerPage: 1000,
   });
-  return hits.map(({ id }) => id);
+  return {
+    cnsQuest: hits
+      .filter(({ isCnsQuestMember }) => isCnsQuestMember)
+      .map(({ id }) => id),
+    scientificAdvisoryBoard: hits
+      .filter(
+        ({ isScientificAdvisoryBoardMember }) =>
+          isScientificAdvisoryBoardMember,
+      )
+      .map(({ id }) => id),
+  };
 };
+
+const getChangedIds = (current: string[], indexed: string[]): string[] => [
+  ...current.filter((id) => !indexed.includes(id)),
+  ...indexed.filter((id) => !current.includes(id)),
+];
 
 export const indexDiscoverUsersHandler = (
   discoverController: DiscoverController,
@@ -60,16 +80,28 @@ export const indexDiscoverUsersHandler = (
   return async (event) => {
     logger.debug(`Event ${event['detail-type']}`);
 
-    const [{ cnsQuestMembers }, indexedMemberIds] = await Promise.all([
-      discoverController.fetch(),
-      fetchIndexedMemberIds(algoliaClient),
-    ]);
-    const memberIds = cnsQuestMembers.map(({ id }) => id);
+    const [{ cnsQuestMembers, scientificAdvisoryBoard }, indexedMemberIds] =
+      await Promise.all([
+        discoverController.fetch(),
+        fetchIndexedMemberIds(algoliaClient),
+      ]);
+    // Each group is compared on its own, so a user moved from one group to
+    // the other is reindexed too.
     const userIds = [
-      ...memberIds.filter((id) => !indexedMemberIds.includes(id)),
-      ...indexedMemberIds.filter((id) => !memberIds.includes(id)),
+      ...new Set([
+        ...getChangedIds(
+          cnsQuestMembers.map(({ id }) => id),
+          indexedMemberIds.cnsQuest,
+        ),
+        ...getChangedIds(
+          scientificAdvisoryBoard.map(({ id }) => id),
+          indexedMemberIds.scientificAdvisoryBoard,
+        ),
+      ]),
     ];
-    logger.debug(`Reindexing users [${userIds}] for CNS Quest membership`);
+    logger.debug(
+      `Reindexing users [${userIds}] for CNS Quest and Scientific Advisory Board membership`,
+    );
 
     if (userIds.length === 0) {
       return;

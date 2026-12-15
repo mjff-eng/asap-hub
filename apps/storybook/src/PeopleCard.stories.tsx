@@ -107,3 +107,7 @@ export const CnsQuestMember = () => {
   enable('ABOUT_ASAP_TABS');
   return <PeopleCard {...props} isCnsQuestMember />;
 };
+export const ScientificAdvisoryBoardMember = () => {
+  enable('ABOUT_ASAP_TABS');
+  return <PeopleCard {...props} isScientificAdvisoryBoardMember />;
+};

@@ -1,9 +1,11 @@
 import { render, screen } from '@testing-library/react';
 
-import UserProfileCnsQuestOverview from '../UserProfileCnsQuestOverview';
+import UserProfileAboutGroupOverview from '../UserProfileAboutGroupOverview';
 
 it('renders only the biography and the CNS Quest team cards', () => {
-  render(<UserProfileCnsQuestOverview biography="My biography" />);
+  render(
+    <UserProfileAboutGroupOverview group="cnsQuest" biography="My biography" />,
+  );
 
   expect(
     screen.getAllByRole('heading').map(({ textContent }) => textContent),
@@ -11,8 +13,24 @@ it('renders only the biography and the CNS Quest team cards', () => {
   expect(screen.getByText('My biography')).toBeVisible();
 });
 
+it('renders only the biography and the Scientific Advisory Board cards', () => {
+  render(
+    <UserProfileAboutGroupOverview
+      group="scientificAdvisoryBoard"
+      biography="My biography"
+    />,
+  );
+
+  expect(
+    screen.getAllByRole('heading').map(({ textContent }) => textContent),
+  ).toStrictEqual(['Biography', 'About the Scientific Advisory Board']);
+  expect(screen.getByText('My biography')).toBeVisible();
+});
+
 it('does not render the edit biography link by default', () => {
-  render(<UserProfileCnsQuestOverview biography="My biography" />);
+  render(
+    <UserProfileAboutGroupOverview group="cnsQuest" biography="My biography" />,
+  );
 
   expect(
     screen.queryByRole('link', { name: 'Edit biography' }),
@@ -21,7 +39,8 @@ it('does not render the edit biography link by default', () => {
 
 it('renders the edit biography link', () => {
   render(
-    <UserProfileCnsQuestOverview
+    <UserProfileAboutGroupOverview
+      group="cnsQuest"
       biography="My biography"
       editBiographyHref="/edit-biography"
     />,

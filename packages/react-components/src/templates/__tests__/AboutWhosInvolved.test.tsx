@@ -51,3 +51,13 @@ it('anchors the CNS Quest members card', () => {
       .closest('#cns-quest-members'),
   ).toBeInTheDocument();
 });
+
+it('anchors the Scientific Advisory Board card', () => {
+  renderWhosInvolved();
+
+  expect(
+    screen
+      .getByRole('heading', { name: 'Meet the Scientific Advisory Board' })
+      .closest('#scientific-advisory-board-members'),
+  ).toBeInTheDocument();
+});

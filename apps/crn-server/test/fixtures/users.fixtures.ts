@@ -95,6 +95,7 @@ export const getUserResponse = (): UserResponse => ({
   fullDisplayName: 'Tom (Iron Man) E. Hardy',
   institution: 'some institution',
   isCnsQuestMember: false,
+  isScientificAdvisoryBoardMember: false,
   jobTitle: 'some job title',
   reachOut: 'some reach out',
   responsibilities: 'some responsibilities',
@@ -180,6 +181,7 @@ export const getUserListItemDataObject = (): UserListItemDataObject => ({
   id: 'user-id-1',
   institution: 'some institution',
   isCnsQuestMember: false,
+  isScientificAdvisoryBoardMember: false,
   jobTitle: 'some job title',
   labs: [
     { id: 'cd7be4902', name: 'Brighton' },
@@ -360,6 +362,7 @@ export const getUserDataObject = (): UserDataObject => ({
   researchOutputs: [],
   institution: 'some institution',
   isCnsQuestMember: false,
+  isScientificAdvisoryBoardMember: false,
   jobTitle: 'some job title',
   reachOut: 'some reach out',
   responsibilities: 'some responsibilities',

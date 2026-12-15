@@ -72,12 +72,15 @@ export const Alumni = () =>
   });
 
 export const CnsQuestProfile = () =>
-  render({ ...baseProps, isCnsQuestProfile: true });
+  render({ ...baseProps, aboutGroup: 'cnsQuest' });
+
+export const ScientificAdvisoryBoardProfile = () =>
+  render({ ...baseProps, aboutGroup: 'scientificAdvisoryBoard' });
 
 export const CnsQuestProfileWithoutEvents = () =>
   render({
     ...baseProps,
-    isCnsQuestProfile: true,
+    aboutGroup: 'cnsQuest',
     upcomingEventsCount: 0,
     pastEventsCount: 0,
   });

@@ -739,3 +739,88 @@ describe('for a CNS Quest member', () => {
     expect(screen.queryByText(/CNS Quest/)).not.toBeInTheDocument();
   });
 });
+
+describe('for a Scientific Advisory Board member', () => {
+  const sabUser: UserResponse = {
+    ...createUserResponse(),
+    isScientificAdvisoryBoardMember: true,
+    jobTitle: 'Professor',
+    biography: 'Advisory board biography',
+  };
+
+  beforeEach(() => {
+    enable('ABOUT_ASAP_TABS');
+    mockGetResearchOutputs.mockResolvedValue({
+      ...createResearchOutputListAlgoliaResponse(0),
+    });
+    mockUserEventsFromAlgolia.mockResolvedValue(createListEventResponse(0));
+  });
+
+  it('renders the simplified header and overview', async () => {
+    await renderUserProfile(sabUser, { ownUserId: 'someone-else' });
+
+    expect(
+      await screen.findByText('Professor, Scientific Advisory Board'),
+    ).toBeVisible();
+    expect(await screen.findByText('Advisory board biography')).toBeVisible();
+    expect(
+      screen.getByRole('heading', {
+        name: 'About the Scientific Advisory Board',
+      }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('heading', { name: 'Expertise and Resources' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('renders only the overview tab when the user has no events', async () => {
+    await renderUserProfile(sabUser, { ownUserId: 'someone-else' });
+
+    expect(await screen.findByRole('link', { name: 'Overview' })).toBeVisible();
+    expect(
+      screen.queryByRole('link', { name: /Memberships/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /Outputs/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /Events/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it.each(['/research', '/about', '/memberships', '/outputs'])(
+    'redirects %s to the overview tab',
+    async (tabPath) => {
+      await renderUserProfile(sabUser, {
+        ownUserId: 'someone-else',
+        tabPath,
+      });
+
+      expect(await screen.findByText('Advisory board biography')).toBeVisible();
+      expect(
+        screen.getByRole('heading', {
+          name: 'About the Scientific Advisory Board',
+        }),
+      ).toBeVisible();
+    },
+  );
+
+  it('lets the user edit the biography on their own profile', async () => {
+    await renderUserProfile(sabUser);
+
+    await userEvent.click(
+      await screen.findByRole('link', { name: 'Edit biography' }),
+    );
+    expect(await screen.findByRole('dialog')).toBeVisible();
+  });
+
+  it('renders the regular profile when ABOUT_ASAP_TABS is disabled', async () => {
+    disable('ABOUT_ASAP_TABS');
+    await renderUserProfile(sabUser, { ownUserId: 'someone-else' });
+
+    expect(await screen.findByText(/Shared Outputs/)).toBeVisible();
+    expect(
+      screen.queryByText(/Scientific Advisory Board/),
+    ).not.toBeInTheDocument();
+  });
+});

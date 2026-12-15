@@ -1,8 +1,9 @@
 import { Frame } from '@asap-hub/frontend-utils';
 import { UserResponse } from '@asap-hub/model';
 import {
+  AboutGroup,
   BiographyQuestionsModal,
-  UserProfileCnsQuestOverview,
+  UserProfileAboutGroupOverview,
 } from '@asap-hub/react-components';
 import { useUserProfileContext } from '@asap-hub/react-context';
 import { network } from '@asap-hub/routing';
@@ -10,11 +11,15 @@ import { Route, Routes } from 'react-router';
 
 import { usePatchUserById } from './state';
 
-type CnsQuestOverviewProps = {
+type AboutGroupOverviewProps = {
   user: UserResponse;
+  group: AboutGroup;
 };
 
-const CnsQuestOverview: React.FC<CnsQuestOverviewProps> = ({ user }) => {
+const AboutGroupOverview: React.FC<AboutGroupOverviewProps> = ({
+  user,
+  group,
+}) => {
   const { isOwnProfile } = useUserProfileContext();
 
   const route = network({}).users({}).user({ userId: user.id }).overview({});
@@ -23,7 +28,8 @@ const CnsQuestOverview: React.FC<CnsQuestOverviewProps> = ({ user }) => {
 
   return (
     <>
-      <UserProfileCnsQuestOverview
+      <UserProfileAboutGroupOverview
+        group={group}
         biography={user.biography}
         editBiographyHref={isOwnProfile ? route.editBiography({}).$ : undefined}
       />
@@ -48,4 +54,4 @@ const CnsQuestOverview: React.FC<CnsQuestOverviewProps> = ({ user }) => {
   );
 };
 
-export default CnsQuestOverview;
+export default AboutGroupOverview;

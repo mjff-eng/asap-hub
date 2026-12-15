@@ -41321,10 +41321,13 @@ export type FetchPublicUsersQuery = {
   >;
 };
 
-export type CnsQuestMemberIdsFragment = {
+export type AboutMemberIdsFragment = {
   discoverCollection?: Maybe<{
     items: Array<
       Maybe<{
+        scientificAdvisoryBoardCollection?: Maybe<{
+          items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+        }>;
         cnsQuestMembersCollection?: Maybe<{
           items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
         }>;
@@ -41581,6 +41584,9 @@ export type FetchUserByIdQuery = {
   discoverCollection?: Maybe<{
     items: Array<
       Maybe<{
+        scientificAdvisoryBoardCollection?: Maybe<{
+          items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+        }>;
         cnsQuestMembersCollection?: Maybe<{
           items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
         }>;
@@ -41823,6 +41829,9 @@ export type FetchUsersQuery = {
   discoverCollection?: Maybe<{
     items: Array<
       Maybe<{
+        scientificAdvisoryBoardCollection?: Maybe<{
+          items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+        }>;
         cnsQuestMembersCollection?: Maybe<{
           items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
         }>;
@@ -41968,6 +41977,9 @@ export type FetchUsersByTeamIdQuery = {
   discoverCollection?: Maybe<{
     items: Array<
       Maybe<{
+        scientificAdvisoryBoardCollection?: Maybe<{
+          items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+        }>;
         cnsQuestMembersCollection?: Maybe<{
           items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
         }>;
@@ -42113,6 +42125,9 @@ export type FetchUsersByTeamMembershipIdQuery = {
   discoverCollection?: Maybe<{
     items: Array<
       Maybe<{
+        scientificAdvisoryBoardCollection?: Maybe<{
+          items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+        }>;
         cnsQuestMembersCollection?: Maybe<{
           items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
         }>;
@@ -42268,6 +42283,9 @@ export type FetchUsersByLabIdQuery = {
   discoverCollection?: Maybe<{
     items: Array<
       Maybe<{
+        scientificAdvisoryBoardCollection?: Maybe<{
+          items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+        }>;
         cnsQuestMembersCollection?: Maybe<{
           items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
         }>;
@@ -42388,6 +42406,9 @@ export type FetchUserByIdForAlgoliaListQuery = {
   discoverCollection?: Maybe<{
     items: Array<
       Maybe<{
+        scientificAdvisoryBoardCollection?: Maybe<{
+          items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
+        }>;
         cnsQuestMembersCollection?: Maybe<{
           items: Array<Maybe<{ sys: Pick<Sys, 'id'> }>>;
         }>;
@@ -53784,12 +53805,12 @@ export const UsersContentFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<UsersContentFragment, unknown>;
-export const CnsQuestMemberIdsFragmentDoc = {
+export const AboutMemberIdsFragmentDoc = {
   kind: 'Document',
   definitions: [
     {
       kind: 'FragmentDefinition',
-      name: { kind: 'Name', value: 'CnsQuestMemberIds' },
+      name: { kind: 'Name', value: 'AboutMemberIds' },
       typeCondition: {
         kind: 'NamedType',
         name: { kind: 'Name', value: 'Query' },
@@ -53821,6 +53842,47 @@ export const CnsQuestMemberIdsFragmentDoc = {
                   selectionSet: {
                     kind: 'SelectionSet',
                     selections: [
+                      {
+                        kind: 'Field',
+                        name: {
+                          kind: 'Name',
+                          value: 'scientificAdvisoryBoardCollection',
+                        },
+                        arguments: [
+                          {
+                            kind: 'Argument',
+                            name: { kind: 'Name', value: 'limit' },
+                            value: { kind: 'IntValue', value: '100' },
+                          },
+                        ],
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'items' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'sys' },
+                                    selectionSet: {
+                                      kind: 'SelectionSet',
+                                      selections: [
+                                        {
+                                          kind: 'Field',
+                                          name: { kind: 'Name', value: 'id' },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
                       {
                         kind: 'Field',
                         name: {
@@ -53872,7 +53934,7 @@ export const CnsQuestMemberIdsFragmentDoc = {
       },
     },
   ],
-} as unknown as DocumentNode<CnsQuestMemberIdsFragment, unknown>;
+} as unknown as DocumentNode<AboutMemberIdsFragment, unknown>;
 export const UserListItemContentFragmentDoc = {
   kind: 'Document',
   definitions: [
@@ -80879,13 +80941,13 @@ export const FetchUserByIdDocument = {
           },
           {
             kind: 'FragmentSpread',
-            name: { kind: 'Name', value: 'CnsQuestMemberIds' },
+            name: { kind: 'Name', value: 'AboutMemberIds' },
           },
         ],
       },
     },
     ...UsersContentFragmentDoc.definitions,
-    ...CnsQuestMemberIdsFragmentDoc.definitions,
+    ...AboutMemberIdsFragmentDoc.definitions,
   ],
 } as unknown as DocumentNode<FetchUserByIdQuery, FetchUserByIdQueryVariables>;
 export const FetchUsersDocument = {
@@ -80997,13 +81059,13 @@ export const FetchUsersDocument = {
           },
           {
             kind: 'FragmentSpread',
-            name: { kind: 'Name', value: 'CnsQuestMemberIds' },
+            name: { kind: 'Name', value: 'AboutMemberIds' },
           },
         ],
       },
     },
     ...UserListItemContentFragmentDoc.definitions,
-    ...CnsQuestMemberIdsFragmentDoc.definitions,
+    ...AboutMemberIdsFragmentDoc.definitions,
   ],
 } as unknown as DocumentNode<FetchUsersQuery, FetchUsersQueryVariables>;
 export const FetchUsersByTeamIdDocument = {
@@ -81157,13 +81219,13 @@ export const FetchUsersByTeamIdDocument = {
           },
           {
             kind: 'FragmentSpread',
-            name: { kind: 'Name', value: 'CnsQuestMemberIds' },
+            name: { kind: 'Name', value: 'AboutMemberIds' },
           },
         ],
       },
     },
     ...UserListItemContentFragmentDoc.definitions,
-    ...CnsQuestMemberIdsFragmentDoc.definitions,
+    ...AboutMemberIdsFragmentDoc.definitions,
   ],
 } as unknown as DocumentNode<
   FetchUsersByTeamIdQuery,
@@ -81311,13 +81373,13 @@ export const FetchUsersByTeamMembershipIdDocument = {
           },
           {
             kind: 'FragmentSpread',
-            name: { kind: 'Name', value: 'CnsQuestMemberIds' },
+            name: { kind: 'Name', value: 'AboutMemberIds' },
           },
         ],
       },
     },
     ...UserListItemContentFragmentDoc.definitions,
-    ...CnsQuestMemberIdsFragmentDoc.definitions,
+    ...AboutMemberIdsFragmentDoc.definitions,
   ],
 } as unknown as DocumentNode<
   FetchUsersByTeamMembershipIdQuery,
@@ -81494,13 +81556,13 @@ export const FetchUsersByLabIdDocument = {
           },
           {
             kind: 'FragmentSpread',
-            name: { kind: 'Name', value: 'CnsQuestMemberIds' },
+            name: { kind: 'Name', value: 'AboutMemberIds' },
           },
         ],
       },
     },
     ...UserListItemContentFragmentDoc.definitions,
-    ...CnsQuestMemberIdsFragmentDoc.definitions,
+    ...AboutMemberIdsFragmentDoc.definitions,
   ],
 } as unknown as DocumentNode<
   FetchUsersByLabIdQuery,
@@ -82029,12 +82091,12 @@ export const FetchUserByIdForAlgoliaListDocument = {
           },
           {
             kind: 'FragmentSpread',
-            name: { kind: 'Name', value: 'CnsQuestMemberIds' },
+            name: { kind: 'Name', value: 'AboutMemberIds' },
           },
         ],
       },
     },
-    ...CnsQuestMemberIdsFragmentDoc.definitions,
+    ...AboutMemberIdsFragmentDoc.definitions,
   ],
 } as unknown as DocumentNode<
   FetchUserByIdForAlgoliaListQuery,

@@ -72,3 +72,39 @@ describe('for a CNS Quest member', () => {
     expect(screen.getByText('Research')).toBeVisible();
   });
 });
+
+describe('for a Scientific Advisory Board member', () => {
+  it('renders the simplified header when ABOUT_ASAP_TABS is enabled', () => {
+    enable('ABOUT_ASAP_TABS');
+    render(
+      <UserProfilePage
+        {...boilerplateProps}
+        isScientificAdvisoryBoardMember
+        jobTitle="Professor"
+      >
+        Tab Content
+      </UserProfilePage>,
+    );
+
+    expect(
+      screen.getByText('Professor, Scientific Advisory Board'),
+    ).toBeVisible();
+    expect(screen.getByText('Overview')).toBeVisible();
+    expect(screen.queryByText('Research')).not.toBeInTheDocument();
+    expect(screen.queryByText('Memberships')).not.toBeInTheDocument();
+  });
+
+  it('renders the regular header when ABOUT_ASAP_TABS is disabled', () => {
+    disable('ABOUT_ASAP_TABS');
+    render(
+      <UserProfilePage {...boilerplateProps} isScientificAdvisoryBoardMember>
+        Tab Content
+      </UserProfilePage>,
+    );
+
+    expect(
+      screen.queryByText(/Scientific Advisory Board/),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText('Research')).toBeVisible();
+  });
+});

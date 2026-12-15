@@ -28,6 +28,11 @@ import { badgesAnchorId } from '../organisms/UserProfileBadges';
 import { rem } from '../pixels';
 import { mediaFrom } from '../layout';
 import { captionRegularStyles, fontStyles } from '../text';
+import {
+  AboutGroup,
+  aboutGroups,
+  formatAboutGroupPosition,
+} from '../utils/about-group';
 import PageInfoContainer from './PageInfoContainer';
 
 const desktopQuery = mediaFrom.tablet;
@@ -195,7 +200,7 @@ type UserProfileHeaderNewProps = Pick<
   readonly sharedOutputsCount?: number;
   readonly upcomingEventsCount?: number;
   readonly pastEventsCount?: number;
-  readonly isCnsQuestProfile?: boolean;
+  readonly aboutGroup?: AboutGroup;
 };
 
 const UserProfileHeaderNew: React.FC<UserProfileHeaderNewProps> = ({
@@ -227,11 +232,14 @@ const UserProfileHeaderNew: React.FC<UserProfileHeaderNewProps> = ({
   sharedOutputsCount,
   upcomingEventsCount,
   pastEventsCount,
-  isCnsQuestProfile = false,
+  aboutGroup,
 }) => {
   const tabRoutes = network({}).users({}).user({ userId: id });
   const { isOwnProfile } = useContext(UserProfileContext);
-  const latestAward = isCnsQuestProfile ? undefined : getLatestUserAward(teams);
+  const isAboutGroupProfile = !!aboutGroup;
+  const latestAward = isAboutGroupProfile
+    ? undefined
+    : getLatestUserAward(teams);
   const isAlumni = !!alumniSinceDate;
 
   return (
@@ -269,26 +277,26 @@ const UserProfileHeaderNew: React.FC<UserProfileHeaderNewProps> = ({
           nav={
             <TabNav>
               <TabLink href={tabRoutes.overview({}).$}>Overview</TabLink>
-              {!isCnsQuestProfile && (
+              {!isAboutGroupProfile && (
                 <TabLink href={tabRoutes.memberships({}).$}>
                   Memberships
                 </TabLink>
               )}
-              {!isCnsQuestProfile && (
+              {!isAboutGroupProfile && (
                 <TabLink href={tabRoutes.outputs({}).$}>
                   Outputs
                   {sharedOutputsCount !== undefined &&
                     ` (${sharedOutputsCount})`}
                 </TabLink>
               )}
-              {!isAlumni && (!isCnsQuestProfile || !!upcomingEventsCount) && (
+              {!isAlumni && (!isAboutGroupProfile || !!upcomingEventsCount) && (
                 <TabLink href={tabRoutes.upcoming({}).$}>
                   Upcoming Events
                   {upcomingEventsCount !== undefined &&
                     ` (${upcomingEventsCount})`}
                 </TabLink>
               )}
-              {(!isCnsQuestProfile || !!pastEventsCount) && (
+              {(!isAboutGroupProfile || !!pastEventsCount) && (
                 <TabLink href={tabRoutes.past({}).$}>
                   Past Events
                   {pastEventsCount !== undefined && ` (${pastEventsCount})`}
@@ -366,9 +374,11 @@ const UserProfileHeaderNew: React.FC<UserProfileHeaderNewProps> = ({
                   isAlumni={isAlumni}
                   variant="compact"
                   positionOverride={
-                    isCnsQuestProfile
-                      ? [jobTitle, 'CNS Quest'].filter(Boolean).join(', ')
-                      : undefined
+                    aboutGroup &&
+                    formatAboutGroupPosition(
+                      jobTitle,
+                      aboutGroups[aboutGroup].profileLabel,
+                    )
                   }
                   noTeamAffiliationTooltip={noTeamAffiliationTooltip}
                   locationIcon={
@@ -381,9 +391,9 @@ const UserProfileHeaderNew: React.FC<UserProfileHeaderNewProps> = ({
                 {!isAlumni && social && <ExternalProfiles {...social} />}
               </div>
 
-              {!isAlumni && (!isCnsQuestProfile || editContactInfoHref) && (
+              {!isAlumni && (!isAboutGroupProfile || editContactInfoHref) && (
                 <div css={contactRowStyles}>
-                  {!isCnsQuestProfile && (
+                  {!isAboutGroupProfile && (
                     <>
                       <div css={contactStyles}>
                         <Link

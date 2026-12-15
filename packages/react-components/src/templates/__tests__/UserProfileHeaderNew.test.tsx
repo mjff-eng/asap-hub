@@ -322,7 +322,7 @@ describe('CNS Quest profile', () => {
 
   it('renders the job title and CNS Quest instead of the affiliations', () => {
     renderHeader({
-      isCnsQuestProfile: true,
+      aboutGroup: 'cnsQuest',
       jobTitle: 'Director',
       institution: 'Some Institution',
       labs: [{ id: 'lab-1', name: 'Brighton' }],
@@ -336,14 +336,14 @@ describe('CNS Quest profile', () => {
   });
 
   it('renders only CNS Quest when there is no job title', () => {
-    renderHeader({ isCnsQuestProfile: true, jobTitle: undefined });
+    renderHeader({ aboutGroup: 'cnsQuest', jobTitle: undefined });
 
     expect(screen.getByText('CNS Quest')).toBeVisible();
   });
 
   it('renders only the overview tab when the user has no events', () => {
     renderHeader({
-      isCnsQuestProfile: true,
+      aboutGroup: 'cnsQuest',
       sharedOutputsCount: 5,
       upcomingEventsCount: 0,
       pastEventsCount: 0,
@@ -354,7 +354,7 @@ describe('CNS Quest profile', () => {
 
   it('renders only the overview tab when the event counts are unknown', () => {
     renderHeader({
-      isCnsQuestProfile: true,
+      aboutGroup: 'cnsQuest',
       upcomingEventsCount: undefined,
       pastEventsCount: undefined,
     });
@@ -364,7 +364,7 @@ describe('CNS Quest profile', () => {
 
   it('renders the events tabs when the user has events', () => {
     renderHeader({
-      isCnsQuestProfile: true,
+      aboutGroup: 'cnsQuest',
       upcomingEventsCount: 1,
       pastEventsCount: 2,
     });
@@ -378,7 +378,7 @@ describe('CNS Quest profile', () => {
 
   it('renders only the events tab that has events', () => {
     renderHeader({
-      isCnsQuestProfile: true,
+      aboutGroup: 'cnsQuest',
       upcomingEventsCount: 0,
       pastEventsCount: 2,
     });
@@ -387,7 +387,7 @@ describe('CNS Quest profile', () => {
   });
 
   it('hides the contact button and the copy email button', () => {
-    renderHeader({ isCnsQuestProfile: true });
+    renderHeader({ aboutGroup: 'cnsQuest' });
 
     expect(
       screen.queryByRole('link', { name: /Contact John/ }),
@@ -396,7 +396,7 @@ describe('CNS Quest profile', () => {
   });
 
   it('keeps the external profiles', () => {
-    renderHeader({ isCnsQuestProfile: true, social: { github: 'john' } });
+    renderHeader({ aboutGroup: 'cnsQuest', social: { github: 'john' } });
 
     expect(screen.getByText('External profiles:')).toBeVisible();
   });
@@ -404,7 +404,7 @@ describe('CNS Quest profile', () => {
   it('keeps the edit buttons on your own profile', () => {
     renderHeader(
       {
-        isCnsQuestProfile: true,
+        aboutGroup: 'cnsQuest',
         editPersonalInfoHref: '/edit-personal',
         editContactInfoHref: '/edit-contact',
       },
@@ -423,7 +423,7 @@ describe('CNS Quest profile', () => {
 
   it('does not show the award badge', () => {
     renderHeader({
-      isCnsQuestProfile: true,
+      aboutGroup: 'cnsQuest',
       teams: [
         {
           id: 't1',
@@ -439,5 +439,52 @@ describe('CNS Quest profile', () => {
     expect(
       screen.queryByAltText('Open Science Champion'),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('Scientific Advisory Board profile', () => {
+  it('renders the job title and Scientific Advisory Board instead of the affiliations', () => {
+    renderHeader({
+      aboutGroup: 'scientificAdvisoryBoard',
+      jobTitle: 'Professor',
+      institution: 'Some Institution',
+      labs: [{ id: 'lab-1', name: 'Brighton' }],
+      teams: [{ id: 't1', role: 'Project Manager', displayName: 'Alpha' }],
+    });
+
+    expect(
+      screen.getByText('Professor, Scientific Advisory Board'),
+    ).toBeVisible();
+    expect(screen.queryByText(/Some Institution/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Brighton Lab/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Team Alpha/)).not.toBeInTheDocument();
+  });
+
+  it('renders only Scientific Advisory Board when there is no job title', () => {
+    renderHeader({
+      aboutGroup: 'scientificAdvisoryBoard',
+      jobTitle: undefined,
+    });
+
+    expect(screen.getByText('Scientific Advisory Board')).toBeVisible();
+  });
+
+  it('renders only the overview tab and hides the contact buttons', () => {
+    renderHeader({
+      aboutGroup: 'scientificAdvisoryBoard',
+      sharedOutputsCount: 5,
+      upcomingEventsCount: 0,
+      pastEventsCount: 0,
+    });
+
+    expect(
+      within(screen.getByRole('navigation', { name: 'tabs' }))
+        .getAllByRole('listitem')
+        .map(({ textContent }) => textContent),
+    ).toStrictEqual(['Overview']);
+    expect(
+      screen.queryByRole('link', { name: /Contact John/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Copy Email')).not.toBeInTheDocument();
   });
 });

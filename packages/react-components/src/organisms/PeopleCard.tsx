@@ -1,5 +1,4 @@
 import { css } from '@emotion/react';
-import { isEnabled } from '@asap-hub/flags';
 import { getLatestUserAward, UserListItemResponse } from '@asap-hub/model';
 import { network } from '@asap-hub/routing';
 
@@ -14,6 +13,11 @@ import { rem, remUnit } from '../pixels';
 import { mediaBelow, mediaFrom } from '../layout';
 import { formatDate } from '../date';
 import { alumniBadgeIcon } from '../icons';
+import {
+  aboutGroups,
+  formatAboutGroupPosition,
+  getAboutGroup,
+} from '../utils/about-group';
 
 const containerStyles = css({
   display: 'grid',
@@ -59,10 +63,14 @@ const PeopleCard: React.FC<UserListItemResponse> = ({
   avatarUrl,
   degree,
   isCnsQuestMember,
+  isScientificAdvisoryBoardMember,
   ...props
 }) => {
   const userHref = network({}).users({}).user({ userId: id }).$;
-  const isCnsQuestProfile = !!isCnsQuestMember && isEnabled('ABOUT_ASAP_TABS');
+  const aboutGroup = getAboutGroup({
+    isCnsQuestMember,
+    isScientificAdvisoryBoardMember,
+  });
   const latestAward = getLatestUserAward(props.teams);
 
   return (
@@ -99,11 +107,11 @@ const PeopleCard: React.FC<UserListItemResponse> = ({
             <UserProfilePersonalText
               {...props}
               positionOverride={
-                isCnsQuestProfile
-                  ? [props.jobTitle, 'CNS Quest Team']
-                      .filter(Boolean)
-                      .join(', ')
-                  : undefined
+                aboutGroup &&
+                formatAboutGroupPosition(
+                  props.jobTitle,
+                  aboutGroups[aboutGroup].listLabel,
+                )
               }
             />
           </div>

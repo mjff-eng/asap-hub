@@ -180,3 +180,55 @@ describe('CNS Quest member', () => {
     expect(screen.getByText('Team Alpha')).toBeVisible();
   });
 });
+
+describe('Scientific Advisory Board member', () => {
+  const sabProps: ComponentProps<typeof PeopleCard> = {
+    ...props,
+    isScientificAdvisoryBoardMember: true,
+    jobTitle: 'Professor',
+    institution: 'Some Institution',
+    labs: [{ id: 'lab-1', name: 'Brighton' }],
+    teams: [{ id: 'team-1', displayName: 'Alpha', role: 'Project Manager' }],
+  };
+
+  beforeEach(() => {
+    enable('ABOUT_ASAP_TABS');
+  });
+
+  it('renders the job title and the Scientific Advisory Board instead of the affiliations', () => {
+    render(<PeopleCard {...sabProps} />);
+
+    expect(
+      screen.getByText('Professor, Scientific Advisory Board'),
+    ).toBeVisible();
+    expect(screen.queryByText(/Some Institution/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Brighton Lab/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Team Alpha/)).not.toBeInTheDocument();
+  });
+
+  it('renders only the Scientific Advisory Board when there is no job title', () => {
+    render(<PeopleCard {...sabProps} jobTitle={undefined} />);
+
+    expect(screen.getByText('Scientific Advisory Board')).toBeVisible();
+  });
+
+  it('takes precedence over the CNS Quest Team', () => {
+    render(<PeopleCard {...sabProps} isCnsQuestMember />);
+
+    expect(
+      screen.getByText('Professor, Scientific Advisory Board'),
+    ).toBeVisible();
+    expect(screen.queryByText(/CNS Quest Team/)).not.toBeInTheDocument();
+  });
+
+  it('renders the regular affiliations when the flag is disabled', () => {
+    disable('ABOUT_ASAP_TABS');
+    render(<PeopleCard {...sabProps} />);
+
+    expect(
+      screen.queryByText(/Scientific Advisory Board/),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText(/Professor at Some Institution/)).toBeVisible();
+    expect(screen.getByText('Team Alpha')).toBeVisible();
+  });
+});

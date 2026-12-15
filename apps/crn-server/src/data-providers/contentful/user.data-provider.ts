@@ -141,13 +141,27 @@ export type DirectProjectMembershipItem = NonNullable<
   >['items'][number]
 >;
 
-const isCnsQuestMember = (
+const parseAboutMemberships = (
   userId: string,
   discoverCollection: FetchUsersQuery['discoverCollection'],
-): boolean =>
-  cleanArray(
-    discoverCollection?.items[0]?.cnsQuestMembersCollection?.items,
-  ).some((member) => member.sys.id === userId);
+): Pick<
+  UserDataObject,
+  'isCnsQuestMember' | 'isScientificAdvisoryBoardMember'
+> => {
+  const discover = discoverCollection?.items[0];
+  const isMember = (
+    members:
+      | NonNullable<typeof discover>['cnsQuestMembersCollection']
+      | undefined,
+  ) => cleanArray(members?.items).some((member) => member.sys.id === userId);
+
+  return {
+    isCnsQuestMember: isMember(discover?.cnsQuestMembersCollection),
+    isScientificAdvisoryBoardMember: isMember(
+      discover?.scientificAdvisoryBoardCollection,
+    ),
+  };
+};
 
 type OrcidWorkContentful = {
   id: string;
@@ -186,7 +200,7 @@ export class UserContentfulDataProvider implements UserDataProvider {
     return users
       ? {
           ...parseContentfulGraphQlUserListItem(users),
-          isCnsQuestMember: isCnsQuestMember(users.sys.id, discoverCollection),
+          ...parseAboutMemberships(users.sys.id, discoverCollection),
         }
       : null;
   }
@@ -206,7 +220,7 @@ export class UserContentfulDataProvider implements UserDataProvider {
 
     return {
       ...parseContentfulGraphQlUsers(users),
-      isCnsQuestMember: isCnsQuestMember(users.sys.id, discoverCollection),
+      ...parseAboutMemberships(users.sys.id, discoverCollection),
     };
   }
 
@@ -219,10 +233,7 @@ export class UserContentfulDataProvider implements UserDataProvider {
         .filter((user): user is QueryUserListItem => user !== null)
         .map((user) => ({
           ...parseContentfulGraphQlUserListItem(user),
-          isCnsQuestMember: isCnsQuestMember(
-            user.sys.id,
-            result.discoverCollection,
-          ),
+          ...parseAboutMemberships(user.sys.id, result.discoverCollection),
         })),
     };
   }
