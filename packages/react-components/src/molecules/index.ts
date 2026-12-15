@@ -112,7 +112,7 @@ export { default as UserMenuButton } from './UserMenuButton';
 export { default as UserNavigationAssociationSection } from './UserNavigationAssociationSection';
 export { default as UserProfileAvatar } from './UserProfileAvatar';
 export { default as UserProfilePersonalText } from './UserProfilePersonalText';
-export { default as UsersList } from './UsersList';
+export { default as UsersList, getPlaceholderAvatarUrl } from './UsersList';
 export { default as UtilityBar } from './UtilityBar';
 export { default as WorkingGroupsList } from './WorkingGroupsList';
 export type { AffiliationOption } from './ExternalSpeakerAffiliationCard';

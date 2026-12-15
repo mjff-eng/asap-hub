@@ -10,7 +10,7 @@ import { rem } from '../pixels';
 import { alumniBadgeIcon, userPlaceholderIcon } from '../icons';
 import { colour } from '../colors';
 
-const getPlaceholderAvatarUrl = () =>
+export const getPlaceholderAvatarUrl = () =>
   `data:image/svg+xml;base64,${btoa(
     renderToStaticMarkup(userPlaceholderIcon),
   )}`;
