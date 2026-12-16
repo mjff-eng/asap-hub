@@ -9,6 +9,7 @@ import {
   FETCH_USERS_BY_TEAM_ID,
   FETCH_USERS_BY_TEAM_MEMBERSHIP_ID,
   FETCH_USER_BY_ID_FOR_ALGOLIA_LIST,
+  FETCH_USER_IDS_BY_LAB_MEMBERSHIP_DATES,
   patchAndPublish,
   patchAndPublishConflict,
 } from '@asap-hub/contentful';
@@ -701,6 +702,62 @@ describe('User data provider', () => {
         await userDataProvider.fetchUserIdsByLabMembershipId('membership-2');
 
       expect(result).toEqual([]);
+    });
+  });
+
+  describe('FetchUserIdsByLabMembershipDates', () => {
+    const membershipOf = (...userIds: string[]) => ({
+      linkedFrom: {
+        usersCollection: { items: userIds.map((id) => ({ sys: { id } })) },
+      },
+    });
+
+    test('returns each linked user once, across pages', async () => {
+      contentfulGraphqlClientMock.request
+        .mockResolvedValueOnce({
+          labMembershipCollection: {
+            total: 150,
+            items: [membershipOf('user-1'), membershipOf(), null],
+          },
+        })
+        .mockResolvedValueOnce({
+          labMembershipCollection: {
+            total: 150,
+            items: [membershipOf('user-2'), membershipOf('user-1')],
+          },
+        });
+
+      const result = await userDataProvider.fetchUserIdsByLabMembershipDates(
+        '2026-12-13T00:00:00.000Z',
+        '2026-12-15T00:00:00.000Z',
+      );
+
+      expect(result).toEqual(['user-1', 'user-2']);
+      expect(contentfulGraphqlClientMock.request).toHaveBeenCalledTimes(2);
+      expect(contentfulGraphqlClientMock.request).toHaveBeenNthCalledWith(
+        2,
+        FETCH_USER_IDS_BY_LAB_MEMBERSHIP_DATES,
+        {
+          from: '2026-12-13T00:00:00.000Z',
+          to: '2026-12-15T00:00:00.000Z',
+          limit: 100,
+          skip: 100,
+        },
+      );
+    });
+
+    test('returns no ids when no membership matches', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        labMembershipCollection: null,
+      });
+
+      const result = await userDataProvider.fetchUserIdsByLabMembershipDates(
+        '2026-12-13T00:00:00.000Z',
+        '2026-12-15T00:00:00.000Z',
+      );
+
+      expect(result).toEqual([]);
+      expect(contentfulGraphqlClientMock.request).toHaveBeenCalledTimes(1);
     });
   });
 
