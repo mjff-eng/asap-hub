@@ -1,6 +1,7 @@
 import { gp2 as gp2Model } from '@asap-hub/model';
 import {
   Card,
+  colour,
   MembersList,
   Paragraph,
   pixels,
@@ -21,7 +22,12 @@ const { rem } = pixels;
 export const LEADERS_TRUNCATE_FROM = 8;
 
 const listStyles = css({ paddingTop: rem(24) });
-const nameStyles = css({ overflowWrap: 'anywhere' });
+// The name reads as a link to the leader profile.
+const nameStyles = css({
+  overflowWrap: 'anywhere',
+  fontWeight: 'normal',
+  color: colour.foreground.brand,
+});
 
 const mapLeader = ({
   userId,
@@ -64,21 +70,13 @@ const InterestGroupLeadersCard: React.FC<InterestGroupLeadersCardProps> = ({
             tabTitle: `Active (${activeLeaders.length})`,
             items: activeLeaders,
             truncateFrom: LEADERS_TRUNCATE_FROM,
-            empty: (
-              <Paragraph accent="tertiary" noMargin>
-                No active leaders.
-              </Paragraph>
-            ),
+            empty: <Paragraph noMargin>No active leaders.</Paragraph>,
           },
           {
             tabTitle: `Past (${pastLeaders.length})`,
             items: pastLeaders,
             truncateFrom: LEADERS_TRUNCATE_FROM,
-            empty: (
-              <Paragraph accent="tertiary" noMargin>
-                No past leaders.
-              </Paragraph>
-            ),
+            empty: <Paragraph noMargin>No past leaders.</Paragraph>,
           },
         ]}
         getShowMoreText={(showMore) =>

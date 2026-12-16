@@ -88,7 +88,13 @@ const iconStyles = css({
 
 const contactStyles = css({
   display: 'flex',
+  alignItems: 'center',
   gap: rem(16),
+});
+
+// The links keep the width of their content instead of filling the row.
+const buttonStyles = css({
+  display: 'inline-flex',
 });
 
 const copyButtonStyles = css({
@@ -143,27 +149,31 @@ const InterestGroupDetailHeader: React.FC<InterestGroupDetailHeaderProps> = ({
                 </Pill>
               </div>
               {googleDrive && (
-                <Link href={googleDrive} buttonStyle small noMargin>
-                  {googleDriveIcon} Access drive{' '}
-                  <span css={iconStyles}>
-                    <ExternalLinkIcon />
-                  </span>
-                </Link>
+                <span css={buttonStyles}>
+                  <Link href={googleDrive} buttonStyle small noMargin>
+                    {googleDriveIcon} Access drive{' '}
+                    <span css={iconStyles}>
+                      <ExternalLinkIcon />
+                    </span>
+                  </Link>
+                </span>
               )}
             </div>
             <h2 css={titleStyles}>{title}</h2>
             {active && (
               <div css={contactStyles}>
-                <Link
-                  buttonStyle
-                  small
-                  primary
-                  noMargin
-                  href={createMailTo(contactEmail)}
-                >
-                  Contact Interest Group
-                  {mailIcon}
-                </Link>
+                <span css={buttonStyles}>
+                  <Link
+                    buttonStyle
+                    small
+                    primary
+                    noMargin
+                    href={createMailTo(contactEmail)}
+                  >
+                    Contact Interest Group
+                    {mailIcon}
+                  </Link>
+                </span>
                 <CopyButton
                   hoverTooltipText="Copy Email"
                   clickTooltipText="Email Copied"

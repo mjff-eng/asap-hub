@@ -15,7 +15,7 @@ import {
 import { gp2 as gp2Routing } from '@asap-hub/routing';
 import { css } from '@emotion/react';
 import { useState } from 'react';
-import { projectIcon, usersIcon } from '../icons';
+import { projectIcon, userIcon } from '../icons';
 import { mobileQuery } from '../layout';
 import IconWithLabel from '../molecules/IconWithLabel';
 import StatusPill from '../molecules/StatusPill';
@@ -127,7 +127,7 @@ const InterestGroupProjectsCard: React.FC<InterestGroupProjectsCardProps> = ({
                     </span>
                   </td>
                   <td css={membersStyles}>
-                    <IconWithLabel noMargin icon={usersIcon}>
+                    <IconWithLabel noMargin icon={userIcon}>
                       {getCounterString(membersCount, 'member')}
                     </IconWithLabel>
                   </td>
@@ -150,9 +150,7 @@ const InterestGroupProjectsCard: React.FC<InterestGroupProjectsCardProps> = ({
           )}
         </>
       ) : (
-        <Paragraph accent="tertiary" noMargin>
-          No related projects.
-        </Paragraph>
+        <Paragraph noMargin>No related projects.</Paragraph>
       )}
     </Card>
   );
