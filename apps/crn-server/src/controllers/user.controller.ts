@@ -100,6 +100,10 @@ export default class UserController {
     return parseUserToResponse(user);
   }
 
+  async fetchUserIdsByLabMembershipId(id: string): Promise<string[]> {
+    return this.userDataProvider.fetchUserIdsByLabMembershipId(id);
+  }
+
   async fetchByIdForAlgoliaList(id: string): Promise<UserListItemSource> {
     const user = await this.userDataProvider.fetchByIdForAlgoliaList(id);
 

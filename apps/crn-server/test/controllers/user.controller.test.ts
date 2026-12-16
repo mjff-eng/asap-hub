@@ -171,6 +171,22 @@ describe('Users controller', () => {
     });
   });
 
+  describe('FetchUserIdsByLabMembershipId', () => {
+    test('Should return the ids of the users who link the membership', async () => {
+      userDataProviderMock.fetchUserIdsByLabMembershipId.mockResolvedValue([
+        'user-1',
+      ]);
+
+      const result =
+        await userController.fetchUserIdsByLabMembershipId('membership-1');
+
+      expect(result).toEqual(['user-1']);
+      expect(
+        userDataProviderMock.fetchUserIdsByLabMembershipId,
+      ).toHaveBeenCalledWith('membership-1');
+    });
+  });
+
   describe('FetchByIdForAlgoliaList', () => {
     test('Should throw when user is not found', async () => {
       userDataProviderMock.fetchByIdForAlgoliaList.mockResolvedValue(null);

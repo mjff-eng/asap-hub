@@ -12,7 +12,10 @@ import {
   ResearchTagDataProvider,
   EntryDataProvider,
 } from '../data-providers/types';
-import { getContentfulRestClientFactory } from './clients.dependencies';
+import {
+  getContentfulDeliveryClient,
+  getContentfulRestClientFactory,
+} from './clients.dependencies';
 import { ResearchTagContentfulDataProvider } from '../data-providers/contentful/research-tag.data-provider';
 import { EntryContentfulDataProvider } from '../data-providers/contentful/entry.data-provider';
 
@@ -29,6 +32,7 @@ export const getUserDataProvider = (): UserDataProvider => {
   return new UserContentfulDataProvider(
     contentfulGraphQLClient,
     getContentfulRestClientFactory,
+    getContentfulDeliveryClient(),
   );
 };
 

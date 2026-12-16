@@ -46,6 +46,8 @@ export const indexerFunctions: AWS['functions'] = {
       'UsersUnpublished',
       'TeamMembershipPublished',
       'TeamMembershipUnpublished',
+      'LabMembershipPublished',
+      'LabMembershipUnpublished',
     ],
   ),
   algoliaIndexExternalAuthor: algoliaIndexer(

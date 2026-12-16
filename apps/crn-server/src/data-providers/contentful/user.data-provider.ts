@@ -47,6 +47,7 @@ import {
   FETCH_USERS_BY_TEAM_MEMBERSHIP_ID,
   FETCH_USER_BY_ID,
   FETCH_USER_BY_ID_FOR_ALGOLIA_LIST,
+  getCDAClient,
   getLinkEntities,
   GraphQLClient,
   Maybe,
@@ -176,6 +177,7 @@ export class UserContentfulDataProvider implements UserDataProvider {
   constructor(
     private contentfulClient: GraphQLClient,
     private getRestClient: () => Promise<Environment>,
+    private deliveryClient: ReturnType<typeof getCDAClient>,
   ) {}
 
   private fetchUserById(
@@ -203,6 +205,19 @@ export class UserContentfulDataProvider implements UserDataProvider {
           ...parseAboutMemberships(users.sys.id, discoverCollection),
         }
       : null;
+  }
+
+  // The Delivery REST API matches the link stored on the published user, so
+  // it still finds the user after the membership is unpublished or deleted.
+  // GraphQL `linkedFrom` only resolves published memberships.
+  async fetchUserIdsByLabMembershipId(id: string): Promise<string[]> {
+    const { items } = await this.deliveryClient.getEntries({
+      content_type: 'users',
+      links_to_entry: id,
+      select: ['sys.id'],
+    });
+
+    return items.map((user) => user.sys.id);
   }
 
   async fetchById(
