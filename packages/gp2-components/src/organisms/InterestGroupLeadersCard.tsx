@@ -20,14 +20,18 @@ type InterestGroupLeadersCardProps = Pick<
 const { rem } = pixels;
 
 export const LEADERS_TRUNCATE_FROM = 8;
+const ACTIVE_TAB_INDEX = 0;
+const PAST_TAB_INDEX = 1;
 
 const listStyles = css({ paddingTop: rem(24) });
-// The name reads as a link to the leader profile.
-const nameStyles = css({
+const linkNameStyles = css({
   overflowWrap: 'anywhere',
   fontWeight: 'normal',
   color: colour.foreground.brand,
 });
+
+const hasLeftGroup = (leader: gp2Model.InterestGroupLeader) =>
+  !!leader.inactiveSinceDate;
 
 const mapLeader = ({
   userId,
@@ -45,19 +49,18 @@ const mapLeader = ({
   avatarUrl,
 });
 
-// A leader is past once they have left the group. When the group is
-// inactive every leader is past, and the past tab opens first.
 const InterestGroupLeadersCard: React.FC<InterestGroupLeadersCardProps> = ({
   leaders,
   active,
 }) => {
   const [activeLeaders, pastLeaders] = utils.splitListBy(
     leaders,
-    (leader) => active && !leader.inactiveSinceDate,
+    (leader) => active && !hasLeftGroup(leader),
   );
-  const initialTabIndex = active ? 0 : 1;
+  const initialTabIndex = active ? ACTIVE_TAB_INDEX : PAST_TAB_INDEX;
   const [tabIndex, setTabIndex] = useState(initialTabIndex);
-  const tabLeaders = tabIndex === 0 ? activeLeaders : pastLeaders;
+  const tabLeaders =
+    tabIndex === ACTIVE_TAB_INDEX ? activeLeaders : pastLeaders;
 
   return (
     <Card>
@@ -90,7 +93,7 @@ const InterestGroupLeadersCard: React.FC<InterestGroupLeadersCardProps> = ({
             <MembersList
               members={data.map(mapLeader)}
               userRoute={gp2Routing.users({}).user}
-              overrideNameStyles={nameStyles}
+              overrideNameStyles={linkNameStyles}
             />
           </div>
         )}

@@ -13,8 +13,6 @@ type InterestGroupDetailPageProps = ComponentProps<
   children?: React.ReactNode;
 };
 
-// The banner and the header sit flush under the navigation and span the
-// page; the content under them takes the GP2 page grid.
 const InterestGroupDetailPage: React.FC<InterestGroupDetailPageProps> = ({
   children,
   ...headerProps

@@ -38,9 +38,6 @@ const imageBannerStyles = css({
   backgroundPosition: 'center',
 });
 
-// The header is as wide as the page, so the content takes the GP2 page grid
-// to line up with the page content under it. The tabs sit on the bottom
-// edge, so there is no space below them.
 const cardStyles = css({
   borderWidth: 0,
   borderBottomWidth: 1,
@@ -92,8 +89,7 @@ const contactStyles = css({
   gap: rem(16),
 });
 
-// The links keep the width of their content instead of filling the row.
-const buttonStyles = css({
+const fitContentStyles = css({
   display: 'inline-flex',
 });
 
@@ -149,7 +145,7 @@ const InterestGroupDetailHeader: React.FC<InterestGroupDetailHeaderProps> = ({
                 </Pill>
               </div>
               {googleDrive && (
-                <span css={buttonStyles}>
+                <span css={fitContentStyles}>
                   <Link href={googleDrive} buttonStyle small noMargin>
                     {googleDriveIcon} Access drive{' '}
                     <span css={iconStyles}>
@@ -162,7 +158,7 @@ const InterestGroupDetailHeader: React.FC<InterestGroupDetailHeaderProps> = ({
             <h2 css={titleStyles}>{title}</h2>
             {active && (
               <div css={contactStyles}>
-                <span css={buttonStyles}>
+                <span css={fitContentStyles}>
                   <Link
                     buttonStyle
                     small

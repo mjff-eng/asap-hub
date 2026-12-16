@@ -32,7 +32,6 @@ const contentStyles = css({
   marginTop: rem(24),
 });
 
-// An inactive group has no one to contact, so it has no help card.
 const InterestGroupOverview: React.FC<InterestGroupOverviewProps> = ({
   description,
   leaders,
