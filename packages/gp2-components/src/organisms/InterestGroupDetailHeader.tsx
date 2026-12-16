@@ -4,7 +4,6 @@ import {
   Breadcrumbs,
   colour,
   CopyButton,
-  ExternalLinkIcon,
   googleDriveIcon,
   Link,
   mail,
@@ -75,14 +74,6 @@ const pillsStyles = css({
 
 const titleStyles = css(text.headlineStyles[4], { margin: 0 });
 
-const iconStyles = css({
-  display: 'inline-flex',
-  svg: {
-    width: rem(20),
-    height: rem(20),
-  },
-});
-
 const contactStyles = css({
   display: 'flex',
   alignItems: 'center',
@@ -147,10 +138,7 @@ const InterestGroupDetailHeader: React.FC<InterestGroupDetailHeaderProps> = ({
               {googleDrive && (
                 <span css={fitContentStyles}>
                   <Link href={googleDrive} buttonStyle small noMargin>
-                    {googleDriveIcon} Access drive{' '}
-                    <span css={iconStyles}>
-                      <ExternalLinkIcon />
-                    </span>
+                    {googleDriveIcon} Access drive
                   </Link>
                 </span>
               )}
