@@ -47,3 +47,40 @@ export const toggleYear = (
   }
   return next;
 };
+
+const yearOf = (key: string) => Number(key.slice(0, 4));
+
+/**
+ * Derives the counts the month filter shows from the events per month
+ * (`YYYY-MM`): the events per year since `firstYear`, zero-filled up to the
+ * current year, e.g. `{ 2020: 0, …, 2026: 27 }`, and the events per month of
+ * `year` by month index, e.g. `{ 0: 7, 3: 10 }`.
+ */
+export const getEventMonthFilterCounts = (
+  eventsPerMonth: Readonly<Record<string, number>>,
+  year: number,
+  firstYear: number,
+): {
+  yearCounts: Record<number, number>;
+  monthCounts: Partial<Record<number, number>>;
+} => {
+  const years = new Date().getFullYear() - firstYear + 1;
+  const months = Object.entries(eventsPerMonth);
+
+  return {
+    yearCounts: months.reduce<Record<number, number>>(
+      (counts, [month, count]) => ({
+        ...counts,
+        [yearOf(month)]: (counts[yearOf(month)] ?? 0) + count,
+      }),
+      Object.fromEntries(
+        Array.from({ length: years }, (_, i) => [firstYear + i, 0]),
+      ),
+    ),
+    monthCounts: Object.fromEntries(
+      months
+        .filter(([month]) => yearOf(month) === year)
+        .map(([month, count]) => [Number(month.slice(5, 7)) - 1, count]),
+    ),
+  };
+};

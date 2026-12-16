@@ -1,4 +1,5 @@
 import {
+  getEventMonthFilterCounts,
   hasSelectionInYear,
   monthKey,
   toggleMonth,
@@ -68,5 +69,33 @@ describe('toggleYear', () => {
     expect(toggleYear(new Set(['2026', '2025']), 2026)).toEqual(
       new Set(['2025']),
     );
+  });
+});
+
+describe('getEventMonthFilterCounts', () => {
+  const currentYear = new Date().getFullYear();
+
+  it('counts the events of every year since the first year', () => {
+    const { yearCounts } = getEventMonthFilterCounts(
+      { '2021-03': 2, '2021-07': 3, [`${currentYear}-01`]: 4 },
+      currentYear,
+      2020,
+    );
+    expect(yearCounts).toEqual({
+      ...Object.fromEntries(
+        Array.from({ length: currentYear - 2019 }, (_, i) => [2020 + i, 0]),
+      ),
+      2021: 5,
+      [currentYear]: 4,
+    });
+  });
+
+  it('counts the events of each month of the given year by month index', () => {
+    const { monthCounts } = getEventMonthFilterCounts(
+      { '2021-03': 2, '2021-12': 3, '2022-01': 4 },
+      2021,
+      2020,
+    );
+    expect(monthCounts).toEqual({ 2: 2, 11: 3 });
   });
 });

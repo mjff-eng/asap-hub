@@ -24,6 +24,7 @@ export interface SpeakerInfo {
 export type EventSpeaker = SpeakerInfo & { topic?: string };
 
 export interface EventDataObject extends Omit<BasicEvent, 'tags'> {
+  startMonth: string;
   calendar: CalendarResponse;
   project?: Pick<ProjectResponse, 'id' | 'title' | 'status'>;
   workingGroup?: Pick<WorkingGroupResponse, 'id' | 'title'>;

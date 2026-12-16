@@ -8,6 +8,25 @@ import { noop } from '../utils';
 import { Title } from './CheckboxGroup';
 import FilterDropdown from './FilterDropdown';
 
+export const useFilterAnalytics = <V extends string>(filters: Set<V>) => {
+  const [debouncedFilters] = useDebounce(filters, 5000);
+  useEffect(() => {
+    if (filters.size && filters === debouncedFilters) {
+      window.dataLayer?.push({
+        [FILTERS_KEY]: [...filters],
+        event: FILTER_EVENT,
+      });
+    }
+
+    return () => {
+      window.dataLayer?.push({
+        [FILTERS_KEY]: undefined,
+        [FILTER_TITLE_KEY]: undefined,
+      });
+    };
+  }, [debouncedFilters, filters]);
+};
+
 export interface FilterProps<V extends string> {
   readonly filters?: Set<V>;
   readonly onChangeFilter?: (filter: V) => void;
@@ -27,22 +46,7 @@ export default function Filter<V extends string>({
     setMenuShown(false);
   }, [filterOptions]);
 
-  const [debouncedFilters] = useDebounce(filters, 5000);
-  useEffect(() => {
-    if (filters.size && filters === debouncedFilters) {
-      window.dataLayer?.push({
-        [FILTERS_KEY]: [...filters],
-        event: FILTER_EVENT,
-      });
-    }
-
-    return () => {
-      window.dataLayer?.push({
-        [FILTERS_KEY]: undefined,
-        [FILTER_TITLE_KEY]: undefined,
-      });
-    };
-  }, [debouncedFilters, filters]);
+  useFilterAnalytics(filters);
 
   return (
     <FilterDropdown

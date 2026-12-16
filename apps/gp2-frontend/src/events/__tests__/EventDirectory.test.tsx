@@ -7,7 +7,7 @@ import { MemoryRouter } from 'react-router';
 import { Auth0Provider, WhenReady } from '../../auth/test-utils';
 import { useSearch } from '../../hooks';
 import { createEventListAlgoliaResponse } from '../../__fixtures__/algolia';
-import { getEvents } from '../api';
+import { getEventMonthCounts, getEvents } from '../api';
 import EventDirectory from '../EventDirectory';
 import { EventListProps } from '../EventsList';
 
@@ -37,6 +37,23 @@ beforeEach(() => {
 });
 const mockUseSearch = useSearch as jest.MockedFunction<typeof useSearch>;
 const mockGetEvents = getEvents as jest.MockedFunction<typeof getEvents>;
+const mockGetEventMonthCounts = getEventMonthCounts as jest.MockedFunction<
+  typeof getEventMonthCounts
+>;
+const mockSearch = (
+  overrides: Partial<ReturnType<typeof useSearch>> = {},
+): ReturnType<typeof useSearch> => ({
+  changeLocation: jest.fn(),
+  filters: {},
+  updateFilters: jest.fn(),
+  toggleFilter: jest.fn(),
+  searchQuery: '',
+  debouncedSearchQuery: '',
+  setSearchQuery: jest.fn(),
+  tags: [],
+  setTags: jest.fn(),
+  ...overrides,
+});
 describe('EventDirectory', () => {
   it('handles filter switching', async () => {
     mockGetEvents.mockResolvedValueOnce(createEventListAlgoliaResponse(1));
@@ -57,5 +74,83 @@ describe('EventDirectory', () => {
     await userEvent.click(screen.getByLabelText('GP2 Hub'));
 
     expect(mockToggleFilter).toHaveBeenLastCalledWith('GP2 Hub', 'eventType');
+  });
+
+  it('does not fetch the event counts per month for upcoming events', async () => {
+    mockGetEvents.mockResolvedValueOnce(createEventListAlgoliaResponse(1));
+    mockUseSearch.mockImplementation(() => mockSearch());
+
+    await renderList({ currentTime: new Date() });
+
+    expect(mockGetEventMonthCounts).not.toHaveBeenCalled();
+  });
+
+  describe('past events', () => {
+    const year = new Date().getFullYear();
+
+    it('shows the event counts per month for the search and event types', async () => {
+      mockGetEvents.mockResolvedValue(createEventListAlgoliaResponse(1));
+      mockGetEventMonthCounts.mockResolvedValue({ [`${year}-01`]: 2 });
+      mockUseSearch.mockImplementation(() =>
+        mockSearch({
+          debouncedSearchQuery: 'parkinson',
+          filters: { eventType: ['Projects'] },
+        }),
+      );
+
+      await renderList({ currentTime: new Date(), past: true });
+      await userEvent.click(screen.getByRole('button', { name: /filter/i }));
+
+      expect(
+        await screen.findByRole('button', { name: /jan.*2 events/i }),
+      ).toBeVisible();
+      expect(mockGetEventMonthCounts).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          searchQuery: 'parkinson',
+          eventType: ['Projects'],
+          before: expect.any(String),
+        }),
+      );
+    });
+
+    it('stores the selected months in the url, keeping the event types', async () => {
+      mockGetEvents.mockResolvedValue(createEventListAlgoliaResponse(1));
+      mockGetEventMonthCounts.mockResolvedValue({ [`${year}-01`]: 2 });
+      const mockUpdateFilters = jest.fn();
+      mockUseSearch.mockImplementation(() =>
+        mockSearch({
+          filters: { eventType: ['Projects'], filter: [`${year - 1}-03`] },
+          updateFilters: mockUpdateFilters,
+        }),
+      );
+
+      await renderList({ currentTime: new Date(), past: true });
+      await userEvent.click(screen.getByRole('button', { name: /filter/i }));
+      await userEvent.click(
+        await screen.findByRole('button', { name: /jan.*2 events/i }),
+      );
+
+      expect(mockUpdateFilters).toHaveBeenCalledWith('/events', {
+        eventType: ['Projects'],
+        filter: [`${year - 1}-03`, `${year}-01`],
+      });
+    });
+
+    it('lists the events of the selected months', async () => {
+      mockGetEvents.mockResolvedValue(createEventListAlgoliaResponse(1));
+      mockGetEventMonthCounts.mockResolvedValue({});
+      mockUseSearch.mockImplementation(() =>
+        mockSearch({ filters: { filter: ['2025-04'] } }),
+      );
+
+      await renderList({ currentTime: new Date(), past: true });
+
+      expect(mockGetEvents).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ filters: new Set(['2025-04']) }),
+      );
+      expect(screen.getByTestId('filter-count')).toHaveTextContent('1');
+    });
   });
 });

@@ -1,9 +1,11 @@
-import { SearchFrame } from '@asap-hub/frontend-utils';
+import { getEventListOptions, SearchFrame } from '@asap-hub/frontend-utils';
 import { gp2 } from '@asap-hub/model';
 import { SearchAndFilter } from '@asap-hub/react-components';
+import { useLocation } from 'react-router';
 import { useSearch } from '../hooks/search';
 
 import EventsList from './EventsList';
+import { useEventMonthCounts } from './state';
 
 type EventDirectoryProps = {
   readonly currentTime: Date;
@@ -19,24 +21,42 @@ const eventFilters = [
   ),
 ];
 
+// GP2 launched in 2021
+const FIRST_YEAR = 2021;
+
 const EventDirectory: React.FC<EventDirectoryProps> = ({
   currentTime,
   past = false,
   constraint,
   paddingTop,
 }) => {
+  const { pathname } = useLocation();
   const {
     searchQuery,
     debouncedSearchQuery,
     setSearchQuery,
     filters,
     toggleFilter,
-  } = useSearch(['eventType']);
+    updateFilters,
+  } = useSearch(['eventType', 'filter']);
 
   const filterSet = new Set<string>(filters.eventType);
   const onChangeFilter = (filter: string) => {
     toggleFilter(filter, 'eventType');
   };
+  const monthFilter = new Set(filters.filter);
+
+  const eventsPerMonth = useEventMonthCounts({
+    options: {
+      ...getEventListOptions<gp2.EventConstraint>(currentTime, {
+        past: true,
+        searchQuery: debouncedSearchQuery,
+        constraint,
+      }),
+      eventType: filters.eventType,
+    },
+    enabled: past,
+  });
 
   return (
     <>
@@ -47,6 +67,20 @@ const EventDirectory: React.FC<EventDirectoryProps> = ({
         onChangeFilter={onChangeFilter}
         searchPlaceholder="Enter event name, working group or project name..."
         onChangeSearch={setSearchQuery}
+        monthFilter={
+          past
+            ? {
+                firstYear: FIRST_YEAR,
+                eventsPerMonth,
+                selection: monthFilter,
+                onChange: (selection) =>
+                  updateFilters(pathname, {
+                    ...filters,
+                    filter: [...selection],
+                  }),
+              }
+            : undefined
+        }
       />
       <SearchFrame title={`${past ? 'Past' : 'Upcoming'} Events`}>
         <EventsList
@@ -56,6 +90,7 @@ const EventDirectory: React.FC<EventDirectoryProps> = ({
           searchQuery={debouncedSearchQuery}
           paddingTop={paddingTop}
           eventType={filters.eventType}
+          filters={past ? monthFilter : undefined}
         />
       </SearchFrame>
     </>

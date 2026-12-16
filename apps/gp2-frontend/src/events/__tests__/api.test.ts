@@ -4,7 +4,12 @@ import nock from 'nock';
 import { API_BASE_URL } from '../../config';
 import { PAGE_SIZE } from '../../hooks';
 import { createEventListAlgoliaResponse } from '../../__fixtures__/algolia';
-import { EventListOptions, getEvent, getEvents } from '../api';
+import {
+  EventListOptions,
+  getEvent,
+  getEventMonthCounts,
+  getEvents,
+} from '../api';
 
 jest.mock('../../config');
 
@@ -131,6 +136,24 @@ describe('getAlgoliaEvents', () => {
     );
   });
 
+  it('builds a month filter query with the event types', async () => {
+    await getEvents(mockAlgoliaSearchClient, {
+      ...options,
+      eventType: ['GP2 Hub'],
+      filters: new Set(['2019-12', '2019-11']),
+    });
+
+    expect(mockAlgoliaSearchClient.search).toHaveBeenLastCalledWith(
+      ['event'],
+      '',
+      expect.objectContaining({
+        filters:
+          'endDateTimestamp < 1577836800 AND eventTypes:"GP2 Hub" AND (startMonth:"2019-12" OR startMonth:"2019-11")',
+      }),
+      true,
+    );
+  });
+
   it('throws an error of type error', async () => {
     mockAlgoliaSearchClient.search.mockRejectedValue({
       message: 'Some Error',
@@ -138,5 +161,57 @@ describe('getAlgoliaEvents', () => {
     await expect(
       getEvents(mockAlgoliaSearchClient, options),
     ).rejects.toMatchInlineSnapshot(`[Error: Could not search: Some Error]`);
+  });
+});
+
+describe('getEventMonthCounts', () => {
+  const mockAlgoliaSearchClient = {
+    search: jest.fn(),
+  } as unknown as jest.Mocked<AlgoliaSearchClient<'gp2'>>;
+  const options: EventListOptions = {
+    filters: new Set(['2019-12']),
+    before: new Date('1-1-2020').toDateString(),
+    pageSize: PAGE_SIZE,
+    currentPage: 0,
+    searchQuery: 'parkinson',
+    eventType: ['Projects'],
+  };
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    mockAlgoliaSearchClient.search = jest
+      .fn()
+      .mockResolvedValue(createEventListAlgoliaResponse(0));
+  });
+
+  it('requests only the counts per start month, ignoring the selected months', async () => {
+    await getEventMonthCounts(mockAlgoliaSearchClient, options);
+
+    expect(mockAlgoliaSearchClient.search).toHaveBeenCalledWith(
+      ['event'],
+      'parkinson',
+      {
+        filters: 'endDateTimestamp < 1577836800 AND eventTypes:"Projects"',
+        hitsPerPage: 0,
+        facets: ['startMonth'],
+        maxValuesPerFacet: 1000,
+      },
+    );
+  });
+
+  it('returns the counts per start month', async () => {
+    mockAlgoliaSearchClient.search = jest.fn().mockResolvedValue(
+      createEventListAlgoliaResponse(0, {
+        facets: { startMonth: { '2019-12': 3, '2019-11': 1 } },
+      }),
+    );
+
+    const counts = await getEventMonthCounts(mockAlgoliaSearchClient, options);
+    expect(counts).toEqual({ '2019-12': 3, '2019-11': 1 });
+  });
+
+  it('returns no counts when Algolia returns no facets', async () => {
+    const counts = await getEventMonthCounts(mockAlgoliaSearchClient, options);
+    expect(counts).toEqual({});
   });
 });
