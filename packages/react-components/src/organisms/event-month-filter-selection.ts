@@ -5,6 +5,9 @@ export const yearKey = (year: number): string => `${year}`;
 export const monthKey = (year: number, month: number): string =>
   `${year}-${String(month + 1).padStart(2, '0')}`;
 
+export const isSelectionKey = (key: string): boolean =>
+  /^\d{4}(-(0[1-9]|1[0-2]))?$/.test(key);
+
 const isMonthOfYear = (key: string, year: number) =>
   key.startsWith(`${yearKey(year)}-`);
 

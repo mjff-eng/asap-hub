@@ -1,6 +1,6 @@
 import { getEventListOptions, SearchFrame } from '@asap-hub/frontend-utils';
 import { gp2 } from '@asap-hub/model';
-import { SearchAndFilter } from '@asap-hub/react-components';
+import { isSelectionKey, SearchAndFilter } from '@asap-hub/react-components';
 import { useLocation } from 'react-router';
 import { useSearch } from '../hooks/search';
 
@@ -14,11 +14,14 @@ type EventDirectoryProps = {
   paddingTop?: number;
 };
 
+const eventTypes: ReadonlyArray<gp2.EventType> = [
+  gp2.eventWorkingGroups,
+  gp2.eventGP2Hub,
+];
+
 const eventFilters = [
   { title: 'TYPE OF EVENT' },
-  ...[gp2.eventWorkingGroups, gp2.eventGP2Hub].map(
-    (value) => ({ label: value, value }),
-  ),
+  ...eventTypes.map((value) => ({ label: value, value })),
 ];
 
 // GP2 launched in 2021
@@ -40,11 +43,14 @@ const EventDirectory: React.FC<EventDirectoryProps> = ({
     updateFilters,
   } = useSearch(['eventType', 'filter']);
 
-  const filterSet = new Set<string>(filters.eventType);
+  const eventType = filters.eventType?.filter((type) =>
+    eventTypes.includes(type),
+  );
+  const filterSet = new Set<string>(eventType);
   const onChangeFilter = (filter: string) => {
     toggleFilter(filter, 'eventType');
   };
-  const monthFilter = new Set(filters.filter);
+  const monthFilter = new Set(filters.filter?.filter(isSelectionKey));
 
   const eventsPerMonth = useEventMonthCounts({
     options: {
@@ -53,7 +59,7 @@ const EventDirectory: React.FC<EventDirectoryProps> = ({
         searchQuery: debouncedSearchQuery,
         constraint,
       }),
-      eventType: filters.eventType,
+      eventType,
     },
     enabled: past,
   });
@@ -76,7 +82,7 @@ const EventDirectory: React.FC<EventDirectoryProps> = ({
                 selection: monthFilter,
                 onChange: (selection) =>
                   updateFilters(pathname, {
-                    ...filters,
+                    eventType,
                     filter: [...selection],
                   }),
               }
@@ -90,7 +96,7 @@ const EventDirectory: React.FC<EventDirectoryProps> = ({
           constraint={constraint}
           searchQuery={debouncedSearchQuery}
           paddingTop={paddingTop}
-          eventType={filters.eventType}
+          eventType={eventType}
           filters={past ? monthFilter : undefined}
         />
       </SearchFrame>

@@ -164,5 +164,33 @@ describe('EventDirectory', () => {
       );
       expect(screen.getByTestId('filter-count')).toHaveTextContent('1');
     });
+
+    it('ignores event types and months from the url that the filter does not offer', async () => {
+      mockGetEvents.mockResolvedValue(createEventListAlgoliaResponse(1));
+      mockGetEventMonthCounts.mockResolvedValue({});
+      mockUseSearch.mockImplementation(() =>
+        mockSearch({
+          filters: {
+            eventType: ['Projects', 'GP2 Hub'],
+            filter: ['2025-01"', '2025-13', '2025-04'],
+          },
+        }),
+      );
+
+      await renderList({ currentTime: new Date(), past: true });
+
+      expect(mockGetEvents).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          eventType: ['GP2 Hub'],
+          filters: new Set(['2025-04']),
+        }),
+      );
+      expect(mockGetEventMonthCounts).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ eventType: ['GP2 Hub'] }),
+      );
+      expect(screen.getByTestId('filter-count')).toHaveTextContent('2');
+    });
   });
 });

@@ -1,6 +1,7 @@
 import {
   getEventMonthFilterCounts,
   hasSelectionInYear,
+  isSelectionKey,
   monthKey,
   toggleMonth,
   toggleYear,
@@ -15,6 +16,13 @@ describe('keys', () => {
   it('formats a month key with a 1-based, zero-padded month', () => {
     expect(monthKey(2026, 0)).toBe('2026-01');
     expect(monthKey(2026, 11)).toBe('2026-12');
+  });
+
+  it('recognises year and month keys only', () => {
+    expect(['2026', '2026-01', '2026-12'].every(isSelectionKey)).toBe(true);
+    expect(
+      ['2026-13', '2026-1', '2026-01"', 'abc', ''].some(isSelectionKey),
+    ).toBe(false);
   });
 });
 
