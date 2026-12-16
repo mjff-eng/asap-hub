@@ -372,6 +372,7 @@ export {
   EventsCalendar,
   EventsList,
   EventsPage,
+  ExpertiseAndResourcesDrawer,
   ExpertiseAndResourcesModal,
   ForgotPasswordPage,
   GlobalStyles,
