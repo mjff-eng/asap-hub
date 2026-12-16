@@ -16,7 +16,7 @@ type EventDirectoryProps = {
 
 const eventFilters = [
   { title: 'TYPE OF EVENT' },
-  ...[gp2.eventWorkingGroups, gp2.eventProjects, gp2.eventGP2Hub].map(
+  ...[gp2.eventWorkingGroups, gp2.eventGP2Hub].map(
     (value) => ({ label: value, value }),
   ),
 ];
@@ -66,6 +66,7 @@ const EventDirectory: React.FC<EventDirectoryProps> = ({
         filters={filterSet}
         onChangeFilter={onChangeFilter}
         searchPlaceholder="Enter event name, working group or project name..."
+        filterButtonText="Filter"
         onChangeSearch={setSearchQuery}
         monthFilter={
           past

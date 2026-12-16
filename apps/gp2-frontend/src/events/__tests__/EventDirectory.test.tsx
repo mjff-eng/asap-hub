@@ -76,6 +76,18 @@ describe('EventDirectory', () => {
     expect(mockToggleFilter).toHaveBeenLastCalledWith('GP2 Hub', 'eventType');
   });
 
+  it('offers the working group and GP2 Hub event types behind a Filter button', async () => {
+    mockGetEvents.mockResolvedValueOnce(createEventListAlgoliaResponse(1));
+    mockUseSearch.mockImplementation(() => mockSearch());
+
+    await renderList({ currentTime: new Date() });
+    await userEvent.click(screen.getByRole('button', { name: /^filter$/i }));
+
+    expect(screen.getByLabelText('Working Groups')).toBeVisible();
+    expect(screen.getByLabelText('GP2 Hub')).toBeVisible();
+    expect(screen.queryByLabelText('Projects')).not.toBeInTheDocument();
+  });
+
   it('does not fetch the event counts per month for upcoming events', async () => {
     mockGetEvents.mockResolvedValueOnce(createEventListAlgoliaResponse(1));
     mockUseSearch.mockImplementation(() => mockSearch());
@@ -94,7 +106,7 @@ describe('EventDirectory', () => {
       mockUseSearch.mockImplementation(() =>
         mockSearch({
           debouncedSearchQuery: 'parkinson',
-          filters: { eventType: ['Projects'] },
+          filters: { eventType: ['Working Groups'] },
         }),
       );
 
@@ -108,7 +120,7 @@ describe('EventDirectory', () => {
         expect.anything(),
         expect.objectContaining({
           searchQuery: 'parkinson',
-          eventType: ['Projects'],
+          eventType: ['Working Groups'],
           before: expect.any(String),
         }),
       );
@@ -120,7 +132,7 @@ describe('EventDirectory', () => {
       const mockUpdateFilters = jest.fn();
       mockUseSearch.mockImplementation(() =>
         mockSearch({
-          filters: { eventType: ['Projects'], filter: [`${year - 1}-03`] },
+          filters: { eventType: ['Working Groups'], filter: [`${year - 1}-03`] },
           updateFilters: mockUpdateFilters,
         }),
       );
@@ -132,7 +144,7 @@ describe('EventDirectory', () => {
       );
 
       expect(mockUpdateFilters).toHaveBeenCalledWith('/events', {
-        eventType: ['Projects'],
+        eventType: ['Working Groups'],
         filter: [`${year - 1}-03`, `${year}-01`],
       });
     });
