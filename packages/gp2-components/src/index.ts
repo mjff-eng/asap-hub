@@ -84,6 +84,7 @@ export {
   DashboardPageBody,
   EventsPage,
   InterestGroupDetailPage,
+  InterestGroupOverview,
   InterestGroupsPage,
   Layout,
   NewsPage,
