@@ -27,12 +27,11 @@ const EventDirectory: React.FC<EventDirectoryProps> = ({
 }) => {
   const { pathname } = useLocation();
   const showInterestGroups = useFlags().isEnabled('GP2_INTEREST_GROUPS');
-  const eventTypes = useMemo<ReadonlyArray<gp2.EventType>>(
-    () => [
-      gp2.eventWorkingGroups,
-      ...(showInterestGroups ? [gp2.eventInterestGroups] : []),
-      gp2.eventGP2Hub,
-    ],
+  const eventTypes = useMemo(
+    (): ReadonlyArray<gp2.EventType> =>
+      showInterestGroups
+        ? [gp2.eventWorkingGroups, gp2.eventInterestGroups, gp2.eventGP2Hub]
+        : [gp2.eventWorkingGroups, gp2.eventGP2Hub],
     [showInterestGroups],
   );
   const eventFilters = useMemo(
