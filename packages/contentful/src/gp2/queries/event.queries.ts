@@ -146,6 +146,14 @@ export const eventsContentQueryFragment = gql`
             status
           }
         }
+        interestGroupsCollection(limit: 1) {
+          items {
+            sys {
+              id
+            }
+            title
+          }
+        }
       }
     }
     thumbnail {

@@ -1,3 +1,4 @@
+import { disable, enable } from '@asap-hub/flags';
 import { createTestQueryClient } from '@asap-hub/frontend-utils';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
@@ -80,12 +81,33 @@ describe('EventDirectory', () => {
     mockGetEvents.mockResolvedValueOnce(createEventListAlgoliaResponse(1));
     mockUseSearch.mockImplementation(() => mockSearch());
 
+    disable('GP2_INTEREST_GROUPS');
+
     await renderList({ currentTime: new Date() });
     await userEvent.click(screen.getByRole('button', { name: /^filter$/i }));
 
     expect(screen.getByLabelText('Working Groups')).toBeVisible();
     expect(screen.getByLabelText('GP2 Hub')).toBeVisible();
     expect(screen.queryByLabelText('Projects')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Interest Groups')).not.toBeInTheDocument();
+  });
+
+  it('offers the interest group event type when interest groups are enabled', async () => {
+    mockGetEvents.mockResolvedValueOnce(createEventListAlgoliaResponse(1));
+    const mockToggleFilter = jest.fn();
+    mockUseSearch.mockImplementation(() =>
+      mockSearch({ toggleFilter: mockToggleFilter }),
+    );
+    enable('GP2_INTEREST_GROUPS');
+
+    await renderList({ currentTime: new Date() });
+    await userEvent.click(screen.getByRole('button', { name: /^filter$/i }));
+    await userEvent.click(screen.getByLabelText('Interest Groups'));
+
+    expect(mockToggleFilter).toHaveBeenLastCalledWith(
+      'Interest Groups',
+      'eventType',
+    );
   });
 
   it('does not fetch the event counts per month for upcoming events', async () => {
