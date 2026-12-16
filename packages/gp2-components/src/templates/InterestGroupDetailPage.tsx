@@ -1,32 +1,32 @@
-import { gp2 as gp2Model } from '@asap-hub/model';
-import { Subtitle, text } from '@asap-hub/react-components';
-import { workingGroupsImage } from '../images';
 import {
-  detailHeaderStyles,
-  layoutWithHeaderStyles,
-  mainStyles,
-} from '../layout';
-import CardWithBackground from '../molecules/CardWithBackground';
+  pageContainerStyles,
+  pageContentPaddingBottomStyles,
+  Toast,
+} from '@asap-hub/react-components';
+import { ComponentProps } from 'react';
+import { mainStyles } from '../layout';
+import InterestGroupDetailHeader from '../organisms/InterestGroupDetailHeader';
 
-type InterestGroupDetailPageProps = Pick<
-  gp2Model.InterestGroupResponse,
-  'title'
+type InterestGroupDetailPageProps = ComponentProps<
+  typeof InterestGroupDetailHeader
 > & {
   children?: React.ReactNode;
 };
 
+// The banner and the header sit flush under the navigation and span the
+// page; the content under them takes the GP2 page grid.
 const InterestGroupDetailPage: React.FC<InterestGroupDetailPageProps> = ({
-  title,
   children,
+  ...headerProps
 }) => (
-  <article css={layoutWithHeaderStyles}>
-    <header css={detailHeaderStyles}>
-      <CardWithBackground image={workingGroupsImage}>
-        <Subtitle>Interest Group</Subtitle>
-        <h2 css={text.headlineStyles[4]}>{title}</h2>
-      </CardWithBackground>
-    </header>
-    <main css={mainStyles}>{children}</main>
+  <article css={pageContentPaddingBottomStyles}>
+    {!headerProps.active && (
+      <Toast accent="warning">
+        This group is inactive and might not have all content available.
+      </Toast>
+    )}
+    <InterestGroupDetailHeader {...headerProps} />
+    <main css={[pageContainerStyles.gp2, mainStyles]}>{children}</main>
   </article>
 );
 

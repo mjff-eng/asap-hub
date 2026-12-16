@@ -38,6 +38,7 @@ export {
   FiltersModal,
   FundingProviderModal,
   InterestGroupCard,
+  InterestGroupDetailHeader,
   InterestGroupList,
   InterestGroupsBody,
   InterestGroupsHeader,

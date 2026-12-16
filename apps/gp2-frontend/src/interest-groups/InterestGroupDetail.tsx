@@ -14,7 +14,15 @@ const InterestGroupDetail: FC<Record<string, never>> = () => {
     return <NotFoundPage />;
   }
 
-  return <InterestGroupDetailPage title={interestGroup.title} />;
+  return (
+    <InterestGroupDetailPage
+      id={interestGroup.id}
+      title={interestGroup.title}
+      active={interestGroup.active}
+      contactEmail={interestGroup.contactEmail}
+      googleDrive={interestGroup.googleDrive}
+    />
+  );
 };
 
 export default InterestGroupDetail;
