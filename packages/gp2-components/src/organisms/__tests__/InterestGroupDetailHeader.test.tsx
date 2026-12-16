@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
 import InterestGroupDetailHeader from '../InterestGroupDetailHeader';
 
@@ -73,6 +74,17 @@ describe('InterestGroupDetailHeader', () => {
       screen.getByRole('link', { name: /contact interest group/i }),
     ).toHaveAttribute('href', 'mailto:ig@example.com');
     expect(screen.getByRole('button', { name: /copy/i })).toBeVisible();
+  });
+
+  it('copies the contact email', async () => {
+    Object.assign(navigator, { clipboard: { writeText: jest.fn() } });
+    render(<InterestGroupDetailHeader {...defaultProps} />);
+
+    await userEvent.click(screen.getByRole('button', { name: /copy/i }));
+
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
+      'ig@example.com',
+    );
   });
 
   it('does not render the contact link when the group is inactive', () => {
