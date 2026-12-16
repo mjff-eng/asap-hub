@@ -5,6 +5,11 @@ import { TagDataObject } from './tag';
 export const interestGroupLeaderRole = ['Chair', 'Project Manager'] as const;
 export type InterestGroupLeaderRole = (typeof interestGroupLeaderRole)[number];
 
+export const isInterestGroupLeaderRole = (
+  role: string | null | undefined,
+): role is InterestGroupLeaderRole =>
+  interestGroupLeaderRole.includes(role as InterestGroupLeaderRole);
+
 export type InterestGroupLeader = {
   userId: string;
   firstName: string;

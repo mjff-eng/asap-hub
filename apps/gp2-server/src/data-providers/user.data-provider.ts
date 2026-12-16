@@ -791,13 +791,6 @@ const parseWorkingGroups = (
       };
     }) || [];
 
-const isInterestGroupLeaderRole = (
-  role: string | null | undefined,
-): role is gp2Model.InterestGroupLeaderRole =>
-  gp2Model.interestGroupLeaderRole.includes(
-    role as gp2Model.InterestGroupLeaderRole,
-  );
-
 // A user should lead an interest group through a single leader entry. When
 // there is more than one, keep the first and report it so the data is fixed.
 const parseInterestGroups = (
@@ -812,7 +805,7 @@ const parseInterestGroups = (
     const interestGroup =
       leader?.linkedFrom?.interestGroupsCollection?.items[0];
 
-    if (!interestGroup || !isInterestGroupLeaderRole(leader.role)) {
+    if (!interestGroup || !gp2Model.isInterestGroupLeaderRole(leader.role)) {
       return;
     }
 
