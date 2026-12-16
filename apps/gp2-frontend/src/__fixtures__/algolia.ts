@@ -68,6 +68,36 @@ export const createProjectListAlgoliaResponse = (
     responseOverride,
   );
 
+type InterestGroupSearchResponse = ClientSearchResponse<
+  'gp2',
+  'interest-group'
+>;
+export const createInterestGroupAlgoliaRecord = (
+  overrides?: Partial<gp2.InterestGroupResponse>,
+): InterestGroupSearchResponse['hits'][number] => {
+  const response = gp2Fixtures.createInterestGroupResponse(overrides);
+
+  return {
+    ...response,
+    objectID: response.id,
+    __meta: { type: 'interest-group' },
+  };
+};
+
+export const createInterestGroupListAlgoliaResponse = (
+  items: number,
+  responseOverride?: Partial<InterestGroupSearchResponse>,
+): InterestGroupSearchResponse =>
+  createAlgoliaResponse<'interest-group'>(
+    Array.from({ length: items }, (_, itemIndex) =>
+      createInterestGroupAlgoliaRecord({
+        id: `interest-group-${itemIndex}`,
+        title: `Interest Group ${itemIndex}`,
+      }),
+    ),
+    responseOverride,
+  );
+
 type EventSearchResponse = ClientSearchResponse<'gp2', 'event'>;
 export const createEventAlgoliaRecord = (
   overrides?: gp2Fixtures.EventFixtureOptions,

@@ -7,16 +7,22 @@ import { Suspense } from 'react';
 import { StaticRouter } from 'react-router';
 import { Auth0Provider, WhenReady } from '../auth/test-utils';
 import Dashboard from '../dashboard/Dashboard';
+import { getInterestGroups } from '../interest-groups/api';
 import OnboardedApp from '../OnboardedApp';
 import { getUser } from '../users/api';
+import { createInterestGroupListAlgoliaResponse } from '../__fixtures__/algolia';
 
 // We're not actually interested in testing what's rendered since it's all
 // declarative routes at this level - get any backend requests out of the way
 // so that it just easily renders
 jest.mock('../dashboard/Dashboard', () => jest.fn());
 jest.mock('../users/api');
+jest.mock('../interest-groups/api');
 const MockDashboard = Dashboard as jest.MockedFunction<typeof Dashboard>;
 const mockGetUser = getUser as jest.MockedFunction<typeof getUser>;
+const mockGetInterestGroups = getInterestGroups as jest.MockedFunction<
+  typeof getInterestGroups
+>;
 beforeEach(jest.resetAllMocks);
 beforeEach(() => {
   MockDashboard.mockImplementation(() => null);
@@ -77,6 +83,9 @@ describe('interest groups', () => {
   });
 
   it('renders the interest groups page when the flag is on', async () => {
+    mockGetInterestGroups.mockResolvedValueOnce(
+      createInterestGroupListAlgoliaResponse(0),
+    );
     enable('GP2_INTEREST_GROUPS');
     await renderAuthenticatedApp('/interest-groups');
 

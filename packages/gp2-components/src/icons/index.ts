@@ -13,6 +13,7 @@ export { default as lastUpdatedIcon } from './last-updated-icon';
 export { default as leftArrowIcon } from './left-arrow-icon';
 export { default as locationIcon } from './location-icon';
 export { default as noEventCalendarIcon } from './no-event-calendar-icon';
+export { default as noInterestGroupsIcon } from './no-interest-groups-icon';
 export { default as noNewsIcon } from './no-news-icon';
 export { default as noOutputsIcon } from './no-outputs-icon';
 export { default as noProjectsIcon } from './no-projects-icon';
