@@ -177,6 +177,11 @@ const Drawer: React.FC<DrawerProps> = (props) => {
     if (event.target === event.currentTarget) onClose();
   }
 
+  function onDialogClose() {
+    // The browser closed it on its own, e.g. after repeated Esc.
+    if (open) onCloseEndRef.current?.();
+  }
+
   return (
     <dialog
       ref={ref}
@@ -190,6 +195,7 @@ const Drawer: React.FC<DrawerProps> = (props) => {
         isSheet && shown && styles.sheetShown,
       ]}
       onCancel={onCancel}
+      onClose={onDialogClose}
       onKeyDown={onKeyDown}
       onClick={onClick}
     >
