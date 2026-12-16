@@ -17,6 +17,7 @@ export { default as Form } from './Form';
 export { default as FundingProviderModal } from './FundingProviderModal';
 export { default as InterestGroupCard } from './InterestGroupCard';
 export { default as InterestGroupDetailHeader } from './InterestGroupDetailHeader';
+export { default as InterestGroupLeadersCard } from './InterestGroupLeadersCard';
 export { default as InterestGroupList } from './InterestGroupList';
 export { default as InterestGroupsBody } from './InterestGroupsBody';
 export { default as InterestGroupsHeader } from './InterestGroupsHeader';
