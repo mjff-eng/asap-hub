@@ -5,6 +5,7 @@ import {
   pixels,
   FormSection,
   colour,
+  useScrollToAddedField,
 } from '@asap-hub/react-components';
 import { css } from '@emotion/react';
 import { ComponentProps, useState, Fragment } from 'react';
@@ -55,7 +56,10 @@ const ContributingCohortsModal: React.FC<ContributingCohortsModalProps> = ({
     role: undefined,
     contributingCohortId: undefined,
   };
+
   const navigate = useNavigate();
+  const { addedFieldRef, addAndScroll } = useScrollToAddedField();
+
   const [newCohorts, setCohorts] = useState<
     Partial<gp2.UserContributingCohort>[]
   >(contributingCohorts.length ? contributingCohorts : [emptyCohort]);
@@ -78,9 +82,13 @@ const ContributingCohortsModal: React.FC<ContributingCohortsModalProps> = ({
           },
         }),
       );
+
   const onRemove = (index: number) => () =>
     setCohorts(newCohorts.filter((_, idx) => idx !== index));
-  const onAdd = () => setCohorts([...newCohorts, emptyCohort]);
+
+  const onAdd = () =>
+    addAndScroll(() => setCohorts([...newCohorts, emptyCohort]));
+
   return (
     <EditUserModal
       title="Contributing Cohort Studies"
@@ -110,40 +118,44 @@ const ContributingCohortsModal: React.FC<ContributingCohortsModalProps> = ({
         <>
           {newCohorts.map(({ contributingCohortId, role }, index, arr) => (
             <Fragment key={`cohort-${index}`}>
-              <FormSection
-                secondaryTitle={`#${index + 1} Cohort Study`}
-                headerDecorator={
-                  <Button onClick={onRemove(index)} small noMargin>
-                    <span css={css({ display: 'inline-flex' })}>{binIcon}</span>
-                  </Button>
-                }
-              >
-                <LabeledDropdown
-                  title="Name"
-                  subtitle={required}
-                  getValidationMessage={() => 'Please add the cohort name'}
-                  enabled={!isSaving}
-                  value={contributingCohortId || ''}
-                  onChange={onChangeValue(index, 'contributingCohortId')}
-                  required
-                  options={cohortOptions.map(({ id, name }) => ({
-                    label: name,
-                    value: id,
-                  }))}
-                  placeholder={'Type a cohort study name...'}
-                />
-                <LabeledDropdown
-                  title="Role"
-                  subtitle={required}
-                  options={getValues([...gp2.userContributingCohortRole])}
-                  enabled={!isSaving}
-                  getValidationMessage={() => 'Please add the role'}
-                  value={role || ''}
-                  onChange={onChangeValue(index, 'role')}
-                  required
-                  placeholder={'Select a role...'}
-                />
-              </FormSection>
+              <div ref={addedFieldRef}>
+                <FormSection
+                  secondaryTitle={`#${index + 1} Cohort Study`}
+                  headerDecorator={
+                    <Button onClick={onRemove(index)} small noMargin>
+                      <span css={css({ display: 'inline-flex' })}>
+                        {binIcon}
+                      </span>
+                    </Button>
+                  }
+                >
+                  <LabeledDropdown
+                    title="Name"
+                    subtitle={required}
+                    getValidationMessage={() => 'Please add the cohort name'}
+                    enabled={!isSaving}
+                    value={contributingCohortId || ''}
+                    onChange={onChangeValue(index, 'contributingCohortId')}
+                    required
+                    options={cohortOptions.map(({ id, name }) => ({
+                      label: name,
+                      value: id,
+                    }))}
+                    placeholder={'Type a cohort study name...'}
+                  />
+                  <LabeledDropdown
+                    title="Role"
+                    subtitle={required}
+                    options={getValues([...gp2.userContributingCohortRole])}
+                    enabled={!isSaving}
+                    getValidationMessage={() => 'Please add the role'}
+                    value={role || ''}
+                    onChange={onChangeValue(index, 'role')}
+                    required
+                    placeholder={'Select a role...'}
+                  />
+                </FormSection>
+              </div>
               {index !== arr.length - 1 && <div css={thinLineStyles} />}
             </Fragment>
           ))}

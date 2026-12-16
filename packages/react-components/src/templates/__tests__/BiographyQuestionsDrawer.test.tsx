@@ -1,3 +1,4 @@
+import { mockScrollIntoView } from '@asap-hub/dom-test-utils';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
@@ -26,6 +27,8 @@ const renderDrawer = async (overrides: Partial<typeof props> = {}) => {
   );
   await screen.findByRole('dialog', { name: 'Biography' });
 };
+
+const scrollIntoView = mockScrollIntoView();
 
 const saveButton = () => screen.getByRole('button', { name: 'Save' });
 const addButton = () => screen.getByRole('button', { name: /add question/i });
@@ -111,6 +114,15 @@ it('adds up to four questions', async () => {
     screen.getAllByRole('button', { name: 'Remove question' }),
   ).toHaveLength(2);
   expect(addButton()).toBeDisabled();
+});
+
+it('scrolls to an added question', async () => {
+  await renderDrawer();
+
+  await userEvent.click(addButton());
+
+  expect(scrollIntoView).toHaveBeenCalledTimes(1);
+  expect(scrollIntoView.mock.contexts[0]).toContainElement(question(3));
 });
 
 it('counts an added question once it is filled', async () => {

@@ -1,3 +1,4 @@
+import { mockScrollIntoView } from '@asap-hub/dom-test-utils';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
@@ -10,6 +11,7 @@ describe('UserPositions', () => {
       name: /add another position/i,
     });
   beforeEach(jest.resetAllMocks);
+  const scrollIntoView = mockScrollIntoView();
   type UserPositionsProps = ComponentProps<typeof UserPositions>;
   const defaultProps: UserPositionsProps = {
     onChange: jest.fn(),
@@ -62,6 +64,33 @@ describe('UserPositions', () => {
       ...positions,
       { institution: '', department: '', role: '' },
     ]);
+  });
+
+  it('scrolls to an added position', async () => {
+    const positions = [
+      { institution: 'FPF', department: "Men's Team", role: 'Striker' },
+    ];
+    const { rerender } = renderUserPositions({ positions });
+    await userEvent.click(getAddButton());
+    rerender(
+      <MemoryRouter>
+        <UserPositions
+          {...defaultProps}
+          positions={[
+            ...positions,
+            { institution: '', department: '', role: '' },
+          ]}
+        />
+      </MemoryRouter>,
+    );
+    await waitFor(() => {
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(scrollIntoView.mock.contexts[0]).toContainElement(
+        screen.getAllByRole('combobox', {
+          name: 'Institution (required)',
+        })[1]!,
+      );
+    });
   });
 
   it('there can be only 3 positions', async () => {

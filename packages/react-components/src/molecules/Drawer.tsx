@@ -82,6 +82,7 @@ const styles = {
   }),
   body: css({
     flexGrow: 1,
+    position: 'relative',
     overflowY: 'auto',
     overscrollBehavior: 'contain',
     padding: `0 ${rem(24)}`,
