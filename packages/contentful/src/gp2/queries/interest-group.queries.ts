@@ -75,6 +75,10 @@ export const interestGroupsContentQueryFragment = gql`
           id
         }
         title
+        status
+        membersCollection(limit: 1) {
+          total
+        }
       }
     }
     tagsCollection(limit: 20) {

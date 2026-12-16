@@ -1,5 +1,6 @@
 import { FetchPaginationOptions, ListResponse } from '../common';
 import { Calendar } from './common';
+import { ProjectStatus } from './project';
 import { TagDataObject } from './tag';
 
 export const interestGroupLeaderRole = ['Chair', 'Project Manager'] as const;
@@ -18,6 +19,8 @@ export type InterestGroupLeader = {
 export type InterestGroupProject = {
   id: string;
   title: string;
+  status: ProjectStatus;
+  membersCount: number;
 };
 
 export type InterestGroupDataObject = {
@@ -62,12 +65,12 @@ export type PublicInterestGroupResponse = Pick<
   | 'calendar'
   | 'leaders'
   | 'contactEmail'
-  | 'projects'
   | 'tags'
   | 'addedDate'
   | 'publishDate'
   | 'systemPublishedVersion'
 > & {
+  projects: Pick<InterestGroupProject, 'id' | 'title'>[];
   lastModifiedDate: string;
 };
 

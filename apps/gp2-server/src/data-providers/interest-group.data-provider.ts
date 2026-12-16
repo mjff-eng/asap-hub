@@ -249,6 +249,8 @@ export const parseInterestGroupToDataObject = (
       .map((project) => ({
         id: project.sys.id,
         title: project.title ?? '',
+        status: project.status as gp2Model.ProjectStatus,
+        membersCount: project.membersCollection?.total ?? 0,
       })) ?? [],
   tags:
     interestGroup.tagsCollection?.items

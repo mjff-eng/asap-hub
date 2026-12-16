@@ -102,6 +102,10 @@ export const getContentfulGraphqlInterestGroup = (
           id: 'project-1',
         },
         title: 'A project',
+        status: 'Active',
+        membersCollection: {
+          total: 3,
+        },
       },
     ],
   },
@@ -163,6 +167,8 @@ export const getInterestGroupDataObject =
       {
         id: 'project-1',
         title: 'A project',
+        status: 'Active',
+        membersCount: 3,
       },
     ],
     tags: [
@@ -197,6 +203,7 @@ export const getPublicInterestGroupResponse =
 
     return {
       ...interestGroup,
+      projects: interestGroup.projects.map(({ id, title }) => ({ id, title })),
       lastModifiedDate: interestGroup.publishDate,
     };
   };

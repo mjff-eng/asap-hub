@@ -32,6 +32,7 @@ describe('Interest Group Data Provider', () => {
   const contentfulGraphqlClientMockServer =
     getGP2ContentfulGraphqlClientMockServer({
       InterestGroups: () => getContentfulGraphqlInterestGroup(),
+      ProjectsMembersCollection: () => ({ total: 3 }),
     });
   const interestGroupDataProviderWithMockServer =
     new InterestGroupContentfulDataProvider(
@@ -373,14 +374,21 @@ describe('Interest Group Data Provider', () => {
       });
     });
 
-    test('Should default calendar name, project title and user names to empty strings', async () => {
+    test('Should default calendar name, project title and user names to empty strings and the project member count to zero', async () => {
       const interestGroup = getContentfulGraphqlInterestGroup();
       contentfulGraphqlClientMock.request.mockResolvedValueOnce({
         interestGroups: {
           ...interestGroup,
           calendar: { sys: { id: 'calendar-1' }, name: null },
           projectsCollection: {
-            items: [{ sys: { id: 'project-1' }, title: null }],
+            items: [
+              {
+                sys: { id: 'project-1' },
+                title: null,
+                status: 'Paused',
+                membersCollection: null,
+              },
+            ],
           },
           leadersCollection: {
             items: [
@@ -404,7 +412,9 @@ describe('Interest Group Data Provider', () => {
       const result = await interestGroupDataProvider.fetchById('id');
 
       expect(result?.calendar).toEqual({ id: 'calendar-1', name: '' });
-      expect(result?.projects).toEqual([{ id: 'project-1', title: '' }]);
+      expect(result?.projects).toEqual([
+        { id: 'project-1', title: '', status: 'Paused', membersCount: 0 },
+      ]);
       expect(result?.leaders).toEqual([
         {
           userId: 'user-1',

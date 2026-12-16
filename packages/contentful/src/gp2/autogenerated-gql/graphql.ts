@@ -15717,7 +15717,14 @@ export type InterestGroupsContentDataFragment = Pick<
     >;
   }>;
   projectsCollection?: Maybe<{
-    items: Array<Maybe<Pick<Projects, 'title'> & { sys: Pick<Sys, 'id'> }>>;
+    items: Array<
+      Maybe<
+        Pick<Projects, 'title' | 'status'> & {
+          sys: Pick<Sys, 'id'>;
+          membersCollection?: Maybe<Pick<ProjectsMembersCollection, 'total'>>;
+        }
+      >
+    >;
   }>;
   tagsCollection?: Maybe<{
     items: Array<Maybe<Pick<Tags, 'name'> & { sys: Pick<Sys, 'id'> }>>;
@@ -15865,7 +15872,14 @@ export type FetchInterestGroupsQuery = {
             }>;
             projectsCollection?: Maybe<{
               items: Array<
-                Maybe<Pick<Projects, 'title'> & { sys: Pick<Sys, 'id'> }>
+                Maybe<
+                  Pick<Projects, 'title' | 'status'> & {
+                    sys: Pick<Sys, 'id'>;
+                    membersCollection?: Maybe<
+                      Pick<ProjectsMembersCollection, 'total'>
+                    >;
+                  }
+                >
               >;
             }>;
             tagsCollection?: Maybe<{
@@ -15979,7 +15993,16 @@ export type FetchInterestGroupByIdQuery = {
         >;
       }>;
       projectsCollection?: Maybe<{
-        items: Array<Maybe<Pick<Projects, 'title'> & { sys: Pick<Sys, 'id'> }>>;
+        items: Array<
+          Maybe<
+            Pick<Projects, 'title' | 'status'> & {
+              sys: Pick<Sys, 'id'>;
+              membersCollection?: Maybe<
+                Pick<ProjectsMembersCollection, 'total'>
+              >;
+            }
+          >
+        >;
       }>;
       tagsCollection?: Maybe<{
         items: Array<Maybe<Pick<Tags, 'name'> & { sys: Pick<Sys, 'id'> }>>;
@@ -16127,7 +16150,14 @@ export type FetchInterestGroupsByProjectQuery = {
             }>;
             projectsCollection?: Maybe<{
               items: Array<
-                Maybe<Pick<Projects, 'title'> & { sys: Pick<Sys, 'id'> }>
+                Maybe<
+                  Pick<Projects, 'title' | 'status'> & {
+                    sys: Pick<Sys, 'id'>;
+                    membersCollection?: Maybe<
+                      Pick<ProjectsMembersCollection, 'total'>
+                    >;
+                  }
+                >
               >;
             }>;
             tagsCollection?: Maybe<{
@@ -16279,7 +16309,14 @@ export type FetchInterestGroupsByIdsQuery = {
             }>;
             projectsCollection?: Maybe<{
               items: Array<
-                Maybe<Pick<Projects, 'title'> & { sys: Pick<Sys, 'id'> }>
+                Maybe<
+                  Pick<Projects, 'title' | 'status'> & {
+                    sys: Pick<Sys, 'id'>;
+                    membersCollection?: Maybe<
+                      Pick<ProjectsMembersCollection, 'total'>
+                    >;
+                  }
+                >
               >;
             }>;
             tagsCollection?: Maybe<{
@@ -21489,6 +21526,30 @@ export const InterestGroupsContentDataFragmentDoc = {
                         },
                       },
                       { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'status' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'membersCollection' },
+                        arguments: [
+                          {
+                            kind: 'Argument',
+                            name: { kind: 'Name', value: 'limit' },
+                            value: { kind: 'IntValue', value: '1' },
+                          },
+                        ],
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'total' },
+                            },
+                          ],
+                        },
+                      },
                     ],
                   },
                 },
