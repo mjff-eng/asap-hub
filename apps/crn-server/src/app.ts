@@ -110,7 +110,10 @@ import {
   WorkingGroupDataProvider,
 } from './data-providers/types';
 import { ProjectDataProvider } from './data-providers/types/projects.data-provider.types';
-import { getContentfulRestClientFactory } from './dependencies/clients.dependencies';
+import {
+  getContentfulDeliveryClient,
+  getContentfulRestClientFactory,
+} from './dependencies/clients.dependencies';
 import { featureFlagMiddlewareFactory } from './middleware/feature-flag';
 import { aimRouteFactory } from './routes/aim.route';
 import { analyticsRouteFactory } from './routes/analytics.route';
@@ -217,6 +220,7 @@ export const appFactory = (libs: Libs = {}): Express => {
     new UserContentfulDataProvider(
       contentfulGraphQLClient,
       getContentfulRestClientFactory,
+      getContentfulDeliveryClient(),
     );
   const assetDataProvider =
     libs.assetDataProvider ||

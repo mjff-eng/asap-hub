@@ -9,7 +9,6 @@ import {
   FETCH_USERS_BY_TEAM_ID,
   FETCH_USERS_BY_TEAM_MEMBERSHIP_ID,
   FETCH_USER_BY_ID_FOR_ALGOLIA_LIST,
-  FETCH_USER_IDS_BY_LAB_MEMBERSHIP_ID,
   patchAndPublish,
   patchAndPublishConflict,
 } from '@asap-hub/contentful';
@@ -62,9 +61,14 @@ describe('User data provider', () => {
   const contentfulRestClientMock: () => Promise<Environment> = () =>
     Promise.resolve(environmentMock);
 
+  const deliveryClientMock = { getEntries: jest.fn() };
+
   const userDataProvider: UserDataProvider = new UserContentfulDataProvider(
     contentfulGraphqlClientMock,
     contentfulRestClientMock,
+    deliveryClientMock as unknown as ConstructorParameters<
+      typeof UserContentfulDataProvider
+    >[2],
   );
 
   afterEach(() => {
@@ -674,29 +678,24 @@ describe('User data provider', () => {
   });
 
   describe('FetchUserIdsByLabMembershipId', () => {
-    test('returns the id of the user who links the membership', async () => {
-      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
-        labMembership: {
-          linkedFrom: {
-            usersCollection: { items: [{ sys: { id: 'user-1' } }, null] },
-          },
-        },
+    test('returns the id of the published user who links the membership', async () => {
+      deliveryClientMock.getEntries.mockResolvedValueOnce({
+        items: [{ sys: { id: 'user-1' } }],
       });
 
       const result =
         await userDataProvider.fetchUserIdsByLabMembershipId('membership-1');
 
       expect(result).toEqual(['user-1']);
-      expect(contentfulGraphqlClientMock.request).toHaveBeenCalledWith(
-        FETCH_USER_IDS_BY_LAB_MEMBERSHIP_ID,
-        { id: 'membership-1' },
-      );
+      expect(deliveryClientMock.getEntries).toHaveBeenCalledWith({
+        content_type: 'users',
+        links_to_entry: 'membership-1',
+        select: ['sys.id'],
+      });
     });
 
-    test('returns no ids when the membership is not published', async () => {
-      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
-        labMembership: null,
-      });
+    test('returns no ids when no published user links the membership', async () => {
+      deliveryClientMock.getEntries.mockResolvedValueOnce({ items: [] });
 
       const result =
         await userDataProvider.fetchUserIdsByLabMembershipId('membership-2');

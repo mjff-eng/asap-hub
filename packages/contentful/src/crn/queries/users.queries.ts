@@ -637,22 +637,6 @@ export const FETCH_USERS_BY_LAB_ID = gql`
   ${aboutMemberIdsQueryFragment}
 `;
 
-export const FETCH_USER_IDS_BY_LAB_MEMBERSHIP_ID = gql`
-  query FetchUserIdsByLabMembershipId($id: String!) {
-    labMembership(id: $id) {
-      linkedFrom {
-        usersCollection(limit: 1) {
-          items {
-            sys {
-              id
-            }
-          }
-        }
-      }
-    }
-  }
-`;
-
 export const FETCH_USER_BY_ID_FOR_ALGOLIA_LIST = gql`
   query FetchUserByIdForAlgoliaList($id: String!) {
     users(id: $id) {
