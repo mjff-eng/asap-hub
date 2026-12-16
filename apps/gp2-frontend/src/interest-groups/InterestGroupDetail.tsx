@@ -44,6 +44,7 @@ const InterestGroupDetail: FC<Record<string, never>> = () => {
           index
           element={<Navigate to={interestGroupRoute.overview({}).$} replace />}
         />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </InterestGroupDetailPage>
   );

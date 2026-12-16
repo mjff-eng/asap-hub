@@ -41,4 +41,15 @@ describe('Routes', () => {
 
     expect(await screen.findByText('Interest group detail')).toBeVisible();
   });
+
+  // Every path with an interest group id goes to the detail page, which
+  // handles its unknown tabs. Only a path without an id reaches this route.
+  it('renders the not found page for a path without an interest group id', () => {
+    renderRoutes('/interest-groups//unknown');
+
+    expect(screen.getByText(/can’t seem to find that page/i)).toBeVisible();
+    expect(
+      screen.queryByRole('heading', { name: 'Interest Groups' }),
+    ).not.toBeInTheDocument();
+  });
 });

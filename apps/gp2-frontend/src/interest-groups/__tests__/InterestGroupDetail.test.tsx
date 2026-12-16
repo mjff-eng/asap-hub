@@ -15,18 +15,16 @@ const mockGetInterestGroup = getInterestGroup as jest.MockedFunction<
   typeof getInterestGroup
 >;
 
-const renderInterestGroupDetail = async (interestGroupId: string) => {
+const renderInterestGroupDetail = async (
+  interestGroupId: string,
+  path = gp2Routing.interestGroups({}).interestGroup({ interestGroupId }).$,
+) => {
   render(
     <QueryClientProvider client={createTestQueryClient()}>
       <Suspense fallback="loading">
         <Auth0Provider user={{}}>
           <WhenReady>
-            <MemoryRouter
-              initialEntries={[
-                gp2Routing.interestGroups({}).interestGroup({ interestGroupId })
-                  .$,
-              ]}
-            >
+            <MemoryRouter initialEntries={[path]}>
               <Routes>
                 <Route
                   path={`${gp2Routing.interestGroups.template}${
@@ -89,4 +87,16 @@ it('renders the not found page when the interest group does not exist', async ()
   await renderInterestGroupDetail('unknown');
 
   expect(screen.getByText(/can’t seem to find that page/i)).toBeVisible();
+});
+
+it('renders the not found page for an unknown tab', async () => {
+  mockGetInterestGroup.mockResolvedValueOnce(
+    gp2Fixtures.createInterestGroupResponse({ id: 'ig-1' }),
+  );
+
+  await renderInterestGroupDetail('ig-1', '/interest-groups/ig-1/unknown');
+
+  expect(
+    await screen.findByText(/can’t seem to find that page/i),
+  ).toBeVisible();
 });
