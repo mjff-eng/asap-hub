@@ -36,12 +36,9 @@ describe('Routes', () => {
     expect(await screen.findByText('Interest group detail')).toBeVisible();
   });
 
-  it('renders the not found page for an unknown path', () => {
-    renderRoutes('/interest-groups/unknown/path');
+  it('renders the interest group detail page for its tabs', async () => {
+    renderRoutes('/interest-groups/ig-1/overview');
 
-    expect(screen.getByText(/can’t seem to find that page/i)).toBeVisible();
-    expect(
-      screen.queryByRole('heading', { name: 'Interest Groups' }),
-    ).not.toBeInTheDocument();
+    expect(await screen.findByText('Interest group detail')).toBeVisible();
   });
 });

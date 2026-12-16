@@ -31,7 +31,7 @@ const renderInterestGroupDetail = async (interestGroupId: string) => {
                 <Route
                   path={`${gp2Routing.interestGroups.template}${
                     gp2Routing.interestGroups({}).interestGroup.template
-                  }`}
+                  }/*`}
                   element={<InterestGroupDetail />}
                 />
               </Routes>
@@ -61,6 +61,26 @@ it('renders the interest group title in the header', async () => {
 
   expect(screen.getByRole('heading', { name: 'Polygenic Risk' })).toBeVisible();
   expect(mockGetInterestGroup).toHaveBeenCalledWith('ig-1', expect.anything());
+});
+
+it('opens the overview tab with the interest group details', async () => {
+  mockGetInterestGroup.mockResolvedValueOnce(
+    gp2Fixtures.createInterestGroupResponse({
+      id: 'ig-1',
+      description: 'A group about polygenic risk.',
+    }),
+  );
+
+  await renderInterestGroupDetail('ig-1');
+
+  expect(
+    await screen.findByText('A group about polygenic risk.'),
+  ).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  expect(screen.getByRole('heading', { name: 'Leaders (1)' })).toBeVisible();
 });
 
 it('renders the not found page when the interest group does not exist', async () => {
