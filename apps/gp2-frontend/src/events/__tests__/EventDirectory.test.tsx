@@ -132,7 +132,10 @@ describe('EventDirectory', () => {
       const mockUpdateFilters = jest.fn();
       mockUseSearch.mockImplementation(() =>
         mockSearch({
-          filters: { eventType: ['Working Groups'], filter: [`${year - 1}-03`] },
+          filters: {
+            eventType: ['Working Groups'],
+            filter: [`${year - 1}-03`],
+          },
           updateFilters: mockUpdateFilters,
         }),
       );
