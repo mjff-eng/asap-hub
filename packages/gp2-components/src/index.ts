@@ -40,6 +40,7 @@ export {
   InterestGroupCard,
   InterestGroupDetailHeader,
   InterestGroupLeadersCard,
+  InterestGroupProjectsCard,
   InterestGroupList,
   InterestGroupsBody,
   InterestGroupsHeader,
