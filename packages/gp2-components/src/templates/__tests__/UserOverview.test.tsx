@@ -1,3 +1,4 @@
+import { disable, enable } from '@asap-hub/flags';
 import { gp2 } from '@asap-hub/model';
 import { render, screen } from '@testing-library/react';
 import { ComponentProps } from 'react';
@@ -24,29 +25,42 @@ describe('UserOverview', () => {
     expect(screen.getByRole('heading', { name: 'Tags' })).toBeVisible();
   });
 
-  it('renders the interest groups card with its empty state when the user has no interest groups', () => {
-    render(<UserOverview {...defaultProps} />);
-    expect(
-      screen.getByRole('heading', { name: 'Interest Groups' }),
-    ).toBeVisible();
-    expect(screen.getByText('No active memberships.')).toBeVisible();
-  });
+  describe('Interest Groups', () => {
+    const interestGroups: gp2.UserResponse['interestGroups'] = [
+      { id: 'ig-1', title: 'An interest group', active: true, role: 'Chair' },
+    ];
 
-  it('renders the interest groups of the user', () => {
-    render(
-      <UserOverview
-        {...defaultProps}
-        interestGroups={[
-          {
-            id: 'ig-1',
-            title: 'An interest group',
-            active: true,
-            role: 'Chair',
-          },
-        ]}
-      />,
-    );
-    expect(screen.getAllByText('An interest group')[0]).toBeVisible();
+    afterEach(() => {
+      disable('GP2_INTEREST_GROUPS');
+    });
+
+    it('does not render the card when the flag is disabled', () => {
+      disable('GP2_INTEREST_GROUPS');
+      render(
+        <UserOverview {...defaultProps} interestGroups={interestGroups} />,
+      );
+      expect(
+        screen.queryByRole('heading', { name: 'Interest Groups' }),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText('An interest group')).not.toBeInTheDocument();
+    });
+
+    it('renders the interest groups of the user when the flag is enabled', () => {
+      enable('GP2_INTEREST_GROUPS');
+      render(
+        <UserOverview {...defaultProps} interestGroups={interestGroups} />,
+      );
+      expect(
+        screen.getByRole('heading', { name: 'Interest Groups' }),
+      ).toBeVisible();
+      expect(screen.getAllByText('An interest group')[0]).toBeVisible();
+    });
+
+    it('renders the card with its empty state when the user has no interest groups', () => {
+      enable('GP2_INTEREST_GROUPS');
+      render(<UserOverview {...defaultProps} />);
+      expect(screen.getByText('No active memberships.')).toBeVisible();
+    });
   });
 
   it('renders the biography', () => {
