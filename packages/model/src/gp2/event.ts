@@ -1,6 +1,7 @@
 import { FetchOptions, ListResponse } from '../common';
 import { BasicEvent, SortOptions } from '../event-common';
 import { CalendarResponse } from './calendar';
+import { InterestGroupResponse } from './interest-group';
 import { TagDataObject } from './tag';
 import { ProjectResponse } from './project';
 import { WorkingGroupResponse } from './working-group';
@@ -28,6 +29,7 @@ export interface EventDataObject extends Omit<BasicEvent, 'tags'> {
   calendar: CalendarResponse;
   project?: Pick<ProjectResponse, 'id' | 'title' | 'status'>;
   workingGroup?: Pick<WorkingGroupResponse, 'id' | 'title'>;
+  interestGroup?: Pick<InterestGroupResponse, 'id' | 'title'>;
   speakers: EventSpeaker[];
   tags: TagDataObject[];
   relatedOutputs?: RelatedOutputs[];
@@ -97,11 +99,13 @@ type FilterOptions =
 
 export const eventWorkingGroups = 'Working Groups';
 export const eventProjects = 'Projects';
+export const eventInterestGroups = 'Interest Groups';
 export const eventGP2Hub = 'GP2 Hub';
 
 export type EventType =
   | typeof eventWorkingGroups
   | typeof eventProjects
+  | typeof eventInterestGroups
   | typeof eventGP2Hub;
 
 export type FetchEventSearchFilter = {
