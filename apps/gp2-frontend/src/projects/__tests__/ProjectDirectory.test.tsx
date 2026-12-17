@@ -24,8 +24,9 @@ const mockGetProjects = getProjects as jest.MockedFunction<typeof getProjects>;
 const mockToggleFilter = jest.fn();
 
 const renderProjectsList = async () => {
-  render(
-    <QueryClientProvider client={createTestQueryClient()}>
+  const queryClient = createTestQueryClient();
+  const tree = () => (
+    <QueryClientProvider client={queryClient}>
       <Suspense fallback="loading">
         <Auth0Provider user={{}}>
           <WhenReady>
@@ -40,26 +41,32 @@ const renderProjectsList = async () => {
           </WhenReady>
         </Auth0Provider>
       </Suspense>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
+  const { rerender } = render(tree());
   await waitFor(
     () => expect(screen.queryByText(/loading/i)).not.toBeInTheDocument(),
     { timeout: 30_000 },
   );
+  return { rerender: () => rerender(tree()) };
 };
-beforeEach(() => {
-  jest.resetAllMocks();
+
+const mockSearchQuery = (searchQuery: string) =>
   mockUseSearch.mockImplementation(() => ({
     changeLocation: jest.fn(),
     filters: {},
     updateFilters: jest.fn(),
     toggleFilter: mockToggleFilter,
-    searchQuery: '',
-    debouncedSearchQuery: '',
+    searchQuery,
+    debouncedSearchQuery: searchQuery,
     setSearchQuery: jest.fn(),
     tags: [],
     setTags: jest.fn(),
   }));
+
+beforeEach(() => {
+  jest.resetAllMocks();
+  mockSearchQuery('');
 });
 
 it('renders the Title', async () => {
@@ -112,4 +119,30 @@ it('handles filter switching', async () => {
   );
   await userEvent.click(screen.getByLabelText('Active'));
   expect(mockToggleFilter).toHaveBeenLastCalledWith('Active', 'status');
+});
+
+it('keeps the search bar and shows no results when a search matches no projects', async () => {
+  mockSearchQuery('no match');
+  mockGetProjects.mockImplementation(async (_client, { searchQuery }) =>
+    createProjectListAlgoliaResponse(searchQuery ? 0 : 1),
+  );
+  await renderProjectsList();
+
+  expect(screen.getByRole('searchbox')).toHaveValue('no match');
+  expect(screen.getByText('No results have been found.')).toBeVisible();
+});
+
+it('keeps the search bar on screen while a new search loads', async () => {
+  mockGetProjects.mockImplementation((_client, { searchQuery }) =>
+    searchQuery
+      ? new Promise(jest.fn())
+      : Promise.resolve(createProjectListAlgoliaResponse(1)),
+  );
+  const { rerender } = await renderProjectsList();
+
+  mockSearchQuery('new search');
+  rerender();
+
+  expect(screen.getByRole('searchbox')).toHaveValue('new search');
+  expect(screen.queryByText('loading')).not.toBeInTheDocument();
 });
