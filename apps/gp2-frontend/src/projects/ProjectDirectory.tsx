@@ -10,16 +10,15 @@ import { useProjects } from './state';
 type ProjectListProps = Pick<
   ProjectListOptions,
   'searchQuery' | 'filters' | 'status' | 'type'
-> & { hasProjects: boolean };
+>;
 
-const ProjectList: FC<ProjectListProps> = ({ hasProjects, ...options }) => {
+const ProjectList: FC<ProjectListProps> = (options) => {
   const { currentPage, pageSize } = usePaginationParams();
   const { total, items } = useProjects({ ...options, currentPage, pageSize });
   const { numberOfPages, renderPageHref } = usePagination(total, pageSize);
 
   return (
     <ProjectsBody
-      hasProjects={hasProjects}
       numberOfItems={total}
       numberOfPages={numberOfPages}
       currentPageIndex={currentPage}
@@ -69,7 +68,6 @@ const ProjectDirectory: FC<Record<string, never>> = () => {
     >
       <Frame title="Project List">
         <ProjectList
-          hasProjects={!!total}
           searchQuery={debouncedSearchQuery}
           filters={filterSet}
           status={filters.status}

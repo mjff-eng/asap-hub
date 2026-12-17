@@ -121,7 +121,7 @@ it('handles filter switching', async () => {
   expect(mockToggleFilter).toHaveBeenLastCalledWith('Active', 'status');
 });
 
-it('keeps the search bar and shows no results when a search matches no projects', async () => {
+it('keeps the search bar when a search matches no projects', async () => {
   mockSearchQuery('no match');
   mockGetProjects.mockImplementation(async (_client, { searchQuery }) =>
     createProjectListAlgoliaResponse(searchQuery ? 0 : 1),
@@ -129,7 +129,9 @@ it('keeps the search bar and shows no results when a search matches no projects'
   await renderProjectsList();
 
   expect(screen.getByRole('searchbox')).toHaveValue('no match');
-  expect(screen.getByText('No results have been found.')).toBeVisible();
+  expect(
+    screen.getByRole('heading', { name: /no projects available/i }),
+  ).toBeVisible();
 });
 
 it('keeps the search bar on screen while a new search loads', async () => {

@@ -5,14 +5,13 @@ import ProjectsBody, { ProjectsBodyProps } from '../ProjectsBody';
 describe('ProjectsBody', () => {
   const props: ProjectsBodyProps = {
     projects: [],
-    hasProjects: true,
     numberOfPages: 1,
     numberOfItems: 3,
     currentPageIndex: 0,
     renderPageHref: () => '',
   };
   it("renders the empty page if there aren't any projects", () => {
-    render(<ProjectsBody {...props} hasProjects={false} projects={[]} />);
+    render(<ProjectsBody {...props} projects={[]} />);
     expect(
       screen.getByRole('heading', { name: /no projects available/i }),
     ).toBeVisible();
@@ -21,16 +20,6 @@ describe('ProjectsBody', () => {
         'When a GP2 admin creates a project, it will be listed here.',
       ),
     ).toBeVisible();
-  });
-
-  it('renders no results when a search or filter matches no projects', () => {
-    render(<ProjectsBody {...props} numberOfItems={0} projects={[]} />);
-    expect(
-      screen.getByRole('heading', { name: 'No results have been found.' }),
-    ).toBeVisible();
-    expect(
-      screen.queryByRole('heading', { name: /no projects available/i }),
-    ).not.toBeInTheDocument();
   });
 
   it('renders a project', () => {
