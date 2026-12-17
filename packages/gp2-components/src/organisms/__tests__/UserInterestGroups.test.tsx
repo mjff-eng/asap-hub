@@ -82,9 +82,10 @@ it('lists interest groups the user no longer leads and inactive interest groups 
   expect(rows()[1]).toHaveTextContent('Interest Group 2');
 });
 
-it('renders the interest group name as plain text', () => {
+it('links the interest group name to its detail page', () => {
   render(<UserInterestGroups interestGroups={[interestGroup(0)]} />);
 
-  expect(within(table()).getByText('Interest Group 0')).toBeVisible();
-  expect(within(table()).queryByRole('link')).not.toBeInTheDocument();
+  expect(
+    within(table()).getByRole('link', { name: 'Interest Group 0' }),
+  ).toHaveAttribute('href', '/interest-groups/ig-0');
 });

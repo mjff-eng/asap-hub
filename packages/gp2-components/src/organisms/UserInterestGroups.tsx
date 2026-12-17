@@ -7,16 +7,23 @@ import {
   ResponsiveTableColumn,
   utils,
 } from '@asap-hub/react-components';
+import { gp2 as gp2Routing } from '@asap-hub/routing';
 
 type UserInterestGroup = gp2.UserResponse['interestGroups'][number];
 
-// Interest groups have no detail page in GP2 yet, so the name is plain text.
 const columns: ReadonlyArray<ResponsiveTableColumn<UserInterestGroup>> = [
   {
     key: 'name',
     title: 'Name',
-    render: ({ title }) => (
-      <MembershipName icon={<InterestGroupsIcon />}>{title}</MembershipName>
+    render: ({ id, title }) => (
+      <MembershipName
+        icon={<InterestGroupsIcon />}
+        href={
+          gp2Routing.interestGroups({}).interestGroup({ interestGroupId: id }).$
+        }
+      >
+        {title}
+      </MembershipName>
     ),
   },
   {
