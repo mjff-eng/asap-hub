@@ -1,5 +1,6 @@
 import { gp2 } from '@asap-hub/model';
 import { mediaFrom, pixels } from '@asap-hub/react-components';
+import { useFlags } from '@asap-hub/react-context';
 import { css } from '@emotion/react';
 import { ComponentProps } from 'react';
 import {
@@ -7,6 +8,7 @@ import {
   UserContactInformation,
   UserContributingCohorts,
   UserFundingStreams,
+  UserInterestGroups,
   UserTags,
   UserProjects,
   UserQuestions,
@@ -23,6 +25,7 @@ type UserOverviewProps = Pick<
   | 'fundingStreams'
   | 'projects'
   | 'workingGroups'
+  | 'interestGroups'
   | 'contributingCohorts'
 > &
   ComponentProps<typeof UserQuestions> & {
@@ -61,6 +64,7 @@ const UserOverview: React.FC<UserOverviewProps> = ({
   questions,
   projects,
   workingGroups,
+  interestGroups,
   contributingCohorts,
   editBiographyHref,
   editContactInfoHref,
@@ -68,37 +72,44 @@ const UserOverview: React.FC<UserOverviewProps> = ({
   editFundingStreamsHref,
   editTagsHref,
   editQuestionsHref,
-}) => (
-  <div css={containerStyles}>
-    <div css={[columnStyles]}>
-      <UserContactInformation
-        alternativeEmail={alternativeEmail}
-        email={email}
-        editHref={editContactInfoHref}
-      />
-      <UserTags tags={tags} editHref={editTagsHref} />
+}) => {
+  const { isEnabled } = useFlags();
+
+  return (
+    <div css={containerStyles}>
+      <div css={[columnStyles]}>
+        <UserContactInformation
+          alternativeEmail={alternativeEmail}
+          email={email}
+          editHref={editContactInfoHref}
+        />
+        <UserTags tags={tags} editHref={editTagsHref} />
+      </div>
+      <UserBiography biography={biography} editHref={editBiographyHref} />
+      {projects.length > 0 && <UserProjects projects={projects} id={id} />}
+      {workingGroups.length > 0 && (
+        <UserWorkingGroups workingGroups={workingGroups} id={id} />
+      )}
+      {isEnabled('GP2_INTEREST_GROUPS') && (
+        <UserInterestGroups interestGroups={interestGroups} />
+      )}
+      {(editQuestionsHref || questions.length > 0) && (
+        <UserQuestions questions={questions} editHref={editQuestionsHref} />
+      )}
+      {(editFundingStreamsHref || fundingStreams) && (
+        <UserFundingStreams
+          fundingStreams={fundingStreams}
+          editHref={editFundingStreamsHref}
+        />
+      )}
+      {(editContributingCohortsHref || contributingCohorts.length > 0) && (
+        <UserContributingCohorts
+          contributingCohorts={contributingCohorts}
+          editHref={editContributingCohortsHref}
+        />
+      )}
     </div>
-    <UserBiography biography={biography} editHref={editBiographyHref} />
-    {projects.length > 0 && <UserProjects projects={projects} id={id} />}
-    {workingGroups.length > 0 && (
-      <UserWorkingGroups workingGroups={workingGroups} id={id} />
-    )}
-    {(editQuestionsHref || questions.length > 0) && (
-      <UserQuestions questions={questions} editHref={editQuestionsHref} />
-    )}
-    {(editFundingStreamsHref || fundingStreams) && (
-      <UserFundingStreams
-        fundingStreams={fundingStreams}
-        editHref={editFundingStreamsHref}
-      />
-    )}
-    {(editContributingCohortsHref || contributingCohorts.length > 0) && (
-      <UserContributingCohorts
-        contributingCohorts={contributingCohorts}
-        editHref={editContributingCohortsHref}
-      />
-    )}
-  </div>
-);
+  );
+};
 
 export default UserOverview;
