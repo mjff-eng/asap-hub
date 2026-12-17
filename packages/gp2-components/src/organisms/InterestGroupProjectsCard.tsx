@@ -128,7 +128,7 @@ const InterestGroupProjectsCard: React.FC<InterestGroupProjectsCardProps> = ({
                   </td>
                   <td css={membersStyles}>
                     <IconWithLabel noMargin icon={<UserIcon />}>
-                      {getCounterString(membersCount, 'member')}
+                      {getCounterString(membersCount ?? 0, 'member')}
                     </IconWithLabel>
                   </td>
                   <td>

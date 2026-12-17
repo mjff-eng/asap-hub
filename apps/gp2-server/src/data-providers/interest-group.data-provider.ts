@@ -8,6 +8,7 @@ import {
 import { gp2 as gp2Model } from '@asap-hub/model';
 import { cleanArray, parseUserDisplayName } from '@asap-hub/server-common';
 import { parseTag, TagItem } from './tag.data-provider';
+import { countMembers } from './transformers';
 import { InterestGroupDataProvider } from './types';
 
 export class InterestGroupContentfulDataProvider
@@ -148,14 +149,44 @@ export class InterestGroupContentfulDataProvider
   async fetchById(
     id: string,
   ): Promise<gp2Model.InterestGroupDataObject | null> {
-    const { interestGroups } = await this.graphQLClient.request<
-      gp2Contentful.FetchInterestGroupByIdQuery,
-      gp2Contentful.FetchInterestGroupByIdQueryVariables
-    >(gp2Contentful.FETCH_INTEREST_GROUP_BY_ID, { id });
+    const [{ interestGroups }, membersCountByProjectId] = await Promise.all([
+      this.graphQLClient.request<
+        gp2Contentful.FetchInterestGroupByIdQuery,
+        gp2Contentful.FetchInterestGroupByIdQueryVariables
+      >(gp2Contentful.FETCH_INTEREST_GROUP_BY_ID, { id }),
+      this.fetchProjectsMembersCount(id),
+    ]);
 
-    return interestGroups
-      ? parseInterestGroupToDataObject(interestGroups)
-      : null;
+    if (!interestGroups) {
+      return null;
+    }
+
+    const interestGroup = parseInterestGroupToDataObject(interestGroups);
+    return {
+      ...interestGroup,
+      projects: interestGroup.projects.map((project) => ({
+        ...project,
+        membersCount: membersCountByProjectId[project.id] ?? 0,
+      })),
+    };
+  }
+
+  // Not in the shared fragment: the list queries use it too, and project
+  // members would push them over Contentful's query complexity limit.
+  private async fetchProjectsMembersCount(
+    id: string,
+  ): Promise<Record<string, number>> {
+    const { interestGroups } = await this.graphQLClient.request<
+      gp2Contentful.FetchInterestGroupProjectsMembersQuery,
+      gp2Contentful.FetchInterestGroupProjectsMembersQueryVariables
+    >(gp2Contentful.FETCH_INTEREST_GROUP_PROJECTS_MEMBERS, { id });
+
+    return Object.fromEntries(
+      cleanArray(interestGroups?.projectsCollection?.items).map((project) => [
+        project.sys.id,
+        countMembers(project.membersCollection),
+      ]),
+    );
   }
 }
 
@@ -250,7 +281,6 @@ export const parseInterestGroupToDataObject = (
         id: project.sys.id,
         title: project.title ?? '',
         status: project.status as gp2Model.ProjectStatus,
-        membersCount: project.membersCollection?.total ?? 0,
       })) ?? [],
   tags:
     interestGroup.tagsCollection?.items

@@ -15718,12 +15718,7 @@ export type InterestGroupsContentDataFragment = Pick<
   }>;
   projectsCollection?: Maybe<{
     items: Array<
-      Maybe<
-        Pick<Projects, 'title' | 'status'> & {
-          sys: Pick<Sys, 'id'>;
-          membersCollection?: Maybe<Pick<ProjectsMembersCollection, 'total'>>;
-        }
-      >
+      Maybe<Pick<Projects, 'title' | 'status'> & { sys: Pick<Sys, 'id'> }>
     >;
   }>;
   tagsCollection?: Maybe<{
@@ -15873,12 +15868,7 @@ export type FetchInterestGroupsQuery = {
             projectsCollection?: Maybe<{
               items: Array<
                 Maybe<
-                  Pick<Projects, 'title' | 'status'> & {
-                    sys: Pick<Sys, 'id'>;
-                    membersCollection?: Maybe<
-                      Pick<ProjectsMembersCollection, 'total'>
-                    >;
-                  }
+                  Pick<Projects, 'title' | 'status'> & { sys: Pick<Sys, 'id'> }
                 >
               >;
             }>;
@@ -15994,14 +15984,7 @@ export type FetchInterestGroupByIdQuery = {
       }>;
       projectsCollection?: Maybe<{
         items: Array<
-          Maybe<
-            Pick<Projects, 'title' | 'status'> & {
-              sys: Pick<Sys, 'id'>;
-              membersCollection?: Maybe<
-                Pick<ProjectsMembersCollection, 'total'>
-              >;
-            }
-          >
+          Maybe<Pick<Projects, 'title' | 'status'> & { sys: Pick<Sys, 'id'> }>
         >;
       }>;
       tagsCollection?: Maybe<{
@@ -16009,6 +15992,31 @@ export type FetchInterestGroupByIdQuery = {
       }>;
     }
   >;
+};
+
+export type FetchInterestGroupProjectsMembersQueryVariables = Exact<{
+  id: Scalars['String'];
+}>;
+
+export type FetchInterestGroupProjectsMembersQuery = {
+  interestGroups?: Maybe<{
+    projectsCollection?: Maybe<{
+      items: Array<
+        Maybe<{
+          sys: Pick<Sys, 'id'>;
+          membersCollection?: Maybe<{
+            items: Array<
+              Maybe<{
+                user?: Maybe<
+                  Pick<Users, 'onboarded'> & { sys: Pick<Sys, 'id'> }
+                >;
+              }>
+            >;
+          }>;
+        }>
+      >;
+    }>;
+  }>;
 };
 
 export type FetchInterestGroupsByProjectQueryVariables = Exact<{
@@ -16151,12 +16159,7 @@ export type FetchInterestGroupsByProjectQuery = {
             projectsCollection?: Maybe<{
               items: Array<
                 Maybe<
-                  Pick<Projects, 'title' | 'status'> & {
-                    sys: Pick<Sys, 'id'>;
-                    membersCollection?: Maybe<
-                      Pick<ProjectsMembersCollection, 'total'>
-                    >;
-                  }
+                  Pick<Projects, 'title' | 'status'> & { sys: Pick<Sys, 'id'> }
                 >
               >;
             }>;
@@ -16310,12 +16313,7 @@ export type FetchInterestGroupsByIdsQuery = {
             projectsCollection?: Maybe<{
               items: Array<
                 Maybe<
-                  Pick<Projects, 'title' | 'status'> & {
-                    sys: Pick<Sys, 'id'>;
-                    membersCollection?: Maybe<
-                      Pick<ProjectsMembersCollection, 'total'>
-                    >;
-                  }
+                  Pick<Projects, 'title' | 'status'> & { sys: Pick<Sys, 'id'> }
                 >
               >;
             }>;
@@ -21530,26 +21528,6 @@ export const InterestGroupsContentDataFragmentDoc = {
                         kind: 'Field',
                         name: { kind: 'Name', value: 'status' },
                       },
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'membersCollection' },
-                        arguments: [
-                          {
-                            kind: 'Argument',
-                            name: { kind: 'Name', value: 'limit' },
-                            value: { kind: 'IntValue', value: '1' },
-                          },
-                        ],
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'total' },
-                            },
-                          ],
-                        },
-                      },
                     ],
                   },
                 },
@@ -25464,6 +25442,157 @@ export const FetchInterestGroupByIdDocument = {
 } as unknown as DocumentNode<
   FetchInterestGroupByIdQuery,
   FetchInterestGroupByIdQueryVariables
+>;
+export const FetchInterestGroupProjectsMembersDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'FetchInterestGroupProjectsMembers' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'String' },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'interestGroups' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'id' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'id' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'projectsCollection' },
+                  arguments: [
+                    {
+                      kind: 'Argument',
+                      name: { kind: 'Name', value: 'limit' },
+                      value: { kind: 'IntValue', value: '20' },
+                    },
+                  ],
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'items' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'sys' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'id' },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: 'Field',
+                              name: {
+                                kind: 'Name',
+                                value: 'membersCollection',
+                              },
+                              arguments: [
+                                {
+                                  kind: 'Argument',
+                                  name: { kind: 'Name', value: 'limit' },
+                                  value: { kind: 'IntValue', value: '100' },
+                                },
+                              ],
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'items' },
+                                    selectionSet: {
+                                      kind: 'SelectionSet',
+                                      selections: [
+                                        {
+                                          kind: 'Field',
+                                          name: { kind: 'Name', value: 'user' },
+                                          selectionSet: {
+                                            kind: 'SelectionSet',
+                                            selections: [
+                                              {
+                                                kind: 'Field',
+                                                name: {
+                                                  kind: 'Name',
+                                                  value: 'sys',
+                                                },
+                                                selectionSet: {
+                                                  kind: 'SelectionSet',
+                                                  selections: [
+                                                    {
+                                                      kind: 'Field',
+                                                      name: {
+                                                        kind: 'Name',
+                                                        value: 'id',
+                                                      },
+                                                    },
+                                                  ],
+                                                },
+                                              },
+                                              {
+                                                kind: 'Field',
+                                                name: {
+                                                  kind: 'Name',
+                                                  value: 'onboarded',
+                                                },
+                                              },
+                                            ],
+                                          },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  FetchInterestGroupProjectsMembersQuery,
+  FetchInterestGroupProjectsMembersQueryVariables
 >;
 export const FetchInterestGroupsByProjectDocument = {
   kind: 'Document',

@@ -76,9 +76,6 @@ export const interestGroupsContentQueryFragment = gql`
         }
         title
         status
-        membersCollection(limit: 1) {
-          total
-        }
       }
     }
     tagsCollection(limit: 20) {
@@ -115,6 +112,30 @@ export const FETCH_INTEREST_GROUP_BY_ID = gql`
     }
   }
   ${interestGroupsContentQueryFragment}
+`;
+
+export const FETCH_INTEREST_GROUP_PROJECTS_MEMBERS = gql`
+  query FetchInterestGroupProjectsMembers($id: String!) {
+    interestGroups(id: $id) {
+      projectsCollection(limit: 20) {
+        items {
+          sys {
+            id
+          }
+          membersCollection(limit: 100) {
+            items {
+              user {
+                sys {
+                  id
+                }
+                onboarded
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 `;
 
 export const FETCH_INTEREST_GROUPS_BY_PROJECT = gql`

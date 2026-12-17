@@ -103,9 +103,6 @@ export const getContentfulGraphqlInterestGroup = (
         },
         title: 'A project',
         status: 'Active',
-        membersCollection: {
-          total: 3,
-        },
       },
     ],
   },
@@ -121,6 +118,33 @@ export const getContentfulGraphqlInterestGroup = (
   },
   ...props,
 });
+
+const getContentfulGraphqlProjectMember = (
+  userId: string,
+  onboarded = true,
+) => ({ user: { sys: { id: userId }, onboarded } });
+
+export const getContentfulGraphqlProjectMembersCollection = () => ({
+  items: [
+    getContentfulGraphqlProjectMember('user-1'),
+    getContentfulGraphqlProjectMember('user-2'),
+    getContentfulGraphqlProjectMember('user-3'),
+  ],
+});
+
+export const getContentfulGraphqlInterestGroupProjectsMembersResponse =
+  (): gp2Contentful.FetchInterestGroupProjectsMembersQuery => ({
+    interestGroups: {
+      projectsCollection: {
+        items: [
+          {
+            sys: { id: 'project-1' },
+            membersCollection: getContentfulGraphqlProjectMembersCollection(),
+          },
+        ],
+      },
+    },
+  });
 
 export const getContentfulGraphqlInterestGroupsResponse =
   (): gp2Contentful.FetchInterestGroupsQuery => ({
@@ -182,10 +206,21 @@ export const getInterestGroupDataObject =
     systemPublishedVersion: 3,
   });
 
+export const getInterestGroupListItemDataObject =
+  (): gp2Model.InterestGroupDataObject => {
+    const interestGroup = getInterestGroupDataObject();
+    return {
+      ...interestGroup,
+      projects: interestGroup.projects.map(
+        ({ membersCount: _membersCount, ...project }) => project,
+      ),
+    };
+  };
+
 export const getListInterestGroupDataObject =
   (): gp2Model.ListInterestGroupDataObject => ({
     total: 1,
-    items: [getInterestGroupDataObject()],
+    items: [getInterestGroupListItemDataObject()],
   });
 
 export const getInterestGroupResponse = (): gp2Model.InterestGroupResponse =>
@@ -194,7 +229,7 @@ export const getInterestGroupResponse = (): gp2Model.InterestGroupResponse =>
 export const getListInterestGroupResponse =
   (): gp2Model.ListInterestGroupResponse => ({
     total: 1,
-    items: [getInterestGroupResponse()],
+    items: [getInterestGroupListItemDataObject()],
   });
 
 export const getPublicInterestGroupResponse =

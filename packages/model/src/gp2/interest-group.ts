@@ -20,7 +20,8 @@ export type InterestGroupProject = {
   id: string;
   title: string;
   status: ProjectStatus;
-  membersCount: number;
+  // Only in the interest group detail.
+  membersCount?: number;
 };
 
 export type InterestGroupDataObject = {

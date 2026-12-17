@@ -46,6 +46,16 @@ describe('InterestGroupProjectsCard', () => {
     expect(within(secondRow!).getByText('Completed')).toBeVisible();
   });
 
+  it('renders zero members when the project has no member count', () => {
+    render(
+      <InterestGroupProjectsCard
+        projects={[createProject(1, { membersCount: undefined })]}
+      />,
+    );
+
+    expect(screen.getByText('0 members')).toBeVisible();
+  });
+
   it('renders the empty state when there are no projects', () => {
     render(<InterestGroupProjectsCard projects={[]} />);
 
