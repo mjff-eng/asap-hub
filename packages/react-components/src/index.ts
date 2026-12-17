@@ -144,6 +144,7 @@ export {
   OrcidSigninButton,
   PageControls,
   PillList,
+  ProfilePictureField,
   ProjectDuration,
   ProjectMemberCard,
   ProjectMembers,
