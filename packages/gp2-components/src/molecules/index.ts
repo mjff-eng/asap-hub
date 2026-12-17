@@ -2,6 +2,7 @@ export { default as AssociationList } from './AssociationList';
 export { default as CardWithBackground } from './CardWithBackground';
 export { default as CollapsibleTable } from './CollapsibleTable';
 export { default as ContactSupport } from './ContactSupport';
+export { default as CopyEmailButton } from './CopyEmailButton';
 export { default as EditableCard } from './EditableCard';
 export { default as EmptyState } from './EmptyState';
 export {

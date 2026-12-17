@@ -15,23 +15,21 @@ const mockGetInterestGroup = getInterestGroup as jest.MockedFunction<
   typeof getInterestGroup
 >;
 
-const renderInterestGroupDetail = async (interestGroupId: string) => {
+const renderInterestGroupDetail = async (
+  interestGroupId: string,
+  path = gp2Routing.interestGroups({}).interestGroup({ interestGroupId }).$,
+) => {
   render(
     <QueryClientProvider client={createTestQueryClient()}>
       <Suspense fallback="loading">
         <Auth0Provider user={{}}>
           <WhenReady>
-            <MemoryRouter
-              initialEntries={[
-                gp2Routing.interestGroups({}).interestGroup({ interestGroupId })
-                  .$,
-              ]}
-            >
+            <MemoryRouter initialEntries={[path]}>
               <Routes>
                 <Route
                   path={`${gp2Routing.interestGroups.template}${
                     gp2Routing.interestGroups({}).interestGroup.template
-                  }`}
+                  }/*`}
                   element={<InterestGroupDetail />}
                 />
               </Routes>
@@ -63,10 +61,42 @@ it('renders the interest group title in the header', async () => {
   expect(mockGetInterestGroup).toHaveBeenCalledWith('ig-1', expect.anything());
 });
 
+it('opens the overview tab with the interest group details', async () => {
+  mockGetInterestGroup.mockResolvedValueOnce(
+    gp2Fixtures.createInterestGroupResponse({
+      id: 'ig-1',
+      description: 'A group about polygenic risk.',
+    }),
+  );
+
+  await renderInterestGroupDetail('ig-1');
+
+  expect(
+    await screen.findByText('A group about polygenic risk.'),
+  ).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  expect(screen.getByRole('heading', { name: 'Leaders (1)' })).toBeVisible();
+});
+
 it('renders the not found page when the interest group does not exist', async () => {
   mockGetInterestGroup.mockResolvedValueOnce(undefined);
 
   await renderInterestGroupDetail('unknown');
 
   expect(screen.getByText(/can’t seem to find that page/i)).toBeVisible();
+});
+
+it('renders the not found page for an unknown tab', async () => {
+  mockGetInterestGroup.mockResolvedValueOnce(
+    gp2Fixtures.createInterestGroupResponse({ id: 'ig-1' }),
+  );
+
+  await renderInterestGroupDetail('ig-1', '/interest-groups/ig-1/unknown');
+
+  expect(
+    await screen.findByText(/can’t seem to find that page/i),
+  ).toBeVisible();
 });
