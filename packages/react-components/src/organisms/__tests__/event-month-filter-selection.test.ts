@@ -98,6 +98,58 @@ describe('getEventMonthFilterCounts', () => {
     });
   });
 
+  describe('on a fixed date', () => {
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    const yearCountsOn = (
+      now: Date,
+      eventsPerMonth: Record<string, number>,
+      firstYear: number,
+    ) => {
+      jest.useFakeTimers({ now });
+      return getEventMonthFilterCounts(eventsPerMonth, 2026, firstYear)
+        .yearCounts;
+    };
+
+    it('lists every year from the first year to the current one, zero-filled', () => {
+      expect(yearCountsOn(new Date(2026, 5, 15), {}, 2021)).toEqual({
+        2021: 0,
+        2022: 0,
+        2023: 0,
+        2024: 0,
+        2025: 0,
+        2026: 0,
+      });
+    });
+
+    it('lists only the current year when it is the first year', () => {
+      expect(yearCountsOn(new Date(2026, 5, 15), {}, 2026)).toEqual({
+        2026: 0,
+      });
+    });
+
+    it('adds the new year on its first day and not before', () => {
+      expect(
+        Object.keys(yearCountsOn(new Date(2026, 11, 31, 23, 59, 59), {}, 2025)),
+      ).toEqual(['2025', '2026']);
+      expect(
+        Object.keys(yearCountsOn(new Date(2027, 0, 1, 0, 0, 0), {}, 2025)),
+      ).toEqual(['2025', '2026', '2027']);
+    });
+
+    it('still counts events from before the first year', () => {
+      expect(
+        yearCountsOn(
+          new Date(2026, 5, 15),
+          { '2019-05': 2, '2025-01': 1 },
+          2025,
+        ),
+      ).toEqual({ 2019: 2, 2025: 1, 2026: 0 });
+    });
+  });
+
   it('counts the events of each month of the given year by month index', () => {
     const { monthCounts } = getEventMonthFilterCounts(
       { '2021-03': 2, '2021-12': 3, '2022-01': 4 },

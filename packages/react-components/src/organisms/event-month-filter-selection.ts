@@ -1,3 +1,5 @@
+import { eachYearOfInterval, getYear } from 'date-fns';
+
 export type EventMonthFilterSelection = ReadonlySet<string>;
 
 export const yearKey = (year: number): string => `${year}`;
@@ -67,7 +69,10 @@ export const getEventMonthFilterCounts = (
   yearCounts: Record<number, number>;
   monthCounts: Partial<Record<number, number>>;
 } => {
-  const years = new Date().getFullYear() - firstYear + 1;
+  const years = eachYearOfInterval({
+    start: new Date(firstYear, 0),
+    end: new Date(),
+  }).map(getYear);
   const months = Object.entries(eventsPerMonth);
 
   return {
@@ -76,9 +81,7 @@ export const getEventMonthFilterCounts = (
         ...counts,
         [yearOf(month)]: (counts[yearOf(month)] ?? 0) + count,
       }),
-      Object.fromEntries(
-        Array.from({ length: years }, (_, i) => [firstYear + i, 0]),
-      ),
+      Object.fromEntries(years.map((listYear) => [listYear, 0])),
     ),
     monthCounts: Object.fromEntries(
       months
