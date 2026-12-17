@@ -17,6 +17,10 @@ const createProject = (
 const createProjects = (count: number) =>
   Array.from({ length: count }, (_, index) => createProject(index + 1));
 
+const getTable = () => screen.getByTestId('interest-group-projects');
+const getMobileList = () =>
+  screen.getByTestId('interest-group-projects-mobile');
+
 describe('InterestGroupProjectsCard', () => {
   it('renders the title with the number of projects', () => {
     render(<InterestGroupProjectsCard projects={createProjects(3)} />);
@@ -36,7 +40,7 @@ describe('InterestGroupProjectsCard', () => {
       />,
     );
 
-    const [, firstRow, secondRow] = screen.getAllByRole('row');
+    const [, firstRow, secondRow] = within(getTable()).getAllByRole('row');
     expect(
       within(firstRow!).getByRole('link', { name: 'Project 1' }),
     ).toHaveAttribute('href', '/projects/project-1');
@@ -53,7 +57,32 @@ describe('InterestGroupProjectsCard', () => {
       />,
     );
 
-    expect(screen.getByText('0 members')).toBeVisible();
+    expect(within(getTable()).getByText('0 members')).toBeVisible();
+  });
+
+  it('shows the members and status of a project when its mobile row is expanded', async () => {
+    render(
+      <InterestGroupProjectsCard
+        projects={[createProject(1, { membersCount: 3, status: 'Paused' })]}
+      />,
+    );
+
+    const mobileList = getMobileList();
+    expect(
+      within(mobileList).getByRole('link', { name: 'Project 1' }),
+    ).toHaveAttribute('href', '/projects/project-1');
+    expect(within(mobileList).queryByText('3 members')).not.toBeInTheDocument();
+
+    await userEvent.click(
+      within(mobileList).getByRole('button', {
+        name: 'Show details for Project 1',
+      }),
+    );
+
+    expect(within(mobileList).getByText('Members')).toBeVisible();
+    expect(within(mobileList).getByText('3 members')).toBeVisible();
+    expect(within(mobileList).getByText('Status')).toBeVisible();
+    expect(within(mobileList).getByText('Paused')).toBeVisible();
   });
 
   it('renders the empty state when there are no projects', () => {
@@ -74,12 +103,12 @@ describe('InterestGroupProjectsCard', () => {
   it('shows five projects and toggles the rest with view more', async () => {
     render(<InterestGroupProjectsCard projects={createProjects(7)} />);
 
-    expect(screen.getByText('Project 5')).toBeVisible();
+    expect(within(getTable()).getByText('Project 5')).toBeVisible();
     expect(screen.queryByText('Project 6')).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: /view more/i }));
-    expect(screen.getByText('Project 6')).toBeVisible();
-    expect(screen.getByText('Project 7')).toBeVisible();
+    expect(within(getTable()).getByText('Project 6')).toBeVisible();
+    expect(within(getTable()).getByText('Project 7')).toBeVisible();
 
     await userEvent.click(screen.getByRole('button', { name: /view less/i }));
     expect(screen.queryByText('Project 6')).not.toBeInTheDocument();

@@ -9,7 +9,8 @@ import {
   Link,
   Paragraph,
   pixels,
-  text,
+  ResponsiveTable,
+  ResponsiveTableColumn,
   utils,
 } from '@asap-hub/react-components';
 import { gp2 as gp2Routing } from '@asap-hub/routing';
@@ -17,7 +18,6 @@ import { css } from '@emotion/react';
 import { useState } from 'react';
 import { projectIcon, UserIcon } from '../icons';
 import { mobileQuery } from '../layout';
-import IconWithLabel from '../molecules/IconWithLabel';
 import StatusPill from '../molecules/StatusPill';
 
 type InterestGroupProjectsCardProps = Pick<
@@ -31,30 +31,10 @@ const { getCounterString } = utils;
 export const PROJECTS_TRUNCATE_FROM = 5;
 
 const tableStyles = css({
-  width: '100%',
   marginTop: rem(16),
-  borderCollapse: 'collapse',
-  'th, td': {
-    padding: `${rem(12)} ${rem(16)} ${rem(12)} 0`,
-    textAlign: 'left',
-    verticalAlign: 'middle',
-  },
-  'th:last-of-type, td:last-of-type': {
-    paddingRight: 0,
-  },
-  'tbody tr:not(:last-of-type)': {
-    borderBottom: `1px solid ${colour.border.tertiary}`,
-  },
-  [mobileQuery]: {
-    'th:nth-of-type(2), td:nth-of-type(2)': {
-      display: 'none',
-    },
-  },
 });
 
-const headingStyles = css(text.headlineStyles['body/bold']);
-
-const nameStyles = css({
+const iconLabelStyles = css({
   display: 'flex',
   alignItems: 'center',
   gap: rem(8),
@@ -64,12 +44,46 @@ const nameStyles = css({
 const iconStyles = css({
   display: 'inline-flex',
   flexShrink: 0,
+  [mobileQuery]: {
+    display: 'none',
+  },
 });
 
-const membersStyles = css({
-  color: colour.foreground.tertiary,
-  whiteSpace: 'nowrap',
-});
+const columns: ReadonlyArray<
+  ResponsiveTableColumn<gp2Model.InterestGroupProject>
+> = [
+  {
+    key: 'name',
+    title: 'Project Name',
+    render: ({ id, title }) => (
+      <span css={iconLabelStyles}>
+        <span css={iconStyles}>{projectIcon}</span>
+        <Link href={gp2Routing.projects({}).project({ projectId: id }).$}>
+          {title}
+        </Link>
+      </span>
+    ),
+  },
+  {
+    key: 'members',
+    title: 'Members',
+    width: rem(234),
+    render: ({ membersCount }) => (
+      <span css={iconLabelStyles}>
+        <span css={iconStyles}>
+          <UserIcon />
+        </span>
+        {getCounterString(membersCount ?? 0, 'member')}
+      </span>
+    ),
+  },
+  {
+    key: 'status',
+    title: 'Status',
+    width: rem(202),
+    render: ({ status }) => <StatusPill status={status} />,
+  },
+];
 
 const showMoreStyles = css({
   display: 'flex',
@@ -103,41 +117,17 @@ const InterestGroupProjectsCard: React.FC<InterestGroupProjectsCardProps> = ({
       </Paragraph>
       {projects.length ? (
         <>
-          <table css={tableStyles}>
-            <thead>
-              <tr>
-                <th css={headingStyles}>Project Name</th>
-                <th css={headingStyles}>Members</th>
-                <th css={headingStyles}>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visibleProjects.map(({ id, title, membersCount, status }) => (
-                <tr key={id}>
-                  <td>
-                    <span css={nameStyles}>
-                      <span css={iconStyles}>{projectIcon}</span>
-                      <Link
-                        href={
-                          gp2Routing.projects({}).project({ projectId: id }).$
-                        }
-                      >
-                        {title}
-                      </Link>
-                    </span>
-                  </td>
-                  <td css={membersStyles}>
-                    <IconWithLabel noMargin icon={<UserIcon />}>
-                      {getCounterString(membersCount ?? 0, 'member')}
-                    </IconWithLabel>
-                  </td>
-                  <td>
-                    <StatusPill status={status} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div css={tableStyles}>
+            <ResponsiveTable
+              columns={columns}
+              rows={visibleProjects}
+              getRowKey={({ id }) => id}
+              getToggleLabel={({ title }, expanded) =>
+                `${expanded ? 'Hide' : 'Show'} details for ${title}`
+              }
+              testId="interest-group-projects"
+            />
+          </div>
           {projects.length > PROJECTS_TRUNCATE_FROM && (
             <div css={showMoreStyles}>
               <Button linkStyle onClick={() => setShowMore(!showMore)}>
