@@ -138,6 +138,8 @@ export {
   Loading,
   LabsList,
   MembersList,
+  MembershipCard,
+  MembershipName,
   MenuButton,
   Drawer,
   Modal,
