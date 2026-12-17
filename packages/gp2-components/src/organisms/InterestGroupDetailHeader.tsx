@@ -60,15 +60,25 @@ const topRowStyles = css({
   justifyContent: 'space-between',
   alignItems: 'center',
   gap: rem(16),
-  [mediaBelow.tablet]: {
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-  },
 });
 
 const pillsStyles = css({
   display: 'flex',
+  flexWrap: 'wrap',
   gap: rem(8),
+});
+
+const driveLinkStyles = css({
+  display: 'inline-flex',
+  [mediaBelow.tablet]: {
+    '& > a:has(> svg + span)': {
+      paddingLeft: rem(8),
+      paddingRight: rem(8),
+    },
+    '& > a > span': {
+      display: 'none',
+    },
+  },
 });
 
 const titleStyles = css(text.headlineStyles[4], { margin: 0 });
@@ -124,8 +134,14 @@ const InterestGroupDetailHeader: React.FC<InterestGroupDetailHeaderProps> = ({
                 </Pill>
               </div>
               {googleDrive && (
-                <span css={fitContentStyles}>
-                  <Link href={googleDrive} buttonStyle small noMargin>
+                <span css={driveLinkStyles}>
+                  <Link
+                    href={googleDrive}
+                    label="Access drive"
+                    buttonStyle
+                    small
+                    noMargin
+                  >
                     {googleDriveIcon} Access drive
                   </Link>
                 </span>
