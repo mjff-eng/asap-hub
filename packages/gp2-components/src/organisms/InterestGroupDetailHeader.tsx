@@ -2,8 +2,6 @@ import { gp2 as gp2Model } from '@asap-hub/model';
 import {
   accents,
   Breadcrumbs,
-  colour,
-  CopyButton,
   googleDriveIcon,
   Link,
   mail,
@@ -21,6 +19,7 @@ import {
 import { gp2 as gp2Routing } from '@asap-hub/routing';
 import { css } from '@emotion/react';
 import { workingGroupsImage } from '../images';
+import CopyEmailButton from '../molecules/CopyEmailButton';
 
 const { rem } = pixels;
 const { createMailTo } = mail;
@@ -82,17 +81,6 @@ const contactStyles = css({
 
 const fitContentStyles = css({
   display: 'inline-flex',
-});
-
-const copyButtonStyles = css({
-  backgroundColor: 'inherit',
-  borderColor: colour.brand.gp2[100],
-  ':hover, :focus': {
-    borderColor: colour.border.brand,
-  },
-  path: {
-    fill: colour.foreground.brand,
-  },
 });
 
 const InterestGroupDetailHeader: React.FC<InterestGroupDetailHeaderProps> = ({
@@ -158,12 +146,7 @@ const InterestGroupDetailHeader: React.FC<InterestGroupDetailHeaderProps> = ({
                     {mailIcon}
                   </Link>
                 </span>
-                <CopyButton
-                  hoverTooltipText="Copy Email"
-                  clickTooltipText="Email Copied"
-                  onClick={() => navigator.clipboard.writeText(contactEmail)}
-                  overrideStyles={copyButtonStyles}
-                />
+                <CopyEmailButton email={contactEmail} />
               </div>
             )}
           </div>
