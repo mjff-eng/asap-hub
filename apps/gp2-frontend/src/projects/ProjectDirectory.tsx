@@ -1,7 +1,7 @@
-import { Frame } from '@asap-hub/frontend-utils';
 import { ProjectPageList, ProjectsBody } from '@asap-hub/gp2-components';
 import { gp2 } from '@asap-hub/model';
 import { FC } from 'react';
+import Frame from '../Frame';
 import { useSearch } from '../hooks';
 import { usePagination, usePaginationParams } from '../hooks/pagination';
 import { ProjectListOptions } from './api';
