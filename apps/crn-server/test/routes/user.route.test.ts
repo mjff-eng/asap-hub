@@ -651,6 +651,31 @@ describe('/users/ route', () => {
         });
       });
 
+      test('Should onboard an about group member with only the details and biography', async () => {
+        const aboutGroupUserResponse: UserResponse = {
+          ...getUserResponse(),
+          onboarded: false,
+          isScientificAdvisoryBoardMember: true,
+          teams: [],
+          questions: [],
+          tags: [],
+          researchInterests: undefined,
+          responsibilities: undefined,
+        };
+        userControllerMock.update.mockResolvedValueOnce(aboutGroupUserResponse);
+        userControllerMock.update.mockResolvedValueOnce({
+          ...aboutGroupUserResponse,
+          onboarded: true,
+        });
+
+        const response = await supertest(appWithMockedAuth)
+          .patch(`/users/${userId}`)
+          .send({ onboarded: true });
+
+        expect(response.status).toBe(200);
+        expect(response.body.onboarded).toBe(true);
+      });
+
       test('Should not return an error when updating a user with incomplete profile while sending onboarded flag set to false', async () => {
         const incompleteUserResponse: UserResponse = {
           ...getUserResponse(),

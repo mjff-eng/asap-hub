@@ -62,6 +62,22 @@ it('starts with an empty biography and two empty questions', async () => {
   expect(saveButton()).toBeDisabled();
 });
 
+it('hides the open questions when asked to and saves only the biography', async () => {
+  const onSave = jest.fn();
+  await renderDrawer({ hideQuestions: true, questions: [], onSave });
+
+  expect(
+    screen.queryByRole('heading', { name: /open questions/i }),
+  ).not.toBeInTheDocument();
+
+  await userEvent.type(screen.getByLabelText(/biography details/i), '!');
+  await userEvent.click(saveButton());
+
+  await waitFor(() =>
+    expect(onSave).toHaveBeenCalledWith({ biography: 'My bio!' }),
+  );
+});
+
 it('hides the open questions for staff and saves only the biography', async () => {
   const onSave = jest.fn();
   await renderDrawer({ role: 'Staff', onSave });
