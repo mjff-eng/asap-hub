@@ -10,6 +10,7 @@ const { rem } = pixels;
 
 export type ProjectsBodyProps = {
   projects: gp2.ListProjectResponse['items'];
+  hasProjects: boolean;
 } & Omit<ComponentProps<typeof ResultList>, 'children'>;
 
 const gridContainerStyles = css({
@@ -20,15 +21,17 @@ const gridContainerStyles = css({
 
 const ProjectsBody: React.FC<ProjectsBodyProps> = ({
   projects,
+  hasProjects,
   numberOfItems,
   numberOfPages,
   currentPageIndex,
   renderPageHref,
 }) => (
   <article>
-    {projects.length ? (
+    {hasProjects ? (
       <div css={gridContainerStyles}>
         <ResultList
+          icon={noProjectsIcon}
           numberOfItems={numberOfItems}
           numberOfPages={numberOfPages}
           currentPageIndex={currentPageIndex}

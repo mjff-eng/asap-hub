@@ -4,9 +4,32 @@ import { gp2 } from '@asap-hub/model';
 import { FC } from 'react';
 import { useSearch } from '../hooks';
 import { usePagination, usePaginationParams } from '../hooks/pagination';
+import { ProjectListOptions } from './api';
 import { useProjects } from './state';
 
-const ProjectList: FC<Record<string, never>> = () => {
+type ProjectListProps = Pick<
+  ProjectListOptions,
+  'searchQuery' | 'filters' | 'status' | 'type'
+> & { hasProjects: boolean };
+
+const ProjectList: FC<ProjectListProps> = ({ hasProjects, ...options }) => {
+  const { currentPage, pageSize } = usePaginationParams();
+  const { total, items } = useProjects({ ...options, currentPage, pageSize });
+  const { numberOfPages, renderPageHref } = usePagination(total, pageSize);
+
+  return (
+    <ProjectsBody
+      hasProjects={hasProjects}
+      numberOfItems={total}
+      numberOfPages={numberOfPages}
+      currentPageIndex={currentPage}
+      renderPageHref={renderPageHref}
+      projects={items}
+    />
+  );
+};
+
+const ProjectDirectory: FC<Record<string, never>> = () => {
   const {
     debouncedSearchQuery,
     searchQuery,
@@ -29,15 +52,12 @@ const ProjectList: FC<Record<string, never>> = () => {
   };
 
   const { currentPage, pageSize } = usePaginationParams();
-  const { total, items } = useProjects({
-    searchQuery: debouncedSearchQuery,
-    filters: filterSet,
-    status: filters.status,
-    type: filters.type,
+  const { total } = useProjects({
+    searchQuery: '',
+    filters: new Set(),
     currentPage,
     pageSize,
   });
-  const { numberOfPages, renderPageHref } = usePagination(total, pageSize);
 
   return (
     <ProjectPageList
@@ -48,16 +68,16 @@ const ProjectList: FC<Record<string, never>> = () => {
       hasProjects={!!total}
     >
       <Frame title="Project List">
-        <ProjectsBody
-          numberOfItems={total}
-          numberOfPages={numberOfPages}
-          currentPageIndex={currentPage}
-          renderPageHref={renderPageHref}
-          projects={items}
+        <ProjectList
+          hasProjects={!!total}
+          searchQuery={debouncedSearchQuery}
+          filters={filterSet}
+          status={filters.status}
+          type={filters.type}
         />
       </Frame>
     </ProjectPageList>
   );
 };
 
-export default ProjectList;
+export default ProjectDirectory;
