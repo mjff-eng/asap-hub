@@ -174,7 +174,9 @@ export const userRouteFactory = (
     const result = await userController.update(userId, userProfileUpdate);
 
     if (onboarded === true) {
-      if (!isUserOnboardable(result).isOnboardable) {
+      if (
+        !isUserOnboardable(result, { aboutGroupProfiles: true }).isOnboardable
+      ) {
         throw Boom.badData('User profile is not complete');
       }
 

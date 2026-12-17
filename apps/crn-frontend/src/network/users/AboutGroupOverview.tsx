@@ -2,10 +2,11 @@ import { Frame } from '@asap-hub/frontend-utils';
 import { UserResponse } from '@asap-hub/model';
 import {
   AboutGroup,
+  BiographyQuestionsDrawer,
   BiographyQuestionsModal,
   UserProfileAboutGroupOverview,
 } from '@asap-hub/react-components';
-import { useUserProfileContext } from '@asap-hub/react-context';
+import { useFlags, useUserProfileContext } from '@asap-hub/react-context';
 import { network } from '@asap-hub/routing';
 import { Route, Routes } from 'react-router';
 
@@ -21,6 +22,7 @@ const AboutGroupOverview: React.FC<AboutGroupOverviewProps> = ({
   group,
 }) => {
   const { isOwnProfile } = useUserProfileContext();
+  const { isEnabled } = useFlags();
 
   const route = network({}).users({}).user({ userId: user.id }).overview({});
 
@@ -39,12 +41,21 @@ const AboutGroupOverview: React.FC<AboutGroupOverviewProps> = ({
             path={route.editBiography.template}
             element={
               <Frame title="Edit Biography">
-                <BiographyQuestionsModal
-                  {...user}
-                  backHref={route.$}
-                  hideQuestions
-                  onSave={(updates) => patchUser(updates)}
-                />
+                {isEnabled('NEW_USER_DETAIL_PAGE') ? (
+                  <BiographyQuestionsDrawer
+                    {...user}
+                    backHref={route.$}
+                    hideQuestions
+                    onSave={(updates) => patchUser(updates)}
+                  />
+                ) : (
+                  <BiographyQuestionsModal
+                    {...user}
+                    backHref={route.$}
+                    hideQuestions
+                    onSave={(updates) => patchUser(updates)}
+                  />
+                )}
               </Frame>
             }
           />
