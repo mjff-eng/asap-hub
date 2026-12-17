@@ -1,6 +1,7 @@
 import { ProjectPageList, ProjectsBody } from '@asap-hub/gp2-components';
 import { gp2 } from '@asap-hub/model';
-import { FC } from 'react';
+import { useQueryErrorResetBoundary } from '@tanstack/react-query';
+import { FC, useState } from 'react';
 import Frame from '../Frame';
 import { useSearch } from '../hooks';
 import { usePagination, usePaginationParams } from '../hooks/pagination';
@@ -37,6 +38,16 @@ const ProjectDirectory: FC<Record<string, never>> = () => {
     toggleFilter,
   } = useSearch(['status', 'type']);
 
+  // A suspense query rethrows its cached error on mount until the errors are
+  // reset, so without this a search that failed once never runs again. It
+  // runs during render because the list mounts before any effect would.
+  const { reset } = useQueryErrorResetBoundary();
+  const [lastSearchQuery, setLastSearchQuery] = useState(searchQuery);
+  if (searchQuery !== lastSearchQuery) {
+    setLastSearchQuery(searchQuery);
+    reset();
+  }
+
   const filterList = [filters.status, filters.type]
     .filter((value) => value !== undefined)
     .flat() as string[];
@@ -66,7 +77,7 @@ const ProjectDirectory: FC<Record<string, never>> = () => {
       onChangeFilter={onChangeFilter}
       hasProjects={!!total}
     >
-      <Frame title="Project List">
+      <Frame key={searchQuery} title="Project List">
         <ProjectList
           searchQuery={debouncedSearchQuery}
           filters={filterSet}

@@ -148,3 +148,52 @@ it('keeps the search bar on screen while a new search loads', async () => {
   expect(screen.getByRole('searchbox')).toHaveValue('new search');
   expect(screen.queryByText('loading')).not.toBeInTheDocument();
 });
+
+describe('after a search fails', () => {
+  beforeEach(() => {
+    jest.spyOn(console, 'error').mockImplementation();
+  });
+
+  const failSearch = (failing: string) =>
+    mockGetProjects.mockImplementation(async (_client, { searchQuery }) => {
+      if (searchQuery === failing) {
+        throw new Error('Could not search');
+      }
+      return createProjectListAlgoliaResponse(1);
+    });
+
+  it('runs a new search', async () => {
+    failSearch('risk');
+    const { rerender } = await renderProjectsList();
+    mockSearchQuery('risk');
+    rerender();
+    expect(await screen.findByText(/Something went wrong/)).toBeVisible();
+
+    mockSearchQuery('risky');
+    rerender();
+
+    expect(
+      await screen.findByRole('heading', { name: 'Project Title' }),
+    ).toBeVisible();
+    expect(screen.queryByText(/Something went wrong/)).not.toBeInTheDocument();
+  });
+
+  it('runs the same search again', async () => {
+    failSearch('risk');
+    const { rerender } = await renderProjectsList();
+    mockSearchQuery('risk');
+    rerender();
+    expect(await screen.findByText(/Something went wrong/)).toBeVisible();
+
+    mockGetProjects.mockResolvedValue(createProjectListAlgoliaResponse(1));
+    mockSearchQuery('ris');
+    rerender();
+    mockSearchQuery('risk');
+    rerender();
+
+    expect(
+      await screen.findByRole('heading', { name: 'Project Title' }),
+    ).toBeVisible();
+    expect(screen.queryByText(/Something went wrong/)).not.toBeInTheDocument();
+  });
+});
