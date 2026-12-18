@@ -16,6 +16,7 @@ export { default as ImageBanner } from './ImageBanner';
 export { default as NavigationLink } from './NavigationLink';
 export { default as SocialIcons } from './SocialIcons';
 export { default as StatusPill } from './StatusPill';
+export { default as UserAccountButton } from './UserAccountButton';
 export { default as UserAccountLinks } from './UserAccountLinks';
 export { default as UserCardInfo } from './UserCardInfo';
 export { default as UserMenu } from './UserMenu';
