@@ -3,7 +3,7 @@ import { ReactNode } from 'react';
 
 import { Link } from '../atoms';
 import { colour } from '../colors';
-import { rem } from '../pixels';
+import { rem, remUnit } from '../pixels';
 import { mediaBelow } from '../layout';
 import { captionRegularStyles } from '../text';
 
@@ -38,6 +38,7 @@ const nameBadgeStyles = css({
 
 const subtitleStyles = css(captionRegularStyles, {
   color: colour.foreground.secondary,
+  marginTop: remUnit(4),
 });
 
 type MembershipNameProps = {
