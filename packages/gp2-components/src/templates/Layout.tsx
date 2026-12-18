@@ -32,6 +32,7 @@ const MainNavigation = lazy(
 
 const styles = css({
   height: '100%',
+  minHeight: '100vh',
   position: 'relative',
   display: 'grid',
   grid: `
@@ -146,6 +147,7 @@ const Layout: FC<LayoutProps> = ({
           css={css({
             gridRow: 'header-end / -1',
             gridColumn: '1 / -1',
+            flex: 1,
             overflowY: 'auto',
             position: 'relative',
           })}
