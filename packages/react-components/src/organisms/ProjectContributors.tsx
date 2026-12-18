@@ -53,11 +53,13 @@ type ProjectContributorsProps =
   | {
       fundedTeam: FundedTeam;
       collaboratingTeams?: ReadonlyArray<CollaboratingTeam>;
+      hideCollaborators?: boolean;
       projectMembers?: never;
     }
   | {
       fundedTeam?: never;
       collaboratingTeams?: never;
+      hideCollaborators?: never;
       projectMembers: ReadonlyArray<ProjectMember>;
     };
 
@@ -68,6 +70,7 @@ export type Tabs = (typeof tabs)[number];
 const ProjectContributors: React.FC<ProjectContributorsProps> = ({
   fundedTeam,
   collaboratingTeams,
+  hideCollaborators = false,
   projectMembers,
 }) => {
   const [activeTab, setActiveTab] = useState<Tabs>('Funded Team');
@@ -93,6 +96,40 @@ const ProjectContributors: React.FC<ProjectContributorsProps> = ({
   }
 
   const collaboratorsCount = collaboratingTeams?.length ?? 0;
+
+  const fundedTeamSection = (
+    <div css={teamSectionStyles}>
+      <div css={teamHeaderStyles}>
+        <Pill noMargin>{fundedTeam.teamType}</Pill>
+        {fundedTeam.researchTheme && (
+          <Pill noMargin>{fundedTeam.researchTheme}</Pill>
+        )}
+      </div>
+      <LinkHeadline
+        href={`/network/teams/${fundedTeam.id}`}
+        level={3}
+        styleAsHeading={6}
+      >
+        {fundedTeam.displayName}
+      </LinkHeadline>
+      <p css={teamDescriptionStyles}>{fundedTeam.teamDescription}</p>
+    </div>
+  );
+
+  if (hideCollaborators) {
+    return (
+      <Card>
+        <div>
+          <Headline3 styleAsHeading={5}>Contributors</Headline3>
+          <Paragraph noMargin accent="tertiary" styles={subtitleStyles}>
+            View the funded team leading this project.
+          </Paragraph>
+          <div css={tabsContainerStyles} />
+          <div css={tabContentStyles}>{fundedTeamSection}</div>
+        </div>
+      </Card>
+    );
+  }
 
   return (
     <Card>
@@ -121,22 +158,7 @@ const ProjectContributors: React.FC<ProjectContributorsProps> = ({
         </div>
         <div css={tabContentStyles}>
           {activeTab === 'Funded Team' ? (
-            <div css={teamSectionStyles}>
-              <div css={teamHeaderStyles}>
-                <Pill noMargin>{fundedTeam.teamType}</Pill>
-                {fundedTeam.researchTheme && (
-                  <Pill noMargin>{fundedTeam.researchTheme}</Pill>
-                )}
-              </div>
-              <LinkHeadline
-                href={`/network/teams/${fundedTeam.id}`}
-                level={3}
-                styleAsHeading={6}
-              >
-                {fundedTeam.displayName}
-              </LinkHeadline>
-              <p css={teamDescriptionStyles}>{fundedTeam.teamDescription}</p>
-            </div>
+            fundedTeamSection
           ) : (
             <CollaboratingTeams collaboratingTeams={collaboratingTeams} />
           )}

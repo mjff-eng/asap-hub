@@ -259,6 +259,18 @@ describe('ProjectDetailHeader', () => {
       );
     });
 
+    it('hides the Milestones tab without a milestonesHref', () => {
+      render(
+        <ProjectDetailHeader
+          {...mockDiscoveryProject}
+          aboutHref="/projects/discovery/1/about"
+        />,
+      );
+      expect(
+        screen.queryByRole('link', { name: 'Milestones' }),
+      ).not.toBeInTheDocument();
+    });
+
     it('renders or hides Contact button when point of contact email is provided and project status is Active or not', () => {
       const { rerender } = render(
         <ProjectDetailHeader

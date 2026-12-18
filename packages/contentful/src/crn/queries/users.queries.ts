@@ -119,6 +119,15 @@ export const usersContentQueryFragment = gql`
         }
         role
         inactiveSinceDate
+        asapAreasCollection(limit: 10) {
+          items {
+            sys {
+              id
+            }
+            name
+            objective
+          }
+        }
         awardsCollection(limit: 20, order: [date_DESC]) {
           items {
             date

@@ -50,7 +50,9 @@ type TeamProjectsCardProps = Pick<
   | 'researchTheme'
   | 'resourceType'
   | 'projectType'
->;
+> & {
+  readonly isAsapTeam?: boolean;
+};
 
 const TeamProjectsCard: React.FC<TeamProjectsCardProps> = ({
   teamType,
@@ -62,6 +64,7 @@ const TeamProjectsCard: React.FC<TeamProjectsCardProps> = ({
   researchTheme,
   resourceType,
   projectType,
+  isAsapTeam = false,
 }) => {
   if (!projectTitle || !linkedProjectId) {
     return null;
@@ -81,12 +84,15 @@ const TeamProjectsCard: React.FC<TeamProjectsCardProps> = ({
 
   return (
     <TabbedCard
-      title="Projects"
+      title={isAsapTeam ? 'Project' : 'Projects'}
       description={
         <Paragraph accent="tertiary" noMargin>
-          Explore projects where a team has received funding.
+          {isAsapTeam
+            ? 'Explore the project Team ASAP leads.'
+            : 'Explore projects where a team has received funding.'}
         </Paragraph>
       }
+      hideTabs={isAsapTeam}
       tabs={[
         {
           tabTitle: 'Funded',
