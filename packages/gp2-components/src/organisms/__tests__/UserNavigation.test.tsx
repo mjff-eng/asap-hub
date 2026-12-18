@@ -1,25 +1,74 @@
+import { disable, enable, reset } from '@asap-hub/flags';
+import { gp2 as gp2Fixtures } from '@asap-hub/fixtures';
+import { useCurrentUserGP2 } from '@asap-hub/react-context';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
 import { MemoryRouter } from 'react-router';
 import UserNavigation from '../UserNavigation';
 
-describe('UserNavigation', () => {
-  const props: ComponentProps<typeof UserNavigation> = {
-    userId: '1',
-    projects: [],
-    workingGroups: [],
-  };
+jest.mock('@asap-hub/react-context', () => ({
+  ...jest.requireActual('@asap-hub/react-context'),
+  useCurrentUserGP2: jest.fn(),
+}));
+
+const mockUseCurrentUserGP2 = useCurrentUserGP2 as jest.MockedFunction<
+  typeof useCurrentUserGP2
+>;
+
+const props: ComponentProps<typeof UserNavigation> = {
+  userId: '1',
+  projects: [],
+  workingGroups: [],
+};
+
+const renderNavigation = () =>
+  render(
+    <MemoryRouter>
+      <UserNavigation {...props} />
+    </MemoryRouter>,
+  );
+
+beforeEach(() => {
+  mockUseCurrentUserGP2.mockReturnValue({
+    ...gp2Fixtures.createAuthUser(),
+    firstName: 'John',
+    lastName: 'Doe',
+  });
+});
+
+afterEach(() => {
+  reset();
+});
+
+describe('UserNavigation without the interest groups flag', () => {
+  beforeEach(() => {
+    disable('GP2_INTEREST_GROUPS');
+  });
 
   it('opens user menu when clicked', async () => {
-    render(
-      <MemoryRouter>
-        <UserNavigation {...props} />
-      </MemoryRouter>,
-    );
+    renderNavigation();
 
     await userEvent.click(screen.getByLabelText(/toggle.+user menu/i));
 
-    expect(screen.getByText(/Log Out/i, { selector: 'p' })).toBeVisible();
+    expect(screen.getByRole('link', { name: /log out$/i })).toBeVisible();
+  });
+
+  it('does not show the user name', () => {
+    renderNavigation();
+
+    expect(screen.queryByText('John Doe')).not.toBeInTheDocument();
+  });
+});
+
+describe('UserNavigation with the interest groups flag', () => {
+  beforeEach(() => {
+    enable('GP2_INTEREST_GROUPS');
+  });
+
+  it('shows the user name next to the avatar', () => {
+    renderNavigation();
+
+    expect(screen.getByText('John Doe')).toBeVisible();
   });
 });
