@@ -26,7 +26,7 @@ const containerStyles = css({
   grid: `
     "headline edit" max-content
     "content content" auto
-    /auto min-content
+    /minmax(0, 1fr) min-content
     `,
   columnGap: rem(32),
   rowGap: rem(32),
@@ -34,8 +34,14 @@ const containerStyles = css({
     grid: `
     "edit" auto
     "headline" auto
-    "content" auto`,
+    "content" auto
+    /minmax(0, 1fr)`,
   },
+});
+
+const contentStyles = css({
+  gridArea: 'content',
+  overflowWrap: 'break-word',
 });
 
 const addIconStyles = css({
@@ -95,7 +101,7 @@ const EditableCard: React.FC<EditableCardProps> = ({
           </Link>
         </div>
       )}
-      <div css={[{ gridArea: 'content' }]}>{children}</div>
+      <div css={contentStyles}>{children}</div>
     </article>
   </Card>
 );
