@@ -100,6 +100,7 @@ const Layout: FC<LayoutProps> = ({
   children,
   projects,
   workingGroups,
+  interestGroups,
   userId,
 }) => {
   const [menuShown, setMenuShown] = useState(false);
@@ -139,6 +140,7 @@ const Layout: FC<LayoutProps> = ({
             userId={userId}
             projects={projects}
             workingGroups={workingGroups}
+            interestGroups={interestGroups}
           />
         </div>
 
@@ -166,6 +168,7 @@ const Layout: FC<LayoutProps> = ({
               userId={userId}
               projects={projects}
               workingGroups={workingGroups}
+              interestGroups={interestGroups}
               closeUserMenu={setMenuShown}
             />
           </div>

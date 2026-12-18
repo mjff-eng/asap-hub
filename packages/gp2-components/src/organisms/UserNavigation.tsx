@@ -50,6 +50,15 @@ const userMenuStyles = css({
   right: 5,
 });
 
+const accountMenuStyles = css({
+  boxSizing: 'border-box',
+  width: rem(339),
+  backgroundColor: colour.background.secondary,
+  border: `1px solid ${colour.border.button.secondary.hover}`,
+  borderRadius: rem(4),
+  boxShadow: `0 0 ${rem(16)} 0 ${colour.neutral['900-A12']}`,
+});
+
 const userMenuShownStyles = css({
   zIndex: 1,
   [mediaBelow.laptop]: {
@@ -68,7 +77,7 @@ const UserNavigation: React.FC<UserNavigationProps> = (userNavigationProps) => {
   const [menuShown, setMenuShown] = useState(false);
   const { firstName, lastName, avatarUrl } = useCurrentUserGP2() || {};
   const { isEnabled } = useFlags();
-  const showName = isEnabled('GP2_INTEREST_GROUPS');
+  const showAccountMenu = isEnabled('GP2_INTEREST_GROUPS');
   const newChevron = menuShown ? <ChevronUpNewIcon /> : <ChevronDownNewIcon />;
   const legacyChevron = menuShown ? chevronUpIcon : chevronDownIcon;
 
@@ -91,13 +100,13 @@ const UserNavigation: React.FC<UserNavigationProps> = (userNavigationProps) => {
     <div css={css({ position: 'relative' })} ref={reference}>
       <button
         aria-label="Toggle User Menu"
-        css={[buttonStyles, showName && buttonWithNameStyles]}
+        css={[buttonStyles, showAccountMenu && buttonWithNameStyles]}
         onClick={(event) => {
           setMenuShown(!menuShown);
           event.preventDefault();
         }}
       >
-        {showName && (
+        {showAccountMenu && (
           <span css={nameStyles}>
             {firstName} {lastName}
           </span>
@@ -108,9 +117,15 @@ const UserNavigation: React.FC<UserNavigationProps> = (userNavigationProps) => {
           lastName={lastName}
           overrideStyles={css({ width: rem(40) })}
         />
-        {showName ? newChevron : legacyChevron}
+        {showAccountMenu ? newChevron : legacyChevron}
       </button>
-      <div css={css([userMenuStyles, menuShown && userMenuShownStyles])}>
+      <div
+        css={css([
+          userMenuStyles,
+          showAccountMenu && accountMenuStyles,
+          menuShown && userMenuShownStyles,
+        ])}
+      >
         <UserMenu {...userNavigationProps} closeUserMenu={setMenuShown} />
       </div>
     </div>
