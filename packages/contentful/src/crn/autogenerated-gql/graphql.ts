@@ -41058,7 +41058,22 @@ export type UsersContentFragment = Pick<
           lab?: Maybe<
             Pick<Labs, 'name'> & {
               sys: Pick<Sys, 'id'>;
-              labPi?: Maybe<{ sys: Pick<Sys, 'id'> }>;
+              labPi?: Maybe<{
+                sys: Pick<Sys, 'id'>;
+                teamsCollection?: Maybe<{
+                  items: Array<
+                    Maybe<
+                      Pick<TeamMembership, 'role'> & {
+                        team?: Maybe<
+                          Pick<Teams, 'displayName' | 'teamType'> & {
+                            sys: Pick<Sys, 'id'>;
+                          }
+                        >;
+                      }
+                    >
+                  >;
+                }>;
+              }>;
             }
           >;
         }
@@ -41479,7 +41494,22 @@ export type FetchUserByIdQuery = {
               lab?: Maybe<
                 Pick<Labs, 'name'> & {
                   sys: Pick<Sys, 'id'>;
-                  labPi?: Maybe<{ sys: Pick<Sys, 'id'> }>;
+                  labPi?: Maybe<{
+                    sys: Pick<Sys, 'id'>;
+                    teamsCollection?: Maybe<{
+                      items: Array<
+                        Maybe<
+                          Pick<TeamMembership, 'role'> & {
+                            team?: Maybe<
+                              Pick<Teams, 'displayName' | 'teamType'> & {
+                                sys: Pick<Sys, 'id'>;
+                              }
+                            >;
+                          }
+                        >
+                      >;
+                    }>;
+                  }>;
                 }
               >;
             }
@@ -53196,6 +53226,92 @@ export const UsersContentFragmentDoc = {
                                         {
                                           kind: 'Field',
                                           name: { kind: 'Name', value: 'id' },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: {
+                                      kind: 'Name',
+                                      value: 'teamsCollection',
+                                    },
+                                    arguments: [
+                                      {
+                                        kind: 'Argument',
+                                        name: { kind: 'Name', value: 'limit' },
+                                        value: {
+                                          kind: 'IntValue',
+                                          value: '10',
+                                        },
+                                      },
+                                    ],
+                                    selectionSet: {
+                                      kind: 'SelectionSet',
+                                      selections: [
+                                        {
+                                          kind: 'Field',
+                                          name: {
+                                            kind: 'Name',
+                                            value: 'items',
+                                          },
+                                          selectionSet: {
+                                            kind: 'SelectionSet',
+                                            selections: [
+                                              {
+                                                kind: 'Field',
+                                                name: {
+                                                  kind: 'Name',
+                                                  value: 'role',
+                                                },
+                                              },
+                                              {
+                                                kind: 'Field',
+                                                name: {
+                                                  kind: 'Name',
+                                                  value: 'team',
+                                                },
+                                                selectionSet: {
+                                                  kind: 'SelectionSet',
+                                                  selections: [
+                                                    {
+                                                      kind: 'Field',
+                                                      name: {
+                                                        kind: 'Name',
+                                                        value: 'sys',
+                                                      },
+                                                      selectionSet: {
+                                                        kind: 'SelectionSet',
+                                                        selections: [
+                                                          {
+                                                            kind: 'Field',
+                                                            name: {
+                                                              kind: 'Name',
+                                                              value: 'id',
+                                                            },
+                                                          },
+                                                        ],
+                                                      },
+                                                    },
+                                                    {
+                                                      kind: 'Field',
+                                                      name: {
+                                                        kind: 'Name',
+                                                        value: 'displayName',
+                                                      },
+                                                    },
+                                                    {
+                                                      kind: 'Field',
+                                                      name: {
+                                                        kind: 'Name',
+                                                        value: 'teamType',
+                                                      },
+                                                    },
+                                                  ],
+                                                },
+                                              },
+                                            ],
+                                          },
                                         },
                                       ],
                                     },

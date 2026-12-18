@@ -3,6 +3,7 @@ import { css } from '@emotion/react';
 import { ReactNode } from 'react';
 
 import {
+  UserLabsMembershipCard,
   UserProjectsMembershipCard,
   UserTeamsMembershipCard,
   UserWorkingGroupsMembershipCard,
@@ -16,7 +17,12 @@ const containerStyles = css({
 
 type UserProfileMembershipsProps = Pick<
   UserResponse,
-  'alumniSinceDate' | 'projects' | 'teams' | 'workingGroups'
+  | 'alumniSinceDate'
+  | 'id'
+  | 'labMemberships'
+  | 'projects'
+  | 'teams'
+  | 'workingGroups'
 > & {
   /** Rendered in place; interest groups are fetched separately by the app. */
   readonly interestGroupsCard?: ReactNode;
@@ -24,6 +30,8 @@ type UserProfileMembershipsProps = Pick<
 
 const UserProfileMemberships: React.FC<UserProfileMembershipsProps> = ({
   alumniSinceDate,
+  id,
+  labMemberships = [],
   projects,
   teams,
   workingGroups,
@@ -34,6 +42,11 @@ const UserProfileMemberships: React.FC<UserProfileMembershipsProps> = ({
     <div css={containerStyles}>
       <UserProjectsMembershipCard projects={projects} />
       <UserTeamsMembershipCard teams={teams} userAlumni={userAlumni} />
+      <UserLabsMembershipCard
+        labs={labMemberships}
+        userId={id}
+        userAlumni={userAlumni}
+      />
       {interestGroupsCard}
       <UserWorkingGroupsMembershipCard
         workingGroups={workingGroups}

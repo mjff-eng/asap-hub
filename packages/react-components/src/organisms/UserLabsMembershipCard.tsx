@@ -1,25 +1,21 @@
-import { LabResponse } from '@asap-hub/model';
+import { UserLabMembership } from '@asap-hub/model';
 import { network } from '@asap-hub/routing';
+import { css } from '@emotion/react';
 
 import { formatDateToTimezone, weekdayShortDateFormat } from '../date';
-import { LabIcon, TeamIcon } from '../icons';
+import { DiscoveryTeamIcon, LabIcon, ResourceTeamIcon } from '../icons';
 import {
   MembershipCard,
   MembershipName,
   ResponsiveTable,
   ResponsiveTableColumn,
 } from '../molecules';
+import { rem } from '../pixels';
 import { splitListBy } from '../utils';
 
-/**
- * A lab the user belongs to. `team` and `inactiveSinceDate` are not on
- * `UserResponse.labs` yet; the card renders without them until the API
- * provides them.
- */
-export type LabMembership = LabResponse & {
-  readonly team?: { readonly id: string; readonly displayName: string };
-  readonly inactiveSinceDate?: string;
-};
+const teamListStyles = css({ display: 'grid', rowGap: rem(8) });
+
+export type LabMembership = UserLabMembership;
 
 const labColumn = (userId: string): ResponsiveTableColumn<LabMembership> => ({
   key: 'lab',
@@ -42,14 +38,25 @@ const teamColumn: ResponsiveTableColumn<LabMembership> = {
   key: 'team',
   title: 'Team',
   width: '30%',
-  render: ({ team }) =>
-    team ? (
-      <MembershipName
-        icon={<TeamIcon />}
-        href={network({}).teams({}).team({ teamId: team.id }).$}
-      >
-        {team.displayName}
-      </MembershipName>
+  render: ({ teams = [] }) =>
+    teams.length ? (
+      <div css={teamListStyles}>
+        {teams.map((team) => (
+          <MembershipName
+            key={team.id}
+            icon={
+              team.teamType === 'Resource Team' ? (
+                <ResourceTeamIcon />
+              ) : (
+                <DiscoveryTeamIcon />
+              )
+            }
+            href={network({}).teams({}).team({ teamId: team.id }).$}
+          >
+            {team.displayName}
+          </MembershipName>
+        ))}
+      </div>
     ) : null,
 };
 
