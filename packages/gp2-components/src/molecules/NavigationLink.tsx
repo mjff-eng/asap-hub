@@ -34,10 +34,14 @@ const NavigationLink: React.FC<ComponentProps<typeof Link>> = ({
       ]}
     >
       <Link {...props} squareBorder>
-        <span css={horizontalNavigationStyles}>
-          {icon}
-          {children}
-        </span>
+        {icon ? (
+          <span css={horizontalNavigationStyles}>
+            {icon}
+            {children}
+          </span>
+        ) : (
+          children
+        )}
       </Link>
     </span>
     <span

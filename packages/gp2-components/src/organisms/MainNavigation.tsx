@@ -58,10 +58,9 @@ const GroupsNavigation: React.FC = () => {
   return isEnabled('GP2_INTEREST_GROUPS') ? (
     <NavigationDropdown
       label="Groups"
-      icon={workingGroupIcon}
       items={[
-        { label: 'Interest Groups', href: interestGroups({}).$ },
         { label: 'Working Groups', href: workingGroups({}).$ },
+        { label: 'Interest Groups', href: interestGroups({}).$ },
       ]}
     />
   ) : (
@@ -75,44 +74,50 @@ const GroupsNavigation: React.FC = () => {
   );
 };
 
-const MainNavigation: React.FC = () => (
-  <nav>
-    <ul css={listStyles}>
-      <li>
-        <NavigationLink href={users({}).$} icon={<UserIcon />}>
-          People
-        </NavigationLink>
-      </li>
-      <li>
-        <GroupsNavigation />
-      </li>
-      <li>
-        <NavigationLink href={projects({}).$} icon={projectIcon}>
-          Projects
-        </NavigationLink>
-      </li>
-      <li>
-        <NavigationLink href={outputs({}).$} icon={outputsIcon}>
-          Outputs
-        </NavigationLink>
-      </li>
-      <li>
-        <NavigationLink href={events({}).$} icon={eventsIcon}>
-          Events
-        </NavigationLink>
-      </li>
-      <li>
-        <NavigationLink href={newsList({}).$} icon={newsIcon}>
-          News
-        </NavigationLink>
-      </li>
-      <li css={menuOnlyStyles}>
-        <NavigationLink href={tags({}).$} icon={tagSearchIcon}>
-          Tags Search
-        </NavigationLink>
-      </li>
-    </ul>
-  </nav>
-);
+const MainNavigation: React.FC = () => {
+  const { isEnabled } = useFlags();
+  const itemIcon = (icon: JSX.Element) =>
+    isEnabled('GP2_INTEREST_GROUPS') ? undefined : icon;
+
+  return (
+    <nav>
+      <ul css={listStyles}>
+        <li>
+          <NavigationLink href={users({}).$} icon={itemIcon(<UserIcon />)}>
+            People
+          </NavigationLink>
+        </li>
+        <li>
+          <GroupsNavigation />
+        </li>
+        <li>
+          <NavigationLink href={projects({}).$} icon={itemIcon(projectIcon)}>
+            Projects
+          </NavigationLink>
+        </li>
+        <li>
+          <NavigationLink href={outputs({}).$} icon={itemIcon(outputsIcon)}>
+            Outputs
+          </NavigationLink>
+        </li>
+        <li>
+          <NavigationLink href={events({}).$} icon={itemIcon(eventsIcon)}>
+            Events
+          </NavigationLink>
+        </li>
+        <li>
+          <NavigationLink href={newsList({}).$} icon={itemIcon(newsIcon)}>
+            News
+          </NavigationLink>
+        </li>
+        <li css={menuOnlyStyles}>
+          <NavigationLink href={tags({}).$} icon={tagSearchIcon}>
+            Tags Search
+          </NavigationLink>
+        </li>
+      </ul>
+    </nav>
+  );
+};
 
 export default MainNavigation;

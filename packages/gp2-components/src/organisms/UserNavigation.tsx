@@ -7,7 +7,7 @@ import {
   pixels,
   colour,
 } from '@asap-hub/react-components';
-import { useCurrentUserGP2 } from '@asap-hub/react-context';
+import { useCurrentUserGP2, useFlags } from '@asap-hub/react-context';
 import { css } from '@emotion/react';
 import { ComponentProps, useEffect, useRef, useState } from 'react';
 
@@ -25,6 +25,14 @@ const buttonStyles = css({
   display: 'flex',
   alignItems: 'center',
   gap: rem(16),
+});
+
+const buttonWithNameStyles = css({
+  width: 'auto',
+  gap: rem(8),
+  whiteSpace: 'nowrap',
+  color: colour.foreground.primary,
+  font: 'inherit',
 });
 
 const userMenuStyles = css({
@@ -53,6 +61,8 @@ const UserNavigation: React.FC<UserNavigationProps> = (userNavigationProps) => {
   const reference = useRef<HTMLDivElement>(null);
   const [menuShown, setMenuShown] = useState(false);
   const { firstName, lastName, avatarUrl } = useCurrentUserGP2() || {};
+  const { isEnabled } = useFlags();
+  const showName = isEnabled('GP2_INTEREST_GROUPS');
 
   useEffect(() => {
     const handleClickOutside = (event: Event) => {
@@ -73,12 +83,17 @@ const UserNavigation: React.FC<UserNavigationProps> = (userNavigationProps) => {
     <div css={css({ position: 'relative' })} ref={reference}>
       <button
         aria-label="Toggle User Menu"
-        css={buttonStyles}
+        css={[buttonStyles, showName && buttonWithNameStyles]}
         onClick={(event) => {
           setMenuShown(!menuShown);
           event.preventDefault();
         }}
       >
+        {showName && (
+          <span>
+            {firstName} {lastName}
+          </span>
+        )}
         <Avatar
           imageUrl={avatarUrl}
           firstName={firstName}
