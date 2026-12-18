@@ -244,3 +244,31 @@ export const useInView = <T extends Element = HTMLDivElement>({
 
   return [ref, inView];
 };
+
+/**
+ * Scrolls a field the user just added into view.
+ * Put `addedFieldRef` on every item of the list and add items with
+ * `addAndScroll`; only the item that mounts from that add is scrolled to.
+ */
+export const useScrollToAddedField = (): {
+  addedFieldRef: (element: HTMLElement | null) => void;
+  addAndScroll: (add: () => void) => void;
+} => {
+  const added = useRef(false);
+
+  const addedFieldRef = useCallback((element: HTMLElement | null) => {
+    if (!element || !added.current) {
+      return;
+    }
+    added.current = false;
+    // jsdom has no scrollIntoView.
+    element.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, []);
+
+  const addAndScroll = useCallback((add: () => void) => {
+    added.current = true;
+    add();
+  }, []);
+
+  return { addedFieldRef, addAndScroll };
+};
