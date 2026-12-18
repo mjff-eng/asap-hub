@@ -44,6 +44,12 @@ const listStyles = css({
   },
 });
 
+const mobileMenuListStyles = css({
+  [mediaBelow.laptop]: {
+    padding: 0,
+  },
+});
+
 // Below the laptop breakpoint the tag search icon leaves the header and is a
 // link in the menu; from laptop up it is the icon at the end of the header.
 const menuOnlyStyles = css({
@@ -76,12 +82,12 @@ const GroupsNavigation: React.FC = () => {
 
 const MainNavigation: React.FC = () => {
   const { isEnabled } = useFlags();
-  const itemIcon = (icon: JSX.Element) =>
-    isEnabled('GP2_INTEREST_GROUPS') ? undefined : icon;
+  const isNewNavigation = isEnabled('GP2_INTEREST_GROUPS');
+  const itemIcon = (icon: JSX.Element) => (isNewNavigation ? undefined : icon);
 
   return (
     <nav>
-      <ul css={listStyles}>
+      <ul css={[listStyles, isNewNavigation && mobileMenuListStyles]}>
         <li>
           <NavigationLink href={users({}).$} icon={itemIcon(<UserIcon />)}>
             People
@@ -110,11 +116,13 @@ const MainNavigation: React.FC = () => {
             News
           </NavigationLink>
         </li>
-        <li css={menuOnlyStyles}>
-          <NavigationLink href={tags({}).$} icon={tagSearchIcon}>
-            Tags Search
-          </NavigationLink>
-        </li>
+        {!isNewNavigation && (
+          <li css={menuOnlyStyles}>
+            <NavigationLink href={tags({}).$} icon={tagSearchIcon}>
+              Tags Search
+            </NavigationLink>
+          </li>
+        )}
       </ul>
     </nav>
   );
