@@ -81,8 +81,10 @@ const menuStyles = css(dropdownBodyStyles, {
   [mediaBelow.laptop]: {
     position: 'static',
     display: 'block',
-    padding: `0 0 0 ${rem(40)}`,
+    margin: `0 0 0 ${rem(16)}`,
+    padding: `0 0 0 ${rem(8)}`,
     border: 'none',
+    borderLeft: `1px solid ${colour.border.tertiary}`,
     borderRadius: 0,
     boxShadow: 'none',
     backgroundColor: 'unset',
@@ -96,6 +98,10 @@ const openInHeaderStyles = css({
       backgroundColor: colour.background['hover-brand'],
     },
   },
+});
+
+const desktopActiveStyles = css({
+  [mediaFrom.laptop]: css(activePrimaryStyles, selectedStyles),
 });
 
 type NavigationDropdownProps = {
@@ -128,7 +134,8 @@ const NavigationDropdown: React.FC<NavigationDropdownProps> = ({
         aria-expanded={menuShown}
         css={[
           buttonStyles,
-          (active || menuShown) && [activePrimaryStyles, selectedStyles],
+          active && desktopActiveStyles,
+          menuShown && !active && [activePrimaryStyles, selectedStyles],
           menuShown && !active && openInHeaderStyles,
         ]}
         onClick={() => setMenuShown(!menuShown)}
