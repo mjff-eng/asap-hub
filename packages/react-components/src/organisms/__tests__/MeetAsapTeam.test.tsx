@@ -64,6 +64,23 @@ it('opens the first area by default', () => {
   );
 });
 
+it('opens the initial area when one is given', () => {
+  render(<MeetAsapTeam areas={areas} initialAreaId="research" />);
+
+  expect(
+    screen.getByRole('heading', { name: 'Research Operations' }),
+  ).toBeVisible();
+  expect(
+    sidebar().getByRole('button', { name: 'Research Operations (1)' }),
+  ).toHaveAttribute('aria-current', 'true');
+});
+
+it('opens the first area when the initial area does not exist', () => {
+  render(<MeetAsapTeam areas={areas} initialAreaId="unknown" />);
+
+  expect(screen.getByRole('heading', { name: 'Events' })).toBeVisible();
+});
+
 it('opens another area from the sidebar', async () => {
   render(<MeetAsapTeam areas={areas} />);
 

@@ -46,6 +46,7 @@ type TabbedCardProps<T> = {
   description?: ReactNode;
   overrideDescriptionStyles?: SerializedStyles;
   tabs: TabProps<T>[];
+  hideTabs?: boolean;
   activeTabIndex?: number;
   onTabChange?: (index: number) => void;
   getShowMoreText?: (showMore: boolean) => string;
@@ -57,6 +58,7 @@ export const TabbedContent = <T extends object>({
   description,
   overrideDescriptionStyles,
   tabs,
+  hideTabs = false,
   activeTabIndex = 0,
   onTabChange,
   getShowMoreText,
@@ -80,22 +82,24 @@ export const TabbedContent = <T extends object>({
         <div css={[descriptionStyles(description), overrideDescriptionStyles]}>
           {description}
         </div>
-        <TabNav>
-          {tabs.map(({ tabTitle, disabled }, index) => (
-            <TabButton
-              key={tabTitle}
-              active={index === active}
-              onClick={() => {
-                setShowMore(false);
-                setActive(index);
-                onTabChange?.(index);
-              }}
-              disabled={disabled}
-            >
-              {tabTitle}
-            </TabButton>
-          ))}
-        </TabNav>
+        {!hideTabs && (
+          <TabNav>
+            {tabs.map(({ tabTitle, disabled }, index) => (
+              <TabButton
+                key={tabTitle}
+                active={index === active}
+                onClick={() => {
+                  setShowMore(false);
+                  setActive(index);
+                  onTabChange?.(index);
+                }}
+                disabled={disabled}
+              >
+                {tabTitle}
+              </TabButton>
+            ))}
+          </TabNav>
+        )}
       </div>
       <div>
         {items.length ? (

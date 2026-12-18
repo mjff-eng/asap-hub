@@ -1,6 +1,8 @@
 import { ComponentProps } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { disable, reset } from '@asap-hub/flags';
 import { TeamRole } from '@asap-hub/model';
+import { about } from '@asap-hub/routing';
 
 import TeamProfileAbout from '../TeamProfileAbout';
 
@@ -418,6 +420,77 @@ describe('TeamProfileAbout', () => {
       expect(screen.getByText('Team Members')).toBeInTheDocument();
       expect(
         screen.queryByText('Have additional questions?'),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  describe('ASAP team', () => {
+    const asapProps: ComponentProps<typeof TeamProfileAbout> = {
+      ...baseProps,
+      isAsapTeam: true,
+      teamDescription: 'ASAP team description',
+      projectTitle: 'ASAP Project',
+      linkedProjectId: 'project-1',
+      projectType: 'Resource Project',
+      members: [
+        {
+          id: 'member-1',
+          displayName: 'John Doe',
+          firstName: 'John',
+          lastName: 'Doe',
+          role: 'Project Manager' as TeamRole,
+          email: 'john.doe@example.com',
+        },
+        {
+          id: 'member-2',
+          displayName: 'Jane Smith',
+          firstName: 'Jane',
+          lastName: 'Smith',
+          role: 'Key Personnel' as TeamRole,
+          email: 'jane.smith@example.com',
+        },
+      ],
+    };
+
+    afterEach(reset);
+
+    it('shows the About ASAP card instead of the team overview', () => {
+      render(<TeamProfileAbout {...asapProps} />);
+
+      expect(screen.getByRole('heading', { name: 'About ASAP' })).toBeVisible();
+      expect(
+        screen.queryByText('ASAP team description'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('shows a single project without tabs', () => {
+      render(<TeamProfileAbout {...asapProps} />);
+
+      expect(screen.getByRole('heading', { name: 'Project' })).toBeVisible();
+      expect(screen.getByRole('link', { name: 'ASAP Project' })).toBeVisible();
+    });
+
+    it('lists the active members with a link to the areas', () => {
+      render(<TeamProfileAbout {...asapProps} />);
+
+      expect(
+        screen.getByRole('heading', { name: 'Members (2)' }),
+      ).toBeVisible();
+      expect(screen.getByText('Project Manager')).toBeVisible();
+      expect(
+        screen.getByRole('link', { name: /See the team by area/ }),
+      ).toHaveAttribute('href', about({}).whosInvolved({}).$);
+      expect(screen.queryByText('Team Members')).not.toBeInTheDocument();
+    });
+
+    it('keeps the usual layout when ABOUT_ASAP_TABS is disabled', () => {
+      disable('ABOUT_ASAP_TABS');
+      render(<TeamProfileAbout {...asapProps} />);
+
+      expect(screen.getByText('ASAP team description')).toBeVisible();
+      expect(screen.getByText('Team Members')).toBeInTheDocument();
+      expect(
+        screen.queryByRole('heading', { name: 'About ASAP' }),
       ).not.toBeInTheDocument();
     });
   });

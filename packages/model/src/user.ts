@@ -56,6 +56,12 @@ export interface UserAward {
   smallIconUrl?: string;
 }
 
+export type UserTeamAsapArea = {
+  id: string;
+  name: string;
+  objective: string;
+};
+
 export interface UserTeam {
   id: string;
   displayName?: string;
@@ -65,6 +71,7 @@ export interface UserTeam {
   role: TeamRole;
   inactiveSinceDate?: string;
   awards?: UserAward[];
+  asapAreas?: UserTeamAsapArea[];
 }
 
 export interface UserProjectMembership {

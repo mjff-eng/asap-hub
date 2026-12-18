@@ -3078,6 +3078,57 @@ describe('User data provider', () => {
     });
   });
 
+  describe('ASAP areas on user teams', () => {
+    const teamWithAreas = {
+      role: 'Key Personnel',
+      inactiveSinceDate: null,
+      team: { sys: { id: 'team-asap' }, displayName: 'ASAP' },
+      asapAreasCollection: {
+        items: [
+          {
+            sys: { id: 'area-1' },
+            name: 'Data Science',
+            objective: 'Builds the data platform.',
+          },
+          { sys: { id: 'area-2' }, name: null, objective: null },
+        ],
+      },
+    };
+
+    it('parses the areas onto a team when fetching a user by id', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        users: getContentfulGraphqlUser({
+          teamsCollection: { items: [teamWithAreas] },
+        }),
+      });
+
+      const result = await userDataProvider.fetchById('123');
+
+      expect(result!.teams[0]!.asapAreas).toEqual([
+        {
+          id: 'area-1',
+          name: 'Data Science',
+          objective: 'Builds the data platform.',
+        },
+        { id: 'area-2', name: '', objective: '' },
+      ]);
+    });
+
+    it('omits the areas key when a team has no areas', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        users: getContentfulGraphqlUser({
+          teamsCollection: {
+            items: [{ ...teamWithAreas, asapAreasCollection: { items: [] } }],
+          },
+        }),
+      });
+
+      const result = await userDataProvider.fetchById('123');
+
+      expect(result!.teams[0]).not.toHaveProperty('asapAreas');
+    });
+  });
+
   describe('awards on user teams', () => {
     const teamWithAwards = {
       role: 'Lead PI (Core Leadership)',
