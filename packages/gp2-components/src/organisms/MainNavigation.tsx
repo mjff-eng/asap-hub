@@ -44,6 +44,12 @@ const listStyles = css({
   },
 });
 
+const mobileMenuListStyles = css({
+  [mediaBelow.laptop]: {
+    padding: 0,
+  },
+});
+
 // Below the laptop breakpoint the tag search icon leaves the header and is a
 // link in the menu; from laptop up it is the icon at the end of the header.
 const menuOnlyStyles = css({
@@ -87,7 +93,13 @@ const MainNavigation: React.FC = () => {
 
   return (
     <nav css={isNewNavigation && headerHeightStyles}>
-      <ul css={[listStyles, isNewNavigation && headerHeightStyles]}>
+      <ul
+        css={[
+          listStyles,
+          isNewNavigation && headerHeightStyles,
+          isNewNavigation && mobileMenuListStyles,
+        ]}
+      >
         <li>
           <NavigationLink href={users({}).$} icon={itemIcon(<UserIcon />)}>
             People
@@ -116,11 +128,13 @@ const MainNavigation: React.FC = () => {
             News
           </NavigationLink>
         </li>
-        <li css={menuOnlyStyles}>
-          <NavigationLink href={tags({}).$} icon={tagSearchIcon}>
-            Tags Search
-          </NavigationLink>
-        </li>
+        {!isNewNavigation && (
+          <li css={menuOnlyStyles}>
+            <NavigationLink href={tags({}).$} icon={tagSearchIcon}>
+              Tags Search
+            </NavigationLink>
+          </li>
+        )}
       </ul>
     </nav>
   );

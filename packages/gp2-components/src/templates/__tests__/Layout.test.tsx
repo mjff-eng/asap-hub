@@ -1,3 +1,4 @@
+import { disable, enable, reset } from '@asap-hub/flags';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
@@ -129,6 +130,76 @@ describe('Layout', () => {
       expect(
         await navigate('/outputs/1', '/outputs/1/edit'),
       ).toHaveBeenCalledWith(0, 0);
+    });
+  });
+
+  describe('without the interest groups flag', () => {
+    beforeEach(() => {
+      disable('GP2_INTEREST_GROUPS');
+    });
+
+    afterEach(() => {
+      reset();
+    });
+
+    it('renders the user menu below the navigation', async () => {
+      render(
+        <MemoryRouter>
+          <Layout {...props}>Content</Layout>
+        </MemoryRouter>,
+      );
+      await userEvent.click(screen.getByLabelText(/toggle menu/i));
+
+      expect(
+        await screen.findAllByRole('link', { name: /log out$/i }),
+      ).not.toHaveLength(0);
+      expect(
+        screen.queryByRole('button', { name: /profile, groups and projects/i }),
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  describe('with the interest groups flag', () => {
+    beforeEach(() => {
+      enable('GP2_INTEREST_GROUPS');
+    });
+
+    afterEach(() => {
+      reset();
+    });
+
+    it('opens the account panel from the menu', async () => {
+      render(
+        <MemoryRouter>
+          <Layout {...props}>Content</Layout>
+        </MemoryRouter>,
+      );
+      await userEvent.click(screen.getByLabelText(/toggle menu/i));
+
+      await userEvent.click(
+        screen.getByRole('button', { name: /profile, groups and projects/i }),
+      );
+
+      expect(screen.getByRole('button', { name: 'Menu' })).toBeVisible();
+    });
+
+    it('goes back to the main menu after the menu is closed', async () => {
+      render(
+        <MemoryRouter>
+          <Layout {...props}>Content</Layout>
+        </MemoryRouter>,
+      );
+      await userEvent.click(screen.getByLabelText(/toggle menu/i));
+      await userEvent.click(
+        screen.getByRole('button', { name: /profile, groups and projects/i }),
+      );
+
+      await userEvent.click(screen.getByLabelText(/toggle menu/i));
+      await userEvent.click(screen.getByLabelText(/toggle menu/i));
+
+      expect(
+        screen.getByRole('button', { name: /profile, groups and projects/i }),
+      ).toBeVisible();
     });
   });
 });
