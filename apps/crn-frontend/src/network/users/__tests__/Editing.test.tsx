@@ -133,6 +133,68 @@ describe('with NEW_USER_DETAIL_PAGE enabled', () => {
       expect.anything(),
     );
   });
+
+  describe('the main details drawer', () => {
+    const renderDrawer = (avatarUrl?: string) =>
+      renderWithRoot(
+        <MemoryRouter initialEntries={[editPersonalInfo({}).$]}>
+          <Routes>
+            <Route path={aboutPath} element={<>Profile</>} />
+            <Route
+              path={`${aboutPath}/*`}
+              element={
+                <Editing
+                  user={{ ...createUserResponse(), id, avatarUrl }}
+                  backHref={aboutPath}
+                />
+              }
+            />
+          </Routes>
+        </MemoryRouter>,
+      );
+
+    beforeEach(() => {
+      URL.createObjectURL = jest.fn(() => 'blob:preview');
+      URL.revokeObjectURL = jest.fn();
+    });
+
+    it('uploads the staged profile picture on save', async () => {
+      const { findByLabelText, getByRole, findByText } = renderDrawer();
+      imageCompressionMock.mockImplementationOnce((fileToCompress) =>
+        Promise.resolve(fileToCompress),
+      );
+
+      await userEvent.upload(
+        (await findByLabelText('Profile picture file')) as HTMLInputElement,
+        new File(['avatar'], 'avatar.jpg', { type: 'image/jpeg' }),
+      );
+      expect(mockPostUserAvatar).not.toHaveBeenCalled();
+
+      await userEvent.click(getByRole('button', { name: 'Save' }));
+
+      expect(await findByText('Profile')).toBeVisible();
+      expect(mockPostUserAvatar).toHaveBeenCalledWith(
+        id,
+        expect.objectContaining({ avatar: expect.any(String) }),
+        expect.any(String),
+      );
+      expect(mockPatchUser).toHaveBeenCalled();
+    });
+
+    it('removes the profile picture on save', async () => {
+      const { findByRole, getByRole, findByText } = renderDrawer(
+        'https://example.com/a.png',
+      );
+
+      await userEvent.click(await findByRole('button', { name: 'Remove' }));
+      expect(mockDeleteUserAvatar).not.toHaveBeenCalled();
+
+      await userEvent.click(getByRole('button', { name: 'Save' }));
+
+      expect(await findByText('Profile')).toBeVisible();
+      expect(mockDeleteUserAvatar).toHaveBeenCalledWith(id, expect.any(String));
+    });
+  });
 });
 
 describe.each([editPersonalInfo, editContactInfo])('the %s modal', (route) => {
