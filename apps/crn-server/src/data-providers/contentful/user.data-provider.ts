@@ -1111,6 +1111,14 @@ export const parseTeamsCollection = (
         ? parseAwardsCollection(team as TeamMembershipWithAwards)
         : [];
 
+      const asapAreas = cleanArray(team.asapAreasCollection?.items).map(
+        (area) => ({
+          id: area.sys.id,
+          name: area.name ?? '',
+          objective: area.objective ?? '',
+        }),
+      );
+
       return [
         ...userTeams,
         {
@@ -1121,6 +1129,7 @@ export const parseTeamsCollection = (
           teamInactiveSince: team.team?.inactiveSince || '',
           proposal: project?.proposal ? project.proposal.sys.id : undefined,
           ...(awards.length ? { awards } : {}),
+          ...(asapAreas.length ? { asapAreas } : {}),
         },
       ];
     },

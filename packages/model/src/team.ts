@@ -5,6 +5,8 @@ import { ProjectStatus, ProjectType } from './project';
 import { ResearchTagDataObject } from './research-tag';
 import { UserAward } from './user';
 
+export const ASAP_TEAM_NAME = 'ASAP';
+
 export const piRole = [
   'Lead PI (Core Leadership)',
   'Co-PI (Core Leadership)',

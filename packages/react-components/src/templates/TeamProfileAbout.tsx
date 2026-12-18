@@ -1,8 +1,14 @@
-import React, { ComponentProps } from 'react';
+import React, { ComponentProps, useMemo } from 'react';
 import { css } from '@emotion/react';
+import { isEnabled } from '@asap-hub/flags';
 import { TeamResponse } from '@asap-hub/model';
+import { about } from '@asap-hub/routing';
 
+import { Link } from '../atoms';
+import { arrowRightIcon } from '../icons';
 import {
+  AboutAsapCard,
+  AboutMembersCard,
   ProfileExpertiseAndResources,
   TeamLabsCard,
   TeamMembersTabbedCard,
@@ -13,6 +19,7 @@ import {
 import { CtaCard } from '../molecules';
 import { createMailTo } from '../mail';
 import { pageSectionGap } from '../layout';
+import { getTeamMembersByStatus } from '../utils';
 
 const styles = css({
   display: 'grid',
@@ -79,6 +86,11 @@ const TeamProfileAbout: React.FC<TeamProfileAboutProps> = ({
   resourceLink,
   isAsapTeam,
 }) => {
+  const showAsapTeamLayout = isEnabled('ABOUT_ASAP_TABS') && isAsapTeam;
+  const { activeMembers } = useMemo(
+    () => getTeamMembersByStatus(members, Boolean(inactiveSince)),
+    [members, inactiveSince],
+  );
   const showTeamOverview = Boolean(teamDescription);
   const showProjectsCard = Boolean(projectTitle) && Boolean(linkedProjectId);
   const showLabsCard = Boolean(labs?.length) && !isAsapTeam;
@@ -88,7 +100,8 @@ const TeamProfileAbout: React.FC<TeamProfileAboutProps> = ({
 
   return (
     <div css={styles}>
-      {showTeamOverview && (
+      {showAsapTeamLayout && <AboutAsapCard />}
+      {!showAsapTeamLayout && showTeamOverview && (
         <TeamProfileOverview
           tags={tags}
           teamDescription={teamDescription}
@@ -117,17 +130,38 @@ const TeamProfileAbout: React.FC<TeamProfileAboutProps> = ({
           supplementGrant={supplementGrant}
           researchTheme={researchTheme}
           resourceType={resourceType}
+          isAsapTeam={showAsapTeamLayout}
         />
       )}
       {showLabsCard && (
         <TeamLabsCard labs={labs} isTeamActive={teamStatus === 'Active'} />
       )}
       <section id={teamListElementId} css={membersCardStyles}>
-        <TeamMembersTabbedCard
-          title="Team Members"
-          members={members}
-          isTeamInactive={Boolean(inactiveSince)}
-        />
+        {showAsapTeamLayout ? (
+          <AboutMembersCard
+            title={`Members (${activeMembers.length})`}
+            titleAction={
+              <Link
+                buttonStyle
+                small
+                noMargin
+                href={about({}).whosInvolved({}).$}
+              >
+                See the team by area
+                {arrowRightIcon}
+              </Link>
+            }
+            members={activeMembers}
+            getSecondLine={({ roles }) => roles.join(', ')}
+            limit={8}
+          />
+        ) : (
+          <TeamMembersTabbedCard
+            title="Team Members"
+            members={members}
+            isTeamInactive={Boolean(inactiveSince)}
+          />
+        )}
       </section>
 
       {showTeamGroupsCard}

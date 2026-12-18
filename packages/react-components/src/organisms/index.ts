@@ -1,5 +1,6 @@
 export * from './auth';
 export { default as AboutInitiative } from './AboutInitiative';
+export { default as AboutAsapCard } from './AboutAsapCard';
 export { default as AboutMembersCard } from './AboutMembersCard';
 export { default as AdditionalMaterials } from './AdditionalMaterials';
 export { default as APCCoverageModal } from './APCCoverageModal';
@@ -171,6 +172,7 @@ export type {
 export { default as SharedResearchOutputButtons } from './SharedResearchOutputButtons';
 export { default as SharedResearchOutputHeaderCard } from './SharedResearchOutputHeaderCard';
 export { default as SpeakerList } from './SpeakerList';
+export { default as TagsField } from './TagsField';
 export { default as TeamAwardMetrics } from './TeamAwardMetrics';
 export type { TeamAward } from './TeamAwardMetrics';
 export { default as TeamCard } from './TeamCard';
@@ -214,6 +216,8 @@ export { default as UserProfileRecentWorks } from './UserProfileRecentWorks';
 export { default as UserProfileRecentWorksNew } from './UserProfileRecentWorksNew';
 export { default as UserProfileRole } from './UserProfileRole';
 export { default as UserProfileRoleNew } from './UserProfileRoleNew';
+export { default as UserProfileTagsNew } from './UserProfileTagsNew';
+export { default as UserProfileTeamAsapAreas } from './UserProfileTeamAsapAreas';
 export { default as UserProjectsCard } from './UserProjectsCard';
 export { default as UserProjectsMembershipCard } from './UserProjectsMembershipCard';
 export { default as UserTeamsMembershipCard } from './UserTeamsMembershipCard';

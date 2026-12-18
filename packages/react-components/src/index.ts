@@ -424,6 +424,7 @@ export {
   SigninForm,
   SigninPage,
   SubscribeToCalendarsPage,
+  TagsDrawer,
   TagsPage,
   TagsPageBody,
   TagsPageHeader,
