@@ -85,6 +85,7 @@ const styles = {
     position: 'relative',
     overflowY: 'auto',
     overscrollBehavior: 'contain',
+    scrollBehavior: 'smooth',
     padding: `0 ${rem(24)}`,
   }),
   sheetBody: css({

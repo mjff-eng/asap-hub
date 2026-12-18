@@ -47,6 +47,7 @@ const modalStyles = css({
 const scrollStyles = css({
   position: 'relative',
   overflowY: 'auto',
+  scrollBehavior: 'smooth',
   height: '100%',
 });
 
