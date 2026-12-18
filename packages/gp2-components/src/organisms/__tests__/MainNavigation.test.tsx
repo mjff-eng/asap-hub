@@ -34,6 +34,14 @@ describe('MainNavigation', () => {
       ]);
     });
 
+    it('renders the items with icons', () => {
+      renderNavigation();
+
+      screen
+        .getAllByRole('link', { name: /people$/i })
+        .forEach((link) => expect(link.querySelector('svg')).not.toBeNull());
+    });
+
     it('links Groups straight to the working groups', () => {
       renderNavigation();
 
@@ -144,6 +152,39 @@ describe('MainNavigation', () => {
       expect(
         screen.queryByRole('link', { name: 'Interest Groups' }),
       ).not.toBeInTheDocument();
+    });
+
+    it('renders the items without icons', () => {
+      renderNavigation();
+
+      ['People', 'Projects', 'Outputs', 'Events', 'News'].forEach((name) =>
+        screen
+          .getAllByRole('link', { name })
+          .forEach((link) => expect(link.querySelector('svg')).toBeNull()),
+      );
+    });
+
+    it('lists Working Groups before Interest Groups', async () => {
+      renderNavigation();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
+
+      expect(
+        screen
+          .getAllByRole('link', { name: /groups$/i })
+          .map(({ textContent }) => textContent),
+      ).toEqual(['Working Groups', 'Interest Groups']);
+    });
+
+    it('highlights Groups while the menu is open', async () => {
+      renderNavigation('/projects');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
+
+      expect(screen.getByRole('button', { name: 'Groups' })).toHaveStyleRule(
+        'background-color',
+        colour.background['color-brand'],
+      );
     });
 
     it.each(['/interest-groups', '/working-groups/operational'])(
