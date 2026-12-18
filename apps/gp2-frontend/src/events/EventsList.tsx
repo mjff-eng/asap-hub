@@ -23,6 +23,7 @@ export type EventListProps = {
   paddingTop?: number;
   eventType?: gp2.EventType[];
   searchQuery?: string;
+  filters?: Set<string>;
 };
 
 export const eventMapper = ({
@@ -92,6 +93,7 @@ const EventList: React.FC<EventListProps> = ({
   constraint,
   paddingTop = 48,
   eventType,
+  filters,
 }) => {
   const { currentPage, pageSize } = usePaginationParams();
 
@@ -102,6 +104,7 @@ const EventList: React.FC<EventListProps> = ({
       currentPage,
       pageSize,
       constraint,
+      filters,
     }),
     eventType,
   });

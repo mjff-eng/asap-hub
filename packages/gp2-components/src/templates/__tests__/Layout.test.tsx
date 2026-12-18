@@ -29,6 +29,17 @@ describe('Layout', () => {
     expect(screen.getByText('Content')).toBeVisible();
   });
 
+  it('fills the viewport so dropdowns on short pages are not cut off', () => {
+    render(
+      <MemoryRouter>
+        <Layout {...props}>Content</Layout>
+      </MemoryRouter>,
+    );
+    const main = screen.getByRole('main');
+    expect(main.closest('article')).toHaveStyle({ minHeight: '100vh' });
+    expect(main.parentElement).toHaveStyle({ flexGrow: '1' });
+  });
+
   it('renders and toggles the open and close menu button', async () => {
     render(
       <MemoryRouter>
