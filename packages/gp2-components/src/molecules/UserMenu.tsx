@@ -10,10 +10,13 @@ import {
   NavigationLink,
   pixels,
 } from '@asap-hub/react-components';
+import { useFlags } from '@asap-hub/react-context';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router';
 import { projectIcon, UserIcon, workingGroupIcon } from '../icons';
 import { nonMobileQuery } from '../layout';
+import UserAccountLinks from './UserAccountLinks';
+import UserMenuFooter from './UserMenuFooter';
 
 const { rem } = pixels;
 const {
@@ -34,6 +37,14 @@ const containerStyles = css({
   },
 });
 
+const accountMenuStyles = css({
+  padding: rem(16),
+  [nonMobileQuery]: {
+    minWidth: 'unset',
+    padding: rem(16),
+  },
+});
+
 const listStyles = css({
   listStyle: 'none',
   margin: 0,
@@ -47,20 +58,20 @@ const bottomLinksStyles = css({
   padding: `${rem(12)} ${rem(12)} 0`,
 });
 
-type UserMenuProps = Pick<
-  gp2Model.UserResponse,
-  'projects' | 'workingGroups'
-> & {
-  closeUserMenu: (showMenu: boolean) => void;
-  userId: string;
-};
+type UserMenuProps = Pick<gp2Model.UserResponse, 'projects' | 'workingGroups'> &
+  Partial<Pick<gp2Model.UserResponse, 'interestGroups'>> & {
+    closeUserMenu: (showMenu: boolean) => void;
+    userId: string;
+  };
 
 const UserMenu: React.FC<UserMenuProps> = ({
   userId,
   projects,
   workingGroups,
+  interestGroups = [],
   closeUserMenu,
 }) => {
+  const { isEnabled } = useFlags();
   let location: ReturnType<typeof useLocation> | undefined;
 
   // This hook *is* called unconditionally despite what rules-of-hooks says
@@ -74,6 +85,21 @@ const UserMenu: React.FC<UserMenuProps> = ({
   useEffect(() => {
     closeUserMenu(false);
   }, [closeUserMenu, location]);
+
+  if (isEnabled('GP2_INTEREST_GROUPS')) {
+    return (
+      <nav css={[containerStyles, accountMenuStyles]}>
+        <UserAccountLinks
+          userId={userId}
+          projects={projects}
+          workingGroups={workingGroups}
+          interestGroups={interestGroups}
+        />
+        <Divider />
+        <UserMenuFooter />
+      </nav>
+    );
+  }
 
   return (
     <nav css={containerStyles}>
