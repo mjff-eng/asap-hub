@@ -1,6 +1,8 @@
 import { getEventListOptions, SearchFrame } from '@asap-hub/frontend-utils';
 import { gp2 } from '@asap-hub/model';
 import { isSelectionKey, SearchAndFilter } from '@asap-hub/react-components';
+import { useFlags } from '@asap-hub/react-context';
+import { useMemo } from 'react';
 import { useLocation } from 'react-router';
 import { useSearch } from '../hooks/search';
 
@@ -14,16 +16,6 @@ type EventDirectoryProps = {
   paddingTop?: number;
 };
 
-const eventTypes: ReadonlyArray<gp2.EventType> = [
-  gp2.eventWorkingGroups,
-  gp2.eventGP2Hub,
-];
-
-const eventFilters = [
-  { title: 'TYPE OF EVENT' },
-  ...eventTypes.map((value) => ({ label: value, value })),
-];
-
 // GP2 launched in 2021
 const FIRST_YEAR = 2021;
 
@@ -34,6 +26,21 @@ const EventDirectory: React.FC<EventDirectoryProps> = ({
   paddingTop,
 }) => {
   const { pathname } = useLocation();
+  const showInterestGroups = useFlags().isEnabled('GP2_INTEREST_GROUPS');
+  const eventTypes = useMemo(
+    (): ReadonlyArray<gp2.EventType> =>
+      showInterestGroups
+        ? [gp2.eventWorkingGroups, gp2.eventInterestGroups, gp2.eventGP2Hub]
+        : [gp2.eventWorkingGroups, gp2.eventGP2Hub],
+    [showInterestGroups],
+  );
+  const eventFilters = useMemo(
+    () => [
+      { title: 'TYPE OF EVENT' },
+      ...eventTypes.map((value) => ({ label: value, value })),
+    ],
+    [eventTypes],
+  );
   const {
     searchQuery,
     debouncedSearchQuery,
