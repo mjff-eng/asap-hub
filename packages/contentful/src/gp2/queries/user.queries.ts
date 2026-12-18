@@ -115,6 +115,7 @@ export const usersContentQueryFragment = gql`
             }
           }
           role
+          inactiveSinceDate
           linkedFrom {
             workingGroupsCollection(limit: 1) {
               items {

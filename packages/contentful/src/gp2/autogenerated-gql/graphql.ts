@@ -18620,7 +18620,7 @@ export type UsersContentDataFragment = Pick<
     workingGroupMembershipCollection?: Maybe<{
       items: Array<
         Maybe<
-          Pick<WorkingGroupMembership, 'role'> & {
+          Pick<WorkingGroupMembership, 'role' | 'inactiveSinceDate'> & {
             user?: Maybe<{ sys: Pick<Sys, 'id'> }>;
             linkedFrom?: Maybe<{
               workingGroupsCollection?: Maybe<{
@@ -18793,7 +18793,7 @@ export type FetchUserByIdQuery = {
         workingGroupMembershipCollection?: Maybe<{
           items: Array<
             Maybe<
-              Pick<WorkingGroupMembership, 'role'> & {
+              Pick<WorkingGroupMembership, 'role' | 'inactiveSinceDate'> & {
                 user?: Maybe<{ sys: Pick<Sys, 'id'> }>;
                 linkedFrom?: Maybe<{
                   workingGroupsCollection?: Maybe<{
@@ -18976,7 +18976,7 @@ export type FetchUsersQuery = {
               workingGroupMembershipCollection?: Maybe<{
                 items: Array<
                   Maybe<
-                    Pick<WorkingGroupMembership, 'role'> & {
+                    Pick<WorkingGroupMembership, 'role' | 'inactiveSinceDate'> & {
                       user?: Maybe<{ sys: Pick<Sys, 'id'> }>;
                       linkedFrom?: Maybe<{
                         workingGroupsCollection?: Maybe<{
@@ -23179,6 +23179,10 @@ export const UsersContentDataFragmentDoc = {
                             {
                               kind: 'Field',
                               name: { kind: 'Name', value: 'role' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'inactiveSinceDate' },
                             },
                             {
                               kind: 'Field',
