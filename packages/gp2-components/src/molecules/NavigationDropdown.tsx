@@ -6,6 +6,7 @@ import {
   colour,
   colourWithAlpha,
   mediaBelow,
+  mediaFrom,
   NavigationLink,
   pixels,
   useDismiss,
@@ -81,11 +82,17 @@ const menuStyles = css({
   boxShadow: `0 2px 6px 0 ${colourWithAlpha(colour.neutral[200], 0.34)}`,
   [mediaBelow.laptop]: {
     position: 'static',
-    padding: `0 0 0 ${rem(40)}`,
+    margin: `0 0 0 ${rem(16)}`,
+    padding: `0 0 0 ${rem(8)}`,
     border: 'none',
+    borderLeft: `1px solid ${colour.border.tertiary}`,
     boxShadow: 'none',
     backgroundColor: 'unset',
   },
+});
+
+const desktopActiveStyles = css({
+  [mediaFrom.laptop]: activePrimaryStyles,
 });
 
 type NavigationDropdownProps = {
@@ -116,7 +123,11 @@ const NavigationDropdown: React.FC<NavigationDropdownProps> = ({
       <button
         type="button"
         aria-expanded={menuShown}
-        css={[buttonStyles, (active || menuShown) && activePrimaryStyles]}
+        css={[
+          buttonStyles,
+          active && desktopActiveStyles,
+          menuShown && !active && activePrimaryStyles,
+        ]}
         onClick={() => setMenuShown(!menuShown)}
       >
         <span css={labelStyles}>

@@ -6,6 +6,8 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import MainNavigation from '../MainNavigation';
 
+const laptopQuery = '(min-width: 64.0625em)';
+
 const renderNavigation = (path = '/') =>
   render(
     <MemoryRouter initialEntries={[path]}>
@@ -196,16 +198,60 @@ describe('MainNavigation', () => {
     });
 
     it.each(['/interest-groups', '/working-groups/operational'])(
-      'highlights Groups on %s',
+      'highlights Groups on %s from laptop up only',
       (path) => {
         renderNavigation(path);
+        const groups = screen.getByRole('button', { name: 'Groups' });
 
-        expect(screen.getByRole('button', { name: 'Groups' })).toHaveStyleRule(
+        expect(groups).toHaveStyleRule(
+          'background-color',
+          colour.background['color-brand'],
+          { media: laptopQuery },
+        );
+        expect(groups).not.toHaveStyleRule(
           'background-color',
           colour.background['color-brand'],
         );
       },
     );
+
+    it('keeps Groups highlighted on hover on a group page', () => {
+      renderNavigation('/working-groups');
+
+      expect(screen.getByRole('button', { name: 'Groups' })).toHaveStyleRule(
+        'background-color',
+        colour.background['color-brand'],
+        { media: laptopQuery, target: ':hover' },
+      );
+    });
+
+    it('highlights only the current group in the open menu below laptop', async () => {
+      renderNavigation('/working-groups');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
+
+      expect(
+        screen.getByRole('button', { name: 'Groups' }),
+      ).not.toHaveStyleRule(
+        'background-color',
+        colour.background['color-brand'],
+      );
+      expect(
+        screen.getByRole('link', { name: 'Working Groups' }).firstChild,
+      ).toHaveStyleRule('background-color', colour.background['color-brand']);
+    });
+
+    it('draws a line on the left of the open menu below laptop', async () => {
+      renderNavigation();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
+
+      expect(
+        screen.getByRole('link', { name: 'Working Groups' }).closest('ul'),
+      ).toHaveStyleRule('border-left', `1px solid ${colour.border.tertiary}`, {
+        media: 'not all and (min-width: 64.0625em)',
+      });
+    });
 
     it('does not highlight Groups on other pages', () => {
       renderNavigation('/projects');
