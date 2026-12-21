@@ -110,7 +110,7 @@ describe('UserNavigation with the interest groups flag', () => {
 
     await userEvent.click(screen.getByLabelText(/toggle.+user menu/i));
 
-    const menu = screen.getByRole('navigation').parentElement;
+    const menu = screen.getByRole('navigation');
     expect(menu).toHaveStyleRule(
       'border',
       `1px solid ${colour.border.button.secondary.hover}`,

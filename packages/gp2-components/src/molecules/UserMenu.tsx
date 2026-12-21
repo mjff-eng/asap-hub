@@ -14,7 +14,9 @@ import { useFlags } from '@asap-hub/react-context';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router';
 import { projectIcon, UserIcon, workingGroupIcon } from '../icons';
+import { dropdownBodyStyles } from '../dropdown-styles';
 import { nonMobileQuery } from '../layout';
+import DropdownDivider from './DropdownDivider';
 import UserAccountLinks from './UserAccountLinks';
 import UserMenuFooter from './UserMenuFooter';
 
@@ -34,14 +36,6 @@ const containerStyles = css({
   [nonMobileQuery]: {
     paddingBottom: rem(12),
     minWidth: '312px',
-  },
-});
-
-const accountMenuStyles = css({
-  padding: rem(16),
-  [nonMobileQuery]: {
-    minWidth: 'unset',
-    padding: rem(16),
   },
 });
 
@@ -88,14 +82,14 @@ const UserMenu: React.FC<UserMenuProps> = ({
 
   if (isEnabled('GP2_INTEREST_GROUPS')) {
     return (
-      <nav css={[containerStyles, accountMenuStyles]}>
+      <nav css={dropdownBodyStyles}>
         <UserAccountLinks
           userId={userId}
           projects={projects}
           workingGroups={workingGroups}
           interestGroups={interestGroups}
         />
-        <Divider />
+        <DropdownDivider />
         <UserMenuFooter />
       </nav>
     );

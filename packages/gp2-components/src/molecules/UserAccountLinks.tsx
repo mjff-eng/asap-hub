@@ -1,22 +1,17 @@
 import { gp2 as gp2Model } from '@asap-hub/model';
-import { Divider, NavigationLink } from '@asap-hub/react-components';
 import { useFlags } from '@asap-hub/react-context';
 import { gp2 as gp2Routing } from '@asap-hub/routing';
-import { css } from '@emotion/react';
+import { Fragment } from 'react';
+import { dropdownColumnStyles, dropdownListStyles } from '../dropdown-styles';
 import {
   noInterestGroupsIcon,
   projectIcon,
   UserIcon,
   workingGroupIcon,
 } from '../icons';
-import UserMenuIcon from './UserMenuIcon';
+import DropdownDivider from './DropdownDivider';
+import DropdownOption from './DropdownOption';
 import UserMenuSection from './UserMenuSection';
-
-const listStyles = css({
-  margin: 0,
-  padding: 0,
-  listStyle: 'none',
-});
 
 // Matches the "Active" tab of the user profile.
 const isCurrentInterestGroup = ({
@@ -79,24 +74,24 @@ const UserAccountLinks: React.FC<UserAccountLinksProps> = ({
   ].filter(({ items }) => items.length > 0);
 
   return (
-    <>
-      <ul css={listStyles}>
+    <div css={dropdownColumnStyles}>
+      <ul css={dropdownListStyles}>
         <li>
-          <NavigationLink
+          <DropdownOption
             href={gp2Routing.users({}).user({ userId }).$}
-            icon={<UserMenuIcon icon={<UserIcon />} />}
+            icon={<UserIcon />}
           >
             My profile
-          </NavigationLink>
+          </DropdownOption>
         </li>
       </ul>
       {sections.map((section) => (
-        <div key={section.title}>
-          <Divider />
+        <Fragment key={section.title}>
+          <DropdownDivider />
           <UserMenuSection {...section} />
-        </div>
+        </Fragment>
       ))}
-    </>
+    </div>
   );
 };
 
