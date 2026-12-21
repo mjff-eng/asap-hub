@@ -304,7 +304,7 @@ describe('MainNavigation', () => {
 
       expect(
         screen.getByRole('link', { name: 'Working Groups' }).closest('ul'),
-      ).toHaveStyleRule('border-left', `1px solid ${colour.border.tertiary}`, {
+      ).toHaveStyleRule('border-left', `1px solid ${colour.border.secondary}`, {
         media: 'not all and (min-width: 64.0625em)',
       });
     });
