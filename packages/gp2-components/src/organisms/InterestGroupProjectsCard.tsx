@@ -1,5 +1,6 @@
 import { gp2 as gp2Model } from '@asap-hub/model';
 import {
+  colour,
   MembershipCard,
   MembershipName,
   pixels,
@@ -22,6 +23,8 @@ const { rem } = pixels;
 const { getCounterString } = utils;
 
 export const PROJECTS_TRUNCATE_FROM = 5;
+const MEMBERS_COLUMN_WIDTH = rem(152);
+const STATUS_COLUMN_WIDTH = rem(120);
 
 const membersStyles = css({
   display: 'flex',
@@ -55,11 +58,11 @@ const columns: ReadonlyArray<
   {
     key: 'members',
     title: 'Members',
-    width: rem(234),
+    width: MEMBERS_COLUMN_WIDTH,
     render: ({ membersCount }) => (
       <span css={membersStyles}>
         <span css={membersIconStyles}>
-          <UserIcon />
+          <UserIcon color={colour.foreground.tertiary} />
         </span>
         {getCounterString(membersCount ?? 0, 'member')}
       </span>
@@ -68,7 +71,7 @@ const columns: ReadonlyArray<
   {
     key: 'status',
     title: 'Status',
-    width: rem(202),
+    width: STATUS_COLUMN_WIDTH,
     render: ({ status }) => <StatusPill status={status} />,
   },
 ];
