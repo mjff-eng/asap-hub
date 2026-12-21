@@ -47,6 +47,7 @@ const listStyles = css({
 const mobileMenuListStyles = css({
   [mediaBelow.laptop]: {
     padding: 0,
+    gap: rem(12),
   },
 });
 
