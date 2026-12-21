@@ -65,7 +65,7 @@ const InterestGroupLeadersCard: React.FC<InterestGroupLeadersCardProps> = ({
   return (
     <Card>
       <TabbedContent
-        title={`Leaders (${leaders.length})`}
+        title="Leaders"
         activeTabIndex={initialTabIndex}
         onTabChange={setTabIndex}
         tabs={[

@@ -25,7 +25,7 @@ describe('InterestGroupOverview', () => {
   it('renders the leaders and related projects cards', () => {
     render(<InterestGroupOverview {...defaultProps} />);
 
-    expect(screen.getByRole('heading', { name: 'Leaders (1)' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Leaders' })).toBeVisible();
     expect(
       screen.getByRole('heading', { name: 'Related Projects (1)' }),
     ).toBeVisible();

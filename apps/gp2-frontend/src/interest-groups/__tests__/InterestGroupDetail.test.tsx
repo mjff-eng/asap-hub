@@ -78,7 +78,7 @@ it('opens the overview tab with the interest group details', async () => {
     'aria-current',
     'page',
   );
-  expect(screen.getByRole('heading', { name: 'Leaders (1)' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Leaders' })).toBeVisible();
 });
 
 it('renders the not found page when the interest group does not exist', async () => {

@@ -24,7 +24,7 @@ describe('InterestGroupLeadersCard', () => {
   it('renders the title with the number of leaders', () => {
     render(<InterestGroupLeadersCard leaders={createLeaders(3)} active />);
 
-    expect(screen.getByRole('heading', { name: 'Leaders (3)' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Leaders' })).toBeVisible();
   });
 
   it('splits the leaders into active and past tabs', () => {
