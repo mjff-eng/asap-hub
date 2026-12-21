@@ -541,6 +541,7 @@ describe('For a GP2 login', () => {
     projectIds: [],
     workingGroups: [],
     workingGroupIds: [],
+    interestGroups: [],
     contributingCohorts: [],
     fundingStreams: undefined,
     tags: [],

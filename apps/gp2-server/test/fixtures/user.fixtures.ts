@@ -75,6 +75,15 @@ export const getUserResponse = (
     },
   ],
   workingGroupIds: ['test-working-group-id'],
+  interestGroups: [
+    {
+      id: 'test-interest-group-id',
+      title: 'Interest Group Title',
+      active: true,
+      role: 'Chair',
+      inactiveSinceDate: undefined,
+    },
+  ],
   fundingStreams: 'A funding stream',
   contributingCohorts: [
     {
@@ -222,6 +231,7 @@ export const fetchExpectation: gp2Model.ListUserResponse = {
       projectIds: [],
       workingGroups: [],
       workingGroupIds: [],
+      interestGroups: [],
       fundingStreams: undefined,
       contributingCohorts: [],
       tags: [],
@@ -292,6 +302,15 @@ export const getUserDataObject = (): Required<gp2Model.UserDataObject> => ({
       ],
       title: 'Steering Committee',
       role: 'Co-lead',
+    },
+  ],
+  interestGroups: [
+    {
+      id: 'test-interest-group-id',
+      title: 'Interest Group Title',
+      active: true,
+      role: 'Chair',
+      inactiveSinceDate: undefined,
     },
   ],
   tags: [
@@ -413,6 +432,7 @@ export const fetchUserResponseDataObject = (): gp2Model.UserDataObject => ({
       role: 'Co-lead',
     },
   ],
+  interestGroups: [],
   fundingStreams: undefined,
   contributingCohorts: [],
   alternativeEmail: 'tony@stark.com',
@@ -577,8 +597,29 @@ export const getContentfulGraphqlUser = (
         },
       ],
     },
+    interestGroupLeadersCollection: getContentfulGraphqlInterestGroupLeaders(),
   },
   ...props,
+});
+
+export const getContentfulGraphqlInterestGroupLeaders = () => ({
+  items: [
+    {
+      role: 'Chair',
+      inactiveSinceDate: null,
+      linkedFrom: {
+        interestGroupsCollection: {
+          items: [
+            {
+              sys: { id: 'test-interest-group-id' },
+              title: 'Interest Group Title',
+              active: true,
+            },
+          ],
+        },
+      },
+    },
+  ],
 });
 
 export const getContentfulGraphqTags = () => ({

@@ -6,6 +6,7 @@ import {
   patchAndPublish,
 } from '@asap-hub/contentful';
 import { gp2 as gp2Model } from '@asap-hub/model';
+import * as Sentry from '@sentry/serverless';
 import { UserDataProvider } from '../../src/data-providers/types';
 import { UserContentfulDataProvider } from '../../src/data-providers/user.data-provider';
 import {
@@ -30,15 +31,22 @@ jest.mock('@asap-hub/contentful', () => ({
   ...jest.requireActual('@asap-hub/contentful'),
   patchAndPublish: jest.fn().mockResolvedValue(undefined),
 }));
+jest.mock('@sentry/serverless', () => ({
+  ...jest.requireActual('@sentry/serverless'),
+  captureException: jest.fn(),
+}));
 describe('User data provider', () => {
   const contentfulGraphqlClientMock = getContentfulGraphqlClientMock();
   const environmentMock = getContentfulEnvironmentMock();
   const contentfulRestClientMock: () => Promise<Environment> = () =>
     Promise.resolve(environmentMock);
 
+  const alertsMock = { error: jest.fn() };
+
   const userDataProvider: UserDataProvider = new UserContentfulDataProvider(
     contentfulGraphqlClientMock,
     contentfulRestClientMock,
+    alertsMock,
   );
 
   beforeEach(jest.resetAllMocks);
@@ -71,6 +79,7 @@ describe('User data provider', () => {
       expect(contentfulGraphqlClientMock.request).toHaveBeenCalledTimes(1);
       expect(result?.projects).toEqual([]);
       expect(result?.workingGroups).toEqual([]);
+      expect(result?.interestGroups).toEqual([]);
     });
     test('Should skip memberships and entities that are null or unlinked when completing members', async () => {
       const user = getContentfulGraphqlUser();
@@ -844,6 +853,198 @@ describe('User data provider', () => {
 
         const result = await userDataProvider.fetchById('user-id');
         expect(result?.workingGroups[0]?.members).toHaveLength(0);
+      });
+    });
+    describe('interest groups', () => {
+      const getInterestGroupLeaderGraphQL = ({
+        role = 'Chair',
+        inactiveSinceDate = null,
+        interestGroupId = 'ig-1',
+        title = 'Test interest group',
+        active = true,
+      }: {
+        role?: string | null;
+        inactiveSinceDate?: string | null;
+        interestGroupId?: string;
+        title?: string | null;
+        active?: boolean | null;
+      } = {}) => ({
+        role,
+        inactiveSinceDate,
+        linkedFrom: {
+          interestGroupsCollection: {
+            items: [{ sys: { id: interestGroupId }, title, active }],
+          },
+        },
+      });
+
+      const fetchWithLeaders = async (items: unknown[] | undefined) => {
+        contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+          users: getContentfulGraphqlUser({
+            linkedFrom: {
+              interestGroupLeadersCollection:
+                items === undefined ? undefined : { items },
+            },
+          }),
+        });
+        return userDataProvider.fetchById('user-id');
+      };
+
+      test('Should return empty array if there is no leaders collection', async () => {
+        const result = await fetchWithLeaders(undefined);
+        expect(result?.interestGroups).toEqual([]);
+      });
+
+      test('Should return the interest groups the user leads with their role', async () => {
+        const result = await fetchWithLeaders([
+          getInterestGroupLeaderGraphQL(),
+          getInterestGroupLeaderGraphQL({
+            interestGroupId: 'ig-2',
+            title: 'Another interest group',
+            role: 'Project Manager',
+            inactiveSinceDate: '2024-01-01T00:00:00.000Z',
+            active: false,
+          }),
+        ]);
+        expect(result?.interestGroups).toEqual([
+          {
+            id: 'ig-1',
+            title: 'Test interest group',
+            active: true,
+            role: 'Chair',
+            inactiveSinceDate: undefined,
+          },
+          {
+            id: 'ig-2',
+            title: 'Another interest group',
+            active: false,
+            role: 'Project Manager',
+            inactiveSinceDate: '2024-01-01T00:00:00.000Z',
+          },
+        ]);
+      });
+
+      test('Should default the title to an empty string and active to false', async () => {
+        const result = await fetchWithLeaders([
+          getInterestGroupLeaderGraphQL({ title: null, active: null }),
+        ]);
+        expect(result?.interestGroups[0]).toMatchObject({
+          title: '',
+          active: false,
+        });
+      });
+
+      test('Should skip null leaders, leaders without a linked interest group and unknown roles', async () => {
+        const result = await fetchWithLeaders([
+          null,
+          { role: 'Chair', inactiveSinceDate: null, linkedFrom: null },
+          {
+            role: 'Chair',
+            inactiveSinceDate: null,
+            linkedFrom: { interestGroupsCollection: { items: [] } },
+          },
+          getInterestGroupLeaderGraphQL({ role: 'Unknown role' }),
+          getInterestGroupLeaderGraphQL({ role: null }),
+        ]);
+        expect(result?.interestGroups).toEqual([]);
+      });
+
+      test('Should not report an error when each interest group has a single leader entry', async () => {
+        await fetchWithLeaders([
+          getInterestGroupLeaderGraphQL(),
+          getInterestGroupLeaderGraphQL({ interestGroupId: 'ig-2' }),
+        ]);
+        expect(alertsMock.error).not.toHaveBeenCalled();
+      });
+
+      test('Should keep the first leader entry and report an error when the user has more than one in the same group', async () => {
+        const result = await fetchWithLeaders([
+          getInterestGroupLeaderGraphQL({
+            role: 'Project Manager',
+            inactiveSinceDate: '2024-01-01T00:00:00.000Z',
+          }),
+          getInterestGroupLeaderGraphQL({ role: 'Chair' }),
+          getInterestGroupLeaderGraphQL({ interestGroupId: 'ig-2' }),
+          getInterestGroupLeaderGraphQL({ interestGroupId: 'ig-2' }),
+        ]);
+
+        expect(result?.interestGroups).toEqual([
+          {
+            id: 'ig-1',
+            title: 'Test interest group',
+            active: true,
+            role: 'Project Manager',
+            inactiveSinceDate: '2024-01-01T00:00:00.000Z',
+          },
+          {
+            id: 'ig-2',
+            title: 'Test interest group',
+            active: true,
+            role: 'Chair',
+            inactiveSinceDate: undefined,
+          },
+        ]);
+        expect(alertsMock.error).toHaveBeenCalledTimes(1);
+        expect(alertsMock.error).toHaveBeenCalledWith(
+          new Error(
+            `User ${
+              getContentfulGraphqlUser().sys.id
+            } has more than one leader entry in interest group(s) ig-1, ig-2. Only the first entry is returned.`,
+          ),
+        );
+      });
+
+      test('Should report duplicated leader entries when fetching a list of users', async () => {
+        contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+          usersCollection: {
+            total: 1,
+            items: [
+              getContentfulGraphqlUser({
+                linkedFrom: {
+                  interestGroupLeadersCollection: {
+                    items: [
+                      getInterestGroupLeaderGraphQL(),
+                      getInterestGroupLeaderGraphQL(),
+                    ],
+                  },
+                },
+              }),
+            ],
+          },
+        });
+
+        const result = await userDataProvider.fetch({});
+
+        expect(result.items[0]?.interestGroups).toHaveLength(1);
+        expect(alertsMock.error).toHaveBeenCalledTimes(1);
+      });
+
+      test('Should report duplicated leader entries to Sentry by default', async () => {
+        const dataProviderWithDefaultAlerts = new UserContentfulDataProvider(
+          contentfulGraphqlClientMock,
+          contentfulRestClientMock,
+        );
+        contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+          users: getContentfulGraphqlUser({
+            linkedFrom: {
+              interestGroupLeadersCollection: {
+                items: [
+                  getInterestGroupLeaderGraphQL(),
+                  getInterestGroupLeaderGraphQL(),
+                ],
+              },
+            },
+          }),
+        });
+
+        await dataProviderWithDefaultAlerts.fetchById('user-id');
+
+        expect(Sentry.captureException).toHaveBeenCalledTimes(1);
+        expect(Sentry.captureException).toHaveBeenCalledWith(
+          expect.objectContaining({
+            message: expect.stringContaining('ig-1'),
+          }),
+        );
       });
     });
     describe('telephone', () => {

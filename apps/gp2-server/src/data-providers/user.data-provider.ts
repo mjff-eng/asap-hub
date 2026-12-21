@@ -13,6 +13,8 @@ import {
   patchAndPublish,
   pollContentfulGql,
 } from '@asap-hub/contentful';
+import { Alerts, AlertsSentry } from '@asap-hub/server-common';
+import * as Sentry from '@sentry/serverless';
 import logger from '../utils/logger';
 import { parseTag, TagItem } from './tag.data-provider';
 import { parseOrcidWorkFromCMS } from './transformers/users';
@@ -45,6 +47,9 @@ export class UserContentfulDataProvider implements UserDataProvider {
   constructor(
     private graphQLClient: GraphQLClient,
     private getRestClient: () => Promise<Environment>,
+    private alerts: Alerts = new AlertsSentry((error) =>
+      Sentry.captureException(error),
+    ),
   ) {}
 
   private fetchUserById(id: string) {
@@ -87,6 +92,7 @@ export class UserContentfulDataProvider implements UserDataProvider {
     return users
       ? parseUserToDataObject(
           await this.withAllMembers(users, this.membersPageFetchers()),
+          this.alerts,
         )
       : null;
   }
@@ -246,7 +252,7 @@ export class UserContentfulDataProvider implements UserDataProvider {
     );
     const items = {
       total: result.total,
-      items: users.map(parseUserToDataObject),
+      items: users.map((user) => parseUserToDataObject(user, this.alerts)),
     };
 
     logger.debug(JSON.stringify(items, undefined, 2));
@@ -435,6 +441,7 @@ const cleanUser = (userToUpdate: gp2Model.UserUpdateDataObject) =>
 
 export const parseUserToDataObject = (
   user: UserItem,
+  alerts?: Alerts,
 ): gp2Model.UserDataObject => {
   const normaliseArray = (
     inputs: Maybe<Maybe<string>[]> | undefined,
@@ -466,6 +473,11 @@ export const parseUserToDataObject = (
   const projects = parseProjects(user.linkedFrom?.projectMembershipCollection);
   const workingGroups = parseWorkingGroups(
     user.linkedFrom?.workingGroupMembershipCollection,
+  );
+  const interestGroups = parseInterestGroups(
+    user.sys.id,
+    user.linkedFrom?.interestGroupLeadersCollection,
+    alerts,
   );
   const orcidWorks: OrcidWork[] = parseOrcidWorksContentful(
     user.orcidWorks || [],
@@ -518,6 +530,7 @@ export const parseUserToDataObject = (
     projects,
     contributingCohorts,
     workingGroups,
+    interestGroups,
     orcid: user.orcid ?? undefined,
     orcidLastModifiedDate: user.orcidLastModifiedDate ?? undefined,
     orcidLastSyncDate: user.orcidLastSyncDate ?? undefined,
@@ -628,6 +641,13 @@ type LinkedWorkingGroup = NonNullable<
     >['items'][number]
   >['linkedFrom']
 >['workingGroupMembershipCollection'];
+type LinkedInterestGroupLeaders = NonNullable<
+  NonNullable<
+    NonNullable<
+      gp2Contentful.FetchUsersQuery['usersCollection']
+    >['items'][number]
+  >['linkedFrom']
+>['interestGroupLeadersCollection'];
 type LinkedProjectItem = NonNullable<
   NonNullable<
     NonNullable<
@@ -770,6 +790,52 @@ const parseWorkingGroups = (
         role: userWorkingGroup.role,
       };
     }) || [];
+
+// A user should lead an interest group through a single leader entry. When
+// there is more than one, keep the first and report it so the data is fixed.
+const parseInterestGroups = (
+  userId: string,
+  leaders: LinkedInterestGroupLeaders,
+  alerts?: Alerts,
+): gp2Model.UserDataObject['interestGroups'] => {
+  const interestGroups = new Map<string, gp2Model.UserInterestGroup>();
+  const duplicatedIds = new Set<string>();
+
+  (leaders?.items ?? []).forEach((leader) => {
+    const interestGroup =
+      leader?.linkedFrom?.interestGroupsCollection?.items[0];
+
+    if (!interestGroup || !gp2Model.isInterestGroupLeaderRole(leader.role)) {
+      return;
+    }
+
+    const { id } = interestGroup.sys;
+    if (interestGroups.has(id)) {
+      duplicatedIds.add(id);
+      return;
+    }
+
+    interestGroups.set(id, {
+      id,
+      title: interestGroup.title ?? '',
+      active: interestGroup.active ?? false,
+      role: leader.role,
+      inactiveSinceDate: leader.inactiveSinceDate ?? undefined,
+    });
+  });
+
+  if (duplicatedIds.size > 0) {
+    void alerts?.error(
+      new Error(
+        `User ${userId} has more than one leader entry in interest group(s) ${[
+          ...duplicatedIds,
+        ].join(', ')}. Only the first entry is returned.`,
+      ),
+    );
+  }
+
+  return [...interestGroups.values()];
+};
 
 const parsePositions = (
   positions: NonNullable<
