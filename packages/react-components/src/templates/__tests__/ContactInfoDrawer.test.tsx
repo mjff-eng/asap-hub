@@ -460,3 +460,37 @@ it('shows an email the server rejects on its field', async () => {
   expect(await screen.findByText(invalidEmailMessage)).toBeVisible();
   expect(screen.queryByText(/Details not saved/)).not.toBeInTheDocument();
 });
+
+it('stops counting an invalid profile once it is removed', async () => {
+  renderDrawer({ social: undefined });
+
+  await userEvent.click(pill('Google Scholar'));
+  await userEvent.type(profileField('Google Scholar'), 'not a url');
+  await userEvent.click(saveButton());
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    '1 field needs fixing before you can save.',
+  );
+
+  await userEvent.click(screen.getByRole('button', { name: 'Remove profile' }));
+
+  await waitFor(() =>
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument(),
+  );
+});
+
+it('stops counting an invalid second website once it is removed', async () => {
+  renderDrawer();
+
+  await userEvent.click(screen.getByRole('button', { name: /add website/i }));
+  await userEvent.type(screen.getByLabelText(/website 2/i), 'not a url');
+  await userEvent.click(saveButton());
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    '1 field needs fixing before you can save.',
+  );
+
+  await userEvent.click(screen.getByRole('button', { name: 'Remove website' }));
+
+  await waitFor(() =>
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument(),
+  );
+});

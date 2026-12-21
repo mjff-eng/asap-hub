@@ -42,6 +42,7 @@ export { default as ExternalLink } from './ExternalLink';
 export { default as ExternalProfiles } from './ExternalProfiles';
 export { default as ExternalSpeakerAffiliationCard } from './ExternalSpeakerAffiliationCard';
 export { default as FormCard } from './FormCard';
+export { default as FormErrorMessage } from './FormErrorMessage';
 export { default as FormSection } from './FormSection';
 export { default as GoogleSigninButton } from './GoogleSigninButton';
 export { default as Header } from './Header';

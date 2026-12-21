@@ -230,6 +230,7 @@ type ProfilesProps = {
   readonly shown: ReadonlyArray<keyof FormValues>;
   readonly onShow: (name: keyof FormValues) => void;
   readonly onHide: (name: keyof FormValues) => void;
+  readonly onRemove: (name: keyof FormValues) => void;
   readonly addedFieldRef: (element: HTMLElement | null) => void;
 };
 
@@ -241,6 +242,7 @@ const Profiles: React.FC<ProfilesProps> = ({
   shown,
   onShow,
   onHide,
+  onRemove,
   addedFieldRef,
 }) => (
   <>
@@ -273,7 +275,7 @@ const Profiles: React.FC<ProfilesProps> = ({
                   linkStyle
                   enabled={!isSaving}
                   onClick={() => {
-                    field.onChange('');
+                    onRemove(profile.name);
                     onHide(profile.name);
                   }}
                 >
@@ -310,6 +312,7 @@ type FieldsProps = {
   readonly control: Control<FormValues>;
   readonly isSaving: boolean;
   readonly initialValues: FormValues;
+  readonly onRemove: (name: keyof FormValues) => void;
   readonly orcid: string;
   readonly fallbackEmail: string;
 };
@@ -318,6 +321,7 @@ const Fields: React.FC<FieldsProps> = ({
   control,
   isSaving,
   initialValues,
+  onRemove,
   orcid,
   fallbackEmail,
 }) => {
@@ -426,7 +430,7 @@ const Fields: React.FC<FieldsProps> = ({
                         linkStyle
                         enabled={!isSaving}
                         onClick={() => {
-                          field.onChange('');
+                          onRemove(name);
                           setShowWebsite2(false);
                         }}
                       >
@@ -483,6 +487,7 @@ const Fields: React.FC<FieldsProps> = ({
           shown={shown}
           onShow={show}
           onHide={hide}
+          onRemove={onRemove}
           addedFieldRef={addedFieldRef}
         />
       </DrawerSection>
@@ -495,6 +500,7 @@ const Fields: React.FC<FieldsProps> = ({
           shown={shown}
           onShow={show}
           onHide={hide}
+          onRemove={onRemove}
           addedFieldRef={addedFieldRef}
         />
       </DrawerSection>
@@ -577,11 +583,12 @@ const ContactInfoDrawer: React.FC<ContactInfoDrawerProps> = ({
         })
       }
     >
-      {({ control, isSaving }) => (
+      {({ control, isSaving, clearField }) => (
         <Fields
           control={control}
           isSaving={isSaving}
           initialValues={initialValues}
+          onRemove={clearField}
           orcid={orcid}
           fallbackEmail={fallbackEmail}
         />

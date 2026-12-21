@@ -14,6 +14,7 @@ import {
   useInterval,
   useIsMounted,
   usePrevious,
+  useSaveFailureFeedback,
   useScrollToAddedField,
   useTooltipTrigger,
 } from '../hooks';
@@ -346,5 +347,33 @@ describe('useScrollToAddedField', () => {
     );
 
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('useSaveFailureFeedback', () => {
+  const scrollIntoView = mockScrollIntoView();
+
+  const Form = ({ submitCount }: { submitCount: number }) => {
+    const { formRef } = useSaveFailureFeedback(submitCount, true);
+    return (
+      <form ref={formRef}>
+        <label>
+          Hidden field
+          <input hidden required />
+        </label>
+        <input aria-label="Visible field" required />
+      </form>
+    );
+  };
+
+  it('scrolls to the parent of the first invalid field when it is hidden', () => {
+    const { rerender } = render(<Form submitCount={0} />);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+
+    rerender(<Form submitCount={1} />);
+
+    expect(scrollIntoView.mock.contexts).toEqual([
+      screen.getByText('Hidden field'),
+    ]);
   });
 });

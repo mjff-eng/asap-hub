@@ -272,3 +272,39 @@ export const useScrollToAddedField = (): {
 
   return { addedFieldRef, addAndScroll };
 };
+
+const shakeMs = 360;
+const shakeKeyframes = [0, -4, 4, -4, 4, 0].map((x) => ({
+  transform: `translateX(${x}px)`,
+}));
+
+export const useSaveFailureFeedback = <
+  F extends HTMLElement = HTMLFormElement,
+  A extends HTMLElement = HTMLDivElement,
+>(
+  submitCount: number,
+  hasErrors: boolean,
+): { formRef: RefObject<F>; actionRef: RefObject<A> } => {
+  const formRef = useRef<F>(null);
+  const actionRef = useRef<A>(null);
+  const hasErrorsRef = useRef(hasErrors);
+  hasErrorsRef.current = hasErrors;
+
+  useEffect(() => {
+    if (submitCount === 0 || !hasErrorsRef.current) return;
+
+    const firstInvalid = formRef.current?.querySelector<HTMLElement>(
+      'input:invalid, textarea:invalid, select:invalid',
+    );
+    const target = firstInvalid?.hidden
+      ? firstInvalid.parentElement
+      : firstInvalid;
+    target?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+
+    if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      actionRef.current?.animate?.(shakeKeyframes, shakeMs);
+    }
+  }, [submitCount]);
+
+  return { formRef, actionRef };
+};
