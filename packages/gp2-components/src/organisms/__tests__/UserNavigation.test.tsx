@@ -117,4 +117,14 @@ describe('UserNavigation with the interest groups flag', () => {
     );
     expect(menu).toHaveStyleRule('border-radius', rem(4));
   });
+
+  it('scrolls inside the menu when it is taller than the screen', async () => {
+    renderNavigation();
+
+    await userEvent.click(screen.getByLabelText(/toggle.+user menu/i));
+
+    const menu = screen.getByRole('navigation');
+    expect(menu).toHaveStyleRule('max-height', `calc(100vh - ${rem(96)})`);
+    expect(menu).toHaveStyleRule('overflow-y', 'auto');
+  });
 });

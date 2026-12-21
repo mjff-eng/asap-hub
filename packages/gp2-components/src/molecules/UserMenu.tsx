@@ -5,6 +5,7 @@ import { css } from '@emotion/react';
 import {
   Anchor,
   Caption,
+  casHeader,
   Divider,
   logoutIcon,
   NavigationLink,
@@ -37,6 +38,16 @@ const containerStyles = css({
     paddingBottom: rem(12),
     minWidth: '312px',
   },
+});
+
+const accountMenuGapToScreenBottom = 16;
+
+// The menu opens under the header, so the header height comes off the screen height.
+const accountMenuStyles = css(dropdownBodyStyles, {
+  maxHeight: `calc(100vh - ${rem(
+    casHeader.gp2.height + accountMenuGapToScreenBottom,
+  )})`,
+  overflowY: 'auto',
 });
 
 const listStyles = css({
@@ -82,7 +93,7 @@ const UserMenu: React.FC<UserMenuProps> = ({
 
   if (isEnabled('GP2_INTEREST_GROUPS')) {
     return (
-      <nav css={dropdownBodyStyles}>
+      <nav css={accountMenuStyles}>
         <UserAccountLinks
           userId={userId}
           projects={projects}
