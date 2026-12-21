@@ -4,15 +4,15 @@ import {
   chevronDownIcon,
   chevronUpIcon,
   colour,
-  colourWithAlpha,
   mediaBelow,
-  NavigationLink,
   pixels,
   useDismiss,
 } from '@asap-hub/react-components';
 import { css } from '@emotion/react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
+import { dropdownBodyStyles } from '../dropdown-styles';
+import DropdownOption from './DropdownOption';
 
 const { rem, remUnit } = pixels;
 
@@ -67,22 +67,19 @@ const chevronStyles = css({
   },
 });
 
-const menuStyles = css({
-  boxSizing: 'border-box',
+const menuStyles = css(dropdownBodyStyles, {
   margin: 0,
   listStyle: 'none',
   position: 'absolute',
   zIndex: 1,
   minWidth: '100%',
-  padding: rem(8),
   whiteSpace: 'nowrap',
-  backgroundColor: colour.background.primary,
-  border: `1px solid ${colour.border.tertiary}`,
-  boxShadow: `0 2px 6px 0 ${colourWithAlpha(colour.neutral[200], 0.34)}`,
   [mediaBelow.laptop]: {
     position: 'static',
+    display: 'block',
     padding: `0 0 0 ${rem(40)}`,
     border: 'none',
+    borderRadius: 0,
     boxShadow: 'none',
     backgroundColor: 'unset',
   },
@@ -130,7 +127,7 @@ const NavigationDropdown: React.FC<NavigationDropdownProps> = ({
         <ul css={menuStyles} onClick={closeMenu}>
           {items.map(({ label: itemLabel, href }) => (
             <li key={href}>
-              <NavigationLink href={href}>{itemLabel}</NavigationLink>
+              <DropdownOption href={href}>{itemLabel}</DropdownOption>
             </li>
           ))}
         </ul>

@@ -1,0 +1,28 @@
+import { colour, Navigation, pixels } from '@asap-hub/react-components';
+import { css } from '@emotion/react';
+import { PropsWithChildren } from 'react';
+
+const { rem } = pixels;
+
+const optionStyles = css({
+  display: 'flex',
+  alignItems: 'flex-start',
+  gap: rem(8),
+  padding: `${rem(8)} ${rem(12)}`,
+  borderRadius: rem(8),
+  ':hover, :focus': {
+    backgroundColor: colour.background.tertiary,
+  },
+});
+
+type DropdownOptionProps = PropsWithChildren<{
+  readonly href: string;
+}>;
+
+const DropdownOption: React.FC<DropdownOptionProps> = ({ href, children }) => (
+  <Navigation href={href} styles={optionStyles}>
+    {children}
+  </Navigation>
+);
+
+export default DropdownOption;
