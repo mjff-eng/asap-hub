@@ -74,14 +74,20 @@ const GroupsNavigation: React.FC = () => {
   );
 };
 
+const headerHeightStyles = css({
+  [mediaFrom.laptop]: {
+    height: '100%',
+  },
+});
+
 const MainNavigation: React.FC = () => {
   const { isEnabled } = useFlags();
-  const itemIcon = (icon: JSX.Element) =>
-    isEnabled('GP2_INTEREST_GROUPS') ? undefined : icon;
+  const isNewNavigation = isEnabled('GP2_INTEREST_GROUPS');
+  const itemIcon = (icon: JSX.Element) => (isNewNavigation ? undefined : icon);
 
   return (
-    <nav>
-      <ul css={listStyles}>
+    <nav css={isNewNavigation && headerHeightStyles}>
+      <ul css={[listStyles, isNewNavigation && headerHeightStyles]}>
         <li>
           <NavigationLink href={users({}).$} icon={itemIcon(<UserIcon />)}>
             People

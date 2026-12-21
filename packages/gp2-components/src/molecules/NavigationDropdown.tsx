@@ -1,10 +1,10 @@
 import {
   activePrimaryStyles,
-  casHeader,
   chevronDownIcon,
   chevronUpIcon,
   colour,
   mediaBelow,
+  mediaFrom,
   pixels,
   useDismiss,
 } from '@asap-hub/react-components';
@@ -12,9 +12,10 @@ import { css } from '@emotion/react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import { dropdownBodyStyles } from '../dropdown-styles';
+import { headerMenuItemSlotStyles } from '../layout';
 import DropdownOption from './DropdownOption';
 
-const { rem, remUnit } = pixels;
+const { rem } = pixels;
 
 const containerStyles = css({
   position: 'relative',
@@ -27,10 +28,11 @@ const buttonStyles = css({
   boxSizing: 'border-box',
   display: 'flex',
   alignItems: 'center',
-  height: remUnit(casHeader.gp2.height),
+  height: '100%',
   margin: 0,
   padding: `0 ${rem(16)}`,
   border: 'none',
+  borderRadius: rem(4),
   backgroundColor: 'unset',
   color: 'unset',
   font: 'inherit',
@@ -71,6 +73,8 @@ const menuStyles = css(dropdownBodyStyles, {
   margin: 0,
   listStyle: 'none',
   position: 'absolute',
+  top: '100%',
+  left: 0,
   zIndex: 1,
   minWidth: '100%',
   whiteSpace: 'nowrap',
@@ -82,6 +86,15 @@ const menuStyles = css(dropdownBodyStyles, {
     borderRadius: 0,
     boxShadow: 'none',
     backgroundColor: 'unset',
+  },
+});
+
+const openInHeaderStyles = css({
+  [mediaFrom.laptop]: {
+    backgroundColor: colour.background['hover-brand'],
+    ':hover, :focus': {
+      backgroundColor: colour.background['hover-brand'],
+    },
   },
 });
 
@@ -109,11 +122,15 @@ const NavigationDropdown: React.FC<NavigationDropdownProps> = ({
   useDismiss(references, closeMenu, menuShown);
 
   return (
-    <div css={containerStyles} ref={reference}>
+    <div css={[containerStyles, headerMenuItemSlotStyles]} ref={reference}>
       <button
         type="button"
         aria-expanded={menuShown}
-        css={[buttonStyles, (active || menuShown) && activePrimaryStyles]}
+        css={[
+          buttonStyles,
+          (active || menuShown) && activePrimaryStyles,
+          menuShown && !active && openInHeaderStyles,
+        ]}
         onClick={() => setMenuShown(!menuShown)}
       >
         <span css={labelStyles}>

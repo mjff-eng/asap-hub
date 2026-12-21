@@ -38,4 +38,17 @@ describe('DropdownOption', () => {
       colour.background['color-brand'],
     );
   });
+
+  it('uses the grey hover of the design', () => {
+    render(
+      <MemoryRouter initialEntries={['/interest-groups']}>
+        <DropdownOption href="/working-groups">Working Groups</DropdownOption>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Working Groups')).toHaveStyleRule(
+      'background-color',
+      colour.background.hover,
+      { target: ':hover' },
+    );
+  });
 });

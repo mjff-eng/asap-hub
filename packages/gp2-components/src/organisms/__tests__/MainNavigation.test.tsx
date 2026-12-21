@@ -187,6 +187,18 @@ describe('MainNavigation', () => {
       );
     });
 
+    it('uses the lighter blue for the open Groups button in the header', async () => {
+      renderNavigation('/projects');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
+
+      expect(screen.getByRole('button', { name: 'Groups' })).toHaveStyleRule(
+        'background-color',
+        colour.background['hover-brand'],
+        { media: '(min-width: 64.0625em)' },
+      );
+    });
+
     it.each(['/interest-groups', '/working-groups/operational'])(
       'highlights Groups on %s',
       (path) => {
