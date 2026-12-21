@@ -1,4 +1,5 @@
 import {
+  getCurrentAndFormerLabs,
   getCurrentLabs,
   isCurrentLabMembership,
 } from '../../src/utils/lab-membership';
@@ -99,5 +100,93 @@ describe('getCurrentLabs', () => {
   it('returns an empty list when the collection is missing', () => {
     expect(getCurrentLabs(null, today)).toEqual([]);
     expect(getCurrentLabs(undefined, today)).toEqual([]);
+  });
+});
+
+describe('getCurrentAndFormerLabs', () => {
+  const lab = (id: string) => ({ sys: { id }, name: `Lab ${id}` });
+
+  it('returns current labs without an end date and former labs with one', () => {
+    expect(
+      getCurrentAndFormerLabs(
+        {
+          items: [
+            { startDate: '2025-01-01T00:00:00.000Z', lab: lab('current') },
+            {
+              startDate: '2025-01-01T00:00:00.000Z',
+              endDate: '2026-07-01T00:00:00.000Z',
+              lab: lab('ending'),
+            },
+            {
+              startDate: '2025-01-01T00:00:00.000Z',
+              endDate: '2026-01-01T00:00:00.000Z',
+              lab: lab('ended'),
+            },
+            {
+              startDate: '2025-01-01T00:00:00.000Z',
+              endDate: '2026-06-15T00:00:00.000Z',
+              lab: lab('ended-today'),
+            },
+            { endDate: '2026-01-01T00:00:00.000Z', lab: lab('no-start') },
+            { startDate: '2027-01-01T00:00:00.000Z', lab: lab('future') },
+            { lab: lab('no-dates') },
+            null,
+            { startDate: '2025-01-01T00:00:00.000Z', lab: null },
+          ],
+        },
+        today,
+      ),
+    ).toEqual([
+      { lab: lab('current') },
+      { lab: lab('ending') },
+      { lab: lab('ended'), endDate: '2026-01-01T00:00:00.000Z' },
+      { lab: lab('ended-today'), endDate: '2026-06-15T00:00:00.000Z' },
+      { lab: lab('no-start'), endDate: '2026-01-01T00:00:00.000Z' },
+    ]);
+  });
+
+  it('lists a lab as current when it has both an ended and a current membership', () => {
+    const memberships = [
+      {
+        startDate: '2020-01-01T00:00:00.000Z',
+        endDate: '2021-01-01T00:00:00.000Z',
+        lab: lab('1'),
+      },
+      { startDate: '2025-01-01T00:00:00.000Z', lab: lab('1') },
+    ];
+
+    expect(getCurrentAndFormerLabs({ items: memberships }, today)).toEqual([
+      { lab: lab('1') },
+    ]);
+    expect(
+      getCurrentAndFormerLabs({ items: [...memberships].reverse() }, today),
+    ).toEqual([{ lab: lab('1') }]);
+  });
+
+  it('keeps the latest end date when a lab has more than one ended membership', () => {
+    expect(
+      getCurrentAndFormerLabs(
+        {
+          items: [
+            {
+              startDate: '2022-01-01T00:00:00.000Z',
+              endDate: '2023-01-01T00:00:00.000Z',
+              lab: lab('1'),
+            },
+            {
+              startDate: '2020-01-01T00:00:00.000Z',
+              endDate: '2021-01-01T00:00:00.000Z',
+              lab: lab('1'),
+            },
+          ],
+        },
+        today,
+      ),
+    ).toEqual([{ lab: lab('1'), endDate: '2023-01-01T00:00:00.000Z' }]);
+  });
+
+  it('returns an empty list when the collection is missing', () => {
+    expect(getCurrentAndFormerLabs(null, today)).toEqual([]);
+    expect(getCurrentAndFormerLabs(undefined, today)).toEqual([]);
   });
 });

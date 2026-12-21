@@ -145,6 +145,18 @@ export const usersContentQueryFragment = gql`
             sys {
               id
             }
+            teamsCollection(limit: 10) {
+              items {
+                role
+                team {
+                  sys {
+                    id
+                  }
+                  displayName
+                  teamType
+                }
+              }
+            }
           }
         }
       }
