@@ -17,3 +17,9 @@ export const dropdownBodyStyles = css(dropdownColumnStyles, {
   borderRadius: rem(4),
   boxShadow: `0 0 ${rem(16)} 0 ${colour.neutral['900-A12']}`,
 });
+
+export const dropdownListStyles = css(dropdownColumnStyles, {
+  margin: 0,
+  padding: 0,
+  listStyle: 'none',
+});

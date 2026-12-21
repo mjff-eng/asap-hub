@@ -42,21 +42,19 @@ const nameStyles = css({
 });
 
 const userMenuStyles = css({
-  backgroundColor: colour.background.primary,
   display: 'none',
   position: 'absolute',
-  border: `1px solid ${colour.border.tertiary}`,
-  boxShadow: `0 2px 6px 0 ${colourWithAlpha(colour.neutral[200], 0.34)}`,
   right: 5,
 });
 
+const legacyUserMenuStyles = css({
+  backgroundColor: colour.background.primary,
+  border: `1px solid ${colour.border.tertiary}`,
+  boxShadow: `0 2px 6px 0 ${colourWithAlpha(colour.neutral[200], 0.34)}`,
+});
+
 const accountMenuStyles = css({
-  boxSizing: 'border-box',
   width: rem(339),
-  backgroundColor: colour.background.secondary,
-  border: `1px solid ${colour.border.button.secondary.hover}`,
-  borderRadius: rem(4),
-  boxShadow: `0 0 ${rem(16)} 0 ${colour.neutral['900-A12']}`,
 });
 
 const userMenuShownStyles = css({
@@ -122,7 +120,7 @@ const UserNavigation: React.FC<UserNavigationProps> = (userNavigationProps) => {
       <div
         css={css([
           userMenuStyles,
-          showAccountMenu && accountMenuStyles,
+          showAccountMenu ? accountMenuStyles : legacyUserMenuStyles,
           menuShown && userMenuShownStyles,
         ])}
       >

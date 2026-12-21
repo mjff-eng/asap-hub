@@ -1,51 +1,36 @@
-import {
-  Divider,
-  logoutIcon,
-  NavigationLink,
-} from '@asap-hub/react-components';
+import { logoutIcon } from '@asap-hub/react-components';
 import { logout, staticPages } from '@asap-hub/routing';
-import { css } from '@emotion/react';
+import { dropdownColumnStyles, dropdownListStyles } from '../dropdown-styles';
 import { fileTextIcon, shieldIcon } from '../icons';
-import UserMenuIcon from './UserMenuIcon';
-
-const listStyles = css({
-  listStyle: 'none',
-  margin: 0,
-  padding: 0,
-});
+import DropdownDivider from './DropdownDivider';
+import DropdownOption from './DropdownOption';
 
 const UserMenuFooter: React.FC = () => (
-  <>
-    <ul css={listStyles}>
+  <div css={dropdownColumnStyles}>
+    <ul css={dropdownListStyles}>
       <li>
-        <NavigationLink
-          href={staticPages({}).terms({}).$}
-          icon={<UserMenuIcon icon={fileTextIcon} />}
-        >
+        <DropdownOption href={staticPages({}).terms({}).$} icon={fileTextIcon}>
           Terms of use
-        </NavigationLink>
+        </DropdownOption>
       </li>
       <li>
-        <NavigationLink
+        <DropdownOption
           href={staticPages({}).privacyPolicy({}).$}
-          icon={<UserMenuIcon icon={shieldIcon} />}
+          icon={shieldIcon}
         >
           Privacy notice
-        </NavigationLink>
+        </DropdownOption>
       </li>
     </ul>
-    <Divider />
-    <ul css={listStyles}>
+    <DropdownDivider />
+    <ul css={dropdownListStyles}>
       <li>
-        <NavigationLink
-          href={logout({}).$}
-          icon={<UserMenuIcon icon={logoutIcon} />}
-        >
+        <DropdownOption href={logout({}).$} icon={logoutIcon}>
           Sign out
-        </NavigationLink>
+        </DropdownOption>
       </li>
     </ul>
-  </>
+  </div>
 );
 
 export default UserMenuFooter;
