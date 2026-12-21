@@ -30,6 +30,17 @@ export const headerLinkStyles = css({
   },
 });
 
+// The padding is on each item rather than on the header, so the Groups
+// dropdown still opens at the bottom of the header.
+export const headerMenuItemSlotStyles = css({
+  [mediaFrom.laptop]: {
+    boxSizing: 'border-box',
+    display: 'flex',
+    height: '100%',
+    padding: `${rem(4)} 0`,
+  },
+});
+
 export const mobileQuery = mediaBelow.tablet;
 export const nonMobileQuery = mediaFrom.tablet;
 

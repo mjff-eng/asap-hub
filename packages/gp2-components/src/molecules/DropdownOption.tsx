@@ -10,8 +10,10 @@ const optionStyles = css({
   gap: rem(8),
   padding: `${rem(8)} ${rem(12)}`,
   borderRadius: rem(8),
+  color: colour.foreground.secondary,
   ':hover, :focus': {
-    backgroundColor: colour.background.tertiary,
+    backgroundColor: colour.background.hover,
+    color: colour.foreground.primary,
   },
 });
 
