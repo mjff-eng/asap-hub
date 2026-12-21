@@ -18687,6 +18687,25 @@ export type UsersContentDataFragment = Pick<
         >
       >;
     }>;
+    interestGroupLeadersCollection?: Maybe<{
+      items: Array<
+        Maybe<
+          Pick<InterestGroupLeaders, 'role' | 'inactiveSinceDate'> & {
+            linkedFrom?: Maybe<{
+              interestGroupsCollection?: Maybe<{
+                items: Array<
+                  Maybe<
+                    Pick<InterestGroups, 'title' | 'active'> & {
+                      sys: Pick<Sys, 'id'>;
+                    }
+                  >
+                >;
+              }>;
+            }>;
+          }
+        >
+      >;
+    }>;
     outputsCollection?: Maybe<{
       items: Array<
         Maybe<
@@ -18832,6 +18851,25 @@ export type FetchUserByIdQuery = {
                               >;
                             }
                           >;
+                        }
+                      >
+                    >;
+                  }>;
+                }>;
+              }
+            >
+          >;
+        }>;
+        interestGroupLeadersCollection?: Maybe<{
+          items: Array<
+            Maybe<
+              Pick<InterestGroupLeaders, 'role' | 'inactiveSinceDate'> & {
+                linkedFrom?: Maybe<{
+                  interestGroupsCollection?: Maybe<{
+                    items: Array<
+                      Maybe<
+                        Pick<InterestGroups, 'title' | 'active'> & {
+                          sys: Pick<Sys, 'id'>;
                         }
                       >
                     >;
@@ -18999,6 +19037,25 @@ export type FetchUsersQuery = {
                                     >;
                                   }
                                 >;
+                              }
+                            >
+                          >;
+                        }>;
+                      }>;
+                    }
+                  >
+                >;
+              }>;
+              interestGroupLeadersCollection?: Maybe<{
+                items: Array<
+                  Maybe<
+                    Pick<InterestGroupLeaders, 'role' | 'inactiveSinceDate'> & {
+                      linkedFrom?: Maybe<{
+                        interestGroupsCollection?: Maybe<{
+                          items: Array<
+                            Maybe<
+                              Pick<InterestGroups, 'title' | 'active'> & {
+                                sys: Pick<Sys, 'id'>;
                               }
                             >
                           >;
@@ -23311,6 +23368,118 @@ export const UsersContentDataFragmentDoc = {
                                                       },
                                                     },
                                                   ],
+                                                },
+                                              },
+                                            ],
+                                          },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: {
+                    kind: 'Name',
+                    value: 'interestGroupLeadersCollection',
+                  },
+                  arguments: [
+                    {
+                      kind: 'Argument',
+                      name: { kind: 'Name', value: 'limit' },
+                      value: { kind: 'IntValue', value: '20' },
+                    },
+                  ],
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'items' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'role' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: {
+                                kind: 'Name',
+                                value: 'inactiveSinceDate',
+                              },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'linkedFrom' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: {
+                                      kind: 'Name',
+                                      value: 'interestGroupsCollection',
+                                    },
+                                    arguments: [
+                                      {
+                                        kind: 'Argument',
+                                        name: { kind: 'Name', value: 'limit' },
+                                        value: { kind: 'IntValue', value: '1' },
+                                      },
+                                    ],
+                                    selectionSet: {
+                                      kind: 'SelectionSet',
+                                      selections: [
+                                        {
+                                          kind: 'Field',
+                                          name: {
+                                            kind: 'Name',
+                                            value: 'items',
+                                          },
+                                          selectionSet: {
+                                            kind: 'SelectionSet',
+                                            selections: [
+                                              {
+                                                kind: 'Field',
+                                                name: {
+                                                  kind: 'Name',
+                                                  value: 'sys',
+                                                },
+                                                selectionSet: {
+                                                  kind: 'SelectionSet',
+                                                  selections: [
+                                                    {
+                                                      kind: 'Field',
+                                                      name: {
+                                                        kind: 'Name',
+                                                        value: 'id',
+                                                      },
+                                                    },
+                                                  ],
+                                                },
+                                              },
+                                              {
+                                                kind: 'Field',
+                                                name: {
+                                                  kind: 'Name',
+                                                  value: 'title',
+                                                },
+                                              },
+                                              {
+                                                kind: 'Field',
+                                                name: {
+                                                  kind: 'Name',
+                                                  value: 'active',
                                                 },
                                               },
                                             ],

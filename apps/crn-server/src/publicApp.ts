@@ -35,7 +35,10 @@ import {
 } from './data-providers/types';
 import { ExternalAuthorDataProvider } from './data-providers/types/external-authors.data-provider.types';
 import { TeamDataProvider } from './data-providers/types/teams.data-provider.types';
-import { getContentfulRestClientFactory } from './dependencies/clients.dependencies';
+import {
+  getContentfulDeliveryClient,
+  getContentfulRestClientFactory,
+} from './dependencies/clients.dependencies';
 import { researchOutputRouteFactory } from './routes/public/research-output.route';
 import { workingGroupRouteFactory } from './routes/public/working-group.route';
 import { teamRouteFactory } from './routes/public/team.route';
@@ -102,6 +105,7 @@ export const publicAppFactory = (
     new UserContentfulDataProvider(
       contentfulGraphQLClient,
       getContentfulRestClientFactory,
+      getContentfulDeliveryClient(),
     );
 
   const workingGroupDataProvider =

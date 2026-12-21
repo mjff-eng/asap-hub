@@ -91,6 +91,11 @@ export interface Connection {
   code: string;
 }
 
+export type UserLabMembership = LabResponse & {
+  inactiveSinceDate?: string;
+  teams?: Array<{ id: string; displayName: string; teamType?: TeamType }>;
+};
+
 export interface UserDataObject extends Invitee {
   activeCampaignId?: string;
   membershipStatus?: UserMembershipStatus[];
@@ -109,6 +114,7 @@ export interface UserDataObject extends Invitee {
   isCnsQuestMember?: boolean;
   isScientificAdvisoryBoardMember?: boolean;
   labs: LabResponse[];
+  labMemberships?: UserLabMembership[];
   lastModifiedDate: string;
   onboarded?: boolean | null;
   orcid?: string;

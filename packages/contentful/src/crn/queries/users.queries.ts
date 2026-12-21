@@ -145,6 +145,18 @@ export const usersContentQueryFragment = gql`
             sys {
               id
             }
+            teamsCollection(limit: 10) {
+              items {
+                role
+                team {
+                  sys {
+                    id
+                  }
+                  displayName
+                  teamType
+                }
+              }
+            }
           }
         }
       }
@@ -635,6 +647,39 @@ export const FETCH_USERS_BY_LAB_ID = gql`
   }
   ${userListItemContentQueryFragment}
   ${aboutMemberIdsQueryFragment}
+`;
+
+export const FETCH_USER_IDS_BY_LAB_MEMBERSHIP_DATES = gql`
+  query FetchUserIdsByLabMembershipDates(
+    $from: DateTime!
+    $to: DateTime!
+    $limit: Int
+    $skip: Int
+  ) {
+    labMembershipCollection(
+      limit: $limit
+      skip: $skip
+      where: {
+        OR: [
+          { startDate_gte: $from, startDate_lte: $to }
+          { endDate_gte: $from, endDate_lte: $to }
+        ]
+      }
+    ) {
+      total
+      items {
+        linkedFrom {
+          usersCollection(limit: 1) {
+            items {
+              sys {
+                id
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 `;
 
 export const FETCH_USER_BY_ID_FOR_ALGOLIA_LIST = gql`

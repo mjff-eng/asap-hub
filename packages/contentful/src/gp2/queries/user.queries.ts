@@ -139,6 +139,23 @@ export const usersContentQueryFragment = gql`
           }
         }
       }
+      interestGroupLeadersCollection(limit: 20) {
+        items {
+          role
+          inactiveSinceDate
+          linkedFrom {
+            interestGroupsCollection(limit: 1) {
+              items {
+                sys {
+                  id
+                }
+                title
+                active
+              }
+            }
+          }
+        }
+      }
       outputsCollection(limit: 8) {
         items {
           sys {

@@ -54,6 +54,7 @@ export { default as UserDetailHeader } from './UserDetailHeader';
 export { default as UserDetailHeaderCard } from './UserDetailHeaderCard';
 export { default as UserExternalProfilesForm } from './UserExternalProfilesForm';
 export { default as UserFundingStreams } from './UserFundingStreams';
+export { default as UserInterestGroups } from './UserInterestGroups';
 export { default as UserNavigation } from './UserNavigation';
 export { default as UserProjects } from './UserProjects';
 export { default as UserQuestions } from './UserQuestions';

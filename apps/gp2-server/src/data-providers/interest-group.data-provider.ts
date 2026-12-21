@@ -216,19 +216,12 @@ type GraphQLInterestGroupProject = NonNullable<
   NonNullable<GraphQLInterestGroup['projectsCollection']>['items'][number]
 >;
 
-const isInterestGroupLeaderRole = (
-  role: string | null | undefined,
-): role is gp2Model.InterestGroupLeaderRole =>
-  gp2Model.interestGroupLeaderRole.includes(
-    role as gp2Model.InterestGroupLeaderRole,
-  );
-
 const parseLeaders = (
   leadersCollection: GraphQLInterestGroup['leadersCollection'],
 ): gp2Model.InterestGroupLeader[] =>
   (leadersCollection?.items ?? []).reduce(
     (leaders: gp2Model.InterestGroupLeader[], leader) => {
-      if (!leader?.user || !isInterestGroupLeaderRole(leader.role)) {
+      if (!leader?.user || !gp2Model.isInterestGroupLeaderRole(leader.role)) {
         return leaders;
       }
 

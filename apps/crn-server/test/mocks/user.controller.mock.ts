@@ -4,6 +4,8 @@ export const userControllerMock = {
   fetch: jest.fn(),
   fetchById: jest.fn(),
   fetchByIdForAlgoliaList: jest.fn(),
+  fetchUserIdsByLabMembershipId: jest.fn(),
+  fetchUserIdsByLabMembershipDates: jest.fn(),
   fetchByCode: jest.fn(),
   fetchPublicUsers: jest.fn(),
   connectByCode: jest.fn(),

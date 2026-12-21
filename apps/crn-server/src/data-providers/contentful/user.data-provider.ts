@@ -3,6 +3,7 @@ import {
   FetchUsersOptions,
   inactiveUserMembershipStatus,
   InterestGroupMembership,
+  isPIRole,
   isProjectType,
   isTeamType,
   isUserDegree,
@@ -14,6 +15,7 @@ import {
   PublicUserDataObject,
   TeamRole,
   UserDataObject,
+  UserLabMembership,
   UserListItemDataObject,
   UserListItemProject,
   UserListItemTeam,
@@ -47,6 +49,8 @@ import {
   FETCH_USERS_BY_TEAM_MEMBERSHIP_ID,
   FETCH_USER_BY_ID,
   FETCH_USER_BY_ID_FOR_ALGOLIA_LIST,
+  FETCH_USER_IDS_BY_LAB_MEMBERSHIP_DATES,
+  getCDAClient,
   getLinkEntities,
   GraphQLClient,
   Maybe,
@@ -68,6 +72,7 @@ import { UserDataProvider } from '../types';
 import { parseResearchTags } from './research-tag.data-provider';
 import logger from '../../utils/logger';
 import {
+  getCurrentAndFormerLabs,
   getCurrentLabs,
   isCurrentLabMembership,
 } from '../../utils/lab-membership';
@@ -176,6 +181,7 @@ export class UserContentfulDataProvider implements UserDataProvider {
   constructor(
     private contentfulClient: GraphQLClient,
     private getRestClient: () => Promise<Environment>,
+    private deliveryClient: ReturnType<typeof getCDAClient>,
   ) {}
 
   private fetchUserById(
@@ -203,6 +209,62 @@ export class UserContentfulDataProvider implements UserDataProvider {
           ...parseAboutMemberships(users.sys.id, discoverCollection),
         }
       : null;
+  }
+
+  // The Delivery REST API matches the link stored on the published user, so
+  // it still finds the user after the membership is unpublished or deleted.
+  // GraphQL `linkedFrom` only resolves published memberships.
+  async fetchUserIdsByLabMembershipId(id: string): Promise<string[]> {
+    const { items } = await this.deliveryClient.getEntries({
+      content_type: 'users',
+      links_to_entry: id,
+      select: ['sys.id'],
+    });
+
+    return items.map((user) => user.sys.id);
+  }
+
+  async fetchUserIdsByLabMembershipDates(
+    from: string,
+    to: string,
+  ): Promise<string[]> {
+    const take = 100;
+    const userIds = new Set<string>();
+    let skip = 0;
+    let total = 0;
+
+    do {
+      const { labMembershipCollection } = await this.contentfulClient.request<
+        {
+          labMembershipCollection: {
+            total: number;
+            items: Array<{
+              linkedFrom: {
+                usersCollection: {
+                  items: Array<{ sys: { id: string } } | null>;
+                } | null;
+              } | null;
+            } | null>;
+          } | null;
+        },
+        { from: string; to: string; limit: number; skip: number }
+      >(FETCH_USER_IDS_BY_LAB_MEMBERSHIP_DATES, {
+        from,
+        to,
+        limit: take,
+        skip,
+      });
+
+      total = labMembershipCollection?.total ?? 0;
+      skip += take;
+      cleanArray(labMembershipCollection?.items).forEach((membership) =>
+        cleanArray(membership.linkedFrom?.usersCollection?.items).forEach(
+          (user) => userIds.add(user.sys.id),
+        ),
+      );
+    } while (skip < total);
+
+    return [...userIds];
   }
 
   async fetchById(
@@ -759,6 +821,7 @@ export const parseContentfulGraphQlUsers = (item: UserItem): UserDataObject => {
   const labs: LabResponse[] = parseLabMembershipsCollection(
     item.labMembershipsCollection,
   );
+  const labMemberships = parseUserLabMemberships(item.labMembershipsCollection);
 
   const orcidWorks: OrcidWork[] = parseOrcidWorksContentful(
     item.orcidWorks || [],
@@ -855,6 +918,7 @@ export const parseContentfulGraphQlUsers = (item: UserItem): UserDataObject => {
     teams,
     tags: parseResearchTags(item.researchTagsCollection?.items || []),
     labs,
+    labMemberships,
     social: {
       ...parseSocialLinks(item.userSocials),
       orcid: item.orcid ?? undefined,
@@ -995,8 +1059,38 @@ const parseOrcidWorksContentful = (
 type CurrentLabItem = {
   sys: { id: string };
   name?: string | null;
-  labPi?: { sys: { id: string } } | null;
+  labPi?: {
+    sys: { id: string };
+    teamsCollection?: {
+      items: Array<{
+        role?: string | null;
+        team?: {
+          sys: { id: string };
+          displayName?: string | null;
+          teamType?: string | null;
+        } | null;
+      } | null>;
+    } | null;
+  } | null;
 };
+
+const parseLabPiTeams = (
+  labPi: CurrentLabItem['labPi'],
+): NonNullable<UserLabMembership['teams']> =>
+  cleanArray(labPi?.teamsCollection?.items).reduce(
+    (teams: NonNullable<UserLabMembership['teams']>, { role, team }) =>
+      isPIRole(role) && team && !teams.some(({ id }) => id === team.sys.id)
+        ? [
+            ...teams,
+            {
+              id: team.sys.id,
+              displayName: team.displayName || '',
+              teamType: isTeamType(team.teamType) ? team.teamType : undefined,
+            },
+          ]
+        : teams,
+    [],
+  );
 
 export const parseLabMembershipsCollection = (
   labMembershipsCollection:
@@ -1206,3 +1300,26 @@ const removeDuplicates = (
   });
   return [...byId.values()];
 };
+
+export const parseUserLabMemberships = (
+  labMembershipsCollection: Parameters<typeof parseLabMembershipsCollection>[0],
+): UserLabMembership[] =>
+  getCurrentAndFormerLabs(labMembershipsCollection).reduce(
+    (userLabs: UserLabMembership[], { lab, endDate }): UserLabMembership[] => {
+      if (!lab.name) {
+        return userLabs;
+      }
+
+      return [
+        ...userLabs,
+        {
+          id: lab.sys.id,
+          name: lab.name,
+          labPrincipalInvestigatorId: lab.labPi?.sys.id,
+          teams: parseLabPiTeams(lab.labPi),
+          ...(endDate ? { inactiveSinceDate: endDate } : {}),
+        },
+      ];
+    },
+    [],
+  );

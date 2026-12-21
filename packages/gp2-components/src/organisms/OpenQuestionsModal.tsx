@@ -5,6 +5,7 @@ import {
   pixels,
   TextArea,
   colour,
+  useScrollToAddedField,
 } from '@asap-hub/react-components';
 import { css } from '@emotion/react';
 import { ComponentProps, useState, Fragment } from 'react';
@@ -67,7 +68,8 @@ const OpenQuestionsModal: React.FC<OpenQuestionsModalProps> = ({
     );
   const onRemove = (index: number) => () =>
     setQuestions(newQuestions.filter((_, idx) => idx !== index));
-  const onAdd = () => setQuestions([...newQuestions, '']);
+  const { addedFieldRef, addAndScroll } = useScrollToAddedField();
+  const onAdd = () => addAndScroll(() => setQuestions([...newQuestions, '']));
 
   return (
     <EditUserModal
@@ -84,24 +86,26 @@ const OpenQuestionsModal: React.FC<OpenQuestionsModalProps> = ({
         <>
           {newQuestions.map((question, index, arr) => (
             <Fragment key={`question-${index}`}>
-              <FormSection
-                secondaryTitle={`Question ${index + 1} ${optional}`}
-                headerDecorator={
-                  <Button onClick={onRemove(index)} small>
-                    <span css={{ display: 'inline-flex' }}>{binIcon}</span>
-                  </Button>
-                }
-              >
-                <TextArea
-                  enabled={!isSaving}
-                  value={question}
-                  onChange={onChangeValue(index)}
-                  maxLength={250}
-                  placeholder={
-                    'Example: Are alpha-synuclein deposits the cause or consequence of something deeper wrong with neurons?'
+              <div ref={addedFieldRef}>
+                <FormSection
+                  secondaryTitle={`Question ${index + 1} ${optional}`}
+                  headerDecorator={
+                    <Button onClick={onRemove(index)} small>
+                      <span css={{ display: 'inline-flex' }}>{binIcon}</span>
+                    </Button>
                   }
-                />
-              </FormSection>
+                >
+                  <TextArea
+                    enabled={!isSaving}
+                    value={question}
+                    onChange={onChangeValue(index)}
+                    maxLength={250}
+                    placeholder={
+                      'Example: Are alpha-synuclein deposits the cause or consequence of something deeper wrong with neurons?'
+                    }
+                  />
+                </FormSection>
+              </div>
               {index !== arr.length - 1 && <div css={thinLineStyles} />}
             </Fragment>
           ))}

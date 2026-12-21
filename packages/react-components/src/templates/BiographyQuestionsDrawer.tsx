@@ -4,6 +4,7 @@ import { Control, Controller, useFieldArray, useWatch } from 'react-hook-form';
 
 import { Button, Paragraph } from '../atoms';
 import { casTextStyles } from '../cas-tokens.generated';
+import { useScrollToAddedField } from '../hooks';
 import { plusIcon } from '../icons';
 import { LabeledTextArea } from '../molecules';
 import { mediaFrom } from '../layout';
@@ -67,6 +68,7 @@ const Questions: React.FC<QuestionsProps> = ({ control, isSaving }) => {
   });
 
   const questions = useWatch({ control, name: 'questions' });
+  const { addedFieldRef, addAndScroll } = useScrollToAddedField();
   const count = questions.filter(({ value }) => filled(value)).length;
 
   return (
@@ -88,7 +90,7 @@ const Questions: React.FC<QuestionsProps> = ({ control, isSaving }) => {
                 'Please add this open question, or remove it'),
           }}
           render={({ field, fieldState }) => (
-            <div css={styles.question}>
+            <div css={styles.question} ref={addedFieldRef}>
               <LabeledTextArea
                 title={`Open Question ${index + 1}`}
                 subtitle={index < requiredQuestions ? '(required)' : undefined}
@@ -120,7 +122,7 @@ const Questions: React.FC<QuestionsProps> = ({ control, isSaving }) => {
           small
           noMargin
           enabled={!isSaving && fields.length < maxQuestions}
-          onClick={() => append({ value: '' })}
+          onClick={() => addAndScroll(() => append({ value: '' }))}
         >
           {plusIcon}
           Add question

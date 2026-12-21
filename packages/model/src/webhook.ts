@@ -15,6 +15,7 @@ export type UserEvent = `Users${EntityEventAction}`;
 export type NewsEvent = `News${EntityEventAction}`;
 export type TutorialEvent = `Tutorials${EntityEventAction}`;
 export type TeamMembershipEvent = `TeamMembership${EntityEventAction}`;
+export type LabMembershipEvent = `LabMembership${EntityEventAction}`;
 export type ProjectEvent = `Projects${EntityEventAction}`;
 export type ProjectMembershipEvent = `ProjectMembership${EntityEventAction}`;
 export type AimEvent = `Aims${EntityEventAction}`;
@@ -41,6 +42,7 @@ export type WebhookDetailType =
   | WorkingGroupEvent
   | TutorialEvent
   | TeamMembershipEvent
+  | LabMembershipEvent
   | ProjectEvent
   | ProjectMembershipEvent
   | AimEvent

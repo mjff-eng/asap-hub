@@ -27,4 +27,9 @@ export type UserDataProvider = DataProvider<
   fetchByIdForAlgoliaList: (
     id: string,
   ) => Promise<UserListItemDataObject | null>;
+  fetchUserIdsByLabMembershipId: (id: string) => Promise<string[]>;
+  fetchUserIdsByLabMembershipDates: (
+    from: string,
+    to: string,
+  ) => Promise<string[]>;
 };

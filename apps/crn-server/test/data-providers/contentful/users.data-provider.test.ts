@@ -9,6 +9,7 @@ import {
   FETCH_USERS_BY_TEAM_ID,
   FETCH_USERS_BY_TEAM_MEMBERSHIP_ID,
   FETCH_USER_BY_ID_FOR_ALGOLIA_LIST,
+  FETCH_USER_IDS_BY_LAB_MEMBERSHIP_DATES,
   patchAndPublish,
   patchAndPublishConflict,
 } from '@asap-hub/contentful';
@@ -61,9 +62,14 @@ describe('User data provider', () => {
   const contentfulRestClientMock: () => Promise<Environment> = () =>
     Promise.resolve(environmentMock);
 
+  const deliveryClientMock = { getEntries: jest.fn() };
+
   const userDataProvider: UserDataProvider = new UserContentfulDataProvider(
     contentfulGraphqlClientMock,
     contentfulRestClientMock,
+    deliveryClientMock as unknown as ConstructorParameters<
+      typeof UserContentfulDataProvider
+    >[2],
   );
 
   afterEach(() => {
@@ -374,6 +380,72 @@ describe('User data provider', () => {
       expect(result!.labs).toEqual([
         { id: '1', name: 'Current', labPrincipalInvestigatorId: undefined },
       ]);
+      expect(result!.labMemberships).toEqual([
+        {
+          id: '1',
+          name: 'Current',
+          labPrincipalInvestigatorId: undefined,
+          teams: [],
+        },
+        {
+          id: '2',
+          name: 'Ended',
+          labPrincipalInvestigatorId: undefined,
+          teams: [],
+          inactiveSinceDate: '2021-01-01T00:00:00.000Z',
+        },
+      ]);
+    });
+
+    test("should list the teams in which the lab's PI has a PI role", async () => {
+      const piTeam = (id: string, role: string, teamType?: string) => ({
+        role,
+        team: { sys: { id }, displayName: `Team ${id}`, teamType },
+      });
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        users: getContentfulGraphqlUser({
+          labMembershipsCollection: getCurrentLabMemberships({
+            items: [
+              {
+                sys: { id: '1' },
+                name: 'My lab',
+                labPi: {
+                  sys: { id: 'pi-1' },
+                  teamsCollection: {
+                    items: [
+                      piTeam('a', 'Lead PI (Core Leadership)', 'Resource Team'),
+                      piTeam('b', 'Key Personnel'),
+                      piTeam('c', 'Collaborating PI'),
+                      piTeam('a', 'Co-PI (Core Leadership)'),
+                      { role: 'Collaborating PI', team: null },
+                      {
+                        role: 'Collaborating PI',
+                        team: { sys: { id: 'd' }, displayName: null },
+                      },
+                      null,
+                    ],
+                  },
+                },
+              } as any,
+            ],
+          }),
+        }),
+      });
+
+      const result = await userDataProvider.fetchById('123');
+
+      expect(result!.labMemberships).toEqual([
+        {
+          id: '1',
+          name: 'My lab',
+          labPrincipalInvestigatorId: 'pi-1',
+          teams: [
+            { id: 'a', displayName: 'Team a', teamType: 'Resource Team' },
+            { id: 'c', displayName: 'Team c', teamType: undefined },
+            { id: 'd', displayName: '', teamType: undefined },
+          ],
+        },
+      ]);
     });
 
     test('should map labPrincipalInvestigatorId when present', async () => {
@@ -669,6 +741,89 @@ describe('User data provider', () => {
         FETCH_USER_BY_ID_FOR_ALGOLIA_LIST,
         { id: 'user-id', publicUser: false },
       );
+    });
+  });
+
+  describe('FetchUserIdsByLabMembershipId', () => {
+    test('returns the id of the published user who links the membership', async () => {
+      deliveryClientMock.getEntries.mockResolvedValueOnce({
+        items: [{ sys: { id: 'user-1' } }],
+      });
+
+      const result =
+        await userDataProvider.fetchUserIdsByLabMembershipId('membership-1');
+
+      expect(result).toEqual(['user-1']);
+      expect(deliveryClientMock.getEntries).toHaveBeenCalledWith({
+        content_type: 'users',
+        links_to_entry: 'membership-1',
+        select: ['sys.id'],
+      });
+    });
+
+    test('returns no ids when no published user links the membership', async () => {
+      deliveryClientMock.getEntries.mockResolvedValueOnce({ items: [] });
+
+      const result =
+        await userDataProvider.fetchUserIdsByLabMembershipId('membership-2');
+
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('FetchUserIdsByLabMembershipDates', () => {
+    const membershipOf = (...userIds: string[]) => ({
+      linkedFrom: {
+        usersCollection: { items: userIds.map((id) => ({ sys: { id } })) },
+      },
+    });
+
+    test('returns each linked user once, across pages', async () => {
+      contentfulGraphqlClientMock.request
+        .mockResolvedValueOnce({
+          labMembershipCollection: {
+            total: 150,
+            items: [membershipOf('user-1'), membershipOf(), null],
+          },
+        })
+        .mockResolvedValueOnce({
+          labMembershipCollection: {
+            total: 150,
+            items: [membershipOf('user-2'), membershipOf('user-1')],
+          },
+        });
+
+      const result = await userDataProvider.fetchUserIdsByLabMembershipDates(
+        '2026-12-13T00:00:00.000Z',
+        '2026-12-15T00:00:00.000Z',
+      );
+
+      expect(result).toEqual(['user-1', 'user-2']);
+      expect(contentfulGraphqlClientMock.request).toHaveBeenCalledTimes(2);
+      expect(contentfulGraphqlClientMock.request).toHaveBeenNthCalledWith(
+        2,
+        FETCH_USER_IDS_BY_LAB_MEMBERSHIP_DATES,
+        {
+          from: '2026-12-13T00:00:00.000Z',
+          to: '2026-12-15T00:00:00.000Z',
+          limit: 100,
+          skip: 100,
+        },
+      );
+    });
+
+    test('returns no ids when no membership matches', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        labMembershipCollection: null,
+      });
+
+      const result = await userDataProvider.fetchUserIdsByLabMembershipDates(
+        '2026-12-13T00:00:00.000Z',
+        '2026-12-15T00:00:00.000Z',
+      );
+
+      expect(result).toEqual([]);
+      expect(contentfulGraphqlClientMock.request).toHaveBeenCalledTimes(1);
     });
   });
 

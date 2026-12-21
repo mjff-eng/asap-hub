@@ -46,6 +46,8 @@ export const indexerFunctions: AWS['functions'] = {
       'UsersUnpublished',
       'TeamMembershipPublished',
       'TeamMembershipUnpublished',
+      'LabMembershipPublished',
+      'LabMembershipUnpublished',
     ],
   ),
   algoliaIndexExternalAuthor: algoliaIndexer(
@@ -76,6 +78,12 @@ export const indexerFunctions: AWS['functions'] = {
     './src/handlers/lab/algolia-index-lab-users-handler.handler',
     ['LabsPublished', 'LabsUnpublished'],
   ),
+  algoliaIndexLabMembershipDates: {
+    handler: './src/handlers/lab/cronjob-reindex-lab-membership-dates.handler',
+    timeout: 120,
+    events: [{ schedule: 'cron(5 0 * * ? *)' }],
+    environment: algoliaIndexEnvironment,
+  },
   algoliaIndexTeams: algoliaIndexer(
     './src/handlers/teams/algolia-index-team-handler.handler',
     ['TeamsPublished', 'TeamsUnpublished'],

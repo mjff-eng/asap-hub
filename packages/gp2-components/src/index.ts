@@ -71,6 +71,7 @@ export {
   UserContributingCohorts,
   UserDetailHeader,
   UserDetailHeaderCard,
+  UserInterestGroups,
   UserNavigation,
   UsersPageBody,
   WorkingGroupCard,

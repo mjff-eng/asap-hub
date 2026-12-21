@@ -1,4 +1,9 @@
-import { Button, pixels, FormSection } from '@asap-hub/react-components';
+import {
+  Button,
+  pixels,
+  FormSection,
+  useScrollToAddedField,
+} from '@asap-hub/react-components';
 import { ComponentProps } from 'react';
 import { css } from '@emotion/react';
 import UserPosition from './UserPosition';
@@ -42,9 +47,12 @@ const UserPositions: React.FC<UserPositionsProps> = ({
       onChange(Object.assign([], positions, { [index]: position }));
     };
 
-  const add = () => {
-    onChange([...positions, { institution: '', department: '', role: '' }]);
-  };
+  const { addedFieldRef, addAndScroll } = useScrollToAddedField();
+
+  const add = () =>
+    addAndScroll(() =>
+      onChange([...positions, { institution: '', department: '', role: '' }]),
+    );
   const remove = (index: number) => () => {
     onChange(positions.filter((_, idx) => idx !== index));
   };
@@ -55,7 +63,11 @@ const UserPositions: React.FC<UserPositionsProps> = ({
         description="Share your institutional positions (up to three)"
       >
         {positions.map((position, index) => (
-          <div css={positionsContainer} key={`position-${index}`}>
+          <div
+            css={positionsContainer}
+            key={`position-${index}`}
+            ref={addedFieldRef}
+          >
             <UserPosition
               onRemove={remove(index)}
               onChange={update(index)}

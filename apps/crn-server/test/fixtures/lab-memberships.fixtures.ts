@@ -1,3 +1,6 @@
+import { LabMembershipEvent } from '@asap-hub/model';
+import { createEventBridgeEventMock } from '../helpers/events';
+
 export const getCurrentLabMemberships = <Lab>(labsCollection: {
   items: Array<Lab | null>;
 }) => ({
@@ -10,3 +13,13 @@ export const getCurrentLabMemberships = <Lab>(labsCollection: {
       },
   ),
 });
+
+export const getLabMembershipEvent = (
+  membershipId: string,
+  eventType: LabMembershipEvent,
+) =>
+  createEventBridgeEventMock(
+    { resourceId: membershipId },
+    eventType,
+    membershipId,
+  );
