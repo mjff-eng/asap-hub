@@ -83,6 +83,7 @@ const fullWidthMenuStyles = css({
   gridColumn: '1 / -1',
   alignSelf: 'start',
   maxHeight: '100%',
+  backgroundColor: 'transparent',
 });
 
 const menuMenuShownStyles = css({
