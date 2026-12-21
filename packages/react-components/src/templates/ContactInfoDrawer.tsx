@@ -24,6 +24,7 @@ import {
   ResearchGateIcon,
   XIcon,
 } from '../icons';
+import { useScrollToAddedField } from '../hooks';
 import { mailToSupport } from '../mail';
 import { LabeledTextField } from '../molecules';
 import { DrawerSection, EditDrawer } from '../organisms';
@@ -229,6 +230,7 @@ type ProfilesProps = {
   readonly shown: ReadonlyArray<keyof FormValues>;
   readonly onShow: (name: keyof FormValues) => void;
   readonly onHide: (name: keyof FormValues) => void;
+  readonly addedFieldRef: (element: HTMLElement | null) => void;
 };
 
 // Unmounting a removed profile stops react-hook-form validating it.
@@ -239,6 +241,7 @@ const Profiles: React.FC<ProfilesProps> = ({
   shown,
   onShow,
   onHide,
+  addedFieldRef,
 }) => (
   <>
     {profiles
@@ -253,7 +256,7 @@ const Profiles: React.FC<ProfilesProps> = ({
             pattern: profile.pattern,
           }}
           render={({ field, fieldState }) => (
-            <div css={styles.profile}>
+            <div css={styles.profile} ref={addedFieldRef}>
               <LabeledTextField
                 title={profile.title}
                 description={profile.description}
@@ -329,8 +332,10 @@ const Fields: React.FC<FieldsProps> = ({
     filled(initialValues.website2),
   );
 
+  const { addedFieldRef, addAndScroll } = useScrollToAddedField();
+
   const show = (name: keyof FormValues) =>
-    setShown((current) => [...current, name]);
+    addAndScroll(() => setShown((current) => [...current, name]));
 
   const hide = (name: keyof FormValues) =>
     setShown((current) => current.filter((shownName) => shownName !== name));
@@ -404,7 +409,7 @@ const Fields: React.FC<FieldsProps> = ({
               control={control}
               rules={websiteRules}
               render={({ field, fieldState }) => (
-                <div css={styles.profile}>
+                <div css={styles.profile} ref={addedFieldRef}>
                   <LabeledTextField
                     title={`Website ${index + 1}`}
                     placeholder="https://example.com"
@@ -439,7 +444,7 @@ const Fields: React.FC<FieldsProps> = ({
               small
               noMargin
               enabled={!isSaving}
-              onClick={() => setShowWebsite2(true)}
+              onClick={() => addAndScroll(() => setShowWebsite2(true))}
             >
               {plusIcon}
               Add website
@@ -478,6 +483,7 @@ const Fields: React.FC<FieldsProps> = ({
           shown={shown}
           onShow={show}
           onHide={hide}
+          addedFieldRef={addedFieldRef}
         />
       </DrawerSection>
 
@@ -489,6 +495,7 @@ const Fields: React.FC<FieldsProps> = ({
           shown={shown}
           onShow={show}
           onHide={hide}
+          addedFieldRef={addedFieldRef}
         />
       </DrawerSection>
     </>

@@ -1,4 +1,7 @@
-import { mockNavigateWarningsInConsole } from '@asap-hub/dom-test-utils';
+import {
+  mockNavigateWarningsInConsole,
+  mockScrollIntoView,
+} from '@asap-hub/dom-test-utils';
 import { gp2 as gp2Fixtures } from '@asap-hub/fixtures';
 import { gp2 as gp2Model } from '@asap-hub/model';
 import { act, render, screen, within } from '@testing-library/react';
@@ -36,6 +39,7 @@ describe('ContributingCohortsModal', () => {
     );
 
   let consoleWarnSpy: jest.SpyInstance;
+  const scrollIntoView = mockScrollIntoView();
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -76,6 +80,15 @@ describe('ContributingCohortsModal', () => {
     expect(
       screen.getByRole('heading', { name: /#2 Cohort Study/i }),
     ).toBeVisible();
+  });
+
+  it('scrolls to an added cohort', async () => {
+    renderContributingCohorts();
+    await userEvent.click(getAddButton());
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.contexts[0]).toContainElement(
+      screen.getByRole('heading', { name: /#2 Cohort Study/i }),
+    );
   });
 
   it('there can be 9 cohorts', () => {

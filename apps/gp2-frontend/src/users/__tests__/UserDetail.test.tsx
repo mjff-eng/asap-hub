@@ -33,6 +33,13 @@ jest.mock('@asap-hub/frontend-utils', () => {
 jest.mock('../../outputs/api');
 jest.mock('../../events/api');
 jest.mock('../../shared/api');
+jest.setTimeout(30_000);
+
+// Saving a modal can take longer than waitFor's default 1s on CI.
+const waitForModalToClose = () =>
+  waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument(), {
+    timeout: 5000,
+  });
 
 const renderUserDetail = async (id: string) => {
   render(
@@ -263,9 +270,7 @@ describe('UserDetail', () => {
       await userEvent.click(getEditLinkByHref('edit-key-info'));
       expect(await screen.findByRole('dialog')).toBeVisible();
       await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-      await waitFor(() => {
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-      });
+      await waitForModalToClose();
       expect(mockPatchUser).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({ firstName: 'Tony', lastName: 'Stark' }),
@@ -285,9 +290,7 @@ describe('UserDetail', () => {
       await userEvent.click(getEditLinkByHref('edit-contact-info'));
       expect(await screen.findByRole('dialog')).toBeVisible();
       await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-      await waitFor(() => {
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-      });
+      await waitForModalToClose();
       expect(mockPatchUser).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
@@ -313,9 +316,7 @@ describe('UserDetail', () => {
       await userEvent.click(getEditLinkByHref('edit-tags'));
       expect(await screen.findByRole('dialog')).toBeVisible();
       await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-      await waitFor(() => {
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-      });
+      await waitForModalToClose();
       expect(mockPatchUser).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
@@ -337,9 +338,7 @@ describe('UserDetail', () => {
       await userEvent.click(getEditLinkByHref('edit-biography'));
       expect(await screen.findByRole('dialog')).toBeVisible();
       await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-      await waitFor(() => {
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-      });
+      await waitForModalToClose();
       expect(mockPatchUser).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({ biography: user.biography }),
@@ -359,9 +358,7 @@ describe('UserDetail', () => {
       await userEvent.click(getEditLinkByHref('edit-questions'));
       expect(await screen.findByRole('dialog')).toBeVisible();
       await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-      await waitFor(() => {
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-      });
+      await waitForModalToClose();
       expect(mockPatchUser).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({ questions: user.questions }),
@@ -382,9 +379,7 @@ describe('UserDetail', () => {
       await userEvent.click(getEditLinkByHref('edit-funding-streams'));
       expect(await screen.findByRole('dialog')).toBeVisible();
       await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-      await waitFor(() => {
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-      });
+      await waitForModalToClose();
       expect(mockPatchUser).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({ fundingStreams: user.fundingStreams }),
@@ -421,9 +416,7 @@ describe('UserDetail', () => {
       await userEvent.click(getEditLinkByHref('edit-contributing-cohorts'));
       expect(await screen.findByRole('dialog')).toBeVisible();
       await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-      await waitFor(() => {
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-      });
+      await waitForModalToClose();
       expect(mockPatchUser).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
