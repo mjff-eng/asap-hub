@@ -72,7 +72,7 @@ const columns: ReadonlyArray<
     key: 'status',
     title: 'Status',
     width: STATUS_COLUMN_WIDTH,
-    render: ({ status }) => <StatusPill status={status} />,
+    render: ({ status }) => <StatusPill status={status} noMargin />,
   },
 ];
 

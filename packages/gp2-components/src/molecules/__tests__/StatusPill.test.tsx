@@ -15,4 +15,14 @@ describe('StatusPill', () => {
     const { container } = render(<StatusPill status={status} />);
     expect(container.firstElementChild).toHaveStyleRule('color', color);
   });
+
+  it('keeps the default pill margin', () => {
+    const { container } = render(<StatusPill status="Active" />);
+    expect(container.firstElementChild).not.toHaveStyleRule('margin', '0');
+  });
+
+  it('removes the margin with noMargin', () => {
+    const { container } = render(<StatusPill status="Active" noMargin />);
+    expect(container.firstElementChild).toHaveStyleRule('margin', '0');
+  });
 });
