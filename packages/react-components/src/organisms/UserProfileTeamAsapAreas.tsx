@@ -32,9 +32,18 @@ const styles = {
   links: css({
     display: 'grid',
     gap: rem(8),
+    // Doubled class to beat the button's own :has() padding.
+    '&& > a': {
+      paddingLeft: rem(12),
+      paddingRight: rem(12),
+      '> span + svg': { marginLeft: rem(8) },
+    },
     [mediaFrom.tablet]: {
       display: 'flex',
       flexWrap: 'wrap',
+      columnGap: rem(16),
+      // Buttons grow by default; hug the label instead.
+      '> a': { flexGrow: 0 },
     },
   }),
   desktopOnly: css({

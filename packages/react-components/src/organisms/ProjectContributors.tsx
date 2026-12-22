@@ -26,6 +26,24 @@ const tabContentStyles = css({
   paddingTop: rem(32),
 });
 
+const fundedTeamOnlyStyles = {
+  subtitle: css({
+    marginTop: rem(16),
+    marginBottom: rem(40),
+  }),
+  // Span the divider across the card padding.
+  divider: css({
+    borderBottom: `1px solid ${colour.border.tertiary}`,
+    marginInline: rem(-24),
+  }),
+  content: css({
+    paddingTop: rem(24),
+  }),
+  teamHeader: css({
+    gap: rem(8),
+  }),
+};
+
 const membersContentStyles = css({
   paddingTop: rem(20),
 });
@@ -99,7 +117,12 @@ const ProjectContributors: React.FC<ProjectContributorsProps> = ({
 
   const fundedTeamSection = (
     <div css={teamSectionStyles}>
-      <div css={teamHeaderStyles}>
+      <div
+        css={[
+          teamHeaderStyles,
+          hideCollaborators && fundedTeamOnlyStyles.teamHeader,
+        ]}
+      >
         <Pill noMargin>{fundedTeam.teamType}</Pill>
         {fundedTeam.researchTheme && (
           <Pill noMargin>{fundedTeam.researchTheme}</Pill>
@@ -121,11 +144,15 @@ const ProjectContributors: React.FC<ProjectContributorsProps> = ({
       <Card>
         <div>
           <Headline3 styleAsHeading={5}>Contributors</Headline3>
-          <Paragraph noMargin accent="tertiary" styles={subtitleStyles}>
+          <Paragraph
+            noMargin
+            accent="tertiary"
+            styles={fundedTeamOnlyStyles.subtitle}
+          >
             View the funded team leading this project.
           </Paragraph>
-          <div css={tabsContainerStyles} />
-          <div css={tabContentStyles}>{fundedTeamSection}</div>
+          <div css={fundedTeamOnlyStyles.divider} />
+          <div css={fundedTeamOnlyStyles.content}>{fundedTeamSection}</div>
         </div>
       </Card>
     );

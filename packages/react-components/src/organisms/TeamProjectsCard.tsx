@@ -8,24 +8,23 @@ import { getStatusPillAccent } from './ProjectCard';
 import { rem } from '../pixels';
 import { getProjectRoute } from '../utils';
 
-const projectHeaderStyles = css({
-  display: 'flex',
-  gap: rem(12),
-  flexWrap: 'wrap',
-  marginBottom: rem(16),
-});
-
-const titleStyles = css({
-  marginBottom: rem(16),
-});
-
-const descriptionStyles = css({
-  marginTop: 0,
-});
-
-const cardContentStyles = css({
-  paddingBlock: rem(32),
-});
+const styles = {
+  header: css({
+    display: 'flex',
+    gap: rem(8),
+    flexWrap: 'wrap',
+    marginBottom: rem(16),
+  }),
+  title: css({
+    marginBottom: rem(16),
+  }),
+  description: css({
+    marginTop: 0,
+  }),
+  content: css({
+    paddingTop: rem(28),
+  }),
+};
 
 type ProjectData = {
   teamType: TeamResponse['teamType'];
@@ -125,8 +124,8 @@ const TeamProjectsCard: React.FC<TeamProjectsCardProps> = ({
           : undefined;
 
         return (
-          <div css={cardContentStyles}>
-            <div css={projectHeaderStyles}>
+          <div css={styles.content}>
+            <div css={styles.header}>
               {project.projectStatus && (
                 <Pill
                   accent={getStatusPillAccent(
@@ -148,14 +147,14 @@ const TeamProjectsCard: React.FC<TeamProjectsCardProps> = ({
                 )}
             </div>
 
-            <div css={titleStyles}>
+            <div css={styles.title}>
               <LinkHeadline href={projectRoute} level={4}>
                 {project.projectTitle}
               </LinkHeadline>
             </div>
 
             {description && (
-              <div css={descriptionStyles}>
+              <div css={styles.description}>
                 <Paragraph noMargin accent="tertiary">
                   {description}
                 </Paragraph>
