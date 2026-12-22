@@ -1,5 +1,8 @@
+import { matchers } from '@emotion/jest';
 import { render, screen } from '@testing-library/react';
 import ProjectSummaryHeader from '../ProjectSummaryHeader';
+
+expect.extend(matchers);
 
 describe('ProjectSummaryHeader', () => {
   const defaultProps = {
@@ -20,6 +23,21 @@ describe('ProjectSummaryHeader', () => {
       <ProjectSummaryHeader {...defaultProps} opportunitiesAvailable={true} />,
     );
     expect(screen.getByText(/opportunities available/i)).toBeVisible();
+  });
+  it('renders every pill without margin so they line up', () => {
+    render(
+      <ProjectSummaryHeader
+        {...defaultProps}
+        traineeProject
+        opportunitiesAvailable
+      />,
+    );
+    ['Active', 'Opportunities available', 'Trainee project'].forEach(
+      (label) => {
+        const pill = screen.getByText(label).closest('span')?.parentElement;
+        expect(pill).toHaveStyleRule('margin', '0');
+      },
+    );
   });
   it('renders the project proposed link', () => {
     const props = {
