@@ -3,10 +3,11 @@ import {
   chevronRightIcon,
   colour,
   pixels,
+  text,
 } from '@asap-hub/react-components';
 import { css } from '@emotion/react';
 
-const { rem, unitlessLineHeight } = pixels;
+const { rem } = pixels;
 
 const buttonStyles = css({
   boxSizing: 'border-box',
@@ -36,15 +37,11 @@ const textStyles = css({
   gap: rem(4),
 });
 
-const nameStyles = css({
-  fontSize: rem(16),
-  lineHeight: unitlessLineHeight(16, 24),
-});
+const nameStyles = css(text.headlineStyles['body/medium']);
 
 const descriptionStyles = css({
-  fontSize: rem(14),
-  lineHeight: unitlessLineHeight(14, 20),
-  color: colour.foreground.secondary,
+  ...text.captionRegularStyles,
+  color: colour.foreground.primary,
 });
 
 const chevronStyles = css({
