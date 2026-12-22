@@ -1,4 +1,4 @@
-import { colour, Navigation, pixels } from '@asap-hub/react-components';
+import { colour, Navigation, pixels, text } from '@asap-hub/react-components';
 import { css } from '@emotion/react';
 import { PropsWithChildren } from 'react';
 
@@ -14,6 +14,9 @@ const optionStyles = css({
   ':hover, :focus': {
     backgroundColor: colour.background.hover,
     color: colour.foreground.primary,
+  },
+  '.active > &, &.active': {
+    fontWeight: text.headlineStyles['body/medium'].fontWeight,
   },
 });
 
