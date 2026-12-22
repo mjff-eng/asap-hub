@@ -81,6 +81,7 @@ export type { MembershipCardTab } from './MembershipCard';
 export { default as MembershipName } from './MembershipName';
 export { default as PageControls } from './PageControls';
 export { default as PillList } from './PillList';
+export { default as ProfilePictureField } from './ProfilePictureField';
 export { default as ProjectDuration } from './ProjectDuration';
 export { default as ProjectMemberCard } from './ProjectMemberCard';
 export { default as ProjectMembers } from './ProjectMembers';
