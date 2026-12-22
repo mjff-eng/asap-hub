@@ -27,10 +27,7 @@ const teamId = '42';
 beforeEach(jest.clearAllMocks);
 
 const renderTeamAbout = async (
-  aboutProps: Omit<
-    ComponentProps<typeof About>,
-    'teamListElementId' | 'isAsapTeam'
-  >,
+  aboutProps: Omit<ComponentProps<typeof About>, 'teamListElementId'>,
 ) => {
   render(
     <QueryClientProvider client={createTestQueryClient()}>
@@ -50,13 +47,7 @@ const renderTeamAbout = async (
                     network({}).teams({}).team.template +
                     network({}).teams({}).team({ teamId }).about.template
                   }
-                  element={
-                    <About
-                      teamListElementId="uuid"
-                      isAsapTeam={false}
-                      {...aboutProps}
-                    />
-                  }
+                  element={<About teamListElementId="uuid" {...aboutProps} />}
                 />
               </Routes>
             </MemoryRouter>

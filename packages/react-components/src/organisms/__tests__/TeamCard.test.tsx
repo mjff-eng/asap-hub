@@ -6,6 +6,7 @@ import TeamCard from '../TeamCard';
 const teamCardProps: ComponentProps<typeof TeamCard> = {
   id: 'ee98d044-79a7-4028-915d-7f88793e3190',
   displayName: 'A Barnes',
+  isAsapTeam: false,
   projectTitle:
     'Caczis lu ugez fotsilaz ijmomi uliruti lerohe ji godmiw suuzu imatorok vuk nubozo eveoluf hec sacme sevce wizlec.',
   teamType: 'Discovery Team',
@@ -188,7 +189,7 @@ it('does not display labs when 0 labs are avaialble', () => {
 
 it('does not display labs when isAsapTeam is true', () => {
   const { queryByText } = render(
-    <TeamCard {...teamCardProps} displayName={'ASAP'} labCount={3} />,
+    <TeamCard {...teamCardProps} isAsapTeam labCount={3} />,
   );
   expect(queryByText(/lab/i)).toBeNull();
 });

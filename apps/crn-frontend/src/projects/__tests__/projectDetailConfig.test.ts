@@ -46,6 +46,7 @@ describe('discoveryConfig', () => {
     fundedTeam: {
       id: 'team-1',
       displayName: 'Team A',
+      isAsapTeam: false,
       teamType: 'Discovery Team',
     },
   };

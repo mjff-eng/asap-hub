@@ -24,6 +24,7 @@ export const indexTeam = async (
       const {
         id,
         displayName,
+        isAsapTeam,
         inactiveSince,
         projectTitle,
         linkedProjectId,
@@ -40,6 +41,7 @@ export const indexTeam = async (
         data: {
           id,
           displayName,
+          isAsapTeam,
           inactiveSince,
           projectTitle,
           linkedProjectId,

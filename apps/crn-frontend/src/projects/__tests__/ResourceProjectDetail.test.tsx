@@ -33,6 +33,7 @@ const mockResourceProject: ResourceProjectDetailType = {
   fundedTeam: {
     id: 'team-1',
     displayName: 'Resource Team',
+    isAsapTeam: false,
     teamType: 'Resource Team',
     researchTheme: 'Theme One',
     teamDescription: 'Team description',

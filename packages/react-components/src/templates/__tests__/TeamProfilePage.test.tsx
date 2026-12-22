@@ -13,6 +13,7 @@ const boilerplateProps: Omit<
   projectTitle: 'Unknown',
   teamType: 'Discovery Team',
   displayName: 'Doe, J',
+  isAsapTeam: false,
   lastModifiedDate: new Date(2020, 6, 12, 14, 32).toISOString(),
   members: [],
   tags: [],

@@ -3195,6 +3195,46 @@ describe('User data provider', () => {
     });
   });
 
+  describe('Team ASAP on user teams', () => {
+    const membership = (discoverTotal: number) => ({
+      role: 'Key Personnel',
+      inactiveSinceDate: null,
+      team: {
+        sys: { id: 'team-1' },
+        displayName: 'Team 1',
+        linkedFrom: { discoverCollection: { total: discoverTotal } },
+      },
+    });
+
+    it('flags the team About ASAP links as its members team', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        users: getContentfulGraphqlUser({
+          teamsCollection: {
+            items: [membership(1)],
+          },
+        }),
+      });
+
+      const result = await userDataProvider.fetchById('123');
+
+      expect(result!.teams[0]!.isAsapTeam).toBe(true);
+    });
+
+    it('does not flag other teams', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        users: getContentfulGraphqlUser({
+          teamsCollection: {
+            items: [membership(0)],
+          },
+        }),
+      });
+
+      const result = await userDataProvider.fetchById('123');
+
+      expect(result!.teams[0]).not.toHaveProperty('isAsapTeam');
+    });
+  });
+
   describe('awards on user teams', () => {
     const teamWithAwards = {
       role: 'Lead PI (Core Leadership)',

@@ -54,8 +54,8 @@ type TeamProfileAboutProps = ComponentProps<typeof TeamProfileOverview> &
     | 'resourceButtonCopy'
     | 'resourceContactEmail'
     | 'resourceLink'
+    | 'isAsapTeam'
   > & {
-    isAsapTeam: boolean;
     teamGroupsCard?: React.ReactNode;
     readonly teamListElementId: string;
   };

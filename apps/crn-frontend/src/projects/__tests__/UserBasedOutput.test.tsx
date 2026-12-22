@@ -124,6 +124,7 @@ const mockProjectWithoutMembers: DiscoveryProjectDetailType = {
   fundedTeam: {
     id: 'team-1',
     displayName: 'Discovery Team',
+    isAsapTeam: false,
     teamType: 'Discovery Team',
     researchTheme: 'Theme One',
     teamDescription: 'Team description',

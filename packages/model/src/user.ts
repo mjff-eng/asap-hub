@@ -65,6 +65,7 @@ export type UserTeamAsapArea = {
 export interface UserTeam {
   id: string;
   displayName?: string;
+  isAsapTeam?: boolean;
   teamType?: TeamType;
   teamInactiveSince?: string;
   proposal?: string;

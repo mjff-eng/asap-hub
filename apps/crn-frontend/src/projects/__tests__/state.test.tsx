@@ -116,6 +116,7 @@ const detailProject: ProjectDetail = {
   fundedTeam: {
     id: 'team-1',
     displayName: 'Team 1',
+    isAsapTeam: false,
     teamType: 'Discovery Team',
     researchTheme: 'Theme 1',
   },
