@@ -6,6 +6,7 @@ import {
   mediaBelow,
   pixels,
   colour,
+  text,
 } from '@asap-hub/react-components';
 import { useCurrentUserGP2, useFlags } from '@asap-hub/react-context';
 import { css } from '@emotion/react';
@@ -13,7 +14,7 @@ import { ComponentProps, useEffect, useRef, useState } from 'react';
 
 import UserMenu from '../molecules/UserMenu';
 
-const { rem } = pixels;
+const { rem, unitlessLineHeight } = pixels;
 
 const buttonStyles = css({
   width: rem(80),
@@ -29,10 +30,14 @@ const buttonStyles = css({
 
 const buttonWithNameStyles = css({
   width: 'auto',
-  gap: rem(8),
   whiteSpace: 'nowrap',
   color: colour.foreground.primary,
   font: 'inherit',
+});
+
+const nameStyles = css({
+  ...text.headlineStyles['body/medium'],
+  lineHeight: unitlessLineHeight(16, 24),
 });
 
 const userMenuStyles = css({
@@ -90,7 +95,7 @@ const UserNavigation: React.FC<UserNavigationProps> = (userNavigationProps) => {
         }}
       >
         {showName && (
-          <span>
+          <span css={nameStyles}>
             {firstName} {lastName}
           </span>
         )}

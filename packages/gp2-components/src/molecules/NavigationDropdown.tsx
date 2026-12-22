@@ -69,6 +69,13 @@ const chevronStyles = css({
   },
 });
 
+// The chevron icons set their stroke on an inner group, so the svg stroke of the active styles doesn't reach it.
+const activeChevronStyles = css({
+  'svg [stroke]:not([stroke="none"])': {
+    stroke: colour.foreground.brand,
+  },
+});
+
 const menuStyles = css(dropdownBodyStyles, {
   margin: 0,
   listStyle: 'none',
@@ -135,7 +142,10 @@ const NavigationDropdown: React.FC<NavigationDropdownProps> = ({
       >
         <span css={labelStyles}>
           {label}
-          <span aria-hidden="true" css={chevronStyles}>
+          <span
+            aria-hidden="true"
+            css={[chevronStyles, (active || menuShown) && activeChevronStyles]}
+          >
             {menuShown ? chevronUpIcon : chevronDownIcon}
           </span>
         </span>
