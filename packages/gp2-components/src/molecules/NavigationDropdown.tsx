@@ -1,17 +1,17 @@
 import {
   activePrimaryStyles,
-  chevronDownIcon,
-  chevronUpIcon,
   colour,
   mediaBelow,
   mediaFrom,
   pixels,
+  text,
   useDismiss,
 } from '@asap-hub/react-components';
 import { css } from '@emotion/react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import { dropdownBodyStyles } from '../dropdown-styles';
+import { ChevronDownNewIcon, ChevronUpNewIcon } from '../icons';
 import { headerMenuItemSlotStyles } from '../layout';
 import DropdownOption from './DropdownOption';
 
@@ -63,17 +63,10 @@ const labelStyles = css({
 
 const chevronStyles = css({
   display: 'flex',
-  svg: {
-    width: rem(16),
-    height: rem(16),
-  },
 });
 
-// The chevron icons set their stroke on an inner group, so the svg stroke of the active styles doesn't reach it.
-const activeChevronStyles = css({
-  'svg [stroke]:not([stroke="none"])': {
-    stroke: colour.foreground.brand,
-  },
+const selectedStyles = css({
+  fontWeight: text.headlineStyles['body/medium'].fontWeight,
 });
 
 const menuStyles = css(dropdownBodyStyles, {
@@ -135,18 +128,19 @@ const NavigationDropdown: React.FC<NavigationDropdownProps> = ({
         aria-expanded={menuShown}
         css={[
           buttonStyles,
-          (active || menuShown) && activePrimaryStyles,
+          (active || menuShown) && [activePrimaryStyles, selectedStyles],
           menuShown && !active && openInHeaderStyles,
         ]}
         onClick={() => setMenuShown(!menuShown)}
       >
         <span css={labelStyles}>
           {label}
-          <span
-            aria-hidden="true"
-            css={[chevronStyles, (active || menuShown) && activeChevronStyles]}
-          >
-            {menuShown ? chevronUpIcon : chevronDownIcon}
+          <span aria-hidden="true" css={chevronStyles}>
+            {menuShown ? (
+              <ChevronUpNewIcon size={16} />
+            ) : (
+              <ChevronDownNewIcon size={16} />
+            )}
           </span>
         </span>
       </button>

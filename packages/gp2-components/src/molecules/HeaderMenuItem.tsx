@@ -1,4 +1,4 @@
-import { Navigation, pixels } from '@asap-hub/react-components';
+import { Navigation, pixels, text } from '@asap-hub/react-components';
 import { css } from '@emotion/react';
 import { PropsWithChildren } from 'react';
 
@@ -11,6 +11,9 @@ const itemStyles = css({
   height: '100%',
   padding: `0 ${rem(16)}`,
   borderRadius: rem(4),
+  '.active > &': {
+    fontWeight: text.headlineStyles['body/medium'].fontWeight,
+  },
 });
 
 type HeaderMenuItemProps = PropsWithChildren<{

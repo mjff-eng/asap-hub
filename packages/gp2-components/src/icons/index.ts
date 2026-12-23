@@ -1,6 +1,8 @@
 export { default as addIcon } from './add-icon';
 export { default as ArticleIcon } from './article';
 export { default as binIcon } from './bin-icon';
+export { default as ChevronDownNewIcon } from './chevron-down-new-icon';
+export { default as ChevronUpNewIcon } from './chevron-up-new-icon';
 export { default as dashboardIcon } from './dashboard-icon';
 export { default as dateAddedIcon } from './date-added-icon';
 export { default as dateIcon } from './date-icon';

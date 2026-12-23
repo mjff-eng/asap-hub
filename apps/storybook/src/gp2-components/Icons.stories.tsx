@@ -5,6 +5,14 @@ export default { title: 'GP2 / Icons' };
 export const AddIcon = () => components.addIcon;
 export const ArticleIcon = () => <components.ArticleIcon />;
 export const BinIcon = () => components.binIcon;
+export const ChevronDownNewIcon = () => <components.ChevronDownNewIcon />;
+export const ChevronDownNewIconSmall = () => (
+  <components.ChevronDownNewIcon size={16} />
+);
+export const ChevronUpNewIcon = () => <components.ChevronUpNewIcon />;
+export const ChevronUpNewIconSmall = () => (
+  <components.ChevronUpNewIcon size={16} />
+);
 export const DashboardIcon = () => components.dashboardIcon;
 export const DateIcon = () => components.dateIcon;
 export const EditIcon = () => components.editIcon;
