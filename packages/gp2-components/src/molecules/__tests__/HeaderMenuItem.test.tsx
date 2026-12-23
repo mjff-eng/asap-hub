@@ -31,4 +31,15 @@ describe('HeaderMenuItem', () => {
     );
     expect(item).toHaveStyleRule('border-radius', rem(4));
   });
+
+  it('uses the medium weight for the item of the current page', () => {
+    render(
+      <MemoryRouter initialEntries={['/projects']}>
+        <HeaderMenuItem href="/projects">Projects</HeaderMenuItem>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Projects')).toHaveStyleRule('font-weight', '500', {
+      target: '.active>',
+    });
+  });
 });

@@ -59,6 +59,14 @@ describe('UserNavigation without the interest groups flag', () => {
 
     expect(screen.queryByText('John Doe')).not.toBeInTheDocument();
   });
+
+  it('keeps the previous chevron', () => {
+    renderNavigation();
+
+    expect(
+      screen.getByLabelText(/toggle.+user menu/i).querySelector('polyline'),
+    ).not.toBeNull();
+  });
 });
 
 describe('UserNavigation with the interest groups flag', () => {
@@ -70,5 +78,18 @@ describe('UserNavigation with the interest groups flag', () => {
     renderNavigation();
 
     expect(screen.getByText('John Doe')).toBeVisible();
+  });
+
+  it('points the chevron of the design down while the menu is closed and up while it is open', async () => {
+    renderNavigation();
+    const button = screen.getByLabelText(/toggle.+user menu/i);
+
+    expect(button.querySelector('polyline')).toBeNull();
+    expect(button.querySelector('title')).toHaveTextContent('Chevron Down');
+
+    await userEvent.click(button);
+
+    expect(button.querySelector('polyline')).toBeNull();
+    expect(button.querySelector('title')).toHaveTextContent('Chevron Up');
   });
 });

@@ -211,6 +211,49 @@ describe('MainNavigation', () => {
       },
     );
 
+    it('uses the medium weight for the open Groups button', async () => {
+      renderNavigation('/projects');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
+
+      expect(screen.getByRole('button', { name: 'Groups' })).toHaveStyleRule(
+        'font-weight',
+        '500',
+      );
+    });
+
+    it('points the Groups chevron down while the menu is closed and up while it is open', async () => {
+      renderNavigation('/projects');
+      const button = screen.getByRole('button', { name: 'Groups' });
+
+      expect(button.querySelector('title')).toHaveTextContent('Chevron Down');
+
+      await userEvent.click(button);
+
+      expect(button.querySelector('title')).toHaveTextContent('Chevron Up');
+    });
+
+    it('colours the Groups chevron brand while the menu is open', async () => {
+      renderNavigation('/projects');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
+
+      expect(screen.getByRole('button', { name: 'Groups' })).toHaveStyleRule(
+        'fill',
+        colour.foreground.brand,
+        { target: /svg>path/ },
+      );
+    });
+
+    it('uses the medium weight for Groups on a group page', () => {
+      renderNavigation('/working-groups');
+
+      expect(screen.getByRole('button', { name: 'Groups' })).toHaveStyleRule(
+        'font-weight',
+        '500',
+      );
+    });
+
     it('does not highlight Groups on other pages', () => {
       renderNavigation('/projects');
 
@@ -220,6 +263,9 @@ describe('MainNavigation', () => {
         'background-color',
         colour.background['color-brand'],
       );
+      expect(
+        screen.getByRole('button', { name: 'Groups' }),
+      ).not.toHaveStyleRule('font-weight', '500');
     });
   });
 

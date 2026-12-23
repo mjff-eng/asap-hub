@@ -12,6 +12,7 @@ import { useCurrentUserGP2, useFlags } from '@asap-hub/react-context';
 import { css } from '@emotion/react';
 import { ComponentProps, useEffect, useRef, useState } from 'react';
 
+import { ChevronDownNewIcon, ChevronUpNewIcon } from '../icons';
 import UserMenu from '../molecules/UserMenu';
 
 const { rem, unitlessLineHeight } = pixels;
@@ -68,6 +69,8 @@ const UserNavigation: React.FC<UserNavigationProps> = (userNavigationProps) => {
   const { firstName, lastName, avatarUrl } = useCurrentUserGP2() || {};
   const { isEnabled } = useFlags();
   const showName = isEnabled('GP2_INTEREST_GROUPS');
+  const newChevron = menuShown ? <ChevronUpNewIcon /> : <ChevronDownNewIcon />;
+  const legacyChevron = menuShown ? chevronUpIcon : chevronDownIcon;
 
   useEffect(() => {
     const handleClickOutside = (event: Event) => {
@@ -105,7 +108,7 @@ const UserNavigation: React.FC<UserNavigationProps> = (userNavigationProps) => {
           lastName={lastName}
           overrideStyles={css({ width: rem(40) })}
         />
-        {menuShown ? chevronUpIcon : chevronDownIcon}
+        {showName ? newChevron : legacyChevron}
       </button>
       <div css={css([userMenuStyles, menuShown && userMenuShownStyles])}>
         <UserMenu {...userNavigationProps} closeUserMenu={setMenuShown} />
