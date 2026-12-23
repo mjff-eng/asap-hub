@@ -143,8 +143,7 @@ const NavigationDropdown: React.FC<NavigationDropdownProps> = ({
         aria-expanded={menuShown}
         css={[
           buttonStyles,
-          active && desktopActiveStyles,
-          menuShown && !active && [activePrimaryStyles, selectedStyles],
+          (active || menuShown) && desktopActiveStyles,
           menuShown && !active && openInHeaderStyles,
         ]}
         onClick={() => setMenuShown(!menuShown)}
