@@ -292,7 +292,7 @@ describe('Outputs data provider', () => {
             ...graphqlResponse,
 
             relatedOutputsCollection: {
-              total: 1,
+              total: 0,
               items: undefined,
             },
           },
@@ -533,6 +533,283 @@ describe('Outputs data provider', () => {
       });
     });
 
+    describe('Items beyond the inline limit', () => {
+      type PageResponses = Map<unknown, (skip: number) => unknown>;
+
+      const mockRequests = (
+        output: OutputItem,
+        pageResponses: PageResponses = new Map(),
+      ) => {
+        graphqlClientMock.request.mockImplementation(
+          async (query: unknown, variables?: unknown) =>
+            query === gp2Contentful.FETCH_OUTPUT_BY_ID
+              ? { outputs: output }
+              : pageResponses.get(query)?.(
+                  (variables as { skip: number }).skip,
+                ),
+        );
+      };
+
+      const authorsPage = (total: number, items: Author[]) => ({
+        outputs: { authorsCollection: { total, items } },
+      });
+
+      test('Should not request more pages when every item came inline', async () => {
+        mockRequests(getContentfulGraphqlOutput());
+
+        await outputDataProvider.fetchById(outputId);
+
+        expect(graphqlClientMock.request).toHaveBeenCalledTimes(1);
+      });
+
+      test('Should fetch the remaining authors and keep their order', async () => {
+        const output = getContentfulGraphqlOutput();
+        output.authorsCollection = {
+          total: 3,
+          items: getExternalAuthors(1, 1),
+        };
+        mockRequests(
+          output,
+          new Map([
+            [
+              gp2Contentful.FETCH_OUTPUT_AUTHORS,
+              () => authorsPage(3, getExternalAuthors(2, 2)),
+            ],
+          ]),
+        );
+
+        const result = await outputDataProvider.fetchById(outputId);
+
+        expect(graphqlClientMock.request).toHaveBeenCalledWith(
+          gp2Contentful.FETCH_OUTPUT_AUTHORS,
+          { id: output.sys.id, skip: 1, limit: 100 },
+        );
+        expect(result!.authors.map(({ id }) => id)).toEqual([
+          'external-user-1',
+          'external-user-2',
+          'external-user-3',
+        ]);
+      });
+
+      test('Should keep fetching pages until every author is fetched', async () => {
+        const total = 250;
+        const output = getContentfulGraphqlOutput();
+        output.authorsCollection = {
+          total,
+          items: getExternalAuthors(0, 50),
+        };
+        mockRequests(
+          output,
+          new Map([
+            [
+              gp2Contentful.FETCH_OUTPUT_AUTHORS,
+              (skip) =>
+                authorsPage(
+                  total,
+                  getExternalAuthors(skip, Math.min(100, total - skip)),
+                ),
+            ],
+          ]),
+        );
+
+        const result = await outputDataProvider.fetchById(outputId);
+
+        expect(graphqlClientMock.request).toHaveBeenCalledWith(
+          gp2Contentful.FETCH_OUTPUT_AUTHORS,
+          { id: output.sys.id, skip: 50, limit: 100 },
+        );
+        expect(graphqlClientMock.request).toHaveBeenCalledWith(
+          gp2Contentful.FETCH_OUTPUT_AUTHORS,
+          { id: output.sys.id, skip: 150, limit: 100 },
+        );
+        expect(result!.authors.map(({ id }) => id)).toEqual(
+          getExternalAuthors(0, total).map(({ sys }) => sys.id),
+        );
+      });
+
+      test('Should stop fetching authors when a page comes back empty', async () => {
+        const output = getContentfulGraphqlOutput();
+        output.authorsCollection = {
+          total: 3,
+          items: getExternalAuthors(1, 1),
+        };
+        mockRequests(
+          output,
+          new Map([
+            [gp2Contentful.FETCH_OUTPUT_AUTHORS, () => authorsPage(3, [])],
+          ]),
+        );
+
+        const result = await outputDataProvider.fetchById(outputId);
+
+        expect(graphqlClientMock.request).toHaveBeenCalledTimes(2);
+        expect(result!.authors.map(({ id }) => id)).toEqual([
+          'external-user-1',
+        ]);
+      });
+
+      test('Should not return the non-onboarded authors of the remaining pages', async () => {
+        const nonOnboardedUser: InternalUser = {
+          __typename: 'Users',
+          sys: { id: 'non-onboarded-user' },
+          firstName: 'Bruce',
+          lastName: 'Banner',
+          email: 'bruce.banner@email.com',
+          onboarded: false,
+          avatar: { url: null },
+        };
+        const output = getContentfulGraphqlOutput();
+        output.authorsCollection = {
+          total: 3,
+          items: getExternalAuthors(1, 1),
+        };
+        mockRequests(
+          output,
+          new Map([
+            [
+              gp2Contentful.FETCH_OUTPUT_AUTHORS,
+              () =>
+                authorsPage(3, [nonOnboardedUser, ...getExternalAuthors(2, 1)]),
+            ],
+          ]),
+        );
+
+        const result = await outputDataProvider.fetchById(outputId);
+
+        expect(result!.authors.map(({ id }) => id)).toEqual([
+          'external-user-1',
+          'external-user-2',
+        ]);
+      });
+
+      test('Should fetch the remaining related outputs in both directions', async () => {
+        const output = getContentfulGraphqlOutput();
+        output.relatedOutputsCollection = {
+          total: 2,
+          items: [getRelatedOutput('related-output-1')],
+        };
+        output.linkedFrom = {
+          outputsCollection: {
+            total: 2,
+            items: [getRelatedOutput('linked-output-1')],
+          },
+        };
+        mockRequests(
+          output,
+          new Map<unknown, () => unknown>([
+            [
+              gp2Contentful.FETCH_OUTPUT_RELATED_OUTPUTS,
+              () => ({
+                outputs: {
+                  relatedOutputsCollection: {
+                    total: 2,
+                    items: [getRelatedOutput('related-output-2')],
+                  },
+                },
+              }),
+            ],
+            [
+              gp2Contentful.FETCH_OUTPUT_LINKED_FROM_OUTPUTS,
+              () => ({
+                outputs: {
+                  linkedFrom: {
+                    outputsCollection: {
+                      total: 2,
+                      items: [getRelatedOutput('linked-output-2')],
+                    },
+                  },
+                },
+              }),
+            ],
+          ]),
+        );
+
+        const result = await outputDataProvider.fetchById(outputId);
+
+        expect(graphqlClientMock.request).toHaveBeenCalledWith(
+          gp2Contentful.FETCH_OUTPUT_RELATED_OUTPUTS,
+          { id: output.sys.id, skip: 1, limit: 100 },
+        );
+        expect(graphqlClientMock.request).toHaveBeenCalledWith(
+          gp2Contentful.FETCH_OUTPUT_LINKED_FROM_OUTPUTS,
+          { id: output.sys.id, skip: 1, limit: 100 },
+        );
+        expect(result!.relatedOutputs.map(({ id }) => id)).toEqual([
+          'related-output-1',
+          'related-output-2',
+          'linked-output-1',
+          'linked-output-2',
+        ]);
+      });
+
+      test('Should fetch the remaining related events', async () => {
+        const output = getContentfulGraphqlOutput();
+        output.relatedEventsCollection = {
+          total: 2,
+          items: [getRelatedEvent('event-1')],
+        };
+        mockRequests(
+          output,
+          new Map([
+            [
+              gp2Contentful.FETCH_OUTPUT_RELATED_EVENTS,
+              () => ({
+                outputs: {
+                  relatedEventsCollection: {
+                    total: 2,
+                    items: [getRelatedEvent('event-2')],
+                  },
+                },
+              }),
+            ],
+          ]),
+        );
+
+        const result = await outputDataProvider.fetchById(outputId);
+
+        expect(graphqlClientMock.request).toHaveBeenCalledWith(
+          gp2Contentful.FETCH_OUTPUT_RELATED_EVENTS,
+          { id: output.sys.id, skip: 1, limit: 100 },
+        );
+        expect(result!.relatedEvents.map(({ id }) => id)).toEqual([
+          'event-1',
+          'event-2',
+        ]);
+      });
+
+      test('Should request the remaining items with queries that match the Contentful schema', async () => {
+        const output = getContentfulGraphqlOutput();
+        const [author] = output.authorsCollection!.items;
+        const [relatedOutput] = output.relatedOutputsCollection!.items;
+        const [relatedEvent] = output.relatedEventsCollection!.items;
+        const mockServer = getGP2ContentfulGraphqlClientMockServer({
+          Outputs: () => ({
+            ...output,
+            authorsCollection: () => ({ total: 2, items: [author] }),
+            relatedOutputsCollection: () => ({
+              total: 2,
+              items: [relatedOutput],
+            }),
+            relatedEventsCollection: () => ({
+              total: 2,
+              items: [relatedEvent],
+            }),
+          }),
+          OutputsCollection: () => ({ total: 2, items: [{}] }),
+        });
+        const dataProvider = new OutputContentfulDataProvider(
+          mockServer,
+          restClientMock,
+        );
+
+        const result = await dataProvider.fetchById(outputId);
+
+        expect(result!.authors).toHaveLength(2);
+        expect(result!.relatedOutputs).toHaveLength(4);
+        expect(result!.relatedEvents).toHaveLength(2);
+      });
+    });
+
     describe('Last Updated Partial field', () => {
       test('Should default to publishedAt if the last-updated-partial is not present', async () => {
         const graphqlResponse = getContentfulGraphqlOutput();
@@ -770,6 +1047,46 @@ describe('Outputs data provider', () => {
           },
         ],
       });
+    });
+
+    test('Should fetch the remaining authors only for the outputs that need them', async () => {
+      const outputWithEveryAuthor = getContentfulGraphqlOutput();
+      const outputWithMoreAuthors = getContentfulGraphqlOutput();
+      outputWithMoreAuthors.sys.id = 'output-with-more-authors';
+      outputWithMoreAuthors.authorsCollection = {
+        total: 2,
+        items: getExternalAuthors(1, 1),
+      };
+      graphqlClientMock.request.mockImplementation(async (query: unknown) =>
+        query === gp2Contentful.FETCH_OUTPUTS
+          ? {
+              outputsCollection: {
+                total: 2,
+                items: [outputWithEveryAuthor, outputWithMoreAuthors],
+              },
+            }
+          : {
+              outputs: {
+                authorsCollection: {
+                  total: 2,
+                  items: getExternalAuthors(2, 1),
+                },
+              },
+            },
+      );
+
+      const result = await outputDataProvider.fetch({ take: 10, skip: 0 });
+
+      expect(graphqlClientMock.request).toHaveBeenCalledTimes(2);
+      expect(graphqlClientMock.request).toHaveBeenCalledWith(
+        gp2Contentful.FETCH_OUTPUT_AUTHORS,
+        { id: 'output-with-more-authors', skip: 1, limit: 100 },
+      );
+      expect(result.items[0]!.authors).toEqual(getOutputDataObject().authors);
+      expect(result.items[1]!.authors.map(({ id }) => id)).toEqual([
+        'external-user-1',
+        'external-user-2',
+      ]);
     });
 
     test('Should return an empty result when the client returns an empty array of data', async () => {
@@ -1408,3 +1725,29 @@ type Author = NonNullable<
 >;
 type InternalUser = Extract<Author, { __typename: 'Users' }>;
 type ExternalUser = Extract<Author, { __typename: 'ExternalUsers' }>;
+type RelatedOutput = NonNullable<
+  NonNullable<OutputItem['relatedOutputsCollection']>['items'][number]
+>;
+type RelatedEvent = NonNullable<
+  NonNullable<OutputItem['relatedEventsCollection']>['items'][number]
+>;
+
+const getExternalAuthors = (from: number, count: number): ExternalUser[] =>
+  Array.from({ length: count }, (_, index) => ({
+    __typename: 'ExternalUsers',
+    sys: { id: `external-user-${from + index}` },
+    name: `External User ${from + index}`,
+  }));
+
+const getRelatedOutput = (id: string): RelatedOutput => ({
+  sys: { id },
+  title: `Output ${id}`,
+  documentType: 'Dataset',
+  relatedEntitiesCollection: { items: [] },
+});
+
+const getRelatedEvent = (id: string): RelatedEvent => ({
+  sys: { id },
+  title: `Event ${id}`,
+  endDate: '2021-12-28T14:00:00.000Z',
+});
