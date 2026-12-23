@@ -21,6 +21,9 @@ const containerStyles = css({
   position: 'relative',
   [mediaBelow.laptop]: {
     position: 'static',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: rem(12),
   },
 });
 
@@ -41,13 +44,21 @@ const buttonStyles = css({
   svg: {
     stroke: colour.foreground.primary,
   },
-  ':hover, :focus': {
+  // A tapped or clicked button keeps :hover on touch screens and :focus
+  // everywhere, which would leave Groups grey after it opens.
+  ':focus-visible': {
     backgroundColor: colour.background.tertiary,
+  },
+  '@media (hover: hover)': {
+    ':hover': {
+      backgroundColor: colour.background.tertiary,
+    },
   },
   [mediaBelow.laptop]: {
     width: '100%',
     height: 'auto',
-    padding: rem(16),
+    padding: `${rem(8)} ${rem(12)}`,
+    borderRadius: rem(8),
   },
 });
 
@@ -56,8 +67,7 @@ const labelStyles = css({
   alignItems: 'center',
   gap: rem(4),
   [mediaBelow.laptop]: {
-    flexGrow: 1,
-    justifyContent: 'space-between',
+    gap: rem(8),
   },
 });
 
@@ -80,9 +90,10 @@ const menuStyles = css(dropdownBodyStyles, {
   whiteSpace: 'nowrap',
   [mediaBelow.laptop]: {
     position: 'static',
-    display: 'block',
-    padding: `0 0 0 ${rem(40)}`,
+    margin: `0 ${rem(24)} 0 ${rem(12)}`,
+    padding: `0 0 0 ${rem(12)}`,
     border: 'none',
+    borderLeft: `1px solid ${colour.border.secondary}`,
     borderRadius: 0,
     boxShadow: 'none',
     backgroundColor: 'unset',
@@ -96,6 +107,10 @@ const openInHeaderStyles = css({
       backgroundColor: colour.background['hover-brand'],
     },
   },
+});
+
+const desktopActiveStyles = css({
+  [mediaFrom.laptop]: css(activePrimaryStyles, selectedStyles),
 });
 
 type NavigationDropdownProps = {
@@ -128,7 +143,7 @@ const NavigationDropdown: React.FC<NavigationDropdownProps> = ({
         aria-expanded={menuShown}
         css={[
           buttonStyles,
-          (active || menuShown) && [activePrimaryStyles, selectedStyles],
+          (active || menuShown) && desktopActiveStyles,
           menuShown && !active && openInHeaderStyles,
         ]}
         onClick={() => setMenuShown(!menuShown)}
