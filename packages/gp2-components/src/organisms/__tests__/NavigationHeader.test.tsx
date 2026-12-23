@@ -1,5 +1,6 @@
 import '@emotion/jest';
 import { disable, enable, reset } from '@asap-hub/flags';
+import { colour } from '@asap-hub/react-components';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
@@ -85,6 +86,25 @@ describe('NavigationHeader', () => {
     });
   });
 
+  it('keeps the previous colours of the menu and tag search icons', () => {
+    disable('GP2_INTEREST_GROUPS');
+    const { container } = render(
+      <MemoryRouter>
+        <NavigationHeader {...props} />
+      </MemoryRouter>,
+    );
+    expect(
+      screen.getByLabelText(/toggle menu/i).parentElement,
+    ).not.toHaveStyleRule('stroke', colour.foreground.primary, {
+      target: /svg\[stroke\]/,
+    });
+    expect(
+      container.querySelector('header > div:first-child > div:last-child span'),
+    ).not.toHaveStyleRule('fill', colour.foreground.primary, {
+      target: 'svg',
+    });
+  });
+
   describe('with the interest groups flag', () => {
     beforeEach(() => {
       enable('GP2_INTEREST_GROUPS');
@@ -102,6 +122,35 @@ describe('NavigationHeader', () => {
       expect(searchArea).not.toHaveStyleRule('display', 'none', {
         media: 'not all and (min-width: 64.0625em)',
       });
+    });
+
+    it.each([false, true])(
+      'draws the menu icon in the primary colour when menuShown is %s',
+      (menuShown) => {
+        render(
+          <MemoryRouter>
+            <NavigationHeader {...props} menuShown={menuShown} />
+          </MemoryRouter>,
+        );
+        expect(
+          screen.getByLabelText(/toggle menu/i).parentElement,
+        ).toHaveStyleRule('stroke', colour.foreground.primary, {
+          target: /svg\[stroke\]/,
+        });
+      },
+    );
+
+    it('draws the tag search icon in the primary colour', () => {
+      render(
+        <MemoryRouter>
+          <NavigationHeader {...props} />
+        </MemoryRouter>,
+      );
+      expect(screen.getByTitle(/tag search/i).closest('span')).toHaveStyleRule(
+        'fill',
+        colour.foreground.primary,
+        { target: 'svg' },
+      );
     });
 
     it('centres the logo below laptop', () => {
