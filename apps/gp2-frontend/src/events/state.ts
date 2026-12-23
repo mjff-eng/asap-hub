@@ -6,12 +6,21 @@ import {
 } from '@asap-hub/frontend-utils';
 import { gp2 } from '@asap-hub/model';
 import { useMemo, useRef } from 'react';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useQuery,
+  useSuspenseQuery,
+} from '@tanstack/react-query';
 
 import { useAuthorization } from '../auth/useAuthorization';
 import { useAlgolia } from '../hooks/algolia';
 import { usePaginationParams } from '../hooks/pagination';
-import { EventListOptions, getEvent, getEvents } from './api';
+import {
+  EventListOptions,
+  getEvent,
+  getEventMonthCounts,
+  getEvents,
+} from './api';
 
 const MINUTE_MS = 60000;
 
@@ -35,6 +44,28 @@ export const useEvents = (options: EventListOptions): gp2.ListEventResponse => {
         { total: 0, items: [] },
       ),
   }).data;
+};
+
+export const useEventMonthCounts = ({
+  options,
+  enabled,
+}: {
+  options: EventListOptions;
+  enabled: boolean;
+}) => {
+  const { client } = useAlgolia();
+  const { searchQuery, before, after, constraint, eventType } = options;
+  const { data } = useQuery({
+    queryKey: [
+      ...eventQueryKeys.all,
+      'month-counts',
+      { searchQuery, before, after, constraint, eventType },
+    ],
+    queryFn: () => getEventMonthCounts(client, options),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+  return data ?? {};
 };
 
 export const useEventById = (id: string): gp2.EventResponse | undefined => {

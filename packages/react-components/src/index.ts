@@ -506,6 +506,7 @@ export type {
 } from './organisms';
 export {
   hasSelectionInYear,
+  isSelectionKey,
   monthKey,
   toggleMonth,
   toggleYear,

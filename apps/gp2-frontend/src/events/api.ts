@@ -1,4 +1,8 @@
-import { AlgoliaClient, getEventFilters } from '@asap-hub/algolia';
+import {
+  AlgoliaClient,
+  getEventFilters,
+  getEventStartMonthFilter,
+} from '@asap-hub/algolia';
 import {
   createSentryHeaders,
   GetEventListOptions,
@@ -11,17 +15,22 @@ export const getAllFilters = ({
   after,
   constraint,
   eventType,
+  filters = new Set(),
 }: {
   before?: string;
   after?: string;
   constraint?: gp2.EventConstraint;
   eventType?: gp2.EventType[];
+  filters?: ReadonlySet<string>;
 }) => {
   const typeFilters = eventType
     ?.map((filter) => `eventTypes:"${filter}"`)
     .join(' OR ');
   const eventFilters = getEventFilters({ before, after }, constraint);
-  return [eventFilters, typeFilters].filter(Boolean).join(' AND ');
+  const monthFilter = getEventStartMonthFilter(filters);
+  return [eventFilters, typeFilters, monthFilter && `(${monthFilter})`]
+    .filter(Boolean)
+    .join(' AND ');
 };
 
 export type EventListOptions = GetEventListOptions<gp2.EventConstraint> &
@@ -46,6 +55,20 @@ export const getEvents = async (
     .catch((error: Error) => {
       throw new Error(`Could not search: ${error.message}`);
     });
+};
+
+export const getEventMonthCounts = async (
+  client: AlgoliaClient<'gp2'>,
+  options: EventListOptions,
+): Promise<Record<string, number>> => {
+  const result = await client.search(['event'], options.searchQuery, {
+    filters: getAllFilters({ ...options, filters: undefined }),
+    hitsPerPage: 0,
+    facets: ['startMonth'],
+    maxValuesPerFacet: 1000,
+  });
+
+  return result.facets?.startMonth ?? {};
 };
 
 export const getEvent = async (
