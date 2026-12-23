@@ -67,6 +67,13 @@ const menuButtonStyles = css({
   alignItems: 'stretch',
 });
 
+// The menu and close icons set their stroke on the svg or on an inner group, so the colour has to reach those.
+const menuIconColourStyles = css({
+  'svg[stroke], svg [stroke]:not([stroke="none"])': {
+    stroke: colour.foreground.primary,
+  },
+});
+
 // The menu and search buttons have different widths, so centring with flex
 // would put the logo off the middle of the screen.
 const centredLogoStyles = css({
@@ -119,6 +126,12 @@ const searchIconStyles = css({
   height: '100%',
 });
 
+const searchIconColourStyles = css({
+  svg: {
+    fill: colour.foreground.primary,
+  },
+});
+
 type NavigationHeaderProps = {
   menuShown: boolean;
   onToggleMenu: (menuOpen: boolean) => void;
@@ -135,7 +148,9 @@ const NavigationHeader: React.FC<NavigationHeaderProps> = ({
     <header>
       <div css={[mainContainerStyles]}>
         <div css={[navigationHeaderStyles]}>
-          <div css={[menuButtonStyles]}>
+          <div
+            css={[menuButtonStyles, isNewNavigation && menuIconColourStyles]}
+          >
             <MenuButton
               open={menuShown}
               onClick={() => onToggleMenu(!menuShown)}
@@ -164,7 +179,14 @@ const NavigationHeader: React.FC<NavigationHeaderProps> = ({
           ]}
         >
           <NavigationLink squareBorder href={gp2Routing.tags({}).$}>
-            <span css={searchIconStyles}>{tagSearchIcon}</span>
+            <span
+              css={[
+                searchIconStyles,
+                isNewNavigation && searchIconColourStyles,
+              ]}
+            >
+              {tagSearchIcon}
+            </span>
           </NavigationLink>
         </div>
       </div>
