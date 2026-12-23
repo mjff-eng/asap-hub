@@ -6,15 +6,19 @@ import { colour } from '../colors';
 import { rem } from '../pixels';
 import { TabNav } from '.';
 
-const headerStyles = css({
-  display: 'grid',
-  paddingBottom: 0,
-  borderBottom: `1px solid ${colour.border.tertiary}`,
-});
-
-const titleStyles = css({
-  marginBottom: rem(24),
-});
+const styles = {
+  header: css({
+    display: 'grid',
+    paddingBottom: 0,
+    borderBottom: `1px solid ${colour.border.tertiary}`,
+    // Span the divider across the card padding.
+    marginInline: rem(-24),
+    paddingInline: rem(24),
+  }),
+  title: css({
+    marginBottom: rem(16),
+  }),
+};
 
 const descriptionStyles = (description?: ReactNode) =>
   css({
@@ -46,6 +50,7 @@ type TabbedCardProps<T> = {
   description?: ReactNode;
   overrideDescriptionStyles?: SerializedStyles;
   tabs: TabProps<T>[];
+  hideTabs?: boolean;
   activeTabIndex?: number;
   onTabChange?: (index: number) => void;
   getShowMoreText?: (showMore: boolean) => string;
@@ -57,6 +62,7 @@ export const TabbedContent = <T extends object>({
   description,
   overrideDescriptionStyles,
   tabs,
+  hideTabs = false,
   activeTabIndex = 0,
   onTabChange,
   getShowMoreText,
@@ -73,29 +79,31 @@ export const TabbedContent = <T extends object>({
 
   return (
     <div>
-      <div css={headerStyles}>
-        <div css={titleStyles}>
+      <div css={styles.header}>
+        <div css={styles.title}>
           <Headline3 styleAsHeading={5}>{title}</Headline3>
         </div>
         <div css={[descriptionStyles(description), overrideDescriptionStyles]}>
           {description}
         </div>
-        <TabNav>
-          {tabs.map(({ tabTitle, disabled }, index) => (
-            <TabButton
-              key={tabTitle}
-              active={index === active}
-              onClick={() => {
-                setShowMore(false);
-                setActive(index);
-                onTabChange?.(index);
-              }}
-              disabled={disabled}
-            >
-              {tabTitle}
-            </TabButton>
-          ))}
-        </TabNav>
+        {!hideTabs && (
+          <TabNav>
+            {tabs.map(({ tabTitle, disabled }, index) => (
+              <TabButton
+                key={tabTitle}
+                active={index === active}
+                onClick={() => {
+                  setShowMore(false);
+                  setActive(index);
+                  onTabChange?.(index);
+                }}
+                disabled={disabled}
+              >
+                {tabTitle}
+              </TabButton>
+            ))}
+          </TabNav>
+        )}
       </div>
       <div>
         {items.length ? (

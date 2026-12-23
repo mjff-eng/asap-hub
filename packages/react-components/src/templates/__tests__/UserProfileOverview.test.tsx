@@ -1,6 +1,8 @@
 import { ComponentProps } from 'react';
 import { render, screen } from '@testing-library/react';
 import { createUserResponse } from '@asap-hub/fixtures';
+import { disable, reset } from '@asap-hub/flags';
+import { UserTeam } from '@asap-hub/model';
 import { UserProfileContext } from '@asap-hub/react-context';
 
 import UserProfileOverview from '../UserProfileOverview';
@@ -151,5 +153,71 @@ describe('contact card', () => {
     );
 
     expect(screen.queryByText(/is available to help/)).not.toBeInTheDocument();
+  });
+});
+
+describe('Team ASAP member', () => {
+  const asapTeam: UserTeam = {
+    id: 'team-asap',
+    displayName: 'ASAP',
+    role: 'Key Personnel',
+    asapAreas: [
+      { id: 'area-1', name: 'Data Science', objective: 'Area objective' },
+    ],
+  };
+
+  afterEach(reset);
+
+  it('shows the tags card instead of expertise and resources', () => {
+    render(
+      <UserProfileOverview
+        {...props}
+        teams={[asapTeam]}
+        tags={[{ id: '1', name: 'Neurology' }]}
+        editHrefs={{ expertiseAndResources: '/edit-tags' }}
+      />,
+    );
+
+    expect(
+      screen.queryByRole('heading', { name: 'Expertise and Resources' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Tags' })).toBeVisible();
+    expect(screen.getByText('Neurology')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Edit tags' })).toHaveAttribute(
+      'href',
+      '/edit-tags',
+    );
+  });
+
+  it('shows the areas in the role card', () => {
+    render(<UserProfileOverview {...props} teams={[asapTeam]} />);
+
+    expect(
+      screen.getByText(/works in Data Science, an area within Team ASAP/),
+    ).toBeVisible();
+  });
+
+  it('ignores a past Team ASAP membership', () => {
+    render(
+      <UserProfileOverview
+        {...props}
+        teams={[{ ...asapTeam, inactiveSinceDate: '2024-01-01' }]}
+      />,
+    );
+
+    expect(
+      screen.getByRole('heading', { name: 'Expertise and Resources' }),
+    ).toBeVisible();
+    expect(screen.queryByText(/within Team ASAP/)).not.toBeInTheDocument();
+  });
+
+  it('keeps expertise and resources when ABOUT_ASAP_TABS is disabled', () => {
+    disable('ABOUT_ASAP_TABS');
+    render(<UserProfileOverview {...props} teams={[asapTeam]} />);
+
+    expect(
+      screen.getByRole('heading', { name: 'Expertise and Resources' }),
+    ).toBeVisible();
+    expect(screen.queryByText(/within Team ASAP/)).not.toBeInTheDocument();
   });
 });

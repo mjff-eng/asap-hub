@@ -2,7 +2,7 @@ import { Suspense, FC } from 'react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { reset } from '@asap-hub/flags';
+import { disable, reset } from '@asap-hub/flags';
 import { createTestQueryClient } from '@asap-hub/frontend-utils';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { projects } from '@asap-hub/routing';
@@ -16,13 +16,13 @@ import type {
   ResourceProjectDetail as ResourceProjectDetailType,
   TraineeProjectDetail as TraineeProjectDetailType,
 } from '@asap-hub/model';
+import { ASAP_TEAM_NAME } from '@asap-hub/model';
 import { Auth0Provider, WhenReady } from '../../auth/test-utils';
 import DiscoveryProjectDetail from '../DiscoveryProjectDetail';
 import ResourceProjectDetail from '../ResourceProjectDetail';
 import TraineeProjectDetail from '../TraineeProjectDetail';
 import { useResearchOutputById } from '../../shared-research/state';
 import { useManuscripts } from '../../network/teams/state';
-import { ASAP_TEAM_NAME } from '../../constants';
 
 jest.mock('../../network/teams/state', () => ({
   useIsComplianceReviewer: jest.fn(() => false),
@@ -1167,6 +1167,45 @@ describe('Compliance tab', () => {
         selectedStatuses: [],
       }),
     );
+  });
+});
+
+describe('Milestones tab', () => {
+  const getTabNames = () =>
+    screen
+      .getAllByRole('navigation', { name: 'tabs' })
+      .flatMap((tabList) => within(tabList).queryAllByRole('link'))
+      .map((tab) => tab.textContent);
+
+  it('is hidden for the Team ASAP project', async () => {
+    await renderProjectDetail(
+      ResourceProjectDetail,
+      'resource',
+      'resource-asap',
+      teamBasedMemberUser,
+    );
+    expect(getTabNames()).not.toContain('Milestones');
+  });
+
+  it('is shown for the Team ASAP project when ABOUT_ASAP_TABS is disabled', async () => {
+    disable('ABOUT_ASAP_TABS');
+    await renderProjectDetail(
+      ResourceProjectDetail,
+      'resource',
+      'resource-asap',
+      teamBasedMemberUser,
+    );
+    expect(getTabNames()).toContain('Milestones');
+  });
+
+  it('is shown for other resource projects', async () => {
+    await renderProjectDetail(
+      ResourceProjectDetail,
+      'resource',
+      'resource-1',
+      teamBasedMemberUser,
+    );
+    expect(getTabNames()).toContain('Milestones');
   });
 });
 

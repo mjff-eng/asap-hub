@@ -3,25 +3,13 @@ import {
   UserPatchRequest,
   UserResponse,
 } from '@asap-hub/model';
-import { css } from '@emotion/react';
 import { Controller } from 'react-hook-form';
 
-import { Link, Paragraph } from '../atoms';
-import { mailToSupport } from '../mail';
-import { LabeledMultiSelect, LabeledTextArea } from '../molecules';
-import { DrawerSection, EditDrawer } from '../organisms';
-import { rem } from '../pixels';
+import { Paragraph } from '../atoms';
+import { LabeledTextArea } from '../molecules';
+import { DrawerSection, EditDrawer, TagsField } from '../organisms';
+import { validateTags } from '../organisms/TagsField';
 import { noop } from '../utils';
-
-const minimumTags = 5;
-
-const styles = {
-  tags: css({
-    display: 'flex',
-    flexDirection: 'column',
-    gap: rem(16),
-  }),
-};
 
 type FormValues = {
   expertiseAndResourceDescription: string;
@@ -89,45 +77,16 @@ const ExpertiseAndResourcesDrawer: React.FC<
         <Controller
           name="tags"
           control={control}
-          rules={{
-            validate: (value) =>
-              value.length >= minimumTags ||
-              `Please select at least ${minimumTags} tags.`,
-          }}
+          rules={{ validate: validateTags }}
           render={({ field, fieldState }) => (
-            <div css={styles.tags}>
-              <LabeledMultiSelect
-                title="Tags"
-                subtitle="(required)"
-                description="Select 5 to 10 keywords that best apply to your work."
-                placeholder="Search tags"
-                values={field.value.map(({ id, name }) => ({
-                  label: name,
-                  value: id,
-                }))}
-                suggestions={suggestions.map(({ id, name }) => ({
-                  label: name,
-                  value: id,
-                }))}
-                onChange={(selected) =>
-                  field.onChange(
-                    selected.map(({ value, label }) => ({
-                      id: value,
-                      name: label,
-                    })),
-                  )
-                }
-                noOptionsMessage={({ inputValue }) =>
-                  `Sorry, No current tags match "${inputValue}"`
-                }
-                onBlur={field.onBlur}
-                customValidationMessage={fieldState.error?.message}
-                enabled={!isSaving}
-              />
-              <Link href={mailToSupport({ subject: 'New tag' })}>
-                Ask ASAP to add a new tag
-              </Link>
-            </div>
+            <TagsField
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              suggestions={suggestions}
+              customValidationMessage={fieldState.error?.message}
+              enabled={!isSaving}
+            />
           )}
         />
       </DrawerSection>
