@@ -1,7 +1,6 @@
-import { logoutIcon } from '@asap-hub/react-components';
 import { logout, staticPages } from '@asap-hub/routing';
 import { dropdownColumnStyles, dropdownListStyles } from '../dropdown-styles';
-import { fileTextIcon, shieldIcon } from '../icons';
+import { fileTextIcon, shieldIcon, signOutIcon } from '../icons';
 import DropdownDivider from './DropdownDivider';
 import DropdownOption from './DropdownOption';
 
@@ -25,7 +24,7 @@ const UserMenuFooter: React.FC = () => (
     <DropdownDivider />
     <ul css={dropdownListStyles}>
       <li>
-        <DropdownOption href={logout({}).$} icon={logoutIcon}>
+        <DropdownOption href={logout({}).$} icon={signOutIcon}>
           Sign out
         </DropdownOption>
       </li>

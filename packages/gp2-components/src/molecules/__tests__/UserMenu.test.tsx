@@ -46,6 +46,18 @@ describe('UserMenu without the interest groups flag', () => {
     expect(logoutLink).toHaveAttribute('href', logout({}).$);
   });
 
+  it('keeps the previous log out icon', () => {
+    render(
+      <MemoryRouter>
+        <UserMenu {...props} />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByRole('link', { name: /log out/i }).querySelector('polyline'),
+    ).not.toBeNull();
+  });
+
   it('verifies the my profile button is clickable', async () => {
     const closeUserMenu = jest.fn();
     render(
@@ -307,6 +319,14 @@ describe('UserMenu with the interest groups flag', () => {
     expect(
       screen.queryByRole('link', { name: /log out$/i }),
     ).not.toBeInTheDocument();
+  });
+
+  it('draws the sign out icon of the design', () => {
+    renderMenu();
+
+    const signOut = screen.getByRole('link', { name: /sign out$/i });
+    expect(signOut.querySelector('title')).toHaveTextContent('Sign out');
+    expect(signOut.querySelector('polyline')).toBeNull();
   });
 
   it('closes when the user follows a link', async () => {
