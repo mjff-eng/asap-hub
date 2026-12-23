@@ -113,6 +113,7 @@ export {
   ExternalLink,
   ExpandableText,
   FormCard,
+  FormErrorMessage,
   FormSection,
   GoogleSigninButton,
   Header,

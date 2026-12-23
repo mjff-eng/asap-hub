@@ -312,25 +312,42 @@ it('says when no country matches', async () => {
   expect(screen.getByText('No countries match "xx"')).toBeVisible();
 });
 
-it('shows an error toast when saving fails and clears it on dismiss', async () => {
-  const onSave = jest.fn().mockRejectedValue(new Error('offline'));
+const notSaved = () =>
+  screen.queryByText(/Check your internet connection and try again\./);
+
+it('says when saving fails and lets the user try again', async () => {
+  const onSave = jest
+    .fn()
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce(undefined);
   await renderDrawer({ onSave });
 
   await userEvent.type(screen.getByLabelText(/nickname/i), 'Nick');
   await userEvent.click(saveButton());
 
-  expect(
-    await screen.findByText(/Details not saved\. Check your internet/),
-  ).toBeVisible();
-  expect(saveButton()).toBeDisabled();
+  expect(await screen.findByText('Details not saved.')).toBeVisible();
+  expect(notSaved()).toBeVisible();
+  expect(saveButton()).toBeEnabled();
+
+  await userEvent.click(saveButton());
+
+  expect(await screen.findByText('About page')).toBeVisible();
+  expect(onSave).toHaveBeenCalledTimes(2);
+});
+
+it('dismisses the message that saving failed', async () => {
+  const onSave = jest.fn().mockRejectedValue(new Error('offline'));
+  await renderDrawer({ onSave });
+
+  await userEvent.type(screen.getByLabelText(/nickname/i), 'Nick');
+  await userEvent.click(saveButton());
+  await screen.findByText('Details not saved.');
 
   await userEvent.click(
     screen.getByRole('button', { name: /dismiss message/i }),
   );
 
-  expect(
-    screen.queryByText(/Details not saved\. Check your internet/),
-  ).not.toBeInTheDocument();
+  expect(notSaved()).not.toBeInTheDocument();
   expect(saveButton()).toBeEnabled();
 });
 

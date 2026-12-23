@@ -31,6 +31,7 @@ export { default as chevronLeftIcon } from './chevron-left';
 export { default as chevronRightIcon } from './chevron-right';
 export { default as chevronUpIcon } from './chevron-up';
 export { default as CircleAlertIcon } from './circle-alert';
+export { default as CircleCrossIcon } from './circle-cross';
 export { default as CircleInfoIcon } from './circle-info';
 export { default as clockIcon } from './clock';
 export { default as collapseMenuIcon } from './collapse-menu';
