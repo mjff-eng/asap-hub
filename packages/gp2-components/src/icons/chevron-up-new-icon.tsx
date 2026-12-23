@@ -1,5 +1,8 @@
 /* istanbul ignore file */
+import { pixels } from '@asap-hub/react-components';
 import { FC } from 'react';
+
+const { remUnit } = pixels;
 
 const paths = {
   16: 'M7.52637 5.41797C7.82095 5.17766 8.25567 5.19513 8.53028 5.46973L12.5303 9.46973C12.8232 9.76262 12.8232 10.2374 12.5303 10.5303C12.2374 10.8232 11.7626 10.8232 11.4697 10.5303L8 7.06055L4.53028 10.5303C4.23738 10.8232 3.76262 10.8232 3.46973 10.5303C3.17684 10.2374 3.17684 9.76262 3.46973 9.46973L7.46973 5.46973L7.52637 5.41797Z',
@@ -13,8 +16,8 @@ interface ChevronUpNewIconProps {
 const ChevronUpNewIcon: FC<ChevronUpNewIconProps> = ({ size = 24 }) => (
   <svg
     viewBox={`0 0 ${size} ${size}`}
-    width={`${size / 16}rem`}
-    height={`${size / 16}rem`}
+    width={remUnit(size)}
+    height={remUnit(size)}
     fill="#1C1F21"
     xmlns="http://www.w3.org/2000/svg"
   >
