@@ -7,6 +7,7 @@ import {
   usePrevious,
   useScrollToHash,
 } from '@asap-hub/react-components';
+import { useFlags } from '@asap-hub/react-context';
 import { isModalRoute } from '@asap-hub/routing';
 import { css } from '@emotion/react';
 import {
@@ -21,7 +22,7 @@ import {
 } from 'react';
 import { useLocation } from 'react-router';
 import UserMenu from '../molecules/UserMenu';
-import { NavigationHeader } from '../organisms';
+import { MobileMenu, NavigationHeader } from '../organisms';
 
 const MainNavigation = lazy(
   () =>
@@ -78,6 +79,13 @@ const menuStyles = css({
   },
 });
 
+const fullWidthMenuStyles = css({
+  gridColumn: '1 / -1',
+  alignSelf: 'start',
+  maxHeight: '100%',
+  backgroundColor: 'transparent',
+});
+
 const menuMenuShownStyles = css({
   visibility: 'visible',
   transform: 'translateX(0)',
@@ -100,9 +108,12 @@ const Layout: FC<LayoutProps> = ({
   children,
   projects,
   workingGroups,
+  interestGroups = [],
   userId,
 }) => {
   const [menuShown, setMenuShown] = useState(false);
+  const { isEnabled } = useFlags();
+  const showMobileMenu = isEnabled('GP2_INTEREST_GROUPS');
 
   let location: ReturnType<typeof useLocation> | undefined;
   let prevLocation: ReturnType<typeof useLocation> | undefined;
@@ -139,6 +150,7 @@ const Layout: FC<LayoutProps> = ({
             userId={userId}
             projects={projects}
             workingGroups={workingGroups}
+            interestGroups={interestGroups}
           />
         </div>
 
@@ -155,21 +167,44 @@ const Layout: FC<LayoutProps> = ({
         <div css={[overlayStyles, menuShown && overlayMenuShownStyles]}>
           <Overlay shown={menuShown} onClick={() => setMenuShown(false)} />
         </div>
-        <div css={[menuStyles, menuShown && menuMenuShownStyles]}>
-          <div css={[mainMenuStyles]}>
-            <Suspense fallback={<Loading />}>
-              <MainNavigation />
-            </Suspense>
-          </div>
-          <div css={[userMenuStyles]}>
-            <UserMenu
+        {showMobileMenu ? (
+          <div
+            css={[
+              menuStyles,
+              fullWidthMenuStyles,
+              menuShown && menuMenuShownStyles,
+            ]}
+          >
+            <MobileMenu
+              menuShown={menuShown}
               userId={userId}
               projects={projects}
               workingGroups={workingGroups}
-              closeUserMenu={setMenuShown}
-            />
+              interestGroups={interestGroups}
+            >
+              <Suspense fallback={<Loading />}>
+                <MainNavigation />
+              </Suspense>
+            </MobileMenu>
           </div>
-        </div>
+        ) : (
+          <div css={[menuStyles, menuShown && menuMenuShownStyles]}>
+            <div css={[mainMenuStyles]}>
+              <Suspense fallback={<Loading />}>
+                <MainNavigation />
+              </Suspense>
+            </div>
+            <div css={[userMenuStyles]}>
+              <UserMenu
+                userId={userId}
+                projects={projects}
+                workingGroups={workingGroups}
+                interestGroups={interestGroups}
+                closeUserMenu={setMenuShown}
+              />
+            </div>
+          </div>
+        )}
       </article>
     </ToastStack>
   );
