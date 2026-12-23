@@ -1,5 +1,6 @@
 import { gp2 as gp2Model } from '@asap-hub/model';
 import {
+  Button,
   Card,
   Display,
   formatDate,
@@ -13,6 +14,7 @@ import {
 } from '@asap-hub/react-components';
 import { gp2 as gp2Routing } from '@asap-hub/routing';
 import { css } from '@emotion/react';
+import { useState } from 'react';
 
 import { AssociationList } from '../molecules';
 
@@ -50,6 +52,17 @@ const tagListContainerStyles = css({
   marginBottom: rem(24),
 });
 
+const showMoreStyles = css({
+  display: 'flex',
+  justifyContent: 'center',
+  borderTop: `1px solid ${colour.border.tertiary}`,
+  paddingTop: rem(16),
+  marginBottom: rem(16),
+});
+
+export const AUTHORS_TRUNCATE_FROM = 12;
+const CARD_AUTHORS_MAX = 3;
+
 type OutputCardProps = Pick<
   gp2Model.OutputResponse,
   | 'id'
@@ -69,6 +82,46 @@ type OutputCardProps = Pick<
 > & {
   detailedView?: boolean;
   showTags?: boolean;
+};
+
+type OutputAuthorsProps = Pick<OutputCardProps, 'authors' | 'detailedView'>;
+
+const OutputAuthors: React.FC<OutputAuthorsProps> = ({
+  authors,
+  detailedView,
+}) => {
+  const [showAll, setShowAll] = useState(false);
+  const users = authors.map((author) => ({
+    ...author,
+    href: author.id && gp2Routing.users({}).user({ userId: author.id }).$,
+  }));
+
+  if (!detailedView) {
+    return <UsersList users={users} max={CARD_AUTHORS_MAX} />;
+  }
+
+  const isTruncated = users.length > AUTHORS_TRUNCATE_FROM;
+
+  return (
+    <>
+      <UsersList
+        users={
+          isTruncated && !showAll
+            ? users.slice(0, AUTHORS_TRUNCATE_FROM)
+            : users
+        }
+      />
+      {isTruncated && (
+        <div css={showMoreStyles}>
+          <Button linkStyle onClick={() => setShowAll(!showAll)}>
+            {showAll
+              ? 'View Less'
+              : `View ${users.length - AUTHORS_TRUNCATE_FROM} More`}
+          </Button>
+        </div>
+      )}
+    </>
+  );
 };
 
 const OutputCard: React.FC<OutputCardProps> = ({
@@ -123,13 +176,7 @@ const OutputCard: React.FC<OutputCardProps> = ({
           </LinkHeadline>
         </div>
       )}
-      <UsersList
-        users={authors.map((author) => ({
-          ...author,
-          href: author.id && gp2Routing.users({}).user({ userId: author.id }).$,
-        }))}
-        max={detailedView ? undefined : 3}
-      />
+      <OutputAuthors authors={authors} detailedView={detailedView} />
       <div
         css={entitiesStyles}
         className={`${mainEntity.type === 'Projects' ? 'reverse' : ''}`}
