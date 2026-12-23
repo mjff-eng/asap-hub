@@ -1,8 +1,9 @@
 import { ComponentProps } from 'react';
+import { UserResponse } from '@asap-hub/model';
 import { isUserOnboardable } from '@asap-hub/validation';
 import { network } from '@asap-hub/routing';
-import { User } from '@auth0/auth0-spa-js';
-import { OnboardingFooter } from '@asap-hub/react-components';
+import { getAboutGroup, OnboardingFooter } from '@asap-hub/react-components';
+import { useFlags } from '@asap-hub/react-context';
 
 import { useUserById } from '../network/users/state';
 import { useCurrentUserProfileTabRoute } from './current-user-profile-tab-route';
@@ -11,161 +12,154 @@ export type UserOnboardingResult = NonNullable<
   ComponentProps<typeof OnboardingFooter>['onboardable']
 >;
 
-const orderedSteps = [
-  'Details',
-  'Role',
-  'Expertise',
-  'Questions',
-  'Biography',
-] as const;
+type ProfileTabRoute = NonNullable<
+  ReturnType<typeof useCurrentUserProfileTabRoute>
+>;
 
-const staffOrderedSteps = [
-  'Details',
-  'Role',
-  'Expertise',
-  'Biography',
-] as const;
+type ValidationField = keyof Omit<
+  ReturnType<typeof isUserOnboardable>,
+  'isOnboardable'
+>;
 
-const fieldToStep: Record<
-  keyof Omit<ReturnType<typeof isUserOnboardable>, 'isOnboardable'>,
-  (typeof orderedSteps)[number] | (typeof staffOrderedSteps)[number]
-> = {
-  city: 'Details',
-  institution: 'Details',
-  country: 'Details',
-  jobTitle: 'Details',
-  biography: 'Biography',
-  questions: 'Questions',
-  tags: 'Expertise',
-  teams: 'Role',
-  researchInterests: 'Role',
-  responsibilities: 'Role',
+type Step = UserOnboardingResult['incompleteSteps'][number] & {
+  fields: ValidationField[];
 };
-const staffSteps = (
-  profileTab: NonNullable<ReturnType<typeof useCurrentUserProfileTabRoute>>,
-  user: User,
-): Record<
-  (typeof staffOrderedSteps)[number],
-  { modalHref: string; label: string }
-> => ({
-  Details: {
-    label: 'Details',
-    modalHref: profileTab({}).editPersonalInfo({}).$,
-  },
-  Role: {
-    label: 'Role',
-    modalHref: network({})
-      .users({})
-      .user({ userId: user.id })
-      .research({})
-      .editRole({}).$,
-  },
-  Expertise: {
-    label: 'Expertise',
-    modalHref: network({})
-      .users({})
-      .user({ userId: user.id })
-      .research({})
-      .editExpertiseAndResources({}).$,
-  },
-  Biography: {
+
+const roleFields: ValidationField[] = [
+  'teams',
+  'researchInterests',
+  'responsibilities',
+];
+
+const detailsStep = (profileTab: ProfileTabRoute): Step => ({
+  label: 'Details',
+  modalHref: profileTab({}).editPersonalInfo({}).$,
+  fields: ['city', 'institution', 'country', 'jobTitle'],
+});
+
+const legacySteps = (
+  profileTab: ProfileTabRoute,
+  userId: string,
+  isStaff: boolean,
+): Step[] => {
+  const userRoute = network({}).users({}).user({ userId });
+  const research = userRoute.research({});
+  return [
+    detailsStep(profileTab),
+    {
+      label: 'Role',
+      modalHref: research.editRole({}).$,
+      fields: roleFields,
+    },
+    {
+      label: 'Expertise',
+      modalHref: research.editExpertiseAndResources({}).$,
+      fields: ['tags'],
+    },
+    ...(isStaff
+      ? []
+      : [
+          {
+            label: 'Questions',
+            modalHref: research.editQuestions({}).$,
+            fields: ['questions' as const],
+          },
+        ]),
+    {
+      label: 'Biography',
+      modalHref: userRoute.about({}).editBiography({}).$,
+      fields: ['biography'],
+    },
+  ];
+};
+
+const newUserDetailPageSteps = (
+  profileTab: ProfileTabRoute,
+  userId: string,
+): Step[] => {
+  const overview = network({}).users({}).user({ userId }).overview({});
+  return [
+    detailsStep(profileTab),
+    {
+      label: 'Role',
+      modalHref: overview.editRole({}).$,
+      fields: roleFields,
+    },
+    {
+      label: 'Expertise',
+      modalHref: overview.editExpertiseAndResources({}).$,
+      fields: ['tags'],
+    },
+    {
+      label: 'Biography',
+      modalHref: overview.editBiography({}).$,
+      fields: ['biography', 'questions'],
+    },
+  ];
+};
+
+const aboutGroupSteps = (
+  profileTab: ProfileTabRoute,
+  userId: string,
+): Step[] => [
+  detailsStep(profileTab),
+  {
     label: 'Biography',
     modalHref: network({})
       .users({})
-      .user({ userId: user.id })
-      .about({})
+      .user({ userId })
+      .overview({})
       .editBiography({}).$,
+    fields: ['biography'],
   },
-});
-const defaultSteps = (
-  profileTab: NonNullable<ReturnType<typeof useCurrentUserProfileTabRoute>>,
-  user: User,
-): Record<
-  (typeof orderedSteps)[number],
-  { modalHref: string; label: string }
-> => ({
-  Details: {
-    label: 'Details',
-    modalHref: profileTab({}).editPersonalInfo({}).$,
-  },
-  Role: {
-    label: 'Role',
-    modalHref: network({})
-      .users({})
-      .user({ userId: user.id })
-      .research({})
-      .editRole({}).$,
-  },
-  Expertise: {
-    label: 'Expertise',
-    modalHref: network({})
-      .users({})
-      .user({ userId: user.id })
-      .research({})
-      .editExpertiseAndResources({}).$,
-  },
-  Questions: {
-    label: 'Questions',
-    modalHref: network({})
-      .users({})
-      .user({ userId: user.id })
-      .research({})
-      .editQuestions({}).$,
-  },
-  Biography: {
-    label: 'Biography',
-    modalHref: network({})
-      .users({})
-      .user({ userId: user.id })
-      .about({})
-      .editBiography({}).$,
-  },
-});
+];
+
+const getSteps = ({
+  profileTab,
+  user,
+  isAboutGroupProfile,
+  isNewUserDetailPage,
+}: {
+  profileTab: ProfileTabRoute;
+  user: UserResponse;
+  isAboutGroupProfile: boolean;
+  isNewUserDetailPage: boolean;
+}): Step[] => {
+  if (isAboutGroupProfile) {
+    return aboutGroupSteps(profileTab, user.id);
+  }
+  return isNewUserDetailPage
+    ? newUserDetailPageSteps(profileTab, user.id)
+    : legacySteps(profileTab, user.id, user.role === 'Staff');
+};
 
 export const useOnboarding = (id: string): UserOnboardingResult | undefined => {
   const user = useUserById(id);
   const profileTab = useCurrentUserProfileTabRoute();
+  const { isEnabled } = useFlags();
 
   if (!user || !profileTab) {
     return undefined;
   }
-  const { isOnboardable, ...onboardingValidation } = isUserOnboardable(user);
+  const isAboutGroupProfile = !!getAboutGroup(user);
+  const { isOnboardable, ...onboardingValidation } = isUserOnboardable(user, {
+    aboutGroupProfiles: isAboutGroupProfile,
+  });
 
-  if (user.role === 'Staff') {
-    return {
-      isOnboardable,
-      totalSteps: Object.keys(staffSteps(profileTab, user)).length,
-      incompleteSteps: staffOrderedSteps.reduce<
-        UserOnboardingResult['incompleteSteps']
-      >((acc, stepKey) => {
-        const fieldsToCheck = Object.entries(fieldToStep)
-          .filter(([, step]) => step === stepKey)
-          .map(([field]) => field);
-
-        return fieldsToCheck.some((field) =>
-          Object.keys(onboardingValidation).includes(field),
-        )
-          ? [...acc, staffSteps(profileTab, user)[stepKey]]
-          : acc;
-      }, []),
-    };
-  }
+  const steps = getSteps({
+    profileTab,
+    user,
+    isAboutGroupProfile,
+    isNewUserDetailPage: isEnabled('NEW_USER_DETAIL_PAGE'),
+  });
 
   return {
     isOnboardable,
-    totalSteps: Object.keys(defaultSteps(profileTab, user)).length,
-    incompleteSteps: orderedSteps.reduce<
-      UserOnboardingResult['incompleteSteps']
-    >((acc, stepKey) => {
-      const fieldsToCheck = Object.entries(fieldToStep)
-        .filter(([, step]) => step === stepKey)
-        .map(([field]) => field);
-
-      return fieldsToCheck.some((field) =>
-        Object.keys(onboardingValidation).includes(field),
+    totalSteps: steps.length,
+    incompleteSteps: steps
+      .filter(({ fields }) =>
+        fields.some((field) => field in onboardingValidation),
       )
-        ? [...acc, defaultSteps(profileTab, user)[stepKey]]
-        : acc;
-    }, []),
+      .map(({ label, modalHref }) => ({ label, modalHref })),
   };
 };

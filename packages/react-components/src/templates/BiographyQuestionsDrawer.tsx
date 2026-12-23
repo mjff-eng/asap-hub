@@ -138,6 +138,7 @@ type BiographyQuestionsDrawerProps = Pick<
 > & {
   readonly onSave?: (data: UserPatchRequest) => void | Promise<void>;
   readonly backHref: string;
+  readonly hideQuestions?: boolean;
 };
 
 const BiographyQuestionsDrawer: React.FC<BiographyQuestionsDrawerProps> = ({
@@ -146,8 +147,9 @@ const BiographyQuestionsDrawer: React.FC<BiographyQuestionsDrawerProps> = ({
   role,
   onSave = noop,
   backHref,
+  hideQuestions = false,
 }) => {
-  const showQuestions = role !== 'Staff';
+  const showQuestions = role !== 'Staff' && !hideQuestions;
   const initialQuestions = [
     ...questions,
     ...Array<string>(Math.max(requiredQuestions - questions.length, 0)).fill(

@@ -12,15 +12,17 @@ export const navigationPromptHandler = (
   user: User | null,
   pathname: string,
 ) => {
+  const isAllowed = (route: string) =>
+    pathname === route || pathname.startsWith(`${route}/`);
   const isNavigationBlocked =
-    user && !user?.onboarded
-      ? ![
-          network({}).users({}).user({ userId: user.id }).about({}).$,
-          network({}).users({}).user({ userId: user.id }).research({}).$,
+    user && !user.onboarded
+      ? pathname !== '/' &&
+        ![
+          network({}).users({}).user({ userId: user.id }).$,
           staticPages({}).terms({}).$,
           staticPages({}).privacyPolicy({}).$,
           logout({}).$,
-        ].find((route) => pathname === '/' || pathname.startsWith(route))
+        ].some(isAllowed)
       : false;
 
   if (isNavigationBlocked) {
