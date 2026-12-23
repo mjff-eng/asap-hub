@@ -5,6 +5,7 @@ type StatusPillProps = {
   status:
     | gp2.ProjectResponse['status']
     | gp2.ProjectResponse['milestones'][0]['status'];
+  noMargin?: boolean;
 };
 
 export const statusAccent: Record<
@@ -18,8 +19,8 @@ export const statusAccent: Record<
   'Not Started': 'error',
 };
 
-const StatusPill: React.FC<StatusPillProps> = ({ status }) => (
-  <Pill small={false} accent={statusAccent[status]}>
+const StatusPill: React.FC<StatusPillProps> = ({ status, noMargin }) => (
+  <Pill small={false} noMargin={noMargin} accent={statusAccent[status]}>
     {status}
   </Pill>
 );

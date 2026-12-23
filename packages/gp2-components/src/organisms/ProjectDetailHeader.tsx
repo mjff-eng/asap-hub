@@ -1,7 +1,6 @@
 import { gp2 as gp2Model } from '@asap-hub/model';
 import {
   Card,
-  CopyButton,
   mediaBelow,
   ExternalLinkIcon,
   informationIcon,
@@ -12,7 +11,6 @@ import {
   Subtitle,
   TabLink,
   TabNav,
-  colour,
   text,
 } from '@asap-hub/react-components';
 import { gp2 as gp2Routing } from '@asap-hub/routing';
@@ -23,6 +21,7 @@ import { ComponentProps } from 'react';
 import { projectsImage } from '../images';
 import { detailHeaderStyles } from '../layout';
 import CardWithBackground from '../molecules/CardWithBackground';
+import CopyEmailButton from '../molecules/CopyEmailButton';
 import ShareOutputButton from '../molecules/ShareOutputButton';
 
 import ProjectSummaryFooter from './ProjectSummaryFooter';
@@ -74,17 +73,6 @@ const infoIconStyles = css({
   display: 'inline-flex',
   svg: {
     stroke: 'currentcolor',
-  },
-});
-
-const copyButtonStyles = css({
-  backgroundColor: 'inherit',
-  borderColor: colour.brand.gp2[100],
-  ':hover, :focus': {
-    borderColor: colour.border.brand,
-  },
-  path: {
-    fill: colour.foreground.brand,
   },
 });
 
@@ -155,12 +143,7 @@ const ProjectDetailHeader: React.FC<ProjectDetailHeaderProps> = ({
                     Contact PM
                   </Link>
                 </span>
-                <CopyButton
-                  hoverTooltipText="Copy Email"
-                  clickTooltipText="Email Copied"
-                  onClick={() => navigator.clipboard.writeText(pmEmail)}
-                  overrideStyles={copyButtonStyles}
-                />
+                <CopyEmailButton email={pmEmail} />
               </div>
             </div>
           </div>

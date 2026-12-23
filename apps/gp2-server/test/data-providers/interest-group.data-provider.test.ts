@@ -7,8 +7,11 @@ import { InterestGroupContentfulDataProvider } from '../../src/data-providers/in
 import { getEntry, getEntryCollection } from '../fixtures/contentful.fixtures';
 import {
   getContentfulGraphqlInterestGroup,
+  getContentfulGraphqlInterestGroupProjectsMembersResponse,
   getContentfulGraphqlInterestGroupsResponse,
+  getContentfulGraphqlProjectMembersCollection,
   getInterestGroupDataObject,
+  getInterestGroupListItemDataObject,
   getListInterestGroupDataObject,
 } from '../fixtures/interest-group.fixtures';
 import { getContentfulGraphqlClientMock } from '../mocks/contentful-graphql-client.mock';
@@ -32,6 +35,8 @@ describe('Interest Group Data Provider', () => {
   const contentfulGraphqlClientMockServer =
     getGP2ContentfulGraphqlClientMockServer({
       InterestGroups: () => getContentfulGraphqlInterestGroup(),
+      ProjectsMembersCollection: () =>
+        getContentfulGraphqlProjectMembersCollection(),
     });
   const interestGroupDataProviderWithMockServer =
     new InterestGroupContentfulDataProvider(
@@ -104,7 +109,7 @@ describe('Interest Group Data Provider', () => {
 
       expect(result).toEqual({
         total: 2,
-        items: [getInterestGroupDataObject()],
+        items: [getInterestGroupListItemDataObject()],
       });
     });
   });
@@ -207,7 +212,7 @@ describe('Interest Group Data Provider', () => {
 
       expect(result).toEqual({
         total: 2,
-        items: [getInterestGroupDataObject()],
+        items: [getInterestGroupListItemDataObject()],
       });
     });
 
@@ -318,6 +323,18 @@ describe('Interest Group Data Provider', () => {
   });
 
   describe('FetchById', () => {
+    const mockFetchById = (
+      interestGroup: gp2Contentful.FetchInterestGroupByIdQuery['interestGroups'],
+      projectsMembers: gp2Contentful.FetchInterestGroupProjectsMembersQuery = getContentfulGraphqlInterestGroupProjectsMembersResponse(),
+    ) => {
+      contentfulGraphqlClientMock.request.mockImplementation(
+        async (query: unknown) =>
+          query === gp2Contentful.FETCH_INTEREST_GROUP_PROJECTS_MEMBERS
+            ? projectsMembers
+            : { interestGroups: interestGroup },
+      );
+    };
+
     test('Should fetch the interest group from graphql', async () => {
       const result =
         await interestGroupDataProviderWithMockServer.fetchById('id');
@@ -326,16 +343,14 @@ describe('Interest Group Data Provider', () => {
     });
 
     test('Should return null when the interest group is not found', async () => {
-      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
-        interestGroups: null,
-      });
+      mockFetchById(null);
 
       expect(await interestGroupDataProvider.fetchById('not-found')).toBeNull();
     });
 
     test('Should return defaults when optional fields are null', async () => {
-      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
-        interestGroups: getContentfulGraphqlInterestGroup({
+      mockFetchById(
+        getContentfulGraphqlInterestGroup({
           title: null,
           shortDescription: null,
           active: null,
@@ -353,7 +368,7 @@ describe('Interest Group Data Provider', () => {
             publishedVersion: null,
           },
         }),
-      });
+      );
 
       const result = await interestGroupDataProvider.fetchById('id');
 
@@ -373,14 +388,20 @@ describe('Interest Group Data Provider', () => {
       });
     });
 
-    test('Should default calendar name, project title and user names to empty strings', async () => {
+    test('Should default calendar name, project title and user names to empty strings and the project member count to zero', async () => {
       const interestGroup = getContentfulGraphqlInterestGroup();
-      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
-        interestGroups: {
+      mockFetchById(
+        {
           ...interestGroup,
           calendar: { sys: { id: 'calendar-1' }, name: null },
           projectsCollection: {
-            items: [{ sys: { id: 'project-1' }, title: null }],
+            items: [
+              {
+                sys: { id: 'project-1' },
+                title: null,
+                status: 'Paused',
+              },
+            ],
           },
           leadersCollection: {
             items: [
@@ -399,12 +420,15 @@ describe('Interest Group Data Provider', () => {
             ],
           },
         },
-      });
+        { interestGroups: null },
+      );
 
       const result = await interestGroupDataProvider.fetchById('id');
 
       expect(result?.calendar).toEqual({ id: 'calendar-1', name: '' });
-      expect(result?.projects).toEqual([{ id: 'project-1', title: '' }]);
+      expect(result?.projects).toEqual([
+        { id: 'project-1', title: '', status: 'Paused', membersCount: 0 },
+      ]);
       expect(result?.leaders).toEqual([
         {
           userId: 'user-1',
@@ -419,9 +443,7 @@ describe('Interest Group Data Provider', () => {
     });
 
     test('Should return the leader display name with the nickname and the avatar url', async () => {
-      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
-        interestGroups: getContentfulGraphqlInterestGroup(),
-      });
+      mockFetchById(getContentfulGraphqlInterestGroup());
 
       const result = await interestGroupDataProvider.fetchById('id');
 
@@ -440,9 +462,7 @@ describe('Interest Group Data Provider', () => {
     });
 
     test('Should return inactive leaders with their inactive since date', async () => {
-      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
-        interestGroups: getContentfulGraphqlInterestGroup(),
-      });
+      mockFetchById(getContentfulGraphqlInterestGroup());
 
       const result = await interestGroupDataProvider.fetchById('id');
 
@@ -456,21 +476,19 @@ describe('Interest Group Data Provider', () => {
 
     test('Should skip null leaders, leaders without a user and leaders with an unknown role', async () => {
       const interestGroup = getContentfulGraphqlInterestGroup();
-      const [leader] = interestGroup.leadersCollection!.items;
-      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
-        interestGroups: {
-          ...interestGroup,
-          leadersCollection: {
-            items: [
-              leader,
-              null,
-              { ...leader, sys: { id: 'leader-no-user' }, user: null },
-              { ...leader, sys: { id: 'leader-bad-role' }, role: 'Member' },
-            ],
-          },
-          projectsCollection: { items: [null] },
-          tagsCollection: { items: [null] },
+      const [leader = null] = interestGroup.leadersCollection!.items;
+      mockFetchById({
+        ...interestGroup,
+        leadersCollection: {
+          items: [
+            leader,
+            null,
+            { ...leader, sys: { id: 'leader-no-user' }, user: null },
+            { ...leader, sys: { id: 'leader-bad-role' }, role: 'Member' },
+          ],
         },
+        projectsCollection: { items: [null] },
+        tagsCollection: { items: [null] },
       });
 
       const result = await interestGroupDataProvider.fetchById('id');
@@ -480,6 +498,65 @@ describe('Interest Group Data Provider', () => {
       ]);
       expect(result?.projects).toEqual([]);
       expect(result?.tags).toEqual([]);
+    });
+
+    test('Should fetch the project members of the interest group', async () => {
+      mockFetchById(getContentfulGraphqlInterestGroup());
+
+      await interestGroupDataProvider.fetchById('interest-group-1');
+
+      expect(contentfulGraphqlClientMock.request).toHaveBeenCalledWith(
+        gp2Contentful.FETCH_INTEREST_GROUP_PROJECTS_MEMBERS,
+        { id: 'interest-group-1' },
+      );
+    });
+
+    test('Should count only members whose user is published and onboarded, the same way the project page does', async () => {
+      mockFetchById(getContentfulGraphqlInterestGroup(), {
+        interestGroups: {
+          projectsCollection: {
+            items: [
+              {
+                sys: { id: 'project-1' },
+                membersCollection: {
+                  items: [
+                    { user: { sys: { id: 'user-1' }, onboarded: true } },
+                    { user: { sys: { id: 'user-2' }, onboarded: false } },
+                    { user: { sys: { id: 'user-3' }, onboarded: null } },
+                    { user: null },
+                    null,
+                  ],
+                },
+              },
+            ],
+          },
+        },
+      });
+
+      const result = await interestGroupDataProvider.fetchById('id');
+
+      expect(result?.projects).toEqual([
+        expect.objectContaining({ id: 'project-1', membersCount: 1 }),
+      ]);
+    });
+
+    test('Should set the member count to zero for a project missing from the members query', async () => {
+      mockFetchById(getContentfulGraphqlInterestGroup(), {
+        interestGroups: {
+          projectsCollection: {
+            items: [
+              null,
+              { sys: { id: 'project-1' }, membersCollection: null },
+            ],
+          },
+        },
+      });
+
+      const result = await interestGroupDataProvider.fetchById('id');
+
+      expect(result?.projects).toEqual([
+        expect.objectContaining({ id: 'project-1', membersCount: 0 }),
+      ]);
     });
   });
 });

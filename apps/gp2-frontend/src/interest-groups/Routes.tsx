@@ -41,7 +41,7 @@ const RoutesComponent: React.FC<Record<string, never>> = () => {
           }
         />
         <Route
-          path={interestGroups({}).interestGroup.template}
+          path={`${interestGroups({}).interestGroup.template}/*`}
           element={
             <Frame title="Interest Group">
               <InterestGroupDetail />

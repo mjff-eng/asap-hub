@@ -48,7 +48,7 @@ const mapInterestGroupToPublicInterestGroup = (
   calendar: interestGroup.calendar,
   leaders: interestGroup.leaders,
   contactEmail: interestGroup.contactEmail,
-  projects: interestGroup.projects,
+  projects: interestGroup.projects.map(({ id, title }) => ({ id, title })),
   tags: interestGroup.tags,
   addedDate: interestGroup.addedDate,
   publishDate: interestGroup.publishDate,
