@@ -40,13 +40,14 @@ const ProjectsBody: React.FC<ProjectsBodyProps> = ({
         </ResultList>
       </div>
     ) : (
-      <div style={{ marginTop: rem(80) }}>
+      <div>
         <EmptyState
           icon={noProjectsIcon}
           title={'No projects available.'}
           description={
             'When a GP2 admin creates a project, it will be listed here.'
           }
+          paddingTop={0}
         />
       </div>
     )}
