@@ -21,7 +21,7 @@ describe('DropdownOption', () => {
         <DropdownOption href="/working-groups">Working Groups</DropdownOption>
       </MemoryRouter>,
     );
-    expect(screen.getByText('Working Groups')).toHaveStyleRule(
+    expect(screen.getByText('Working Groups').parentElement).toHaveStyleRule(
       'background-color',
       colour.background['color-brand'],
     );
@@ -33,10 +33,25 @@ describe('DropdownOption', () => {
         <DropdownOption href="/working-groups">Working Groups</DropdownOption>
       </MemoryRouter>,
     );
-    expect(screen.getByText('Working Groups')).not.toHaveStyleRule(
-      'background-color',
-      colour.background['color-brand'],
+    expect(
+      screen.getByText('Working Groups').parentElement,
+    ).not.toHaveStyleRule('background-color', colour.background['color-brand']);
+  });
+
+  it('shows the icon before the label', () => {
+    render(
+      <MemoryRouter>
+        <DropdownOption
+          href="/working-groups"
+          icon={<svg data-testid="option-icon" />}
+        >
+          Working Groups
+        </DropdownOption>
+      </MemoryRouter>,
     );
+    expect(
+      screen.getByRole('link', { name: 'Working Groups' }),
+    ).toContainElement(screen.getByTestId('option-icon'));
   });
 
   it('uses the grey hover of the design', () => {
@@ -45,7 +60,7 @@ describe('DropdownOption', () => {
         <DropdownOption href="/working-groups">Working Groups</DropdownOption>
       </MemoryRouter>,
     );
-    expect(screen.getByText('Working Groups')).toHaveStyleRule(
+    expect(screen.getByText('Working Groups').parentElement).toHaveStyleRule(
       'background-color',
       colour.background.hover,
       { target: ':hover' },

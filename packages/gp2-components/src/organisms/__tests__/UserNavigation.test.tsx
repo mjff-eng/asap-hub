@@ -1,5 +1,7 @@
+import '@emotion/jest';
 import { disable, enable, reset } from '@asap-hub/flags';
 import { gp2 as gp2Fixtures } from '@asap-hub/fixtures';
+import { colour, pixels } from '@asap-hub/react-components';
 import { useCurrentUserGP2 } from '@asap-hub/react-context';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -11,6 +13,8 @@ jest.mock('@asap-hub/react-context', () => ({
   ...jest.requireActual('@asap-hub/react-context'),
   useCurrentUserGP2: jest.fn(),
 }));
+
+const { rem } = pixels;
 
 const mockUseCurrentUserGP2 = useCurrentUserGP2 as jest.MockedFunction<
   typeof useCurrentUserGP2
@@ -91,5 +95,36 @@ describe('UserNavigation with the interest groups flag', () => {
 
     expect(button.querySelector('polyline')).toBeNull();
     expect(button.querySelector('title')).toHaveTextContent('Chevron Up');
+  });
+
+  it('opens the new user menu when clicked', async () => {
+    renderNavigation();
+
+    await userEvent.click(screen.getByLabelText(/toggle.+user menu/i));
+
+    expect(screen.getByRole('link', { name: /sign out$/i })).toBeVisible();
+  });
+
+  it('draws the menu with the design border and corners', async () => {
+    renderNavigation();
+
+    await userEvent.click(screen.getByLabelText(/toggle.+user menu/i));
+
+    const menu = screen.getByRole('navigation');
+    expect(menu).toHaveStyleRule(
+      'border',
+      `1px solid ${colour.border.button.secondary.hover}`,
+    );
+    expect(menu).toHaveStyleRule('border-radius', rem(4));
+  });
+
+  it('scrolls inside the menu when it is taller than the screen', async () => {
+    renderNavigation();
+
+    await userEvent.click(screen.getByLabelText(/toggle.+user menu/i));
+
+    const menu = screen.getByRole('navigation');
+    expect(menu).toHaveStyleRule('max-height', `calc(100vh - ${rem(96)})`);
+    expect(menu).toHaveStyleRule('overflow-y', 'auto');
   });
 });
