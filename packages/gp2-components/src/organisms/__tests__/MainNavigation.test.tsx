@@ -42,6 +42,14 @@ describe('MainNavigation', () => {
         .forEach((link) => expect(link.querySelector('svg')).not.toBeNull());
     });
 
+    it('shows the tags search link in the menu only, below laptop', () => {
+      renderNavigation();
+      const [tagsSearch] = screen.getAllByRole('listitem').slice(-1);
+      expect(tagsSearch).toHaveStyleRule('display', 'none', {
+        media: '(min-width: 64.0625em)',
+      });
+    });
+
     it('links Groups straight to the working groups', () => {
       renderNavigation();
 
@@ -267,13 +275,13 @@ describe('MainNavigation', () => {
         screen.getByRole('button', { name: 'Groups' }),
       ).not.toHaveStyleRule('font-weight', '500');
     });
-  });
 
-  it('shows the tags search link in the menu only, below laptop', () => {
-    renderNavigation();
-    const [tagsSearch] = screen.getAllByRole('listitem').slice(-1);
-    expect(tagsSearch).toHaveStyleRule('display', 'none', {
-      media: '(min-width: 64.0625em)',
+    it('leaves the tags search link out of the menu', () => {
+      renderNavigation();
+
+      expect(
+        screen.queryByRole('link', { name: /tags search/i }),
+      ).not.toBeInTheDocument();
     });
   });
 });

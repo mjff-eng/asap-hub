@@ -7,6 +7,7 @@ import { useFlags } from '@asap-hub/react-context';
 import { css } from '@emotion/react';
 import { ComponentProps } from 'react';
 import { headerLinkStyles, headerMenuItemSlotStyles } from '../layout';
+import DropdownOption from './DropdownOption';
 import HeaderMenuItem from './HeaderMenuItem';
 
 const { rem } = pixels;
@@ -38,10 +39,11 @@ const NavigationLink: React.FC<ComponentProps<typeof Link>> = ({
   ...props
 }) => {
   const { isEnabled } = useFlags();
+  const isNewNavigation = isEnabled('GP2_INTEREST_GROUPS');
 
   return (
     <>
-      {isEnabled('GP2_INTEREST_GROUPS') ? (
+      {isNewNavigation ? (
         <span css={[desktopOnlyStyles, headerMenuItemSlotStyles]}>
           <HeaderMenuItem href={props.href}>{children}</HeaderMenuItem>
         </span>
@@ -60,9 +62,13 @@ const NavigationLink: React.FC<ComponentProps<typeof Link>> = ({
         </span>
       )}
       <span css={mobileOnlyStyles}>
-        <Link {...props} icon={icon} squareBorder>
-          {children}
-        </Link>
+        {isNewNavigation ? (
+          <DropdownOption href={props.href}>{children}</DropdownOption>
+        ) : (
+          <Link {...props} icon={icon} squareBorder>
+            {children}
+          </Link>
+        )}
       </span>
     </>
   );
