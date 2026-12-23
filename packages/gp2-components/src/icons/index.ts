@@ -40,6 +40,7 @@ export { default as regionSouthAmericaIcon } from './region-south-america-icon';
 export { default as rightArrowIcon } from './right-arrow-icon';
 export { default as roleIcon } from './role-icon';
 export { default as shieldIcon } from './shield-icon';
+export { default as signOutIcon } from './sign-out-icon';
 export { default as speakerIcon } from './speaker-icon';
 export { default as userCircleIcon } from './user-circle-icon';
 export { default as UserIcon } from './user-icon';
