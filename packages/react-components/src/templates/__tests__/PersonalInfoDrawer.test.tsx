@@ -78,9 +78,9 @@ it('marks the required fields', async () => {
     'State/ Province',
     'City',
   ].forEach((title) =>
-    expect(screen.getByText(title).nextSibling?.textContent).toContain(
-      'required',
-    ),
+    expect(
+      screen.getByText(title, { selector: 'strong' }).nextSibling?.textContent,
+    ).toContain('required'),
   );
 });
 

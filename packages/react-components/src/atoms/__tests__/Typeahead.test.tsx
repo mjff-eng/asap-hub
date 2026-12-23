@@ -84,7 +84,7 @@ it('gets greyed out when disabled', () => {
     'background-color',
     colour.background.disabled,
   );
-  const disabledInput = container.querySelector('input');
+  const disabledInput = container.querySelector('textarea');
   expect(disabledInput).toBeDisabled();
 
   rerender(<Typeahead suggestions={['LHR', 'LGW']} value="LHR" />);
@@ -101,7 +101,7 @@ it('gets greyed out when disabled', () => {
     'background-color',
     colour.background.disabled,
   );
-  const enabledInput = container.querySelector('input');
+  const enabledInput = container.querySelector('textarea');
   expect(enabledInput).not.toBeDisabled();
 });
 
@@ -111,7 +111,7 @@ describe('invalidity', () => {
       <Typeahead suggestions={['LHR', 'LGW']} value="LHR" />,
     );
     // In react-select v5, use findParentWithStyle from the input to check invalid state via borderColor
-    const inputBefore = container.querySelector('input')!;
+    const inputBefore = container.querySelector('textarea')!;
     expect(
       findParentWithStyle(inputBefore, 'borderStyle')?.element,
     ).not.toHaveStyleRule('border-color', colour.border.error);
@@ -124,7 +124,7 @@ describe('invalidity', () => {
       />,
     );
     // After rerender with validation message, control should have the error border
-    const inputAfter = container.querySelector('input')!;
+    const inputAfter = container.querySelector('textarea')!;
     expect(
       findParentWithStyle(inputAfter, 'borderStyle')?.element,
     ).toHaveStyleRule('border-color', colour.border.error);
@@ -138,7 +138,7 @@ describe('invalidity', () => {
     await userEvent.tab();
     await waitFor(() => {
       // In react-select v5, use findParentWithStyle from the input to check invalid state via borderColor
-      const inputElement = container.querySelector('input')!;
+      const inputElement = container.querySelector('textarea')!;
       expect(
         findParentWithStyle(inputElement, 'borderStyle')?.element,
       ).toHaveStyleRule('border-color', colour.border.error);
@@ -193,5 +193,65 @@ describe('async', () => {
     await userEvent.type(input, 'example');
 
     await waitFor(() => expect(onChange).toHaveBeenCalledWith('example'));
+  });
+});
+
+describe('multi-line value', () => {
+  it('renders the value in a textarea so that it can wrap', () => {
+    const { getByDisplayValue } = render(
+      <Typeahead suggestions={[]} value="A very long institution name" />,
+    );
+    expect(getByDisplayValue('A very long institution name').tagName).toBe(
+      'TEXTAREA',
+    );
+  });
+
+  it('replaces pasted line breaks with a space', async () => {
+    const handleChange = jest.fn();
+    const { getByDisplayValue } = render(
+      <Typeahead suggestions={[]} value="" onChange={handleChange} />,
+    );
+    await userEvent.click(getByDisplayValue(''));
+    await userEvent.paste('University\nof London');
+    expect(handleChange).toHaveBeenLastCalledWith('University of London');
+  });
+
+  it('submits the form on Enter instead of adding a line break', async () => {
+    const handleSubmit = jest.fn((event: React.FormEvent) =>
+      event.preventDefault(),
+    );
+    const handleChange = jest.fn();
+    const loadOptions = jest.fn().mockResolvedValue([]);
+    const { getByDisplayValue } = render(
+      <form onSubmit={handleSubmit}>
+        <Typeahead
+          loadOptions={loadOptions}
+          value="LHR"
+          onChange={handleChange}
+        />
+      </form>,
+    );
+    await userEvent.type(getByDisplayValue('LHR'), '{Enter}');
+    expect(handleSubmit).toHaveBeenCalledTimes(1);
+    expect(handleChange).not.toHaveBeenCalled();
+  });
+
+  it('selects the focused suggestion on Enter without submitting', async () => {
+    const handleSubmit = jest.fn((event: React.FormEvent) =>
+      event.preventDefault(),
+    );
+    const handleChange = jest.fn();
+    const { getByDisplayValue } = render(
+      <form onSubmit={handleSubmit}>
+        <Typeahead
+          suggestions={['LHR', 'LGW']}
+          value=""
+          onChange={handleChange}
+        />
+      </form>,
+    );
+    await userEvent.type(getByDisplayValue(''), 'LG{Enter}');
+    expect(handleChange).toHaveBeenLastCalledWith('LGW');
+    expect(handleSubmit).not.toHaveBeenCalled();
   });
 });
