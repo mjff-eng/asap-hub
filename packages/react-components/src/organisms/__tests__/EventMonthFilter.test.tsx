@@ -110,6 +110,35 @@ describe('extra filters', () => {
     await userEvent.click(screen.getByRole('button', { name: /select year/i }));
     expect(screen.getByText('TYPE OF EVENT')).toBeVisible();
   });
+
+  const getAllOfYearFooter = async () => {
+    await clickOnTheFilter();
+    return screen.getByRole('button', { name: /all of 2026/i })
+      .parentElement as HTMLElement;
+  };
+
+  const getClearAllFooter = async () => {
+    await clickOnTheFilter();
+    await userEvent.click(screen.getByRole('button', { name: /select year/i }));
+    return screen.getByRole('button', { name: 'Clear all' })
+      .parentElement as HTMLElement;
+  };
+
+  it.each([
+    ['all of year', getAllOfYearFooter],
+    ['clear all', getClearAllFooter],
+  ])('replace the divider above %s', async (_, getFooter) => {
+    renderEventMonthFilter({ children: 'TYPE OF EVENT' });
+    expect(getComputedStyle(await getFooter()).paddingTop).toBe('');
+  });
+
+  it.each([
+    ['all of year', getAllOfYearFooter],
+    ['clear all', getClearAllFooter],
+  ])('leave the divider above %s when there are none', async (_, getFooter) => {
+    renderEventMonthFilter();
+    expect(getComputedStyle(await getFooter()).paddingTop).not.toBe('');
+  });
 });
 
 describe('month grid', () => {

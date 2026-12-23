@@ -370,7 +370,7 @@ const EventMonthFilter: React.FC<EventMonthFilterProps> = ({
               })}
             </ul>
           </div>
-          <div css={[footerStyles, clearAllStyles]}>
+          <div css={[!children && footerStyles, clearAllStyles]}>
             <Button linkStyle onClick={() => onChangeSelection(new Set())}>
               <span css={css({ fontWeight: 'bold' })}>Clear all</span>
             </Button>
@@ -404,7 +404,7 @@ const EventMonthFilter: React.FC<EventMonthFilterProps> = ({
               );
             })}
           </ul>
-          <div css={footerStyles}>
+          <div css={!children && footerStyles}>
             <button
               type="button"
               css={[rowStyles, isYearSelected && selectedStyles]}
