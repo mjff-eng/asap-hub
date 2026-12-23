@@ -186,15 +186,32 @@ describe('MainNavigation', () => {
       ).toEqual(['Working Groups', 'Interest Groups']);
     });
 
-    it('highlights Groups while the menu is open', async () => {
+    it('uses the brand text for the open Groups button from laptop up', async () => {
       renderNavigation('/projects');
 
       await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
 
       expect(screen.getByRole('button', { name: 'Groups' })).toHaveStyleRule(
+        'color',
+        colour.foreground.brand,
+        { media: laptopQuery },
+      );
+    });
+
+    it('does not select Groups below laptop when the menu is open', async () => {
+      renderNavigation('/projects');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
+
+      const groups = screen.getByRole('button', { name: 'Groups' });
+      expect(groups).not.toHaveStyleRule(
         'background-color',
         colour.background['color-brand'],
       );
+      expect(groups).not.toHaveStyleRule('font-weight', '500');
+      expect(groups).not.toHaveStyleRule('fill', colour.foreground.brand, {
+        target: /svg>path/,
+      });
     });
 
     it('uses the lighter blue for the open Groups button in the header', async () => {
@@ -227,7 +244,7 @@ describe('MainNavigation', () => {
       },
     );
 
-    it('uses the medium weight for the open Groups button', async () => {
+    it('uses the medium weight for the open Groups button from laptop up', async () => {
       renderNavigation('/projects');
 
       await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
@@ -235,6 +252,7 @@ describe('MainNavigation', () => {
       expect(screen.getByRole('button', { name: 'Groups' })).toHaveStyleRule(
         'font-weight',
         '500',
+        { media: laptopQuery },
       );
     });
 
@@ -249,7 +267,7 @@ describe('MainNavigation', () => {
       expect(button.querySelector('title')).toHaveTextContent('Chevron Up');
     });
 
-    it('colours the Groups chevron brand while the menu is open', async () => {
+    it('colours the Groups chevron brand while the menu is open from laptop up', async () => {
       renderNavigation('/projects');
 
       await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
@@ -257,7 +275,7 @@ describe('MainNavigation', () => {
       expect(screen.getByRole('button', { name: 'Groups' })).toHaveStyleRule(
         'fill',
         colour.foreground.brand,
-        { target: /svg>path/ },
+        { media: laptopQuery, target: /svg>path/ },
       );
     });
 
