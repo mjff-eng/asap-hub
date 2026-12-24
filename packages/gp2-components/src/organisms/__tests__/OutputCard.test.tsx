@@ -1,6 +1,14 @@
 import { gp2 } from '@asap-hub/fixtures';
 import { render, screen } from '@testing-library/react';
-import OutputCard from '../OutputCard';
+import userEvent from '@testing-library/user-event';
+import OutputCard, { AUTHORS_TRUNCATE_FROM } from '../OutputCard';
+
+const createAuthors = (count: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    ...gp2.createUserResponse(),
+    displayName: `Author ${index + 1}`,
+    id: `author-${index + 1}`,
+  }));
 
 describe('OutputCard', () => {
   const defaultProps = gp2.createOutputResponse();
@@ -166,6 +174,48 @@ describe('OutputCard', () => {
           `/users/john-${i}`,
         );
       }
+    });
+
+    it(`does not show the view more button with ${AUTHORS_TRUNCATE_FROM} authors`, () => {
+      render(
+        <OutputCard
+          {...gp2.createOutputResponse()}
+          detailedView
+          authors={createAuthors(AUTHORS_TRUNCATE_FROM)}
+        />,
+      );
+
+      expect(screen.getByText(`Author ${AUTHORS_TRUNCATE_FROM}`)).toBeVisible();
+      expect(
+        screen.queryByRole('button', { name: /view/i }),
+      ).not.toBeInTheDocument();
+    });
+
+    it(`shows the first ${AUTHORS_TRUNCATE_FROM} authors and expands to every author`, async () => {
+      render(
+        <OutputCard
+          {...gp2.createOutputResponse()}
+          detailedView
+          authors={createAuthors(AUTHORS_TRUNCATE_FROM + 3)}
+        />,
+      );
+
+      expect(screen.getByText(`Author ${AUTHORS_TRUNCATE_FROM}`)).toBeVisible();
+      expect(
+        screen.queryByText(`Author ${AUTHORS_TRUNCATE_FROM + 1}`),
+      ).not.toBeInTheDocument();
+
+      await userEvent.click(
+        screen.getByRole('button', { name: 'View 3 More' }),
+      );
+      expect(
+        screen.getByText(`Author ${AUTHORS_TRUNCATE_FROM + 3}`),
+      ).toBeVisible();
+
+      await userEvent.click(screen.getByRole('button', { name: 'View Less' }));
+      expect(
+        screen.queryByText(`Author ${AUTHORS_TRUNCATE_FROM + 1}`),
+      ).not.toBeInTheDocument();
     });
 
     it('renders an output with the last updated date', () => {
