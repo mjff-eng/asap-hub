@@ -1,6 +1,8 @@
 import { AlgoliaClient, algoliaSearchClientFactory } from '@asap-hub/algolia';
+import { NotFoundError } from '@asap-hub/errors';
 import { gp2 as gp2Model } from '@asap-hub/model';
 import { createProcessingFunction } from '@asap-hub/server-common';
+import { isBoom } from '@hapi/boom';
 import { EventBridgeEvent } from 'aws-lambda';
 import { algoliaApiKey, algoliaAppId, algoliaIndex } from '../../config';
 import UserController from '../../controllers/user.controller';
@@ -16,6 +18,10 @@ import logger from '../../utils/logger';
 import { sentryWrapper } from '../../utils/sentry-wrapper';
 import { WorkingGroupPayload } from '../event-bus';
 
+const isNotFoundError = (error: unknown) =>
+  (isBoom(error) && error.output.statusCode === 404) ||
+  error instanceof NotFoundError;
+
 export const indexUserWorkingGroupHandler = (
   workingGroupController: WorkingGroupController,
   userController: UserController,
@@ -28,13 +34,28 @@ export const indexUserWorkingGroupHandler = (
     'user',
     logger,
   );
+  const fetchCurrentMemberIds = async (workingGroupId: string) => {
+    try {
+      const { members } =
+        await workingGroupController.fetchById(workingGroupId);
+      return members.map(({ userId }) => userId);
+    } catch (error) {
+      if (isNotFoundError(error)) {
+        // Contentful stops returning a working group once it is unpublished or archived, but its previous members still need to be reindexed.
+        logger.info(
+          `Working group ${workingGroupId} not found, reindexing its previous members`,
+        );
+        return [];
+      }
+      throw error;
+    }
+  };
+
   return async (event) => {
     logger.debug(`Event ${event['detail-type']}`);
 
     const workingGroupId = event.detail.resourceId;
-    const { members: currentMembers } =
-      await workingGroupController.fetchById(workingGroupId);
-    const currentUserIds = currentMembers.map(({ userId }) => userId);
+    const currentUserIds = await fetchCurrentMemberIds(workingGroupId);
 
     const searchUsers = async (page = 0) => {
       const users = await algoliaClient.search(['user'], workingGroupId, {
@@ -49,7 +70,7 @@ export const indexUserWorkingGroupHandler = (
     const { userIds: previousUserIds, nbPages } = await searchUsers();
     for (let page = 1; page < nbPages; page += 1) {
       const { userIds } = await searchUsers(page);
-      previousUserIds.concat(userIds);
+      previousUserIds.push(...userIds);
     }
     const mergedUserIds = [...new Set([...currentUserIds, ...previousUserIds])];
 
