@@ -39,6 +39,7 @@ describe('getTeamIcon', () => {
       fundedTeam: {
         id: 'team-1',
         displayName: 'Test Team',
+        isAsapTeam: false,
         teamType: 'Discovery Team',
         researchTheme: 'Genetics',
       },
@@ -60,6 +61,7 @@ describe('getTeamIcon', () => {
       fundedTeam: {
         id: 'team-1',
         displayName: 'Test Team',
+        isAsapTeam: false,
         teamType: 'Resource Team',
         researchTheme: 'Genetics',
       },
@@ -145,6 +147,7 @@ describe('ProjectDetailHeader', () => {
     fundedTeam: {
       id: 'team-1',
       displayName: 'Alpha Team',
+      isAsapTeam: false,
       teamType: 'Discovery Team',
       researchTheme: 'Genetics',
     },
@@ -161,6 +164,7 @@ describe('ProjectDetailHeader', () => {
     fundedTeam: {
       id: 'team-2',
       displayName: 'Resource Team',
+      isAsapTeam: false,
       teamType: 'Resource Team',
       researchTheme: 'Genetics',
     },

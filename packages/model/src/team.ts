@@ -5,8 +5,6 @@ import { ProjectStatus, ProjectType } from './project';
 import { ResearchTagDataObject } from './research-tag';
 import { UserAward } from './user';
 
-export const ASAP_TEAM_NAME = 'ASAP';
-
 export const piRole = [
   'Lead PI (Core Leadership)',
   'Co-PI (Core Leadership)',
@@ -148,6 +146,7 @@ export type TeamDataObject = Omit<TeamCreateRequest, 'applicationNumber'> & {
   teamId?: string;
   grantId?: string;
   teamType: TeamType;
+  isAsapTeam: boolean;
   tags: Pick<ResearchTagDataObject, 'id' | 'name'>[];
   members: TeamMember[];
   lastModifiedDate: string;
@@ -196,6 +195,7 @@ export type TeamListItemDataObject = Pick<
   TeamDataObject,
   | 'id'
   | 'displayName'
+  | 'isAsapTeam'
   | 'inactiveSince'
   | 'teamStatus'
   | 'statusRank'

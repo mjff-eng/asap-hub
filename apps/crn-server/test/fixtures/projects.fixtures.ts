@@ -448,6 +448,7 @@ export const getExpectedDiscoveryProjectDetail = () => ({
   fundedTeam: {
     id: 'team-1',
     displayName: 'Discovery Team',
+    isAsapTeam: false,
     teamType: 'Discovery Team',
     researchTheme: 'Theme One',
     teamDescription: undefined,
@@ -473,6 +474,7 @@ export const getExpectedDiscoveryProjectDetailWithAllFields = () => ({
   fundedTeam: {
     id: 'team-1',
     displayName: 'Discovery Team',
+    isAsapTeam: false,
     teamType: 'Discovery Team',
     researchTheme: 'Theme One',
     teamDescription: 'Team description for discovery',

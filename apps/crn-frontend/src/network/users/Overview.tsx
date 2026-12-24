@@ -1,5 +1,5 @@
 import { Frame } from '@asap-hub/frontend-utils';
-import { ASAP_TEAM_NAME, UserResponse } from '@asap-hub/model';
+import { UserResponse } from '@asap-hub/model';
 import {
   BiographyQuestionsDrawer,
   BiographyQuestionsModal,
@@ -31,9 +31,7 @@ const Overview: React.FC<OverviewProps> = ({ user }) => {
   const researchTags = useResearchTags();
   const isTeamAsapMember =
     isEnabled('ABOUT_ASAP_TABS') &&
-    user.teams.some(
-      (team) => team.displayName === ASAP_TEAM_NAME && !team.inactiveSinceDate,
-    );
+    user.teams.some((team) => team.isAsapTeam && !team.inactiveSinceDate);
 
   return (
     <>

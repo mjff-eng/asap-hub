@@ -56,7 +56,7 @@ import { DateTime } from 'luxon';
 import { parseAwardsCollection, sortMembers } from '../transformers';
 import { TeamDataProvider } from '../types/teams.data-provider.types';
 import { parseResearchTags } from './research-tag.data-provider';
-import { getCleanTools } from '../../utils/team';
+import { getCleanTools, parseIsAsapTeam } from '../../utils/team';
 import { getCurrentLabs } from '../../utils/lab-membership';
 
 export type TeamByIdItem = NonNullable<
@@ -450,6 +450,7 @@ export const parseContentfulGraphQlTeamListItem = (
   return {
     id: item.sys.id ?? '',
     displayName: item.displayName ?? '',
+    isAsapTeam: parseIsAsapTeam(item),
     inactiveSince: item.inactiveSince ?? undefined,
     teamStatus,
     statusRank: teamStatusRank[teamStatus],
@@ -680,6 +681,7 @@ export const parseContentfulGraphQlTeam = (
     teamId: linkedProject?.projectId ?? undefined,
     teamType: (item.teamType as TeamType) ?? 'Discovery Team',
     displayName: item.displayName ?? '',
+    isAsapTeam: parseIsAsapTeam(item),
     inactiveSince: item.inactiveSince ?? undefined,
     teamStatus,
     statusRank: teamStatusRank[teamStatus],
@@ -767,6 +769,7 @@ export const parseContentfulGraphQlPublicTeam = (
   return {
     id: item.sys.id ?? '',
     displayName: item.displayName ?? '',
+    isAsapTeam: parseIsAsapTeam(item),
     inactiveSince: item.inactiveSince ?? undefined,
     teamStatus: item.inactiveSince ? 'Inactive' : 'Active',
     projectTitle: linkedProject?.title ?? '',

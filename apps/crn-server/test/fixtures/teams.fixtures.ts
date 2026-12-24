@@ -37,6 +37,7 @@ export const getContentfulGraphql = (teamById = false, teamId?: string) => ({
       ? { ...getContentfulGraphqlTeamById(teamId), linkedFrom: () => {} }
       : getContentfulGraphqlTeam(),
   TeamMembershipCollection: () => getContentfulGraphqlTeamMemberships(),
+  DiscoverCollection: () => ({ total: 0 }),
   Users: () => getContentfulGraphqlTeamMembers(),
   UsersTeamsCollection: () => getUsersTeamsCollection(),
   UsersLabMembershipsCollection: () =>
@@ -528,6 +529,7 @@ export const getListTeamResponse = (): ListTeamResponse => ({
 export const getTeamDataObject = (): TeamDataObject => ({
   id: 'team-id-0',
   displayName: 'Team A',
+  isAsapTeam: false,
   teamType: 'Discovery Team',
   teamStatus: 'Active',
   statusRank: 1,
@@ -602,6 +604,7 @@ export const getListPublicTeamResponse = (): ListPublicTeamResponse => ({
 export const getTeamListItemDataObject = (): TeamListItemDataObject => ({
   id: 'team-id-0',
   displayName: 'Team A',
+  isAsapTeam: false,
   teamType: 'Discovery Team',
   teamStatus: 'Active',
   statusRank: 1,

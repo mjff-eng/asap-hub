@@ -79,7 +79,12 @@ export type ProjectMember = {
 
 export type FundedTeam = Pick<
   TeamDataObject,
-  'id' | 'displayName' | 'teamType' | 'researchTheme' | 'teamDescription'
+  | 'id'
+  | 'displayName'
+  | 'isAsapTeam'
+  | 'teamType'
+  | 'researchTheme'
+  | 'teamDescription'
 >;
 
 export type DiscoveryProject = BaseProject & {

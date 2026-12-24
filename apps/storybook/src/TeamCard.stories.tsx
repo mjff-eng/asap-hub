@@ -21,6 +21,7 @@ const teamCardProps = () => {
   return {
     id: 'ee98d044-79a7-4028-915d-7f88793e3190',
     displayName: text('Display Name', 'Barnes, A.'),
+    isAsapTeam: false,
     projectTitle:
       'Caczis lu ugez fotsilaz ijmomi uliruti lerohe ji godmiw suuzu imatorok vuk nubozo eveoluf hec sacme sevce wizlec.',
     teamType: 'Discovery Team' as TeamType,

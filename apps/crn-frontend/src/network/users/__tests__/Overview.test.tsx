@@ -259,7 +259,12 @@ describe('editing tags as a Team ASAP member', () => {
     ...createUserResponse(),
     tags,
     teams: [
-      { id: 'team-asap', displayName: 'ASAP', role: 'Key Personnel' as const },
+      {
+        id: 'team-asap',
+        displayName: 'ASAP',
+        isAsapTeam: true,
+        role: 'Key Personnel' as const,
+      },
     ],
   };
 
