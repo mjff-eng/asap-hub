@@ -1,6 +1,8 @@
 import { AlgoliaClient, algoliaSearchClientFactory } from '@asap-hub/algolia';
+import { NotFoundError } from '@asap-hub/errors';
 import { gp2 as gp2Model } from '@asap-hub/model';
 import { createProcessingFunction } from '@asap-hub/server-common';
+import { isBoom } from '@hapi/boom';
 import { EventBridgeEvent } from 'aws-lambda';
 import { algoliaApiKey, algoliaAppId, algoliaIndex } from '../../config';
 import ProjectController from '../../controllers/project.controller';
@@ -16,6 +18,10 @@ import logger from '../../utils/logger';
 import { sentryWrapper } from '../../utils/sentry-wrapper';
 import { ProjectPayload } from '../event-bus';
 
+const isNotFoundError = (error: unknown) =>
+  (isBoom(error) && error.output.statusCode === 404) ||
+  error instanceof NotFoundError;
+
 export const indexUserProjectHandler = (
   projectController: ProjectController,
   userController: UserController,
@@ -28,13 +34,27 @@ export const indexUserProjectHandler = (
     'user',
     logger,
   );
+  const fetchCurrentMemberIds = async (projectId: string) => {
+    try {
+      const { members } = await projectController.fetchById(projectId);
+      return members.map(({ userId }) => userId);
+    } catch (error) {
+      if (isNotFoundError(error)) {
+        // Contentful stops returning a project once it is unpublished or archived, but its previous members still need to be reindexed.
+        logger.info(
+          `Project ${projectId} not found, reindexing its previous members`,
+        );
+        return [];
+      }
+      throw error;
+    }
+  };
+
   return async (event) => {
     logger.debug(`Event ${event['detail-type']}`);
 
     const projectId = event.detail.resourceId;
-    const { members: currentMembers } =
-      await projectController.fetchById(projectId);
-    const currentUserIds = currentMembers.map(({ userId }) => userId);
+    const currentUserIds = await fetchCurrentMemberIds(projectId);
 
     const searchUsers = async (page = 0) => {
       const users = await algoliaClient.search(['user'], projectId, {
