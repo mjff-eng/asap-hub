@@ -70,7 +70,7 @@ export const indexUserProjectHandler = (
     const { userIds: previousUserIds, nbPages } = await searchUsers();
     for (let page = 1; page < nbPages; page += 1) {
       const { userIds } = await searchUsers(page);
-      previousUserIds.concat(userIds);
+      previousUserIds.push(...userIds);
     }
     const mergedUserIds = [...new Set([...currentUserIds, ...previousUserIds])];
 

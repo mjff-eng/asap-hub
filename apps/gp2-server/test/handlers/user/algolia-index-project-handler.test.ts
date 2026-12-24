@@ -195,7 +195,8 @@ describe('Index Users on Project event handler', () => {
   test.each(possibleEvents)(
     'Should page though possible previous users for event %s',
     async (_name, event) => {
-      const userId = '32';
+      const firstPageUserId = '32';
+      const secondPageUserId = '33';
       const memberId = '11';
       const projectResponse = getProjectResponse({
         members: [
@@ -208,16 +209,14 @@ describe('Index Users on Project event handler', () => {
           },
         ],
       });
-      const previousUserResponse = getUserResponse({ id: userId });
       const listUserResponse = getListUsersResponse();
-      const algoliaRecord = createUserAlgoliaRecord(previousUserResponse);
       const firstAlgoliaResponse = createAlgoliaResponse<'user'>(
-        [algoliaRecord],
+        [createUserAlgoliaRecord(getUserResponse({ id: firstPageUserId }))],
         { nbPages: 2 },
       );
       const secondAlgoliaResponse = createAlgoliaResponse<'user'>(
-        [algoliaRecord],
-        { nbPages: 2 },
+        [createUserAlgoliaRecord(getUserResponse({ id: secondPageUserId }))],
+        { nbPages: 2, page: 1 },
       );
       projectControllerMock.fetchById.mockResolvedValueOnce(projectResponse);
       algoliaSearchClientMock.search
@@ -240,6 +239,12 @@ describe('Index Users on Project event handler', () => {
         projectId,
         { page: 1, hitsPerPage: 10 },
       );
+      expect(userControllerMock.fetch).toHaveBeenCalledWith({
+        filter: {
+          userIds: [memberId, firstPageUserId, secondPageUserId],
+        },
+        take: 10,
+      });
     },
   );
   test.each(possibleEvents)(
