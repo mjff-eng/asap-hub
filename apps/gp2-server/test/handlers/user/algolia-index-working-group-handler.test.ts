@@ -1,3 +1,4 @@
+import { NotFoundError } from '@asap-hub/errors';
 import { gp2 as gp2Model } from '@asap-hub/model';
 import Boom from '@hapi/boom';
 import { EventBridgeEvent } from 'aws-lambda';
@@ -56,6 +57,54 @@ describe('Index Users on Working Group event handler', () => {
     expect(userControllerMock.fetch).not.toHaveBeenCalled();
     expect(algoliaSearchClientMock.search).not.toHaveBeenCalled();
     expect(algoliaSearchClientMock.saveMany).not.toHaveBeenCalled();
+  });
+
+  describe.each([
+    ['NotFoundError', new NotFoundError(undefined, 'not found')],
+    ['Boom 404', Boom.notFound()],
+  ])('when the working group request fails with %s', (_errorName, error) => {
+    test.each(possibleEvents)(
+      'Should reindex the users previously linked to the working group for event %s',
+      async (_name, event) => {
+        const previousUserId = '32';
+        const previousUserResponse = getUserResponse({ id: previousUserId });
+        const listUserResponse = getListUsersResponse();
+        const algoliaRecord = createUserAlgoliaRecord(previousUserResponse);
+        const algoliaResponse = createAlgoliaResponse<'user'>([algoliaRecord]);
+        workingGroupControllerMock.fetchById.mockRejectedValueOnce(error);
+        algoliaSearchClientMock.search.mockResolvedValueOnce(algoliaResponse);
+        userControllerMock.fetch.mockResolvedValueOnce(listUserResponse);
+
+        await indexHandler(event);
+
+        expect(algoliaSearchClientMock.search).toHaveBeenCalledWith(
+          ['user'],
+          workingGroupId,
+          { page: 0, hitsPerPage: 10 },
+        );
+        expect(userControllerMock.fetch).toHaveBeenCalledWith({
+          filter: { userIds: [previousUserId] },
+          take: 10,
+        });
+        expect(algoliaSearchClientMock.saveMany).toHaveBeenCalledWith(
+          listUserResponse.items.map(mapPayload),
+        );
+      },
+    );
+
+    test('Should not fetch or save users when no users were linked to the working group', async () => {
+      workingGroupControllerMock.fetchById.mockRejectedValueOnce(error);
+      algoliaSearchClientMock.search.mockResolvedValueOnce(
+        createAlgoliaResponse<'user'>([]),
+      );
+
+      await indexHandler(
+        getWorkingGroupEvent(workingGroupId, 'WorkingGroupsUnpublished'),
+      );
+
+      expect(userControllerMock.fetch).not.toHaveBeenCalled();
+      expect(algoliaSearchClientMock.saveMany).not.toHaveBeenCalled();
+    });
   });
 
   test('Should throw the algolia error when saving the record fails', async () => {
@@ -169,7 +218,8 @@ describe('Index Users on Working Group event handler', () => {
   test.each(possibleEvents)(
     'Should page though possible previous users for event %s',
     async (_name, event) => {
-      const userId = '32';
+      const firstPageUserId = '32';
+      const secondPageUserId = '33';
       const memberId = '11';
       const projectResponse = getWorkingGroupResponse({
         members: [
@@ -182,16 +232,14 @@ describe('Index Users on Working Group event handler', () => {
           },
         ],
       });
-      const previousUserResponse = getUserResponse({ id: userId });
       const listUserResponse = getListUsersResponse();
-      const algoliaRecord = createUserAlgoliaRecord(previousUserResponse);
       const firstAlgoliaResponse = createAlgoliaResponse<'user'>(
-        [algoliaRecord],
+        [createUserAlgoliaRecord(getUserResponse({ id: firstPageUserId }))],
         { nbPages: 2 },
       );
       const secondAlgoliaResponse = createAlgoliaResponse<'user'>(
-        [algoliaRecord],
-        { nbPages: 2 },
+        [createUserAlgoliaRecord(getUserResponse({ id: secondPageUserId }))],
+        { nbPages: 2, page: 1 },
       );
       workingGroupControllerMock.fetchById.mockResolvedValueOnce(
         projectResponse,
@@ -218,6 +266,12 @@ describe('Index Users on Working Group event handler', () => {
         workingGroupId,
         { page: 1, hitsPerPage: 10 },
       );
+      expect(userControllerMock.fetch).toHaveBeenCalledWith({
+        filter: {
+          userIds: [memberId, firstPageUserId, secondPageUserId],
+        },
+        take: 10,
+      });
     },
   );
   test.each(possibleEvents)(
