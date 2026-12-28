@@ -30,12 +30,20 @@ const ProjectSummaryHeader: React.FC<ProjectSummaryHeaderProps> = ({
   opportunitiesAvailable,
 }) => (
   <div css={[rowStyles, css({ gap: rem(4) })]}>
-    <div css={css({ display: 'inline-flex', gap: rem(8) })}>
-      <StatusPill status={status} />
+    <div
+      css={css({ display: 'inline-flex', gap: rem(8), marginBottom: rem(12) })}
+    >
+      <StatusPill status={status} noMargin />
       {opportunitiesAvailable && (
-        <Pill small={false}>Opportunities available</Pill>
+        <Pill small={false} noMargin>
+          Opportunities available
+        </Pill>
       )}
-      {traineeProject && <Pill small={false}>Trainee project</Pill>}
+      {traineeProject && (
+        <Pill small={false} noMargin>
+          Trainee project
+        </Pill>
+      )}
     </div>
     {projectProposalUrl && (
       <div
