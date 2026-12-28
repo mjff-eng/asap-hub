@@ -71,3 +71,25 @@ it('does not render the edit link without an edit href', () => {
     screen.queryByRole('link', { name: 'Edit role' }),
   ).not.toBeInTheDocument();
 });
+
+it('renders the Team ASAP areas', () => {
+  render(
+    <UserProfileRoleNew
+      {...props}
+      teamAsapAreas={[
+        { id: 'area-1', name: 'Data Science', objective: 'Area objective' },
+      ]}
+    />,
+  );
+
+  expect(
+    screen.getByText('Tess works in Data Science, an area within Team ASAP'),
+  ).toBeVisible();
+  expect(screen.getByRole('link', { name: /View area/ })).toBeVisible();
+});
+
+it('does not render the Team ASAP areas without any', () => {
+  render(<UserProfileRoleNew {...props} />);
+
+  expect(screen.queryByText(/within Team ASAP/)).not.toBeInTheDocument();
+});

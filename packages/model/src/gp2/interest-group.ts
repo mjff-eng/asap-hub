@@ -1,9 +1,15 @@
 import { FetchPaginationOptions, ListResponse } from '../common';
 import { Calendar } from './common';
+import { ProjectStatus } from './project';
 import { TagDataObject } from './tag';
 
 export const interestGroupLeaderRole = ['Chair', 'Project Manager'] as const;
 export type InterestGroupLeaderRole = (typeof interestGroupLeaderRole)[number];
+
+export const isInterestGroupLeaderRole = (
+  role: string | null | undefined,
+): role is InterestGroupLeaderRole =>
+  interestGroupLeaderRole.includes(role as InterestGroupLeaderRole);
 
 export type InterestGroupLeader = {
   userId: string;
@@ -18,6 +24,9 @@ export type InterestGroupLeader = {
 export type InterestGroupProject = {
   id: string;
   title: string;
+  status: ProjectStatus;
+  // Only in the interest group detail.
+  membersCount?: number;
 };
 
 export type InterestGroupDataObject = {
@@ -62,12 +71,12 @@ export type PublicInterestGroupResponse = Pick<
   | 'calendar'
   | 'leaders'
   | 'contactEmail'
-  | 'projects'
   | 'tags'
   | 'addedDate'
   | 'publishDate'
   | 'systemPublishedVersion'
 > & {
+  projects: Pick<InterestGroupProject, 'id' | 'title'>[];
   lastModifiedDate: string;
 };
 

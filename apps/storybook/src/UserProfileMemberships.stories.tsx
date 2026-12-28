@@ -21,6 +21,7 @@ const meta: Meta<typeof UserProfileMemberships> = {
     ),
   ],
   argTypes: {
+    labMemberships: { control: false },
     projects: { control: false },
     teams: { control: false },
     workingGroups: { control: false },
@@ -62,6 +63,8 @@ const interestGroups: InterestGroupResponse[] = [
 
 export const Empty: Story = {
   args: {
+    id: userId,
+    labMemberships: [],
     projects: [],
     teams: [],
     workingGroups: [],
@@ -77,6 +80,21 @@ export const Empty: Story = {
 
 export const WithMemberships: Story = {
   args: {
+    id: userId,
+    labMemberships: [
+      {
+        id: 'l1',
+        name: 'Mars Lab',
+        labPrincipalInvestigatorId: userId,
+        teams: [{ id: 't1', displayName: 'Team Alpha' }],
+      },
+      { id: 'l2', name: 'Ferguson Lab', labPrincipalInvestigatorId: 'u7' },
+      {
+        id: 'l3',
+        name: 'Chen Lab',
+        inactiveSinceDate: '2023-02-15T12:00:00.000Z',
+      },
+    ],
     projects: [
       {
         id: 'discovery-project-1',

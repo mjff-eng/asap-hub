@@ -1,10 +1,12 @@
-import { UserDegree, UserPatchRequest } from '@asap-hub/model';
-import { Controller } from 'react-hook-form';
+import { UserDegree, UserPatchRequest, UserResponse } from '@asap-hub/model';
+import { useEffect, useState } from 'react';
+import { Control, Controller, useController, useWatch } from 'react-hook-form';
 
 import {
   LabeledDropdown,
   LabeledTextField,
   LabeledTypeahead,
+  ProfilePictureField,
 } from '../molecules';
 import { DrawerSection, EditDrawer } from '../organisms';
 import { noop } from '../utils';
@@ -38,7 +40,10 @@ const positionSuggestions = [
   'Research Associate',
 ];
 
+type StagedPicture = 'keep' | 'remove' | File;
+
 type FormValues = {
+  picture: StagedPicture;
   firstName: string;
   middleName: string;
   lastName: string;
@@ -55,6 +60,48 @@ const required = (message: string) => ({
   validate: (value: string) => value.trim() !== '' || message,
 });
 
+type PictureSectionProps = Pick<UserResponse, 'avatarUrl'> & {
+  control: Control<FormValues>;
+  enabled: boolean;
+};
+
+const PictureSection: React.FC<PictureSectionProps> = ({
+  avatarUrl,
+  control,
+  enabled,
+}) => {
+  const { field } = useController({ name: 'picture', control });
+  const [firstName, lastName] = useWatch({
+    control,
+    name: ['firstName', 'lastName'],
+  });
+
+  const picture = field.value;
+  const [previewUrl, setPreviewUrl] = useState<string>();
+  useEffect(() => {
+    if (!(picture instanceof File)) {
+      setPreviewUrl(undefined);
+      return undefined;
+    }
+    const url = URL.createObjectURL(picture);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [picture]);
+
+  return (
+    <DrawerSection>
+      <ProfilePictureField
+        avatarUrl={picture === 'keep' ? avatarUrl : previewUrl}
+        firstName={firstName}
+        lastName={lastName}
+        onImageSelect={field.onChange}
+        onImageRemove={() => field.onChange(avatarUrl ? 'remove' : 'keep')}
+        enabled={enabled}
+      />
+    </DrawerSection>
+  );
+};
+
 type PersonalInfoDrawerProps = Pick<
   UserPatchRequest,
   | 'firstName'
@@ -67,12 +114,15 @@ type PersonalInfoDrawerProps = Pick<
   | 'stateOrProvince'
   | 'city'
   | 'jobTitle'
-> & {
-  countrySuggestions: string[];
-  loadInstitutionOptions: (newValue?: string) => Promise<string[]>;
-  onSave?: (data: UserPatchRequest) => void | Promise<void>;
-  backHref: string;
-};
+> &
+  Pick<UserResponse, 'avatarUrl'> & {
+    countrySuggestions: string[];
+    loadInstitutionOptions: (newValue?: string) => Promise<string[]>;
+    onSave?: (data: UserPatchRequest) => void | Promise<void>;
+    onImageSelect?: (file: File) => void | Promise<void>;
+    onImageRemove?: () => void | Promise<void>;
+    backHref: string;
+  };
 
 const PersonalInfoDrawer: React.FC<PersonalInfoDrawerProps> = ({
   firstName = '',
@@ -85,16 +135,20 @@ const PersonalInfoDrawer: React.FC<PersonalInfoDrawerProps> = ({
   stateOrProvince = '',
   city = '',
   jobTitle = '',
+  avatarUrl,
 
   countrySuggestions,
   loadInstitutionOptions,
   onSave = noop,
+  onImageSelect = noop,
+  onImageRemove = noop,
   backHref,
 }) => (
   <EditDrawer<FormValues>
     title="Main details"
     backHref={backHref}
     defaultValues={{
+      picture: 'keep',
       firstName,
       middleName,
       lastName,
@@ -106,16 +160,23 @@ const PersonalInfoDrawer: React.FC<PersonalInfoDrawerProps> = ({
       stateOrProvince,
       city,
     }}
-    onSave={(values) =>
-      onSave(
+    onSave={async ({ picture, ...values }) => {
+      if (picture instanceof File) await onImageSelect(picture);
+      else if (picture === 'remove') await onImageRemove();
+      await onSave(
         Object.fromEntries(
           Object.entries(values).map(([key, value]) => [key, value.trim()]),
         ),
-      )
-    }
+      );
+    }}
   >
     {({ control, isSaving }) => (
       <>
+        <PictureSection
+          avatarUrl={avatarUrl}
+          control={control}
+          enabled={!isSaving}
+        />
         <DrawerSection title="Name">
           <Controller
             name="firstName"

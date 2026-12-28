@@ -36,8 +36,15 @@ describe('Routes', () => {
     expect(await screen.findByText('Interest group detail')).toBeVisible();
   });
 
-  it('renders the not found page for an unknown path', () => {
-    renderRoutes('/interest-groups/unknown/path');
+  it('renders the interest group detail page for its tabs', async () => {
+    renderRoutes('/interest-groups/ig-1/overview');
+
+    expect(await screen.findByText('Interest group detail')).toBeVisible();
+  });
+
+  // Paths with an id go to the detail page, which has its own not found route.
+  it('renders the not found page for a path without an interest group id', () => {
+    renderRoutes('/interest-groups//unknown');
 
     expect(screen.getByText(/can’t seem to find that page/i)).toBeVisible();
     expect(

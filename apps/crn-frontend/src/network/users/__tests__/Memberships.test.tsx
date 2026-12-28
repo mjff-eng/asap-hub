@@ -47,7 +47,12 @@ it('renders every membership card', async () => {
     screen
       .getAllByRole('region')
       .map((region) => region.getAttribute('aria-label')),
-  ).toEqual(['Projects', 'Teams', 'Interest Groups', 'Working Groups']);
+  ).toEqual(['Projects', 'Teams', 'Labs', 'Interest Groups', 'Working Groups']);
+  expect(
+    within(screen.getByRole('region', { name: 'Labs' })).getByText(
+      'No current labs.',
+    ),
+  ).toBeVisible();
 });
 
 it("renders the user's projects, teams and working groups", async () => {
@@ -65,6 +70,14 @@ it("renders the user's projects, teams and working groups", async () => {
     workingGroups: [
       { id: 'wg1', name: 'Data Sharing', role: 'Chair', active: true },
     ],
+    labMemberships: [
+      { id: 'l1', name: 'Mars Lab' },
+      {
+        id: 'l2',
+        name: 'Chen Lab',
+        inactiveSinceDate: '2023-02-15T12:00:00.000Z',
+      },
+    ],
   };
   await renderMemberships(user);
 
@@ -73,6 +86,9 @@ it("renders the user's projects, teams and working groups", async () => {
   expect(card('Teams').getAllByText('Alpha')[0]).toBeVisible();
   expect(card('Teams').getAllByText('Project Manager')[0]).toBeVisible();
   expect(card('Working Groups').getAllByText('Data Sharing')[0]).toBeVisible();
+  expect(card('Labs').getAllByText('Mars Lab')[0]).toBeVisible();
+  expect(card('Labs').getByText('Current (1)')).toBeVisible();
+  expect(card('Labs').getByText('Former (1)')).toBeVisible();
 });
 
 it('renders the interest groups fetched for the user', async () => {

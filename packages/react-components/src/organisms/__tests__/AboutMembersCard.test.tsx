@@ -68,3 +68,44 @@ it('shows 10 members and expands to show the rest', async () => {
 
   expect(screen.getAllByRole('listitem')).toHaveLength(10);
 });
+
+it('renders a title action and no description when none is given', () => {
+  render(
+    <AboutMembersCard
+      title="Members (1)"
+      titleAction={<a href="/whos-involved">See the team by area</a>}
+      members={createMembers(1)}
+    />,
+  );
+
+  expect(
+    screen.getByRole('link', { name: 'See the team by area' }),
+  ).toBeVisible();
+  expect(screen.queryByText('CNS Quest description')).not.toBeInTheDocument();
+});
+
+it('uses a custom second line', () => {
+  render(
+    <AboutMembersCard
+      title="Members (1)"
+      members={createMembers(1)}
+      getSecondLine={({ displayName }) => `Line for ${displayName}`}
+    />,
+  );
+
+  expect(screen.getByText('Line for Member 0')).toBeVisible();
+  expect(screen.queryByText('Job 0')).not.toBeInTheDocument();
+});
+
+it('limits the members to a custom number', () => {
+  render(
+    <AboutMembersCard
+      title="Members (10)"
+      members={createMembers(10)}
+      limit={8}
+    />,
+  );
+
+  expect(screen.getAllByRole('listitem')).toHaveLength(8);
+  expect(screen.getByRole('button', { name: 'View 2 More' })).toBeVisible();
+});

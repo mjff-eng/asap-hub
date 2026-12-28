@@ -54,6 +54,16 @@ const teamPage = network({})
   .about({}).$;
 
 const outputs = network({}).users({}).user({ userId: user.id }).outputs({}).$;
+const overview = network({}).users({}).user({ userId: user.id }).overview({}).$;
+const editRole = network({})
+  .users({})
+  .user({ userId: user.id })
+  .overview({})
+  .editRole({}).$;
+const foreignProfile = network({})
+  .users({})
+  .user({ userId: `${user.id}0` })
+  .overview({}).$;
 const privacy = staticPages({}).privacyPolicy({}).$;
 const tos = staticPages({}).terms({}).$;
 
@@ -263,13 +273,22 @@ describe('navigationPromptHandler', () => {
 
     const nonOnboardedUser = { ...user, onboarded: false };
 
-    [ownProfilePath, '/', privacy, tos].forEach((route) => {
+    [
+      ownProfilePath,
+      network({}).users({}).user({ userId: user.id }).$,
+      overview,
+      editRole,
+      outputs,
+      '/',
+      privacy,
+      tos,
+    ].forEach((route) => {
       const result = navigationPromptHandler(nonOnboardedUser, route);
       expect(result).toBeUndefined();
       expect(window.alert).not.toHaveBeenCalled();
     });
 
-    [teamPage, outputs].forEach((protectedRoute) => {
+    [teamPage, foreignProfile].forEach((protectedRoute) => {
       const result = navigationPromptHandler(nonOnboardedUser, protectedRoute);
       expect(result).toBe(false);
       expect(window.alert).toHaveBeenCalled();

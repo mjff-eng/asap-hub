@@ -30,6 +30,23 @@ it('shows a provided description', () => {
 });
 
 describe('tabs', () => {
+  it('hides the tabs and shows the first tab content', () => {
+    render(
+      <TabbedContent
+        {...props}
+        hideTabs
+        tabs={[
+          { tabTitle: 'First Tab', items: [{ name: 'item a' }], empty: '' },
+          { tabTitle: 'Second Tab', items: [{ name: 'item b' }], empty: '' },
+        ]}
+      />,
+    );
+
+    expect(screen.queryByText('First Tab')).not.toBeInTheDocument();
+    expect(screen.queryByText('Second Tab')).not.toBeInTheDocument();
+    expect(screen.getByText('item a')).toBeVisible();
+  });
+
   it('can switch to the second tab', () => {
     render(
       <TabbedContent

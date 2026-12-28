@@ -27,18 +27,20 @@ const labs: LabMembership[] = [
     id: 'l1',
     name: 'Mars Lab',
     labPrincipalInvestigatorId: userId,
-    team: { id: 't1', displayName: 'Team Alpha' },
+    teams: [
+      { id: 't1', displayName: 'Team Alpha', teamType: 'Discovery Team' },
+    ],
   },
   {
     id: 'l2',
     name: 'Ferguson Lab',
     labPrincipalInvestigatorId: 'u7',
-    team: { id: 't2', displayName: 'Team Beta' },
+    teams: [{ id: 't2', displayName: 'Team Beta', teamType: 'Resource Team' }],
   },
   {
     id: 'l3',
     name: 'Chen Lab',
-    team: { id: 't3', displayName: 'Team Gamma' },
+    teams: [{ id: 't3', displayName: 'Team Gamma' }],
     inactiveSinceDate: '2023-02-15T12:00:00.000Z',
   },
 ];
@@ -59,7 +61,7 @@ export const CurrentAndFormer: Story = {
 
 export const WithoutTeamData: Story = {
   args: {
-    labs: labs.map(({ team, inactiveSinceDate, ...lab }) => lab),
+    labs: labs.map(({ teams, inactiveSinceDate, ...lab }) => lab),
     userId,
     userAlumni: false,
   },
@@ -67,7 +69,7 @@ export const WithoutTeamData: Story = {
     docs: {
       description: {
         story:
-          'What the API returns today: labs without team or date left. The Team column stays empty until the API provides it.',
+          'Labs whose PI has no PI role in any team: the Team column is empty.',
       },
     },
   },

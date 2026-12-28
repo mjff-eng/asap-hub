@@ -156,6 +156,10 @@ export const getUserResponse = (): UserResponse => ({
     { id: 'cd7be4902', name: 'Brighton' },
     { id: 'cd7be4903', name: 'Liverpool' },
   ],
+  labMemberships: [
+    { id: 'cd7be4902', name: 'Brighton', teams: [] },
+    { id: 'cd7be4903', name: 'Liverpool', teams: [] },
+  ],
   researchTheme: ['PD Functional Genomics'],
 });
 
@@ -419,6 +423,10 @@ export const getUserDataObject = (): UserDataObject => ({
     { id: 'cd7be4902', name: 'Brighton' },
     { id: 'cd7be4903', name: 'Liverpool' },
   ],
+  labMemberships: [
+    { id: 'cd7be4902', name: 'Brighton', teams: [] },
+    { id: 'cd7be4903', name: 'Liverpool', teams: [] },
+  ],
 });
 
 export const getPublicUserDataObject = (): PublicUserDataObject => ({
@@ -458,6 +466,7 @@ export const getUserCreateDataObject = (): UserCreateDataObject => {
     id: _id,
     onboarded,
     labs,
+    labMemberships: _labMemberships,
     lastModifiedDate: _lastModifiedDate,
     createdDate: _createdDate,
     social: _social,

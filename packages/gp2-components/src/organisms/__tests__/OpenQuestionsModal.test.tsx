@@ -1,3 +1,4 @@
+import { mockScrollIntoView } from '@asap-hub/dom-test-utils';
 import { gp2 as gp2Fixtures } from '@asap-hub/fixtures';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -23,6 +24,7 @@ describe('OpenQuestionsModal', () => {
     );
 
   beforeEach(jest.resetAllMocks);
+  const scrollIntoView = mockScrollIntoView();
 
   it('renders a dialog with the right title', () => {
     renderOpenQuestions();
@@ -100,6 +102,17 @@ describe('OpenQuestionsModal', () => {
     await userEvent.type(emptyTextArea, newQuestion);
     expect(emptyTextArea).toHaveTextContent(newQuestion);
   });
+  it('scrolls to an added question', async () => {
+    renderOpenQuestions({ questions: ['a first question?'] });
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Add Another Question Add' }),
+    );
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.contexts[0]).toContainElement(
+      screen.getAllByRole('textbox')[1]!,
+    );
+  });
+
   it('removes the only question it exists and shows the add open question button', async () => {
     const onSave = jest.fn();
     const props = {

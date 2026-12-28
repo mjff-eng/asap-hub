@@ -156,7 +156,7 @@ type ProjectDetailHeaderProps = ProjectDetail & {
   readonly pointOfContactEmail?: string;
   readonly aboutHref: string;
   readonly workspaceHref?: string;
-  readonly milestonesHref: string;
+  readonly milestonesHref?: string;
   readonly complianceHref?: string;
   readonly outputsHref?: string;
   readonly draftOutputsHref?: string;
@@ -231,7 +231,9 @@ const ProjectDetailHeader = (project: ProjectDetailHeaderProps) => {
           nav={
             <TabNav>
               <TabLink href={aboutHref}>About</TabLink>
-              <TabLink href={milestonesHref}>Milestones</TabLink>
+              {milestonesHref ? (
+                <TabLink href={milestonesHref}>Milestones</TabLink>
+              ) : null}
               {workspaceHref ? (
                 <TabLink href={workspaceHref}>Workspace</TabLink>
               ) : null}

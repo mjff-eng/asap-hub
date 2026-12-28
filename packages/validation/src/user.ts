@@ -25,12 +25,20 @@ export type UserValidationResponse = {
   isOnboardable: boolean;
 } & UserValidationFields;
 
+type UserOnboardableOptions = {
+  aboutGroupProfiles?: boolean;
+};
+
 export const isUserOnboardable = (
   user: UserResponse,
+  { aboutGroupProfiles = false }: UserOnboardableOptions = {},
 ): UserValidationResponse => {
   const response: Omit<UserValidationResponse, 'isOnboardable'> = {};
+  const isAboutGroupProfile =
+    aboutGroupProfiles &&
+    !!(user.isScientificAdvisoryBoardMember || user.isCnsQuestMember);
 
-  if (user.role !== 'Staff' && user.role !== 'Guest') {
+  if (!isAboutGroupProfile && user.role !== 'Staff' && user.role !== 'Guest') {
     if (user.questions.length < 2) {
       response.questions = { valid: false };
     }
@@ -63,12 +71,14 @@ export const isUserOnboardable = (
     response.biography = { valid: false };
   }
 
-  if (!user.tags || user.tags.length < 5) {
-    response.tags = { valid: false };
-  }
+  if (!isAboutGroupProfile) {
+    if (!user.tags || user.tags.length < 5) {
+      response.tags = { valid: false };
+    }
 
-  if (!user.responsibilities) {
-    response.responsibilities = { valid: false };
+    if (!user.responsibilities) {
+      response.responsibilities = { valid: false };
+    }
   }
 
   if (Object.keys(response).length === 0) {

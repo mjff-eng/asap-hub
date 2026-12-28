@@ -1,5 +1,12 @@
 import { css } from '@emotion/react';
-import { createContext, createRef, FC, useContext, useState } from 'react';
+import {
+  createContext,
+  createRef,
+  FC,
+  TextareaHTMLAttributes,
+  useContext,
+  useState,
+} from 'react';
 import {
   components,
   InputActionMeta,
@@ -8,6 +15,7 @@ import {
 } from 'react-select';
 import AsyncCreatable from 'react-select/async-creatable';
 import Creatable from 'react-select/creatable';
+import { colour } from '../colors';
 import { useValidation, validationMessageStyles } from '../form';
 import { dropdownChevronIcon } from '../icons';
 import { loadingImage } from '../images';
@@ -22,6 +30,7 @@ interface TypeaheadOption {
 
 const containerStyles = css({
   flexBasis: '100%',
+  minWidth: 0,
 });
 
 const DropdownIndicator: FC = () => dropdownChevronIcon;
@@ -45,25 +54,85 @@ const InputContext = createContext<
   onBlur: noop,
   onInvalid: noop,
 });
-const Input = (
-  props: InputProps<TypeaheadOption, false, GroupBase<TypeaheadOption>>,
-) => {
+const inputContainerStyles = css({
+  gridArea: '1 / 1 / 2 / 3',
+  display: 'grid',
+  minWidth: 0,
+  margin: '0 2px',
+  '::after': {
+    content: 'attr(data-value) " "',
+    gridArea: '1 / 1',
+    visibility: 'hidden',
+    whiteSpace: 'pre-wrap',
+    overflowWrap: 'anywhere',
+  },
+});
+const inputStyles = css({
+  gridArea: '1 / 1',
+  boxSizing: 'border-box',
+  width: '100%',
+  minWidth: 0,
+  margin: 0,
+  padding: 0,
+  border: 0,
+  outline: 0,
+  resize: 'none',
+  overflow: 'hidden',
+  background: 'transparent',
+  font: 'inherit',
+  color: colour.foreground.primary,
+  whiteSpace: 'pre-wrap',
+  overflowWrap: 'anywhere',
+});
+
+const Input = ({
+  innerRef,
+  isDisabled,
+  value,
+  onBlur: onSelectBlur,
+  isHidden,
+  inputClassName,
+  type,
+  clearValue,
+  cx,
+  getStyles,
+  getClassNames,
+  getValue,
+  hasValue,
+  isMulti,
+  isRtl,
+  options,
+  selectOption,
+  selectProps,
+  setValue,
+  theme,
+  ...textareaProps
+}: InputProps<TypeaheadOption, false, GroupBase<TypeaheadOption>>) => {
   const { ref, onBlur, ...inputProps } = useContext(InputContext);
+  const setRef = (element: HTMLTextAreaElement | null) => {
+    const input = element as unknown as HTMLInputElement | null;
+    ref.current = input;
+    innerRef?.(input);
+  };
   return (
-    <components.Input
-      {...props}
-      {...inputProps}
-      isHidden={false}
-      onBlur={(event: React.FocusEvent<HTMLInputElement>) => {
-        props.onBlur?.(event);
-        onBlur(event);
-      }}
-      autoComplete="off"
-      innerRef={(element) => {
-        ref.current = element;
-        props.innerRef?.(element);
-      }}
-    />
+    <div css={inputContainerStyles} data-value={value ?? ''}>
+      <textarea
+        {...(textareaProps as unknown as TextareaHTMLAttributes<HTMLTextAreaElement>)}
+        {...(inputProps as unknown as TextareaHTMLAttributes<HTMLTextAreaElement>)}
+        css={inputStyles}
+        rows={1}
+        value={value}
+        disabled={isDisabled}
+        autoComplete="off"
+        onBlur={(event) => {
+          const inputEvent =
+            event as unknown as React.FocusEvent<HTMLInputElement>;
+          onSelectBlur?.(inputEvent);
+          onBlur(inputEvent);
+        }}
+        ref={setRef}
+      />
+    </div>
   );
 };
 
@@ -143,13 +212,25 @@ const Typeahead: FC<TypeaheadProps> = ({
     onInputChange: (newInputValue: string, { action }: InputActionMeta) => {
       switch (action) {
         case 'input-change':
-          onNewValue(newInputValue);
+          onNewValue(newInputValue.replace(/\s*[\r\n]+\s*/g, ' '));
           break;
       }
     },
   };
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (
+      event.key !== 'Enter' ||
+      event.defaultPrevented ||
+      event.nativeEvent.isComposing ||
+      !(event.target instanceof HTMLTextAreaElement)
+    ) {
+      return;
+    }
+    event.preventDefault();
+    event.target.form?.requestSubmit();
+  };
   return (
-    <div css={containerStyles}>
+    <div css={containerStyles} onKeyDown={onKeyDown}>
       <InputContext.Provider
         value={{ ...validationTargetProps, required, maxLength }}
       >

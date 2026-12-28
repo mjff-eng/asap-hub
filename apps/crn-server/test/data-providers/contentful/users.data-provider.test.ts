@@ -380,6 +380,72 @@ describe('User data provider', () => {
       expect(result!.labs).toEqual([
         { id: '1', name: 'Current', labPrincipalInvestigatorId: undefined },
       ]);
+      expect(result!.labMemberships).toEqual([
+        {
+          id: '1',
+          name: 'Current',
+          labPrincipalInvestigatorId: undefined,
+          teams: [],
+        },
+        {
+          id: '2',
+          name: 'Ended',
+          labPrincipalInvestigatorId: undefined,
+          teams: [],
+          inactiveSinceDate: '2021-01-01T00:00:00.000Z',
+        },
+      ]);
+    });
+
+    test("should list the teams in which the lab's PI has a PI role", async () => {
+      const piTeam = (id: string, role: string, teamType?: string) => ({
+        role,
+        team: { sys: { id }, displayName: `Team ${id}`, teamType },
+      });
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        users: getContentfulGraphqlUser({
+          labMembershipsCollection: getCurrentLabMemberships({
+            items: [
+              {
+                sys: { id: '1' },
+                name: 'My lab',
+                labPi: {
+                  sys: { id: 'pi-1' },
+                  teamsCollection: {
+                    items: [
+                      piTeam('a', 'Lead PI (Core Leadership)', 'Resource Team'),
+                      piTeam('b', 'Key Personnel'),
+                      piTeam('c', 'Collaborating PI'),
+                      piTeam('a', 'Co-PI (Core Leadership)'),
+                      { role: 'Collaborating PI', team: null },
+                      {
+                        role: 'Collaborating PI',
+                        team: { sys: { id: 'd' }, displayName: null },
+                      },
+                      null,
+                    ],
+                  },
+                },
+              } as any,
+            ],
+          }),
+        }),
+      });
+
+      const result = await userDataProvider.fetchById('123');
+
+      expect(result!.labMemberships).toEqual([
+        {
+          id: '1',
+          name: 'My lab',
+          labPrincipalInvestigatorId: 'pi-1',
+          teams: [
+            { id: 'a', displayName: 'Team a', teamType: 'Resource Team' },
+            { id: 'c', displayName: 'Team c', teamType: undefined },
+            { id: 'd', displayName: '', teamType: undefined },
+          ],
+        },
+      ]);
     });
 
     test('should map labPrincipalInvestigatorId when present', async () => {
@@ -3075,6 +3141,57 @@ describe('User data provider', () => {
 
       const result = await userDataProvider.fetchById('123');
       expect(result?.projects).toEqual([]);
+    });
+  });
+
+  describe('ASAP areas on user teams', () => {
+    const teamWithAreas = {
+      role: 'Key Personnel',
+      inactiveSinceDate: null,
+      team: { sys: { id: 'team-asap' }, displayName: 'ASAP' },
+      asapAreasCollection: {
+        items: [
+          {
+            sys: { id: 'area-1' },
+            name: 'Data Science',
+            objective: 'Builds the data platform.',
+          },
+          { sys: { id: 'area-2' }, name: null, objective: null },
+        ],
+      },
+    };
+
+    it('parses the areas onto a team when fetching a user by id', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        users: getContentfulGraphqlUser({
+          teamsCollection: { items: [teamWithAreas] },
+        }),
+      });
+
+      const result = await userDataProvider.fetchById('123');
+
+      expect(result!.teams[0]!.asapAreas).toEqual([
+        {
+          id: 'area-1',
+          name: 'Data Science',
+          objective: 'Builds the data platform.',
+        },
+        { id: 'area-2', name: '', objective: '' },
+      ]);
+    });
+
+    it('omits the areas key when a team has no areas', async () => {
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        users: getContentfulGraphqlUser({
+          teamsCollection: {
+            items: [{ ...teamWithAreas, asapAreasCollection: { items: [] } }],
+          },
+        }),
+      });
+
+      const result = await userDataProvider.fetchById('123');
+
+      expect(result!.teams[0]).not.toHaveProperty('asapAreas');
     });
   });
 

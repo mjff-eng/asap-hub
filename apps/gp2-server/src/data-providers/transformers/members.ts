@@ -120,13 +120,24 @@ const parseMember = <T extends string>(
   inactiveSinceDate: inactiveSinceDate ?? undefined,
 });
 
+type MemberWithOnboardedUser = {
+  user?: { onboarded?: boolean | null } | null;
+} | null;
+
+const isOnboardedMember = (member: MemberWithOnboardedUser) =>
+  !!member?.user?.onboarded;
+
+export const countMembers = (
+  members: { items: MemberWithOnboardedUser[] } | null | undefined,
+) => members?.items.filter(isOnboardedMember).length ?? 0;
+
 export const parseMembers = <T extends string>(members: MembersItem) =>
   members?.items
     .filter((member): member is RawMemberItem => member !== null)
     .reduce((membersList: gp2Model.Member<T>[], rawMember) => {
       const member = rawMember as MemberItem;
       const { user } = member;
-      if (!user?.onboarded) {
+      if (!user || !isOnboardedMember(member)) {
         return membersList;
       }
       const inactiveSinceDate =

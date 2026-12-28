@@ -2,6 +2,7 @@ import { FC, lazy, useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { v4 as uuid } from 'uuid';
 
+import { ASAP_TEAM_NAME } from '@asap-hub/model';
 import { NotFoundPage, TeamProfilePage } from '@asap-hub/react-components';
 import { useCurrentUserCRN } from '@asap-hub/react-context';
 import { network, useRouteParams } from '@asap-hub/routing';
@@ -10,7 +11,6 @@ import { useDismissable } from '../../hooks';
 
 import { useUpcomingAndPastEvents } from '../events';
 import ProfileSwitch from '../ProfileSwitch';
-import { ASAP_TEAM_NAME } from '../../constants';
 
 import { ManuscriptToastProvider } from './ManuscriptToastProvider';
 import { useTeamById } from './state';

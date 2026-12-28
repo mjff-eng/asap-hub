@@ -93,6 +93,25 @@ describe('ProjectContributors', () => {
     });
   });
 
+  describe('hidden collaborators', () => {
+    it('shows only the funded team, without tabs', () => {
+      render(
+        <ProjectContributors
+          fundedTeam={mockFundedTeam}
+          collaboratingTeams={makeCollaboratingTeams(2)}
+          hideCollaborators
+        />,
+      );
+
+      expect(
+        screen.getByText('View the funded team leading this project.'),
+      ).toBeVisible();
+      expect(screen.getByText('Test Team')).toBeVisible();
+      expect(screen.queryByText('Funded Team')).not.toBeInTheDocument();
+      expect(screen.queryByText(/Collaborators/)).not.toBeInTheDocument();
+    });
+  });
+
   describe('Individual-based projects (Project Members)', () => {
     it('renders all project members', () => {
       render(<ProjectContributors projectMembers={mockProjectMembers} />);

@@ -78,16 +78,124 @@ it('marks the required fields', async () => {
     'State/ Province',
     'City',
   ].forEach((title) =>
-    expect(screen.getByText(title).nextSibling?.textContent).toContain(
-      'required',
-    ),
+    expect(
+      screen.getByText(title, { selector: 'strong' }).nextSibling?.textContent,
+    ).toContain('required'),
   );
 });
 
-it('does not show a profile photo field', async () => {
-  await renderDrawer();
+describe('the profile picture', () => {
+  const avatarUrl = 'https://example.com/a.png';
+  const file = new File(['avatar'], 'avatar.png', { type: 'image/png' });
+  const fileInput = () =>
+    screen.getByLabelText<HTMLInputElement>('Profile picture file');
+  const avatar = () => screen.getByRole('img', { name: /profile picture/i });
 
-  expect(screen.queryByLabelText(/profile photo/i)).not.toBeInTheDocument();
+  beforeEach(() => {
+    URL.createObjectURL = jest.fn(() => 'blob:preview');
+    URL.revokeObjectURL = jest.fn();
+  });
+
+  it('shows the initials and an upload button when there is no picture', async () => {
+    await renderDrawer();
+
+    expect(avatar()).toHaveTextContent(
+      `${user.firstName[0]}${user.lastName[0]}`,
+    );
+    expect(
+      screen.getByRole('button', { name: /upload picture/i }),
+    ).toBeVisible();
+    expect(screen.queryByRole('button', { name: /remove/i })).toBeNull();
+  });
+
+  it('shows the picture with Edit and Remove when there is one', async () => {
+    await renderDrawer({ avatarUrl });
+
+    expect(avatar()).toHaveStyle({ backgroundImage: `url("${avatarUrl}")` });
+    expect(screen.getByRole('button', { name: /edit/i })).toBeVisible();
+    expect(screen.getByRole('button', { name: /remove/i })).toBeVisible();
+  });
+
+  it('previews a chosen picture and uploads it only on save', async () => {
+    const onImageSelect = jest.fn();
+    const onSave = jest.fn();
+    await renderDrawer({ onImageSelect, onSave });
+    expect(saveButton()).toBeDisabled();
+
+    await userEvent.upload(fileInput(), file);
+
+    expect(avatar()).toHaveStyle({ backgroundImage: 'url("blob:preview")' });
+    expect(screen.getByRole('button', { name: /edit/i })).toBeVisible();
+    expect(onImageSelect).not.toHaveBeenCalled();
+
+    await userEvent.click(saveButton());
+
+    await waitFor(() => expect(onImageSelect).toHaveBeenCalledWith(file));
+    expect(onSave).toHaveBeenCalledWith(
+      expect.not.objectContaining({ picture: expect.anything() }),
+    );
+    expect(await screen.findByText('About page')).toBeInTheDocument();
+  });
+
+  it('removes the picture only on save', async () => {
+    const onImageRemove = jest.fn();
+    await renderDrawer({ avatarUrl, onImageRemove });
+
+    await userEvent.click(screen.getByRole('button', { name: /remove/i }));
+
+    expect(
+      screen.getByRole('button', { name: /upload picture/i }),
+    ).toBeVisible();
+    expect(onImageRemove).not.toHaveBeenCalled();
+
+    await userEvent.click(saveButton());
+
+    await waitFor(() => expect(onImageRemove).toHaveBeenCalled());
+  });
+
+  it('has nothing to save after removing a picture that was just chosen', async () => {
+    const onImageRemove = jest.fn();
+    await renderDrawer({ onImageRemove });
+
+    await userEvent.upload(fileInput(), file);
+    await userEvent.click(screen.getByRole('button', { name: /remove/i }));
+
+    expect(saveButton()).toBeDisabled();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:preview');
+  });
+
+  it('removes the saved picture when a replacement is chosen and then removed', async () => {
+    const onImageSelect = jest.fn();
+    const onImageRemove = jest.fn();
+    await renderDrawer({ avatarUrl, onImageSelect, onImageRemove });
+
+    await userEvent.upload(fileInput(), file);
+    await userEvent.click(screen.getByRole('button', { name: /remove/i }));
+    await userEvent.click(saveButton());
+
+    await waitFor(() => expect(onImageRemove).toHaveBeenCalled());
+    expect(onImageSelect).not.toHaveBeenCalled();
+  });
+
+  it('uses the edited name for the initials', async () => {
+    await renderDrawer();
+
+    await userEvent.clear(screen.getByLabelText(/^first name/i));
+    await userEvent.type(screen.getByLabelText(/^first name/i), 'Zed');
+
+    expect(avatar()).toHaveTextContent(`Z${user.lastName[0]}`);
+  });
+
+  it('asks before discarding a staged picture', async () => {
+    await renderDrawer();
+    await userEvent.upload(fileInput(), file);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+
+    expect(
+      screen.getByRole('alertdialog', { name: 'Discard changes?' }),
+    ).toBeInTheDocument();
+  });
 });
 
 it('enables Save only once something changed', async () => {
@@ -204,25 +312,42 @@ it('says when no country matches', async () => {
   expect(screen.getByText('No countries match "xx"')).toBeVisible();
 });
 
-it('shows an error toast when saving fails and clears it on dismiss', async () => {
-  const onSave = jest.fn().mockRejectedValue(new Error('offline'));
+const notSaved = () =>
+  screen.queryByText(/Check your internet connection and try again\./);
+
+it('says when saving fails and lets the user try again', async () => {
+  const onSave = jest
+    .fn()
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce(undefined);
   await renderDrawer({ onSave });
 
   await userEvent.type(screen.getByLabelText(/nickname/i), 'Nick');
   await userEvent.click(saveButton());
 
-  expect(
-    await screen.findByText(/Details not saved\. Check your internet/),
-  ).toBeVisible();
-  expect(saveButton()).toBeDisabled();
+  expect(await screen.findByText('Details not saved.')).toBeVisible();
+  expect(notSaved()).toBeVisible();
+  expect(saveButton()).toBeEnabled();
+
+  await userEvent.click(saveButton());
+
+  expect(await screen.findByText('About page')).toBeVisible();
+  expect(onSave).toHaveBeenCalledTimes(2);
+});
+
+it('dismisses the message that saving failed', async () => {
+  const onSave = jest.fn().mockRejectedValue(new Error('offline'));
+  await renderDrawer({ onSave });
+
+  await userEvent.type(screen.getByLabelText(/nickname/i), 'Nick');
+  await userEvent.click(saveButton());
+  await screen.findByText('Details not saved.');
 
   await userEvent.click(
     screen.getByRole('button', { name: /dismiss message/i }),
   );
 
-  expect(
-    screen.queryByText(/Details not saved\. Check your internet/),
-  ).not.toBeInTheDocument();
+  expect(notSaved()).not.toBeInTheDocument();
   expect(saveButton()).toBeEnabled();
 });
 

@@ -814,6 +814,44 @@ describe('for a Scientific Advisory Board member', () => {
     expect(await screen.findByRole('dialog')).toBeVisible();
   });
 
+  it('edits the biography in the drawer, without open questions, when NEW_USER_DETAIL_PAGE is enabled', async () => {
+    enable('NEW_USER_DETAIL_PAGE');
+    await renderUserProfile(sabUser);
+
+    await userEvent.click(
+      await screen.findByRole('link', { name: 'Edit biography' }),
+    );
+    expect(
+      await screen.findByRole('dialog', { name: 'Biography' }),
+    ).toBeVisible();
+    expect(screen.getByLabelText(/biography details/i)).toBeVisible();
+    expect(
+      screen.queryByRole('heading', { name: /open questions/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('saves the biography from the drawer when NEW_USER_DETAIL_PAGE is enabled', async () => {
+    enable('NEW_USER_DETAIL_PAGE');
+    await renderUserProfile(sabUser);
+
+    await userEvent.click(
+      await screen.findByRole('link', { name: 'Edit biography' }),
+    );
+    await userEvent.type(
+      await screen.findByDisplayValue('Advisory board biography'),
+      ' 2',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(mockPatchUser).toHaveBeenCalledWith(
+        sabUser.id,
+        { biography: 'Advisory board biography 2' },
+        expect.any(String),
+      ),
+    );
+  });
+
   it('renders the regular profile when ABOUT_ASAP_TABS is disabled', async () => {
     disable('ABOUT_ASAP_TABS');
     await renderUserProfile(sabUser, { ownUserId: 'someone-else' });

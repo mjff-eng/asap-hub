@@ -12,13 +12,13 @@ const labs: LabMembership[] = [
     id: 'l1',
     name: 'Mars Lab',
     labPrincipalInvestigatorId: userId,
-    team: { id: 't1', displayName: 'Alpha' },
+    teams: [{ id: 't1', displayName: 'Alpha' }],
   },
   { id: 'l2', name: 'Ferguson Lab', labPrincipalInvestigatorId: 'u7' },
   {
     id: 'l3',
     name: 'Chen Lab',
-    team: { id: 't3', displayName: 'Gamma' },
+    teams: [{ id: 't3', displayName: 'Gamma' }],
     inactiveSinceDate: '2023-02-15T12:00:00.000Z',
   },
 ];
@@ -73,4 +73,52 @@ it('puts every lab under former for an alumni user', () => {
   expect(screen.getByText('Current (0)')).toBeInTheDocument();
   expect(screen.getByText('Former (3)')).toBeInTheDocument();
   expect(within(table()).getByText('Mars Lab')).toBeInTheDocument();
+});
+
+it('lists every team of a lab whose PI leads more than one team', () => {
+  render(
+    <UserLabsMembershipCard
+      labs={[
+        {
+          id: 'l1',
+          name: 'Mars Lab',
+          teams: [
+            { id: 't1', displayName: 'Alpha' },
+            { id: 't2', displayName: 'Beta' },
+          ],
+        },
+      ]}
+      userId={userId}
+      userAlumni={false}
+    />,
+  );
+  const row = within(table()).getAllByRole('row')[1]!;
+  expect(
+    within(row)
+      .getAllByRole('link')
+      .map((link) => link.textContent),
+  ).toEqual(['Alpha', 'Beta']);
+});
+
+it('shows the icon of the team type, defaulting to discovery', () => {
+  render(
+    <UserLabsMembershipCard
+      labs={[
+        {
+          id: 'l1',
+          name: 'Mars Lab',
+          teams: [
+            { id: 't1', displayName: 'Alpha', teamType: 'Resource Team' },
+            { id: 't2', displayName: 'Beta', teamType: 'Discovery Team' },
+            { id: 't3', displayName: 'Gamma' },
+          ],
+        },
+      ]}
+      userId={userId}
+      userAlumni={false}
+    />,
+  );
+  const row = within(table()).getAllByRole('row')[1]!;
+  expect(within(row).getAllByTitle('Resource Team Icon')).toHaveLength(1);
+  expect(within(row).getAllByTitle('Discovery Team Icon')).toHaveLength(2);
 });

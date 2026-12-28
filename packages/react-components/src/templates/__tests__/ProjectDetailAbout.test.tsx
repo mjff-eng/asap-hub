@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { disable, reset } from '@asap-hub/flags';
 import type { ArticleItem, ProjectDetail } from '@asap-hub/model';
 import ProjectDetailAbout from '../ProjectDetailAbout';
 
@@ -148,6 +149,45 @@ describe('ProjectDetailAbout', () => {
 
       render(<ProjectDetailAbout {...resourceTeamProjectNoTeam} />);
       expect(screen.queryByText('Contributors')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Team ASAP project', () => {
+    const asapProject: ProjectDetailWithFetch = {
+      ...baseProject,
+      projectType: 'Resource Project',
+      resourceType: 'Biobank',
+      isTeamBased: true,
+      fundedTeam: {
+        id: 'team-asap',
+        displayName: 'ASAP',
+        teamType: 'Resource Team',
+      },
+    };
+
+    afterEach(reset);
+
+    it('shows the About ASAP card and only the funded team', () => {
+      render(<ProjectDetailAbout {...asapProject} />);
+
+      expect(screen.getByRole('heading', { name: 'About ASAP' })).toBeVisible();
+      expect(screen.queryByText('Overview')).not.toBeInTheDocument();
+      expect(
+        screen.getByText('View the funded team leading this project.'),
+      ).toBeVisible();
+    });
+
+    it('keeps the overview and collaborators when ABOUT_ASAP_TABS is disabled', () => {
+      disable('ABOUT_ASAP_TABS');
+      render(<ProjectDetailAbout {...asapProject} />);
+
+      expect(screen.getByText('Overview')).toBeInTheDocument();
+      expect(
+        screen.queryByRole('heading', { name: 'About ASAP' }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByText('View the funded team leading this project.'),
+      ).not.toBeInTheDocument();
     });
   });
 

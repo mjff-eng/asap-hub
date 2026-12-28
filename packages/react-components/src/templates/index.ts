@@ -99,6 +99,7 @@ export { default as SharedResearchPageHeader } from './SharedResearchPageHeader'
 export { default as SigninForm } from './SigninForm';
 export { default as SigninPage } from './SigninPage';
 export { default as SubscribeToCalendarsPage } from './SubscribeToCalendarsPage';
+export { default as TagsDrawer } from './TagsDrawer';
 export { default as TagsPage } from './TagsPage';
 export { default as TagsPageBody } from './TagsPageBody';
 export { default as TagsPageHeader } from './TagsPageHeader';

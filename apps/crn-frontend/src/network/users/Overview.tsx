@@ -1,5 +1,5 @@
 import { Frame } from '@asap-hub/frontend-utils';
-import { UserResponse } from '@asap-hub/model';
+import { ASAP_TEAM_NAME, UserResponse } from '@asap-hub/model';
 import {
   BiographyQuestionsDrawer,
   BiographyQuestionsModal,
@@ -7,6 +7,7 @@ import {
   ExpertiseAndResourcesModal,
   RoleDrawer,
   RoleModal,
+  TagsDrawer,
   UserProfileOverview,
 } from '@asap-hub/react-components';
 import { useFlags, useUserProfileContext } from '@asap-hub/react-context';
@@ -28,6 +29,11 @@ const Overview: React.FC<OverviewProps> = ({ user }) => {
 
   const patchUser = usePatchUserById(user.id);
   const researchTags = useResearchTags();
+  const isTeamAsapMember =
+    isEnabled('ABOUT_ASAP_TABS') &&
+    user.teams.some(
+      (team) => team.displayName === ASAP_TEAM_NAME && !team.inactiveSinceDate,
+    );
 
   return (
     <>
@@ -68,14 +74,29 @@ const Overview: React.FC<OverviewProps> = ({ user }) => {
           <Route
             path={route.editExpertiseAndResources.template}
             element={
-              <Frame title="Edit Expertise and Resources">
+              <Frame
+                title={
+                  isTeamAsapMember
+                    ? 'Edit Tags'
+                    : 'Edit Expertise and Resources'
+                }
+              >
                 {isEnabled('NEW_USER_DETAIL_PAGE') ? (
-                  <ExpertiseAndResourcesDrawer
-                    {...user}
-                    backHref={route.$}
-                    onSave={(updates) => patchUser(updates)}
-                    suggestions={researchTags}
-                  />
+                  isTeamAsapMember ? (
+                    <TagsDrawer
+                      {...user}
+                      backHref={route.$}
+                      onSave={(updates) => patchUser(updates)}
+                      suggestions={researchTags}
+                    />
+                  ) : (
+                    <ExpertiseAndResourcesDrawer
+                      {...user}
+                      backHref={route.$}
+                      onSave={(updates) => patchUser(updates)}
+                      suggestions={researchTags}
+                    />
+                  )
                 ) : (
                   <ExpertiseAndResourcesModal
                     {...user}

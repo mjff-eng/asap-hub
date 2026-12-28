@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
 import { DiscoverResponse } from '@asap-hub/model';
+import { useLocation } from 'react-router';
 
 import { Link, Paragraph } from '../atoms';
 import { mailToSupport } from '../mail';
@@ -25,10 +26,12 @@ const AboutWhosInvolved: React.FC<AboutWhosInvolvedProps> = ({
   cnsQuestMembers,
 }) => {
   useScrollToHash();
+  const { search } = useLocation();
+  const initialAreaId = new URLSearchParams(search).get('area') ?? undefined;
 
   return (
     <div css={containerStyles}>
-      <MeetAsapTeam areas={asapAreas} />
+      <MeetAsapTeam areas={asapAreas} initialAreaId={initialAreaId} />
       <div id={aboutGroups.scientificAdvisoryBoard.membersAnchorId}>
         <AboutMembersCard
           title="Meet the Scientific Advisory Board"

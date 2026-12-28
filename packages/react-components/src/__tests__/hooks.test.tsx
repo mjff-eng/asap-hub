@@ -1,4 +1,12 @@
-import { act, render, renderHook, screen } from '@testing-library/react';
+import { mockScrollIntoView } from '@asap-hub/dom-test-utils';
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from '@testing-library/react';
+import { useState } from 'react';
 
 import {
   useGifReplay,
@@ -6,6 +14,8 @@ import {
   useInterval,
   useIsMounted,
   usePrevious,
+  useSaveFailureFeedback,
+  useScrollToAddedField,
   useTooltipTrigger,
 } from '../hooks';
 
@@ -289,5 +299,81 @@ describe('useTooltipTrigger', () => {
 
     act(() => result.current.triggerProps.onClick());
     expect(result.current.shown).toBe(false);
+  });
+});
+
+describe('useScrollToAddedField', () => {
+  const scrollIntoView = mockScrollIntoView();
+
+  const List = () => {
+    const [items, setItems] = useState(['First', 'Second']);
+    const { addedFieldRef, addAndScroll } = useScrollToAddedField();
+    const add = (item: string) => setItems((current) => [...current, item]);
+    return (
+      <>
+        {items.map((item) => (
+          <p key={item} ref={addedFieldRef}>
+            {item}
+          </p>
+        ))}
+        <button onClick={() => addAndScroll(() => add('Added'))}>Add</button>
+        <button onClick={() => add('Other')}>Add without scrolling</button>
+      </>
+    );
+  };
+
+  it('does not scroll to the items already in the list', () => {
+    render(<List />);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it('scrolls the added item into view', () => {
+    render(<List />);
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView).toHaveBeenCalledWith({
+      block: 'nearest',
+      behavior: 'smooth',
+    });
+    expect(scrollIntoView.mock.contexts[0]).toBe(screen.getByText('Added'));
+  });
+
+  it('does not scroll to items added without it', () => {
+    render(<List />);
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Add without scrolling' }),
+    );
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('useSaveFailureFeedback', () => {
+  const scrollIntoView = mockScrollIntoView();
+
+  const Form = ({ submitCount }: { submitCount: number }) => {
+    const { formRef } = useSaveFailureFeedback(submitCount, true);
+    return (
+      <form ref={formRef}>
+        <label>
+          Hidden field
+          <input hidden required />
+        </label>
+        <input aria-label="Visible field" required />
+      </form>
+    );
+  };
+
+  it('scrolls to the parent of the first invalid field when it is hidden', () => {
+    const { rerender } = render(<Form submitCount={0} />);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+
+    rerender(<Form submitCount={1} />);
+
+    expect(scrollIntoView.mock.contexts).toEqual([
+      screen.getByText('Hidden field'),
+    ]);
   });
 });

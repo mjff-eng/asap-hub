@@ -21,7 +21,7 @@ const desktopQuery = mediaFrom.tablet;
 
 const text = (style: CasTextStyle) => ({ margin: 0, ...textStyle(style) });
 
-const buttonResetStyles = css({
+const buttonReset = css({
   margin: 0,
   padding: 0,
   border: 'none',
@@ -30,63 +30,54 @@ const buttonResetStyles = css({
   cursor: 'pointer',
 });
 
-const cardStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: rem(24),
-});
-
-const introStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: rem(16),
-});
-
-const descriptionStyles = css(text(casTextStyles.body.regular), {
-  color: colour.foreground.secondary,
-});
-
-const panesStyles = css({
-  display: 'flex',
-  border: `1px solid ${colour.border.card.default}`,
-  borderRadius: rem(8),
-  overflow: 'hidden',
-  [mobileQuery]: {
+const styles = {
+  card: css({
+    display: 'flex',
     flexDirection: 'column',
-    border: 'none',
-    borderRadius: 0,
-    overflow: 'visible',
-  },
-});
-
-const sidebarStyles = css({
-  flexShrink: 0,
-  width: rem(256),
-  borderRight: `1px solid ${colour.border.card.default}`,
-  [mobileQuery]: {
-    display: 'none',
-  },
-});
-
-const areasHeadingStyles = css(text(casTextStyles.body.bold), {
-  padding: `${rem(12)} ${rem(24)}`,
-  color: colour.foreground.tertiary,
-  borderBottom: `1px solid ${colour.border.card.default}`,
-});
-
-const areaListStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: rem(8),
-  margin: 0,
-  padding: rem(16),
-  listStyle: 'none',
-});
-
-const areaButtonStyles = css(
-  buttonResetStyles,
-  text(casTextStyles.body.medium),
-  {
+    gap: rem(24),
+  }),
+  intro: css({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: rem(16),
+  }),
+  description: css(text(casTextStyles.body.regular), {
+    color: colour.foreground.secondary,
+  }),
+  panes: css({
+    display: 'flex',
+    border: `1px solid ${colour.border.card.default}`,
+    borderRadius: rem(8),
+    overflow: 'hidden',
+    [mobileQuery]: {
+      flexDirection: 'column',
+      border: 'none',
+      borderRadius: 0,
+      overflow: 'visible',
+    },
+  }),
+  sidebar: css({
+    flexShrink: 0,
+    width: rem(256),
+    borderRight: `1px solid ${colour.border.card.default}`,
+    [mobileQuery]: {
+      display: 'none',
+    },
+  }),
+  areasHeading: css(text(casTextStyles.body.bold), {
+    padding: `${rem(12)} ${rem(24)}`,
+    color: colour.foreground.tertiary,
+    borderBottom: `1px solid ${colour.border.card.default}`,
+  }),
+  areaList: css({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: rem(8),
+    margin: 0,
+    padding: rem(16),
+    listStyle: 'none',
+  }),
+  areaButton: css(buttonReset, text(casTextStyles.body.medium), {
     boxSizing: 'border-box',
     width: '100%',
     minHeight: rem(48),
@@ -100,35 +91,27 @@ const areaButtonStyles = css(
       color: colour.foreground.disabled,
       cursor: 'default',
     },
-  },
-);
-
-const selectedAreaButtonStyles = css(text(casTextStyles.body.bold), {
-  backgroundColor: colour.background.active,
-  color: colour.foreground.brand,
-  ':hover:enabled': {
+  }),
+  selectedAreaButton: css(text(casTextStyles.body.bold), {
     backgroundColor: colour.background.active,
-  },
-});
-
-const mobileAreasStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: rem(16),
-  paddingTop: rem(16),
-  [desktopQuery]: {
-    display: 'none',
-  },
-});
-
-const mobileAreasHeadingStyles = css(text(casTextStyles.heading[6].semibold), {
-  color: colour.foreground.primary,
-});
-
-const pickerTriggerStyles = css(
-  buttonResetStyles,
-  text(casTextStyles.body.bold),
-  {
+    color: colour.foreground.brand,
+    ':hover:enabled': {
+      backgroundColor: colour.background.active,
+    },
+  }),
+  mobileAreas: css({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: rem(16),
+    paddingTop: rem(16),
+    [desktopQuery]: {
+      display: 'none',
+    },
+  }),
+  mobileAreasHeading: css(text(casTextStyles.heading[6].semibold), {
+    color: colour.foreground.primary,
+  }),
+  pickerTrigger: css(buttonReset, text(casTextStyles.body.bold), {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -145,212 +128,177 @@ const pickerTriggerStyles = css(
       width: rem(20),
       height: rem(20),
     },
-  },
-);
-
-const mobileDividerStyles = css({
-  margin: `0 ${rem(-24)}`,
-  borderBottom: `1px solid ${colour.border.card.default}`,
-});
-
-const sheetContainerStyles = css({
-  position: 'fixed',
-  inset: 0,
-  zIndex: 1,
-  display: 'flex',
-  flexDirection: 'column',
-  justifyContent: 'flex-end',
-});
-
-const sheetOverlayStyles = css({
-  position: 'absolute',
-  inset: 0,
-});
-
-const sheetStyles = css({
-  position: 'relative',
-  display: 'flex',
-  flexDirection: 'column',
-  maxHeight: '80vh',
-  backgroundColor: colour.background.primary,
-});
-
-const sheetHeaderStyles = css(pickerTriggerStyles, {
-  padding: rem(24),
-  borderBottom: `1px solid ${colour.border.card.default}`,
-});
-
-const sheetBodyStyles = css({
-  overflowY: 'auto',
-  padding: `${rem(16)} 0 ${rem(24)}`,
-});
-
-const sheetListStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: rem(8),
-  margin: 0,
-  padding: `0 ${rem(24)}`,
-  listStyle: 'none',
-});
-
-const sheetOptionStyles = css(areaButtonStyles, {
-  minHeight: rem(64),
-});
-
-const noMatchesStyles = css({
-  padding: `${rem(16)} ${rem(24)} 0`,
-  ul: {
+  }),
+  mobileDivider: css({
+    margin: `0 ${rem(-24)}`,
+    borderBottom: `1px solid ${colour.border.card.default}`,
+  }),
+  sheetContainer: css({
+    position: 'fixed',
+    inset: 0,
+    zIndex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'flex-end',
+  }),
+  sheetOverlay: css({
+    position: 'absolute',
+    inset: 0,
+  }),
+  sheet: css({
+    position: 'relative',
+    display: 'flex',
+    flexDirection: 'column',
+    maxHeight: '80vh',
+    backgroundColor: colour.background.primary,
+  }),
+  sheetHeader: css({
+    padding: rem(24),
+    borderBottom: `1px solid ${colour.border.card.default}`,
+  }),
+  sheetBody: css({
+    overflowY: 'auto',
+    padding: `${rem(16)} 0 ${rem(24)}`,
+  }),
+  sheetList: css({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: rem(8),
     margin: 0,
-    padding: 0,
+    padding: `0 ${rem(24)}`,
     listStyle: 'none',
-  },
-  li: {
-    ...text(casTextStyles.caption.regular),
-    color: colour.foreground.tertiary,
-  },
-});
-
-const noMatchesHeadingStyles = css(text(casTextStyles.caption.bold), {
-  color: colour.foreground.quaternary,
-});
-
-const contentStyles = css({
-  flex: 1,
-  minWidth: 0,
-  display: 'flex',
-  flexDirection: 'column',
-  gap: rem(24),
-  padding: rem(24),
-  [mobileQuery]: {
-    padding: `${rem(24)} 0 0`,
-  },
-});
-
-const areaHeaderStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: rem(16),
-});
-
-const emailsStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: rem(12),
-});
-
-const emailRowStyles = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: rem(12),
-});
-
-const emailLinkStyles = css(text(casTextStyles.button.default), {
-  display: 'flex',
-  alignItems: 'center',
-  gap: rem(8),
-  minWidth: 0,
-  padding: `${rem(11)} ${rem(16)}`,
-  border: `1px solid ${colour.border.button.secondary.default}`,
-  borderRadius: rem(4),
-  backgroundColor: colour.background.primary,
-  color: colour.foreground.secondary,
-  textDecoration: 'none',
-  ':hover, :focus': {
-    borderColor: colour.border.button.secondary.hover,
-  },
-  ':active': {
-    borderColor: colour.border.button.secondary.default,
-  },
-  svg: {
+  }),
+  sheetOption: css({
+    minHeight: rem(64),
+  }),
+  noMatches: css({
+    padding: `${rem(16)} ${rem(24)} 0`,
+    ul: {
+      margin: 0,
+      padding: 0,
+      listStyle: 'none',
+    },
+    li: {
+      ...text(casTextStyles.caption.regular),
+      color: colour.foreground.tertiary,
+    },
+  }),
+  noMatchesHeading: css(text(casTextStyles.caption.bold), {
+    color: colour.foreground.quaternary,
+  }),
+  content: css({
+    flex: 1,
+    minWidth: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: rem(24),
+    padding: rem(24),
+    [mobileQuery]: {
+      padding: `${rem(24)} 0 0`,
+    },
+  }),
+  areaHeader: css({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: rem(16),
+  }),
+  emails: css({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: rem(12),
+  }),
+  emailRow: css({
+    display: 'flex',
+    alignItems: 'center',
+    gap: rem(12),
+  }),
+  emailLink: css(text(casTextStyles.button.default), {
+    display: 'flex',
+    alignItems: 'center',
+    gap: rem(8),
+    minWidth: 0,
+    padding: `${rem(11)} ${rem(16)}`,
+    border: `1px solid ${colour.border.button.secondary.default}`,
+    borderRadius: rem(4),
+    backgroundColor: colour.background.primary,
+    color: colour.foreground.secondary,
+    textDecoration: 'none',
+    ':hover, :focus': {
+      borderColor: colour.border.button.secondary.hover,
+    },
+    ':active': {
+      borderColor: colour.border.button.secondary.default,
+    },
+    svg: {
+      flexShrink: 0,
+    },
+  }),
+  emailText: css({
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  }),
+  emailDomain: css({
+    color: colour.foreground.quaternary,
+  }),
+  copyButton: css({
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
     flexShrink: 0,
-  },
-});
-
-const emailTextStyles = css({
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-});
-
-const emailDomainStyles = css({
-  color: colour.foreground.quaternary,
-});
-
-const copyButtonStyles = css({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  flexShrink: 0,
-  width: rem(48),
-  height: rem(48),
-  '& > div:last-child, svg': {
-    width: rem(24),
-    height: rem(24),
-  },
-});
-
-const membersStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: rem(16),
-});
-
-const membersHeadingStyles = css(text(casTextStyles.body.bold), {
-  color: colour.foreground.secondary,
-});
-
-const memberAreasStyles = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: rem(8),
-  marginTop: rem(4),
-});
-
-const areaPillStyles = css(
-  buttonResetStyles,
-  text(casTextStyles.caption.bold),
-  {
+    width: rem(48),
+    height: rem(48),
+    '& > div:last-child, svg': {
+      width: rem(24),
+      height: rem(24),
+    },
+  }),
+  members: css({
+    display: 'flex',
+    flexDirection: 'column',
+    gap: rem(16),
+  }),
+  membersHeading: css(text(casTextStyles.body.bold), {
+    color: colour.foreground.secondary,
+  }),
+  memberAreas: css({
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: rem(8),
+    marginTop: rem(4),
+  }),
+  areaPill: css(buttonReset, text(casTextStyles.caption.bold), {
     padding: `0 ${rem(8)}`,
     borderRadius: rem(12),
     backgroundColor: colour.background.highlight,
     color: colour.foreground.brand,
     whiteSpace: 'nowrap',
-  },
-);
-
-const toggleStyles = css(
-  buttonResetStyles,
-  text(casTextStyles.button.default),
-  {
+  }),
+  toggle: css(buttonReset, text(casTextStyles.button.default), {
     alignSelf: 'flex-start',
     color: colour.foreground.brand,
-  },
-);
-
-const resultsHeadingStyles = css(text(casTextStyles.body.regular), {
-  color: colour.foreground.secondary,
-  strong: {
-    fontWeight: casTextStyles.body.bold.fontWeight,
-  },
-});
-
-const hintStyles = css(text(casTextStyles.caption.regular), {
-  color: colour.foreground.quaternary,
-});
-
-const emptyStateStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  gap: rem(16),
-  paddingTop: rem(16),
-  textAlign: 'center',
-});
-
-const emptyStateTitleStyles = css(text(casTextStyles.heading[5].bold), {
-  color: colour.foreground.primary,
-});
+  }),
+  resultsHeading: css(text(casTextStyles.body.regular), {
+    color: colour.foreground.secondary,
+    strong: {
+      fontWeight: casTextStyles.body.bold.fontWeight,
+    },
+  }),
+  hint: css(text(casTextStyles.caption.regular), {
+    color: colour.foreground.quaternary,
+  }),
+  emptyState: css({
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: rem(16),
+    paddingTop: rem(16),
+    textAlign: 'center',
+  }),
+  emptyStateTitle: css(text(casTextStyles.heading[5].bold), {
+    color: colour.foreground.primary,
+  }),
+};
 
 type Match = {
   readonly member: AsapAreaMember;
@@ -379,7 +327,7 @@ const ExpandableList: React.FC<{ readonly items: ReactNode[] }> = ({
       {hiddenCount > 0 && (
         <button
           type="button"
-          css={toggleStyles}
+          css={styles.toggle}
           onClick={() => setExpanded(!expanded)}
         >
           {`View ${hiddenCount} ${expanded ? 'less' : 'more'}`}
@@ -396,12 +344,12 @@ const MemberItem: React.FC<{
 }> = ({ member, areas, onAreaClick }) => (
   <AboutMember member={member}>
     {areas && (
-      <div css={memberAreasStyles}>
+      <div css={styles.memberAreas}>
         {areas.map((area) => (
           <button
             key={area.id}
             type="button"
-            css={areaPillStyles}
+            css={styles.areaPill}
             onClick={() => onAreaClick?.(area.id)}
           >
             {area.name}
@@ -415,19 +363,19 @@ const MemberItem: React.FC<{
 const AreaEmail: React.FC<{ readonly email: string }> = ({ email }) => {
   const atIndex = email.indexOf('@');
   return (
-    <div css={emailRowStyles}>
-      <a href={createMailTo(email)} css={emailLinkStyles}>
+    <div css={styles.emailRow}>
+      <a href={createMailTo(email)} css={styles.emailLink}>
         {mailIcon}
-        <span css={emailTextStyles}>
+        <span css={styles.emailText}>
           {email.slice(0, atIndex)}
-          <span css={emailDomainStyles}>{email.slice(atIndex)}</span>
+          <span css={styles.emailDomain}>{email.slice(atIndex)}</span>
         </span>
       </a>
       <CopyButton
         hoverTooltipText="Copy Email"
         clickTooltipText="Email Copied"
         onClick={() => navigator.clipboard.writeText(email)}
-        overrideStyles={copyButtonStyles}
+        overrideStyles={styles.copyButton}
       />
     </div>
   );
@@ -437,17 +385,17 @@ const AreaDetail: React.FC<{ readonly area: AsapAreaResponse }> = ({
   area,
 }) => (
   <>
-    <div css={areaHeaderStyles}>
+    <div css={styles.areaHeader}>
       <Headline3 styleAsHeading={6}>{area.name}</Headline3>
-      <p css={descriptionStyles}>{area.objective}</p>
+      <p css={styles.description}>{area.objective}</p>
     </div>
-    <div css={emailsStyles}>
+    <div css={styles.emails}>
       {[area.primaryEmail, area.secondaryEmail].map(
         (email) => email && <AreaEmail key={email} email={email} />,
       )}
     </div>
-    <div css={membersStyles}>
-      <p css={membersHeadingStyles}>
+    <div css={styles.members}>
+      <p css={styles.membersHeading}>
         {pluralise(area.members.length, 'Member', 'Members')}
       </p>
       <ExpandableList
@@ -468,7 +416,7 @@ const SearchResults: React.FC<{
 }> = ({ query, matches, area, onAreaClick }) =>
   matches.length ? (
     <>
-      <p css={resultsHeadingStyles}>
+      <p css={styles.resultsHeading}>
         <strong>
           {pluralise(matches.length, 'person matches', 'people match')}
         </strong>{' '}
@@ -485,15 +433,15 @@ const SearchResults: React.FC<{
           />
         ))}
       />
-      <p css={hintStyles}>
+      <p css={styles.hint}>
         Someone in more than one area appears once here, with every area they
         belong to. Tap an area to open it.
       </p>
     </>
   ) : (
-    <div css={emptyStateStyles}>
-      <p css={emptyStateTitleStyles}>No results found.</p>
-      <p css={descriptionStyles}>
+    <div css={styles.emptyState}>
+      <p css={styles.emptyStateTitle}>No results found.</p>
+      <p css={styles.description}>
         Please double-check your search for any typos or try a different search
         term.
       </p>
@@ -533,7 +481,7 @@ const AreaPicker: React.FC<{
     <>
       <button
         type="button"
-        css={pickerTriggerStyles}
+        css={styles.pickerTrigger}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
@@ -542,29 +490,29 @@ const AreaPicker: React.FC<{
         <span aria-hidden="true">{chevronDownIcon}</span>
       </button>
       {open && (
-        <div css={sheetContainerStyles}>
-          <div css={sheetOverlayStyles}>
+        <div css={styles.sheetContainer}>
+          <div css={styles.sheetOverlay}>
             <Overlay onClick={() => setOpen(false)} />
           </div>
-          <div role="dialog" aria-label="Areas" css={sheetStyles}>
+          <div role="dialog" aria-label="Areas" css={styles.sheet}>
             <button
               type="button"
-              css={sheetHeaderStyles}
+              css={[styles.pickerTrigger, styles.sheetHeader]}
               aria-expanded
               onClick={() => setOpen(false)}
             >
               {current?.label}
               <span aria-hidden="true">{chevronUpIcon}</span>
             </button>
-            <div css={sheetBodyStyles}>
-              <ul css={sheetListStyles}>
+            <div css={styles.sheetBody}>
+              <ul css={styles.sheetList}>
                 {options
                   .filter((option) => option.id !== currentId)
                   .map((option) => (
                     <li key={option.id}>
                       <button
                         type="button"
-                        css={sheetOptionStyles}
+                        css={[styles.areaButton, styles.sheetOption]}
                         onClick={() => {
                           option.onSelect();
                           setOpen(false);
@@ -576,8 +524,8 @@ const AreaPicker: React.FC<{
                   ))}
               </ul>
               {unmatchedAreas.length > 0 && (
-                <div css={noMatchesStyles}>
-                  <p css={noMatchesHeadingStyles}>No matches in</p>
+                <div css={styles.noMatches}>
+                  <p css={styles.noMatchesHeading}>No matches in</p>
                   <ul>
                     {unmatchedAreas.map((area) => (
                       <li key={area.id}>{area.name}</li>
@@ -595,11 +543,17 @@ const AreaPicker: React.FC<{
 
 type MeetAsapTeamProps = {
   readonly areas: ReadonlyArray<AsapAreaResponse>;
+  readonly initialAreaId?: string;
 };
 
-const MeetAsapTeam: React.FC<MeetAsapTeamProps> = ({ areas }) => {
+const MeetAsapTeam: React.FC<MeetAsapTeamProps> = ({
+  areas,
+  initialAreaId,
+}) => {
   const [query, setQuery] = useState('');
-  const [selectedAreaId, setSelectedAreaId] = useState(areas[0]?.id);
+  const [selectedAreaId, setSelectedAreaId] = useState(
+    initialAreaId ?? areas[0]?.id,
+  );
   const [searchAreaId, setSearchAreaId] = useState<string>();
 
   const trimmedQuery = query.trim();
@@ -660,31 +614,33 @@ const MeetAsapTeam: React.FC<MeetAsapTeamProps> = ({ areas }) => {
   };
 
   return (
-    <Card shadow={false} overrideStyles={cardStyles}>
-      <div css={introStyles}>
+    <Card shadow={false} overrideStyles={styles.card}>
+      <div css={styles.intro}>
         <Headline2 styleAsHeading={5}>Meet the ASAP team</Headline2>
-        <p css={descriptionStyles}>
+        <p css={styles.description}>
           Team ASAP is the staff who run the initiative day to day. Open an area
           to see who works in it and who to contact.
         </p>
       </div>
-      <SearchField
-        value={query}
-        onChange={setQuery}
-        placeholder="Search by name"
-        padding={false}
-      />
-      <div css={panesStyles}>
-        <nav css={sidebarStyles} aria-label="Areas">
-          <p css={areasHeadingStyles}>Areas</p>
-          <ul css={areaListStyles}>
+      <div>
+        <SearchField
+          value={query}
+          onChange={setQuery}
+          placeholder="Search by name"
+          padding={false}
+        />
+      </div>
+      <div css={styles.panes} id="asap-areas">
+        <nav css={styles.sidebar} aria-label="Areas">
+          <p css={styles.areasHeading}>Areas</p>
+          <ul css={styles.areaList}>
             {isSearching && (
               <li>
                 <button
                   type="button"
                   css={[
-                    areaButtonStyles,
-                    !searchArea && selectedAreaButtonStyles,
+                    styles.areaButton,
+                    !searchArea && styles.selectedAreaButton,
                   ]}
                   aria-current={!searchArea || undefined}
                   onClick={showAllMatches}
@@ -702,8 +658,8 @@ const MeetAsapTeam: React.FC<MeetAsapTeamProps> = ({ areas }) => {
                   <button
                     type="button"
                     css={[
-                      areaButtonStyles,
-                      isSelected && selectedAreaButtonStyles,
+                      styles.areaButton,
+                      isSelected && styles.selectedAreaButton,
                     ]}
                     aria-current={isSelected || undefined}
                     disabled={isSearching && !matchCountByArea.has(area.id)}
@@ -716,8 +672,8 @@ const MeetAsapTeam: React.FC<MeetAsapTeamProps> = ({ areas }) => {
             })}
           </ul>
         </nav>
-        <div css={mobileAreasStyles}>
-          <p css={mobileAreasHeadingStyles}>Areas</p>
+        <div css={styles.mobileAreas}>
+          <p css={styles.mobileAreasHeading}>Areas</p>
           <div>
             <AreaPicker
               options={[
@@ -751,10 +707,10 @@ const MeetAsapTeam: React.FC<MeetAsapTeamProps> = ({ areas }) => {
                   : []
               }
             />
-            <div css={mobileDividerStyles} />
+            <div css={styles.mobileDivider} />
           </div>
         </div>
-        <div css={contentStyles}>
+        <div css={styles.content}>
           {isSearching ? (
             <SearchResults
               query={trimmedQuery}

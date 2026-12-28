@@ -24,6 +24,7 @@ import {
   ResearchGateIcon,
   XIcon,
 } from '../icons';
+import { useScrollToAddedField } from '../hooks';
 import { mailToSupport } from '../mail';
 import { LabeledTextField } from '../molecules';
 import { DrawerSection, EditDrawer } from '../organisms';
@@ -229,6 +230,8 @@ type ProfilesProps = {
   readonly shown: ReadonlyArray<keyof FormValues>;
   readonly onShow: (name: keyof FormValues) => void;
   readonly onHide: (name: keyof FormValues) => void;
+  readonly onRemove: (name: keyof FormValues) => void;
+  readonly addedFieldRef: (element: HTMLElement | null) => void;
 };
 
 // Unmounting a removed profile stops react-hook-form validating it.
@@ -239,6 +242,8 @@ const Profiles: React.FC<ProfilesProps> = ({
   shown,
   onShow,
   onHide,
+  onRemove,
+  addedFieldRef,
 }) => (
   <>
     {profiles
@@ -253,7 +258,7 @@ const Profiles: React.FC<ProfilesProps> = ({
             pattern: profile.pattern,
           }}
           render={({ field, fieldState }) => (
-            <div css={styles.profile}>
+            <div css={styles.profile} ref={addedFieldRef}>
               <LabeledTextField
                 title={profile.title}
                 description={profile.description}
@@ -270,7 +275,7 @@ const Profiles: React.FC<ProfilesProps> = ({
                   linkStyle
                   enabled={!isSaving}
                   onClick={() => {
-                    field.onChange('');
+                    onRemove(profile.name);
                     onHide(profile.name);
                   }}
                 >
@@ -307,6 +312,7 @@ type FieldsProps = {
   readonly control: Control<FormValues>;
   readonly isSaving: boolean;
   readonly initialValues: FormValues;
+  readonly onRemove: (name: keyof FormValues) => void;
   readonly orcid: string;
   readonly fallbackEmail: string;
 };
@@ -315,6 +321,7 @@ const Fields: React.FC<FieldsProps> = ({
   control,
   isSaving,
   initialValues,
+  onRemove,
   orcid,
   fallbackEmail,
 }) => {
@@ -329,8 +336,10 @@ const Fields: React.FC<FieldsProps> = ({
     filled(initialValues.website2),
   );
 
+  const { addedFieldRef, addAndScroll } = useScrollToAddedField();
+
   const show = (name: keyof FormValues) =>
-    setShown((current) => [...current, name]);
+    addAndScroll(() => setShown((current) => [...current, name]));
 
   const hide = (name: keyof FormValues) =>
     setShown((current) => current.filter((shownName) => shownName !== name));
@@ -404,7 +413,7 @@ const Fields: React.FC<FieldsProps> = ({
               control={control}
               rules={websiteRules}
               render={({ field, fieldState }) => (
-                <div css={styles.profile}>
+                <div css={styles.profile} ref={addedFieldRef}>
                   <LabeledTextField
                     title={`Website ${index + 1}`}
                     placeholder="https://example.com"
@@ -421,7 +430,7 @@ const Fields: React.FC<FieldsProps> = ({
                         linkStyle
                         enabled={!isSaving}
                         onClick={() => {
-                          field.onChange('');
+                          onRemove(name);
                           setShowWebsite2(false);
                         }}
                       >
@@ -439,7 +448,7 @@ const Fields: React.FC<FieldsProps> = ({
               small
               noMargin
               enabled={!isSaving}
-              onClick={() => setShowWebsite2(true)}
+              onClick={() => addAndScroll(() => setShowWebsite2(true))}
             >
               {plusIcon}
               Add website
@@ -478,6 +487,8 @@ const Fields: React.FC<FieldsProps> = ({
           shown={shown}
           onShow={show}
           onHide={hide}
+          onRemove={onRemove}
+          addedFieldRef={addedFieldRef}
         />
       </DrawerSection>
 
@@ -489,6 +500,8 @@ const Fields: React.FC<FieldsProps> = ({
           shown={shown}
           onShow={show}
           onHide={hide}
+          onRemove={onRemove}
+          addedFieldRef={addedFieldRef}
         />
       </DrawerSection>
     </>
@@ -570,11 +583,12 @@ const ContactInfoDrawer: React.FC<ContactInfoDrawerProps> = ({
         })
       }
     >
-      {({ control, isSaving }) => (
+      {({ control, isSaving, clearField }) => (
         <Fields
           control={control}
           isSaving={isSaving}
           initialValues={initialValues}
+          onRemove={clearField}
           orcid={orcid}
           fallbackEmail={fallbackEmail}
         />

@@ -11,6 +11,17 @@ describe('Editable Card', () => {
     render(<EditableCard title="Card Title">Text Content</EditableCard>);
     expect(screen.getByText('Text Content')).toBeVisible();
   });
+  it('keeps long words inside the card', () => {
+    render(<EditableCard title="Card Title">Text Content</EditableCard>);
+    expect(screen.getByRole('article')).toHaveStyleRule(
+      'grid',
+      expect.stringMatching(/minmax\(0, ?1fr\) min-content/),
+    );
+    expect(screen.getByText('Text Content')).toHaveStyleRule(
+      'overflow-wrap',
+      'break-word',
+    );
+  });
   it('renders the subtitle', () => {
     render(
       <EditableCard title="Card Title" subtitle="Card Subtitle">

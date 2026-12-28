@@ -2,14 +2,18 @@ import { FC, lazy, ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router';
 import { expandUserTeamRoles } from '@asap-hub/auth';
 import { Frame, SearchFrame } from '@asap-hub/frontend-utils';
-import { isProjectLead, isProjectMember } from '@asap-hub/model';
+import {
+  ASAP_TEAM_NAME,
+  isProjectLead,
+  isProjectMember,
+} from '@asap-hub/model';
 import {
   ProjectDetailPage,
   ProjectDetailAbout,
   NotFoundPage,
   OriginProject,
 } from '@asap-hub/react-components';
-import { useCurrentUserCRN } from '@asap-hub/react-context';
+import { useCurrentUserCRN, useFlags } from '@asap-hub/react-context';
 import { useProjectArticlesSuggestions, useProjectById } from './state';
 import {
   useResearchOutputById,
@@ -24,7 +28,6 @@ import ProjectOutputs from './ProjectOutputs';
 import type { ProjectDetailConfig } from './projectDetailConfig';
 import TeamBasedOutput from './TeamBasedOutput';
 import UserBasedOutput from './UserBasedOutput';
-import { ASAP_TEAM_NAME } from '../constants';
 import { useManuscripts } from '../network/teams/state';
 
 const loadProjectCompliance = () =>
@@ -170,6 +173,7 @@ const ProjectDetail: FC<Props> = ({ config }) => {
   const projectDetail = useProjectById(projectId);
   const fetchArticles = useFetchAimArticles();
   const user = useCurrentUserCRN();
+  const { isEnabled } = useFlags();
   const isOpenScienceMember =
     user?.role === 'Staff' && !!user?.openScienceTeamMember;
   const { hash: targetManuscript } = useLocation();
@@ -227,6 +231,11 @@ const ProjectDetail: FC<Props> = ({ config }) => {
     (isMember || isOpenScienceMember);
 
   const complianceHref = showCompliance ? route.compliance({}).$ : undefined;
+  const isTeamAsapProject =
+    isEnabled('ABOUT_ASAP_TABS') &&
+    projectDetail.projectType === 'Resource Project' &&
+    projectDetail.fundedTeam?.displayName === ASAP_TEAM_NAME;
+  const milestonesHref = isTeamAsapProject ? undefined : route.milestones({}).$;
   const isTeamBased = config.getIsTeamBased(projectDetail);
 
   const hasSupplementGrant =
@@ -367,7 +376,7 @@ const ProjectDetail: FC<Props> = ({ config }) => {
                           }
                           aboutHref={route.about({}).$}
                           workspaceHref={workspaceHref}
-                          milestonesHref={route.milestones({}).$}
+                          milestonesHref={milestonesHref}
                           complianceHref={complianceHref}
                           manuscriptsCount={manuscriptsCount}
                           outputsHref={route.outputs({}).$}
@@ -390,29 +399,31 @@ const ProjectDetail: FC<Props> = ({ config }) => {
                                     projectDetail.contactEmail || undefined
                                   }
                                   fetchArticles={fetchArticles}
-                                  seeMilestonesHref={route.milestones({}).$}
+                                  seeMilestonesHref={milestonesHref}
                                 />
                               }
                             />
-                            <Route
-                              path="milestones"
-                              element={
-                                <Frame title="Project Milestones">
-                                  <ProjectMilestones
-                                    projectId={projectId}
-                                    projectName={projectDetail.title || ''}
-                                    seeAimsHref={route.about({}).$}
-                                    hasSupplementGrant={hasSupplementGrant}
-                                    aims={activeProjectAims}
-                                    isLead={isLead}
-                                    loadArticleOptions={loadArticleOptions}
-                                    milestonesLastUpdated={
-                                      projectDetail.milestonesLastUpdated
-                                    }
-                                  />
-                                </Frame>
-                              }
-                            />
+                            {milestonesHref && (
+                              <Route
+                                path="milestones"
+                                element={
+                                  <Frame title="Project Milestones">
+                                    <ProjectMilestones
+                                      projectId={projectId}
+                                      projectName={projectDetail.title || ''}
+                                      seeAimsHref={route.about({}).$}
+                                      hasSupplementGrant={hasSupplementGrant}
+                                      aims={activeProjectAims}
+                                      isLead={isLead}
+                                      loadArticleOptions={loadArticleOptions}
+                                      milestonesLastUpdated={
+                                        projectDetail.milestonesLastUpdated
+                                      }
+                                    />
+                                  </Frame>
+                                }
+                              />
+                            )}
                             {showWorkspace && (
                               <Route
                                 path="workspace/*"

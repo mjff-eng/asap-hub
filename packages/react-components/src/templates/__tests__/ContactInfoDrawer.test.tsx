@@ -1,3 +1,4 @@
+import { mockScrollIntoView } from '@asap-hub/dom-test-utils';
 import { ServerValidationError, UserResponse } from '@asap-hub/model';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -40,6 +41,7 @@ beforeEach(() => {
   consoleMock = mockActErrorsInConsole();
 });
 afterEach(() => consoleMock.mockRestore());
+const scrollIntoView = mockScrollIntoView();
 
 const saveButton = () => screen.getByRole('button', { name: /save/i });
 const pill = (name: string) =>
@@ -147,6 +149,21 @@ it('asks to fill in or remove a profile that was added empty', async () => {
     ),
   ).toBeVisible();
   expect(onSave).not.toHaveBeenCalled();
+});
+
+it('scrolls to a profile or website once it is added', async () => {
+  renderDrawer();
+
+  await userEvent.click(pill('Bluesky'));
+  await userEvent.click(screen.getByRole('button', { name: /add website/i }));
+
+  expect(scrollIntoView).toHaveBeenCalledTimes(2);
+  expect(scrollIntoView.mock.contexts[0]).toContainElement(
+    profileField('Bluesky'),
+  );
+  expect(scrollIntoView.mock.contexts[1]).toContainElement(
+    screen.getAllByPlaceholderText('https://example.com')[1]!,
+  );
 });
 
 it('checks the format of the Researcher ID', async () => {
@@ -442,4 +459,38 @@ it('shows an email the server rejects on its field', async () => {
 
   expect(await screen.findByText(invalidEmailMessage)).toBeVisible();
   expect(screen.queryByText(/Details not saved/)).not.toBeInTheDocument();
+});
+
+it('stops counting an invalid profile once it is removed', async () => {
+  renderDrawer({ social: undefined });
+
+  await userEvent.click(pill('Google Scholar'));
+  await userEvent.type(profileField('Google Scholar'), 'not a url');
+  await userEvent.click(saveButton());
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    '1 field needs fixing before you can save.',
+  );
+
+  await userEvent.click(screen.getByRole('button', { name: 'Remove profile' }));
+
+  await waitFor(() =>
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument(),
+  );
+});
+
+it('stops counting an invalid second website once it is removed', async () => {
+  renderDrawer();
+
+  await userEvent.click(screen.getByRole('button', { name: /add website/i }));
+  await userEvent.type(screen.getByLabelText(/website 2/i), 'not a url');
+  await userEvent.click(saveButton());
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    '1 field needs fixing before you can save.',
+  );
+
+  await userEvent.click(screen.getByRole('button', { name: 'Remove website' }));
+
+  await waitFor(() =>
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument(),
+  );
 });

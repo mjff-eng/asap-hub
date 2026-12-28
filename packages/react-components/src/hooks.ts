@@ -244,3 +244,67 @@ export const useInView = <T extends Element = HTMLDivElement>({
 
   return [ref, inView];
 };
+
+/**
+ * Scrolls a field the user just added into view.
+ * Put `addedFieldRef` on every item of the list and add items with
+ * `addAndScroll`; only the item that mounts from that add is scrolled to.
+ */
+export const useScrollToAddedField = (): {
+  addedFieldRef: (element: HTMLElement | null) => void;
+  addAndScroll: (add: () => void) => void;
+} => {
+  const added = useRef(false);
+
+  const addedFieldRef = useCallback((element: HTMLElement | null) => {
+    if (!element || !added.current) {
+      return;
+    }
+    added.current = false;
+    // jsdom has no scrollIntoView.
+    element.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, []);
+
+  const addAndScroll = useCallback((add: () => void) => {
+    added.current = true;
+    add();
+  }, []);
+
+  return { addedFieldRef, addAndScroll };
+};
+
+const shakeMs = 360;
+const shakeKeyframes = [0, -4, 4, -4, 4, 0].map((x) => ({
+  transform: `translateX(${x}px)`,
+}));
+
+export const useSaveFailureFeedback = <
+  F extends HTMLElement = HTMLFormElement,
+  A extends HTMLElement = HTMLDivElement,
+>(
+  submitCount: number,
+  hasErrors: boolean,
+): { formRef: RefObject<F>; actionRef: RefObject<A> } => {
+  const formRef = useRef<F>(null);
+  const actionRef = useRef<A>(null);
+  const hasErrorsRef = useRef(hasErrors);
+  hasErrorsRef.current = hasErrors;
+
+  useEffect(() => {
+    if (submitCount === 0 || !hasErrorsRef.current) return;
+
+    const firstInvalid = formRef.current?.querySelector<HTMLElement>(
+      'input:invalid, textarea:invalid, select:invalid',
+    );
+    const target = firstInvalid?.hidden
+      ? firstInvalid.parentElement
+      : firstInvalid;
+    target?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+
+    if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      actionRef.current?.animate?.(shakeKeyframes, shakeMs);
+    }
+  }, [submitCount]);
+
+  return { formRef, actionRef };
+};

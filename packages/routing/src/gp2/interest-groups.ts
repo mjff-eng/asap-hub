@@ -1,10 +1,14 @@
 import { route, stringParser } from 'typesafe-routes';
 
-const interestGroup = route(
-  '/:interestGroupId',
-  { interestGroupId: stringParser },
-  {},
-);
+const interestGroup = (() => {
+  const overview = route('/overview', {}, {});
+
+  return route(
+    '/:interestGroupId',
+    { interestGroupId: stringParser },
+    { overview },
+  );
+})();
 
 const interestGroups = route('/interest-groups', {}, { interestGroup });
 

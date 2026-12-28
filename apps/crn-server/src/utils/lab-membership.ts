@@ -47,3 +47,40 @@ export const getCurrentLabs = <Lab extends { sys: { id: string } }>(
 
   return Array.from(labsById.values());
 };
+
+const hasEnded = (endDate: string, at: Date): boolean =>
+  toDateOnly(endDate) <= toDateOnly(at);
+
+export const getCurrentAndFormerLabs = <Lab extends { sys: { id: string } }>(
+  labMembershipsCollection:
+    | { items: Array<LabMembershipWithLab<Lab> | null> }
+    | null
+    | undefined,
+  at: Date = new Date(),
+): Array<{ lab: Lab; endDate?: string }> => {
+  const labsById = new Map<string, { lab: Lab; endDate?: string }>();
+
+  (labMembershipsCollection?.items || []).forEach((membership) => {
+    if (!membership?.lab) {
+      return;
+    }
+    const { lab } = membership;
+    const existing = labsById.get(lab.sys.id);
+
+    if (isCurrentLabMembership(membership, at)) {
+      labsById.set(lab.sys.id, { lab });
+      return;
+    }
+    if (!membership.endDate || !hasEnded(membership.endDate, at)) {
+      return;
+    }
+    if (
+      !existing ||
+      (existing.endDate && existing.endDate < membership.endDate)
+    ) {
+      labsById.set(lab.sys.id, { lab, endDate: membership.endDate });
+    }
+  });
+
+  return Array.from(labsById.values());
+};

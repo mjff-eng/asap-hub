@@ -1,7 +1,8 @@
+import { disable, enable, reset } from '@asap-hub/flags';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { ComponentProps } from 'react';
 import { MemoryRouter } from 'react-router';
-import { gp2 as gp2Routing, logout } from '@asap-hub/routing';
+import { gp2 as gp2Routing, logout, staticPages } from '@asap-hub/routing';
 import userEvent from '@testing-library/user-event';
 import UserMenu from '../UserMenu';
 
@@ -9,15 +10,24 @@ const {
   users: usersRoute,
   projects: projectsRoute,
   workingGroups: workingGroupsRoute,
+  interestGroups: interestGroupsRoute,
 } = gp2Routing;
 
-describe('UserMenu', () => {
-  const props: ComponentProps<typeof UserMenu> = {
-    userId: '1',
-    projects: [],
-    workingGroups: [],
-    closeUserMenu: jest.fn(),
-  };
+const props: ComponentProps<typeof UserMenu> = {
+  userId: '1',
+  projects: [],
+  workingGroups: [],
+  closeUserMenu: jest.fn(),
+};
+
+afterEach(() => {
+  reset();
+});
+
+describe('UserMenu without the interest groups flag', () => {
+  beforeEach(() => {
+    disable('GP2_INTEREST_GROUPS');
+  });
 
   it('renders the navigation items', () => {
     render(
@@ -34,6 +44,18 @@ describe('UserMenu', () => {
     const logoutLink = screen.getByRole('link', { name: /log out/i });
     expect(logoutLink).toBeVisible();
     expect(logoutLink).toHaveAttribute('href', logout({}).$);
+  });
+
+  it('keeps the previous log out icon', () => {
+    render(
+      <MemoryRouter>
+        <UserMenu {...props} />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByRole('link', { name: /log out/i }).querySelector('polyline'),
+    ).not.toBeNull();
   });
 
   it('verifies the my profile button is clickable', async () => {
@@ -229,5 +251,90 @@ describe('UserMenu', () => {
     );
     expect(screen.getByText(/terms/i)).toBeVisible();
     expect(screen.getByText(/privacy/i)).toBeVisible();
+  });
+});
+
+describe('UserMenu with the interest groups flag', () => {
+  beforeEach(() => {
+    enable('GP2_INTEREST_GROUPS');
+  });
+
+  const renderMenu = (overrides: Partial<typeof props> = {}) =>
+    render(
+      <MemoryRouter>
+        <UserMenu {...props} {...overrides} />
+      </MemoryRouter>,
+    );
+
+  it('lists the links in the order of the design', () => {
+    renderMenu({
+      workingGroups: [
+        { id: 'wg-1', title: 'A working group', members: [], role: 'Lead' },
+      ],
+      interestGroups: [
+        { id: 'ig-1', title: 'An interest group', active: true, role: 'Chair' },
+      ],
+      projects: [
+        { id: 'p-1', title: 'A project', status: 'Active', members: [] },
+      ],
+    });
+
+    expect(
+      screen.getAllByRole('link').map((link) => link.getAttribute('href')),
+    ).toEqual([
+      usersRoute({}).user({ userId: '1' }).$,
+      workingGroupsRoute({}).workingGroup({ workingGroupId: 'wg-1' }).$,
+      interestGroupsRoute({}).interestGroup({ interestGroupId: 'ig-1' }).$,
+      projectsRoute({}).project({ projectId: 'p-1' }).$,
+      staticPages({}).terms({}).$,
+      staticPages({}).privacyPolicy({}).$,
+      logout({}).$,
+    ]);
+  });
+
+  it('shows the section titles without the old prefixes', () => {
+    renderMenu({
+      workingGroups: [
+        { id: 'wg-1', title: 'A working group', members: [], role: 'Lead' },
+      ],
+      projects: [
+        { id: 'p-1', title: 'A project', status: 'Active', members: [] },
+      ],
+    });
+
+    expect(screen.getByText('My working groups')).toBeVisible();
+    expect(screen.getByText('My projects')).toBeVisible();
+    expect(screen.queryByText(/my working group:/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/my project:/i)).not.toBeInTheDocument();
+  });
+
+  it('renders the terms, privacy and sign out links', () => {
+    renderMenu();
+
+    expect(screen.getByRole('link', { name: /terms of use$/i })).toBeVisible();
+    expect(
+      screen.getByRole('link', { name: /privacy notice$/i }),
+    ).toBeVisible();
+    expect(screen.getByRole('link', { name: /sign out$/i })).toBeVisible();
+    expect(
+      screen.queryByRole('link', { name: /log out$/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('draws the sign out icon of the design', () => {
+    renderMenu();
+
+    const signOut = screen.getByRole('link', { name: /sign out$/i });
+    expect(signOut.querySelector('title')).toHaveTextContent('Sign out');
+    expect(signOut.querySelector('polyline')).toBeNull();
+  });
+
+  it('closes when the user follows a link', async () => {
+    const closeUserMenu = jest.fn();
+    renderMenu({ closeUserMenu });
+
+    await userEvent.click(screen.getByRole('link', { name: /my profile$/i }));
+
+    expect(closeUserMenu).toHaveBeenCalledWith(false);
   });
 });

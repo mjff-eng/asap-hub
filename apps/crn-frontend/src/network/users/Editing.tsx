@@ -52,6 +52,8 @@ const Editing: React.FC<EditingProps> = ({ user, backHref }) => {
                 loadInstitutionOptions={loadInstitutionOptions}
                 backHref={backHref}
                 onSave={patchUser}
+                onImageSelect={onImageSelect}
+                onImageRemove={onImageRemove}
               />
             ) : (
               <PersonalInfoModal

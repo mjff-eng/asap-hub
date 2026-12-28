@@ -33,6 +33,7 @@ export const getUserResponse = (): gp2.UserResponse => ({
   projectIds: [],
   workingGroups: [],
   workingGroupIds: [],
+  interestGroups: [],
   contributingCohorts: [],
   questions: [],
 });

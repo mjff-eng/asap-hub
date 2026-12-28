@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { UserResponse } from '@asap-hub/model';
+import { UserResponse, UserTeamAsapArea } from '@asap-hub/model';
 
 import { Card, Headline3, Link } from '../atoms';
 import { colour } from '../colors';
@@ -11,6 +11,7 @@ import {
   cardHeaderStyles,
   emptyStateTextStyles,
 } from './shared-user-profile-card-styles';
+import UserProfileTeamAsapAreas from './UserProfileTeamAsapAreas';
 
 const fieldStyles = css({
   display: 'flex',
@@ -34,6 +35,7 @@ type Props = Pick<
   | 'alumniSinceDate'
 > & {
   readonly editHref?: string;
+  readonly teamAsapAreas?: ReadonlyArray<UserTeamAsapArea>;
 };
 
 const UserProfileRoleNew: React.FC<Props> = ({
@@ -44,6 +46,7 @@ const UserProfileRoleNew: React.FC<Props> = ({
   reachOut,
   alumniSinceDate,
   editHref,
+  teamAsapAreas = [],
 }) => {
   const title = alumniSinceDate ? 'Former Role' : 'Role';
   const fields = [
@@ -77,6 +80,12 @@ const UserProfileRoleNew: React.FC<Props> = ({
             </div>
           )}
         </div>
+        {teamAsapAreas.length > 0 && (
+          <UserProfileTeamAsapAreas
+            firstName={firstName}
+            areas={teamAsapAreas}
+          />
+        )}
         {fields.length ? (
           fields.map((field) => (
             <div key={field.title} css={fieldStyles}>

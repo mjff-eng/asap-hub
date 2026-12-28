@@ -19,5 +19,6 @@ export const queryClientDefaultOptions: DefaultOptions = {
   mutations: {
     // mutations were plain async calls, never retried
     retry: false,
+    networkMode: 'always',
   },
 };

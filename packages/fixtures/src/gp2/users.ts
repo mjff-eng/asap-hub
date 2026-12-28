@@ -54,6 +54,14 @@ export const mockedUser: gp2.UserResponse = {
     },
   ],
   workingGroupIds: ['working-group-id'],
+  interestGroups: [
+    {
+      id: 'interest-group-id',
+      title: 'an interest group title',
+      active: true,
+      role: 'Chair',
+    },
+  ],
   contributingCohorts: [
     {
       contributingCohortId: 'cohort-id-11',

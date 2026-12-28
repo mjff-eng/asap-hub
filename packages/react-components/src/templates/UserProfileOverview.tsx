@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
-import { getUserAwards, UserResponse } from '@asap-hub/model';
+import { isEnabled } from '@asap-hub/flags';
+import { ASAP_TEAM_NAME, getUserAwards, UserResponse } from '@asap-hub/model';
 import { useUserProfileContext } from '@asap-hub/react-context';
 
 import {
@@ -8,6 +9,7 @@ import {
   UserProfileExpertiseNew,
   UserProfileRecentWorksNew,
   UserProfileRoleNew,
+  UserProfileTagsNew,
 } from '../organisms';
 import { CtaCard } from '../molecules';
 import { createMailTo } from '../mail';
@@ -29,6 +31,12 @@ type Props = UserResponse & {
 
 const UserProfileOverview: React.FC<Props> = ({ editHrefs, ...props }) => {
   const { isOwnProfile } = useUserProfileContext();
+  const teamAsapMembership = isEnabled('ABOUT_ASAP_TABS')
+    ? props.teams.find(
+        (team) =>
+          team.displayName === ASAP_TEAM_NAME && !team.inactiveSinceDate,
+      )
+    : undefined;
 
   return (
     <div css={containerStyles}>
@@ -37,11 +45,23 @@ const UserProfileOverview: React.FC<Props> = ({ editHrefs, ...props }) => {
         questions={props.role === 'Staff' ? [] : props.questions}
         editHref={editHrefs?.biography}
       />
-      <UserProfileExpertiseNew
+      {!teamAsapMembership && (
+        <UserProfileExpertiseNew
+          {...props}
+          editHref={editHrefs?.expertiseAndResources}
+        />
+      )}
+      <UserProfileRoleNew
         {...props}
-        editHref={editHrefs?.expertiseAndResources}
+        editHref={editHrefs?.role}
+        teamAsapAreas={teamAsapMembership?.asapAreas}
       />
-      <UserProfileRoleNew {...props} editHref={editHrefs?.role} />
+      {teamAsapMembership && (
+        <UserProfileTagsNew
+          {...props}
+          editHref={editHrefs?.expertiseAndResources}
+        />
+      )}
       <UserProfileBadges badges={getUserAwards(props.teams)} />
       <UserProfileRecentWorksNew {...props} />
       {!isOwnProfile && !props.alumniSinceDate && (

@@ -230,4 +230,65 @@ describe('isUserOnboardable validation', () => {
       });
     });
   });
+
+  describe('when the user is an about group member', () => {
+    const aboutGroupUser: UserResponse = {
+      ...getUserResponse(),
+      isScientificAdvisoryBoardMember: true,
+      teams: [],
+      questions: [],
+      tags: [],
+      researchInterests: undefined,
+      responsibilities: undefined,
+    };
+
+    it.each(['isScientificAdvisoryBoardMember', 'isCnsQuestMember'] as const)(
+      'Should require only the details and biography when %s is set',
+      (membership) => {
+        expect(
+          isUserOnboardable(
+            {
+              ...aboutGroupUser,
+              isScientificAdvisoryBoardMember: false,
+              [membership]: true,
+            },
+            { aboutGroupProfiles: true },
+          ),
+        ).toEqual({ isOnboardable: true });
+      },
+    );
+
+    it('Should still fail if the details or biography are missing', () => {
+      expect(
+        isUserOnboardable(
+          { ...aboutGroupUser, biography: undefined, city: undefined },
+          { aboutGroupProfiles: true },
+        ),
+      ).toEqual({
+        isOnboardable: false,
+        biography: { valid: false },
+        city: { valid: false },
+      });
+    });
+
+    it('Should apply the full validation unless about group profiles are enabled', () => {
+      expect(isUserOnboardable(aboutGroupUser)).toEqual({
+        isOnboardable: false,
+        teams: { valid: false },
+        questions: { valid: false },
+        tags: { valid: false },
+        researchInterests: { valid: false },
+        responsibilities: { valid: false },
+      });
+    });
+
+    it('Should apply the full validation to users outside the about groups', () => {
+      expect(
+        isUserOnboardable(
+          { ...aboutGroupUser, isScientificAdvisoryBoardMember: false },
+          { aboutGroupProfiles: true },
+        ).isOnboardable,
+      ).toBe(false);
+    });
+  });
 });

@@ -17,7 +17,9 @@ const mockedInterestGroup: gp2.InterestGroupResponse = {
   ],
   contactEmail: 'interest-group@example.com',
   googleDrive: 'https://drive.google.com/drive/folders/interest-group',
-  projects: [{ id: '7', title: 'Project Title' }],
+  projects: [
+    { id: '7', title: 'Project Title', status: 'Active', membersCount: 4 },
+  ],
   tags: [
     { id: '1', name: 'RNA' },
     { id: '2', name: 'Aging' },

@@ -1,6 +1,8 @@
-import { ArticleItem, ProjectDetail } from '@asap-hub/model';
+import { isEnabled } from '@asap-hub/flags';
+import { ArticleItem, ASAP_TEAM_NAME, ProjectDetail } from '@asap-hub/model';
 import { css } from '@emotion/react';
 import {
+  AboutAsapCard,
   ProfileExpertiseAndResources,
   ProjectDetailOverview,
   ProjectContributors,
@@ -25,17 +27,25 @@ type ProjectDetailAboutProps = ProjectDetail & {
 
 const ProjectDetailAbout: React.FC<ProjectDetailAboutProps> = (project) => {
   const { pointOfContactEmail, fetchArticles, seeMilestonesHref } = project;
+  const isTeamAsapProject =
+    isEnabled('ABOUT_ASAP_TABS') &&
+    project.projectType === 'Resource Project' &&
+    project.fundedTeam?.displayName === ASAP_TEAM_NAME;
 
   return (
     <div css={styles}>
       {/* Overview Section */}
-      <ProjectDetailOverview
-        originalGrant={{
-          originalGrant: project.originalGrant ?? '',
-          proposalId: project.originalGrantProposalId,
-        }}
-        supplementGrant={project.supplementGrant}
-      />
+      {isTeamAsapProject ? (
+        <AboutAsapCard />
+      ) : (
+        <ProjectDetailOverview
+          originalGrant={{
+            originalGrant: project.originalGrant ?? '',
+            proposalId: project.originalGrantProposalId,
+          }}
+          supplementGrant={project.supplementGrant}
+        />
+      )}
 
       {/* Tags Section */}
       {project.tags && project.tags.length > 0 && (
@@ -66,6 +76,7 @@ const ProjectDetailAbout: React.FC<ProjectDetailAboutProps> = (project) => {
           <ProjectContributors
             fundedTeam={project.fundedTeam}
             collaboratingTeams={project.collaboratingTeams}
+            hideCollaborators={isTeamAsapProject}
           />
         )}
 

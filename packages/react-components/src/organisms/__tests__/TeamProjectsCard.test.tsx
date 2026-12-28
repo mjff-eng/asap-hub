@@ -24,6 +24,23 @@ describe('TeamProjectsCard', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it('shows a single project without tabs for the ASAP team', () => {
+    render(
+      <TeamProjectsCard
+        {...baseProps}
+        projectType="Resource Project"
+        isAsapTeam
+      />,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Project' })).toBeVisible();
+    expect(
+      screen.getByText('Explore the project Team ASAP leads.'),
+    ).toBeVisible();
+    expect(screen.queryByText(/^Funded/)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Project Alpha' })).toBeVisible();
+  });
+
   it('renders funded project information with title link', () => {
     render(<TeamProjectsCard {...baseProps} projectType="Discovery Project" />);
 

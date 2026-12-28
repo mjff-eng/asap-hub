@@ -6,7 +6,7 @@ type ProjectDetailPageProps = ProjectDetail & {
   readonly pointOfContactEmail?: string;
   readonly aboutHref: string;
   readonly workspaceHref?: string;
-  readonly milestonesHref: string;
+  readonly milestonesHref?: string;
   readonly complianceHref?: string;
   readonly outputsHref?: string;
   readonly draftOutputsHref?: string;

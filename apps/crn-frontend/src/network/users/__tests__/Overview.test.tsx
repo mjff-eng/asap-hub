@@ -253,6 +253,41 @@ describe('editing expertise and resources with NEW_USER_DETAIL_PAGE enabled', ()
   });
 });
 
+describe('editing tags as a Team ASAP member', () => {
+  const tags = ['1', '2', '3', '4', '5'].map((id) => ({ id, name: id }));
+  const user = {
+    ...createUserResponse(),
+    tags,
+    teams: [
+      { id: 'team-asap', displayName: 'ASAP', role: 'Key Personnel' as const },
+    ],
+  };
+
+  beforeEach(() => enable('NEW_USER_DETAIL_PAGE'));
+
+  it('opens the tags drawer and saves only the tags', async () => {
+    mockGetResearchTags.mockResolvedValue([...tags, { id: '6', name: '6' }]);
+    await renderOverview(user);
+
+    await userEvent.click(screen.getByLabelText('Edit tags'));
+    expect(
+      await screen.findByRole('dialog', { name: 'Tags' }),
+    ).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText(/tags\s*\(required\)/i), '6');
+    await userEvent.tab();
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(mockPatchUser).toHaveBeenCalledWith(
+        user.id,
+        { tagIds: ['1', '2', '3', '4', '5', '6'] },
+        expect.any(String),
+      ),
+    );
+  });
+});
+
 describe('editing the role', () => {
   const user = {
     ...createUserResponse(),
