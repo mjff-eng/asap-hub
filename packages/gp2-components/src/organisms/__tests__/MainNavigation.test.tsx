@@ -6,6 +6,8 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import MainNavigation from '../MainNavigation';
 
+const laptopQuery = '(min-width: 64.0625em)';
+
 const renderNavigation = (path = '/') =>
   render(
     <MemoryRouter initialEntries={[path]}>
@@ -184,15 +186,32 @@ describe('MainNavigation', () => {
       ).toEqual(['Working Groups', 'Interest Groups']);
     });
 
-    it('highlights Groups while the menu is open', async () => {
+    it('uses the brand text for the open Groups button from laptop up', async () => {
       renderNavigation('/projects');
 
       await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
 
       expect(screen.getByRole('button', { name: 'Groups' })).toHaveStyleRule(
+        'color',
+        colour.foreground.brand,
+        { media: laptopQuery },
+      );
+    });
+
+    it('does not select Groups below laptop when the menu is open', async () => {
+      renderNavigation('/projects');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
+
+      const groups = screen.getByRole('button', { name: 'Groups' });
+      expect(groups).not.toHaveStyleRule(
         'background-color',
         colour.background['color-brand'],
       );
+      expect(groups).not.toHaveStyleRule('font-weight', '500');
+      expect(groups).not.toHaveStyleRule('fill', colour.foreground.brand, {
+        target: /svg>path/,
+      });
     });
 
     it('uses the lighter blue for the open Groups button in the header', async () => {
@@ -208,18 +227,24 @@ describe('MainNavigation', () => {
     });
 
     it.each(['/interest-groups', '/working-groups/operational'])(
-      'highlights Groups on %s',
+      'highlights Groups on %s from laptop up only',
       (path) => {
         renderNavigation(path);
+        const groups = screen.getByRole('button', { name: 'Groups' });
 
-        expect(screen.getByRole('button', { name: 'Groups' })).toHaveStyleRule(
+        expect(groups).toHaveStyleRule(
+          'background-color',
+          colour.background['color-brand'],
+          { media: laptopQuery },
+        );
+        expect(groups).not.toHaveStyleRule(
           'background-color',
           colour.background['color-brand'],
         );
       },
     );
 
-    it('uses the medium weight for the open Groups button', async () => {
+    it('uses the medium weight for the open Groups button from laptop up', async () => {
       renderNavigation('/projects');
 
       await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
@@ -227,6 +252,7 @@ describe('MainNavigation', () => {
       expect(screen.getByRole('button', { name: 'Groups' })).toHaveStyleRule(
         'font-weight',
         '500',
+        { media: laptopQuery },
       );
     });
 
@@ -241,7 +267,7 @@ describe('MainNavigation', () => {
       expect(button.querySelector('title')).toHaveTextContent('Chevron Up');
     });
 
-    it('colours the Groups chevron brand while the menu is open', async () => {
+    it('colours the Groups chevron brand while the menu is open from laptop up', async () => {
       renderNavigation('/projects');
 
       await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
@@ -249,17 +275,56 @@ describe('MainNavigation', () => {
       expect(screen.getByRole('button', { name: 'Groups' })).toHaveStyleRule(
         'fill',
         colour.foreground.brand,
-        { target: /svg>path/ },
+        { media: laptopQuery, target: /svg>path/ },
       );
     });
 
-    it('uses the medium weight for Groups on a group page', () => {
+    it('uses the medium weight for Groups on a group page from laptop up', () => {
       renderNavigation('/working-groups');
 
       expect(screen.getByRole('button', { name: 'Groups' })).toHaveStyleRule(
         'font-weight',
         '500',
+        { media: laptopQuery },
       );
+    });
+
+    it('keeps Groups highlighted on hover on a group page', () => {
+      renderNavigation('/working-groups');
+
+      expect(screen.getByRole('button', { name: 'Groups' })).toHaveStyleRule(
+        'background-color',
+        colour.background['color-brand'],
+        { media: laptopQuery, target: ':hover' },
+      );
+    });
+
+    it('highlights only the current group in the open menu below laptop', async () => {
+      renderNavigation('/working-groups');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
+
+      expect(
+        screen.getByRole('button', { name: 'Groups' }),
+      ).not.toHaveStyleRule(
+        'background-color',
+        colour.background['color-brand'],
+      );
+      expect(
+        screen.getByRole('link', { name: 'Working Groups' }).firstChild,
+      ).toHaveStyleRule('background-color', colour.background['color-brand']);
+    });
+
+    it('draws a line on the left of the open menu below laptop', async () => {
+      renderNavigation();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Groups' }));
+
+      expect(
+        screen.getByRole('link', { name: 'Working Groups' }).closest('ul'),
+      ).toHaveStyleRule('border-left', `1px solid ${colour.border.secondary}`, {
+        media: 'not all and (min-width: 64.0625em)',
+      });
     });
 
     it('does not highlight Groups on other pages', () => {
