@@ -45,7 +45,7 @@ const TeamEngagementMetrics: React.FC<TeamEngagementMetricsProps> = ({
       philosophy:
         'ASAP believes in fostering an environment where teams can share their work with others in the network. This sharing enables potential collaboration and can spark new ideas.',
       definition:
-        'All teams that are members of an interest group are required to send at least 1 representative to the interest group meeting. The Interest Group Meeting attendance metric gives a snapshot of whether a team is sending a representative to the groups that they are a part of.',
+        'All teams that are members of an interest group are required to send at least the SPM, the DM and two co-PIs to each interest group meeting. The Interest Group Meeting attendance metric gives a snapshot of whether a team is sending representatives to the groups that they are a part of.',
     },
   ];
 
