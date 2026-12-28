@@ -756,6 +756,7 @@ const parseWorkingGroups = (
         workingGroups: Array<{
           workingGroup: LinkedWorkingGroupItem;
           role: gp2Model.WorkingGroupMemberRole;
+          inactiveSinceDate?: string;
         }>,
         workingGroup,
       ) => {
@@ -773,6 +774,7 @@ const parseWorkingGroups = (
         const linked = {
           workingGroup: associatedWorkingGroup,
           role: workingGroup.role,
+          inactiveSinceDate: workingGroup.inactiveSinceDate ?? undefined,
         };
         return [...workingGroups, linked];
       },
@@ -788,6 +790,7 @@ const parseWorkingGroups = (
         title: userWorkingGroup.workingGroup.title ?? '',
         members,
         role: userWorkingGroup.role,
+        inactiveSinceDate: userWorkingGroup.inactiveSinceDate,
       };
     }) || [];
 

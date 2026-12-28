@@ -627,14 +627,17 @@ describe('User data provider', () => {
         },
         workingGroupId = '7',
         hasMembers = true,
+        inactiveSinceDate = null,
       }: {
         role?: string | null;
         user?: { sys: { id: string }; onboarded: boolean } | null;
         workingGroupId?: string | null;
         hasMembers?: boolean;
+        inactiveSinceDate?: string | null;
       } = {}) => ({
         user,
         role,
+        inactiveSinceDate,
         linkedFrom: {
           workingGroupsCollection: {
             items: [
@@ -734,6 +737,44 @@ describe('User data provider', () => {
 
         const result = await userDataProvider.fetchById('user-id');
         expect(result?.workingGroups[0]?.members).toHaveLength(0);
+      });
+
+      test('Should return the date the user became inactive in the working group', async () => {
+        const mockResponse = getContentfulGraphqlUser({
+          linkedFrom: {
+            workingGroupMembershipCollection: {
+              items: [
+                getWorkingGroupGraphQL({
+                  inactiveSinceDate: '2026-01-01T00:00:00.000Z',
+                }),
+              ],
+            },
+          },
+        });
+        contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+          users: mockResponse,
+        });
+
+        const result = await userDataProvider.fetchById('user-id');
+        expect(result?.workingGroups[0]?.inactiveSinceDate).toEqual(
+          '2026-01-01T00:00:00.000Z',
+        );
+      });
+
+      test('Should not return an inactive date when the user is active in the working group', async () => {
+        const mockResponse = getContentfulGraphqlUser({
+          linkedFrom: {
+            workingGroupMembershipCollection: {
+              items: [getWorkingGroupGraphQL()],
+            },
+          },
+        });
+        contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+          users: mockResponse,
+        });
+
+        const result = await userDataProvider.fetchById('user-id');
+        expect(result?.workingGroups[0]?.inactiveSinceDate).toBeUndefined();
       });
 
       test.each(gp2Model.workingGroupMemberRole)(

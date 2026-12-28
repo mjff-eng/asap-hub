@@ -650,6 +650,7 @@ export const getContentfulGraphqlWorkingGroupMembership = () => ({
         onboarded: true,
       },
       role: 'Co-lead',
+      inactiveSinceDate: null,
     },
   ],
 });

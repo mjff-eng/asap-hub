@@ -73,6 +73,7 @@ export type UserWorkingGroupMember = Pick<
 export type UserWorkingGroup = Pick<WorkingGroupDataObject, 'id' | 'title'> & {
   members: UserWorkingGroupMember[];
   role: UserWorkingGroupMember['role'];
+  inactiveSinceDate?: string;
 };
 export type UserInterestGroup = Pick<
   InterestGroupDataObject,
