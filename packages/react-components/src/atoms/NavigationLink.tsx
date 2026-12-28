@@ -1,5 +1,5 @@
 /** @jsxImportSource @emotion/react */
-import { css, keyframes, Theme } from '@emotion/react';
+import { css, keyframes, SerializedStyles, Theme } from '@emotion/react';
 import { PropsWithChildren, useContext } from 'react';
 import { NavLink, useInRouterContext, useLocation } from 'react-router';
 import { activePrimaryStyles } from '../button';
@@ -123,6 +123,8 @@ interface NavigationProps {
   readonly enabled?: boolean;
   readonly squareBorder?: boolean;
   readonly highlightActive?: boolean;
+  // Applied after the default styles, so the active and disabled styles still win.
+  readonly styles?: SerializedStyles;
 }
 export const Navigation: React.FC<NavigationProps & PropsWithChildren> = ({
   href,
@@ -130,6 +132,7 @@ export const Navigation: React.FC<NavigationProps & PropsWithChildren> = ({
   enabled = true,
   squareBorder,
   highlightActive = true,
+  styles: customStyles,
 }) => {
   const blockedClick = useBlockedClick();
   const [internal, url] = isInternalLink(href);
@@ -157,6 +160,7 @@ export const Navigation: React.FC<NavigationProps & PropsWithChildren> = ({
           css={({ components }: Theme) => [
             styles,
             squareBorder && squareBorderStyles,
+            customStyles,
             enabled && isActive && activePrimaryStyles,
             !enabled && disableStyles,
             components?.NavigationLink?.styles,
@@ -177,6 +181,7 @@ export const Navigation: React.FC<NavigationProps & PropsWithChildren> = ({
       css={({ components }: Theme) => [
         styles,
         squareBorder && squareBorderStyles,
+        customStyles,
         active && activePrimaryStyles,
         !enabled && disableStyles,
         components?.NavigationLink?.styles,

@@ -1,8 +1,9 @@
+import { css } from '@emotion/react';
 import { ReactNode, useEffect } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, useLocation, StaticRouter } from 'react-router';
 import { colour } from '../../colors';
-import NavigationLink from '../NavigationLink';
+import NavigationLink, { Navigation } from '../NavigationLink';
 
 // Helper to capture location in tests
 let currentPathname: string | null = null;
@@ -239,6 +240,38 @@ describe('when active', () => {
       colour.foreground.brand,
     );
     expect(screen.getByRole('link')).toHaveStyleRule(
+      'background-color',
+      colour.background['color-brand'],
+    );
+  });
+});
+
+describe('Navigation with custom styles', () => {
+  const customStyles = css({
+    padding: '4px',
+    backgroundColor: 'red',
+  });
+
+  it('applies the custom styles over the default ones', () => {
+    render(
+      <MemoryRouter initialEntries={['/other']}>
+        <Navigation href="/target" styles={customStyles}>
+          Target
+        </Navigation>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Target')).toHaveStyleRule('padding', '4px');
+  });
+
+  it('keeps the active background over the custom styles', () => {
+    render(
+      <MemoryRouter initialEntries={['/target']}>
+        <Navigation href="/target" styles={customStyles}>
+          Target
+        </Navigation>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('Target')).toHaveStyleRule(
       'background-color',
       colour.background['color-brand'],
     );

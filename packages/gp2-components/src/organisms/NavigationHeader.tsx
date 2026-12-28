@@ -71,6 +71,10 @@ const desktopNavigationStyles = css({
   },
 });
 
+const mainNavigationStyles = css({
+  alignSelf: 'stretch',
+});
+
 // Shown from tablet up; the mobile frame has no gradient bar.
 const bottomBorderStyles = css({
   display: 'none',
@@ -118,7 +122,7 @@ const NavigationHeader: React.FC<NavigationHeaderProps> = ({
           />
         </div>
         <HeaderLogo />
-        <div css={desktopNavigationStyles}>
+        <div css={[desktopNavigationStyles, mainNavigationStyles]}>
           <MainNavigation />
         </div>
 

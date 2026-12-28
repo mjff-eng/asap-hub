@@ -1,20 +1,21 @@
 import {
   activePrimaryStyles,
-  casHeader,
-  chevronDownIcon,
-  chevronUpIcon,
   colour,
-  colourWithAlpha,
   mediaBelow,
-  NavigationLink,
+  mediaFrom,
   pixels,
+  text,
   useDismiss,
 } from '@asap-hub/react-components';
 import { css } from '@emotion/react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
+import { dropdownBodyStyles } from '../dropdown-styles';
+import { ChevronDownNewIcon, ChevronUpNewIcon } from '../icons';
+import { headerMenuItemSlotStyles } from '../layout';
+import DropdownOption from './DropdownOption';
 
-const { rem, remUnit } = pixels;
+const { rem } = pixels;
 
 const containerStyles = css({
   position: 'relative',
@@ -26,15 +27,12 @@ const containerStyles = css({
 const buttonStyles = css({
   boxSizing: 'border-box',
   display: 'flex',
-  flexDirection: 'column',
   alignItems: 'center',
-  justifyContent: 'center',
-  gap: rem(4),
-  width: rem(80),
-  height: remUnit(casHeader.gp2.height),
+  height: '100%',
   margin: 0,
-  padding: 0,
+  padding: `0 ${rem(16)}`,
   border: 'none',
+  borderRadius: rem(4),
   backgroundColor: 'unset',
   color: 'unset',
   font: 'inherit',
@@ -47,9 +45,6 @@ const buttonStyles = css({
     backgroundColor: colour.background.tertiary,
   },
   [mediaBelow.laptop]: {
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
-    gap: rem(16),
     width: '100%',
     height: 'auto',
     padding: rem(16),
@@ -68,36 +63,43 @@ const labelStyles = css({
 
 const chevronStyles = css({
   display: 'flex',
-  svg: {
-    width: rem(16),
-    height: rem(16),
-  },
 });
 
-const menuStyles = css({
-  boxSizing: 'border-box',
+const selectedStyles = css({
+  fontWeight: text.headlineStyles['body/medium'].fontWeight,
+});
+
+const menuStyles = css(dropdownBodyStyles, {
   margin: 0,
-  padding: 0,
   listStyle: 'none',
   position: 'absolute',
+  top: '100%',
+  left: 0,
   zIndex: 1,
   minWidth: '100%',
   whiteSpace: 'nowrap',
-  backgroundColor: colour.background.primary,
-  border: `1px solid ${colour.border.tertiary}`,
-  boxShadow: `0 2px 6px 0 ${colourWithAlpha(colour.neutral[200], 0.34)}`,
   [mediaBelow.laptop]: {
     position: 'static',
-    paddingLeft: rem(40),
+    display: 'block',
+    padding: `0 0 0 ${rem(40)}`,
     border: 'none',
+    borderRadius: 0,
     boxShadow: 'none',
     backgroundColor: 'unset',
   },
 });
 
+const openInHeaderStyles = css({
+  [mediaFrom.laptop]: {
+    backgroundColor: colour.background['hover-brand'],
+    ':hover, :focus': {
+      backgroundColor: colour.background['hover-brand'],
+    },
+  },
+});
+
 type NavigationDropdownProps = {
   readonly label: string;
-  readonly icon: JSX.Element;
   readonly items: ReadonlyArray<{
     readonly label: string;
     readonly href: string;
@@ -106,7 +108,6 @@ type NavigationDropdownProps = {
 
 const NavigationDropdown: React.FC<NavigationDropdownProps> = ({
   label,
-  icon,
   items,
 }) => {
   const reference = useRef<HTMLDivElement>(null);
@@ -121,18 +122,25 @@ const NavigationDropdown: React.FC<NavigationDropdownProps> = ({
   useDismiss(references, closeMenu, menuShown);
 
   return (
-    <div css={containerStyles} ref={reference}>
+    <div css={[containerStyles, headerMenuItemSlotStyles]} ref={reference}>
       <button
         type="button"
         aria-expanded={menuShown}
-        css={[buttonStyles, active && activePrimaryStyles]}
+        css={[
+          buttonStyles,
+          (active || menuShown) && [activePrimaryStyles, selectedStyles],
+          menuShown && !active && openInHeaderStyles,
+        ]}
         onClick={() => setMenuShown(!menuShown)}
       >
-        <span aria-hidden="true">{icon}</span>
         <span css={labelStyles}>
           {label}
           <span aria-hidden="true" css={chevronStyles}>
-            {menuShown ? chevronUpIcon : chevronDownIcon}
+            {menuShown ? (
+              <ChevronUpNewIcon size={16} />
+            ) : (
+              <ChevronDownNewIcon size={16} />
+            )}
           </span>
         </span>
       </button>
@@ -140,7 +148,7 @@ const NavigationDropdown: React.FC<NavigationDropdownProps> = ({
         <ul css={menuStyles} onClick={closeMenu}>
           {items.map(({ label: itemLabel, href }) => (
             <li key={href}>
-              <NavigationLink href={href}>{itemLabel}</NavigationLink>
+              <DropdownOption href={href}>{itemLabel}</DropdownOption>
             </li>
           ))}
         </ul>
