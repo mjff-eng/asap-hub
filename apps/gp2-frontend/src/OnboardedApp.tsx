@@ -82,13 +82,18 @@ const OnboardedApp: FC<Record<string, never>> = () => {
 
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
   const userId = user!.id;
-  const { projects = [], workingGroups = [] } = useUserById(userId) || {};
+  const {
+    projects = [],
+    workingGroups = [],
+    interestGroups = [],
+  } = useUserById(userId) || {};
 
   return (
     <Layout
       userId={userId}
       projects={uniqueById(projects)}
       workingGroups={uniqueById(workingGroups)}
+      interestGroups={uniqueById(interestGroups)}
     >
       <Suspense key={topLevelRoute} fallback={<Loading />}>
         <Routes>

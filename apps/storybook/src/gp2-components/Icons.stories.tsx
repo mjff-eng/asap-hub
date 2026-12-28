@@ -39,5 +39,6 @@ export const RegionSouthAmericaIcon = () => components.regionSouthAmericaIcon;
 export const RightArrowIcon = () => components.rightArrowIcon;
 export const RoleIcon = () => components.roleIcon;
 export const ShieldIcon = () => components.shieldIcon;
+export const SignOutIcon = () => components.signOutIcon;
 export const UsersIcon = () => components.usersIcon;
 export const WorkingGroupIcon = () => components.workingGroupIcon;

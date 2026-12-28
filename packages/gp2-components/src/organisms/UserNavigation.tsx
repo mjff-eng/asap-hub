@@ -42,12 +42,19 @@ const nameStyles = css({
 });
 
 const userMenuStyles = css({
-  backgroundColor: colour.background.primary,
   display: 'none',
   position: 'absolute',
+  right: 5,
+});
+
+const legacyUserMenuStyles = css({
+  backgroundColor: colour.background.primary,
   border: `1px solid ${colour.border.tertiary}`,
   boxShadow: `0 2px 6px 0 ${colourWithAlpha(colour.neutral[200], 0.34)}`,
-  right: 5,
+});
+
+const accountMenuStyles = css({
+  width: rem(339),
 });
 
 const userMenuShownStyles = css({
@@ -68,7 +75,7 @@ const UserNavigation: React.FC<UserNavigationProps> = (userNavigationProps) => {
   const [menuShown, setMenuShown] = useState(false);
   const { firstName, lastName, avatarUrl } = useCurrentUserGP2() || {};
   const { isEnabled } = useFlags();
-  const showName = isEnabled('GP2_INTEREST_GROUPS');
+  const showAccountMenu = isEnabled('GP2_INTEREST_GROUPS');
   const newChevron = menuShown ? <ChevronUpNewIcon /> : <ChevronDownNewIcon />;
   const legacyChevron = menuShown ? chevronUpIcon : chevronDownIcon;
 
@@ -91,13 +98,13 @@ const UserNavigation: React.FC<UserNavigationProps> = (userNavigationProps) => {
     <div css={css({ position: 'relative' })} ref={reference}>
       <button
         aria-label="Toggle User Menu"
-        css={[buttonStyles, showName && buttonWithNameStyles]}
+        css={[buttonStyles, showAccountMenu && buttonWithNameStyles]}
         onClick={(event) => {
           setMenuShown(!menuShown);
           event.preventDefault();
         }}
       >
-        {showName && (
+        {showAccountMenu && (
           <span css={nameStyles}>
             {firstName} {lastName}
           </span>
@@ -108,9 +115,15 @@ const UserNavigation: React.FC<UserNavigationProps> = (userNavigationProps) => {
           lastName={lastName}
           overrideStyles={css({ width: rem(40) })}
         />
-        {showName ? newChevron : legacyChevron}
+        {showAccountMenu ? newChevron : legacyChevron}
       </button>
-      <div css={css([userMenuStyles, menuShown && userMenuShownStyles])}>
+      <div
+        css={css([
+          userMenuStyles,
+          showAccountMenu ? accountMenuStyles : legacyUserMenuStyles,
+          menuShown && userMenuShownStyles,
+        ])}
+      >
         <UserMenu {...userNavigationProps} closeUserMenu={setMenuShown} />
       </div>
     </div>
