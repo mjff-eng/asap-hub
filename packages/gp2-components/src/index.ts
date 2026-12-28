@@ -16,8 +16,10 @@ export {
   isCalendarOwnerActive,
   NavigationLink,
   StatusPill,
+  UserAccountLinks,
   UserCardInfo,
   UserMenu,
+  UserMenuSection,
   UserRegion,
   InfoCard,
 } from './molecules';
