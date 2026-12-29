@@ -82,3 +82,21 @@ export const parseContentfulWorkingGroupsProjects = (calendar?: {
 
   return { projects, workingGroups };
 };
+
+export const parseContentfulCalendarInterestGroups = (calendar?: {
+  linkedFrom?: gp2Contentful.Maybe<{
+    interestGroupsCollection?: gp2Contentful.Maybe<{
+      items: gp2Contentful.Maybe<
+        Pick<gp2Contentful.InterestGroups, 'title'> & {
+          sys: Pick<gp2Contentful.Sys, 'id'>;
+        }
+      >[];
+    }>;
+  }>;
+}): Pick<gp2Model.CalendarDataObject, 'interestGroups'> => ({
+  interestGroups:
+    calendar?.linkedFrom?.interestGroupsCollection?.items.map((item) => ({
+      id: item?.sys.id ?? '',
+      title: item?.title ?? '',
+    })) || [],
+});

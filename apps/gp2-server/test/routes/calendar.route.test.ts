@@ -44,6 +44,7 @@ const listCalendarResponse: gp2.ListCalendarResponse = {
       name: 'Kubernetes Meetups',
       projects: [],
       workingGroups: [],
+      interestGroups: [],
       gp2Calendar: false,
     },
     {
@@ -52,6 +53,7 @@ const listCalendarResponse: gp2.ListCalendarResponse = {
       name: 'Service Mesh Conferences',
       projects: [],
       workingGroups: [],
+      interestGroups: [],
       gp2Calendar: false,
     },
   ],

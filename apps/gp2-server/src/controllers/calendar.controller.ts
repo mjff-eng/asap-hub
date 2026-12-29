@@ -13,7 +13,9 @@ export default class CalendarsController {
       total > 0
         ? calendars.map(parseCalendarDataObjectToResponse).sort((a, b) => {
             const hasRelationship = (calendar: gp2.CalendarResponse) =>
-              calendar.projects.length > 0 || calendar.workingGroups.length > 0;
+              calendar.projects.length > 0 ||
+              calendar.workingGroups.length > 0 ||
+              calendar.interestGroups.length > 0;
             const aHasRelationship = hasRelationship(a);
             const bHasRelationship = hasRelationship(b);
 
@@ -60,6 +62,7 @@ export const parseCalendarDataObjectToResponse = (
     | 'name'
     | 'projects'
     | 'workingGroups'
+    | 'interestGroups'
     | 'gp2Calendar'
   >,
 ): gp2.CalendarResponse => ({
@@ -68,5 +71,6 @@ export const parseCalendarDataObjectToResponse = (
   color: calendarDataObject.color,
   projects: calendarDataObject.projects || [],
   workingGroups: calendarDataObject.workingGroups || [],
+  interestGroups: calendarDataObject.interestGroups || [],
   gp2Calendar: Boolean(calendarDataObject.gp2Calendar),
 });

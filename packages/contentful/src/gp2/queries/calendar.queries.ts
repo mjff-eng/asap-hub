@@ -33,6 +33,14 @@ export const calendarsContentQueryFragment = gql`
           title
         }
       }
+      interestGroupsCollection {
+        items {
+          sys {
+            id
+          }
+          title
+        }
+      }
     }
   }
 `;

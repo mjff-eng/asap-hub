@@ -13424,6 +13424,11 @@ export type CalendarsContentDataFragment = Pick<
         Maybe<Pick<WorkingGroups, 'title'> & { sys: Pick<Sys, 'id'> }>
       >;
     }>;
+    interestGroupsCollection?: Maybe<{
+      items: Array<
+        Maybe<Pick<InterestGroups, 'title'> & { sys: Pick<Sys, 'id'> }>
+      >;
+    }>;
   }>;
 };
 
@@ -13454,6 +13459,11 @@ export type FetchCalendarByIdQuery = {
         workingGroupsCollection?: Maybe<{
           items: Array<
             Maybe<Pick<WorkingGroups, 'title'> & { sys: Pick<Sys, 'id'> }>
+          >;
+        }>;
+        interestGroupsCollection?: Maybe<{
+          items: Array<
+            Maybe<Pick<InterestGroups, 'title'> & { sys: Pick<Sys, 'id'> }>
           >;
         }>;
       }>;
@@ -13500,6 +13510,13 @@ export type FetchCalendarsQuery = {
               workingGroupsCollection?: Maybe<{
                 items: Array<
                   Maybe<Pick<WorkingGroups, 'title'> & { sys: Pick<Sys, 'id'> }>
+                >;
+              }>;
+              interestGroupsCollection?: Maybe<{
+                items: Array<
+                  Maybe<
+                    Pick<InterestGroups, 'title'> & { sys: Pick<Sys, 'id'> }
+                  >
                 >;
               }>;
             }>;
@@ -20332,6 +20349,41 @@ export const CalendarsContentDataFragmentDoc = {
                 {
                   kind: 'Field',
                   name: { kind: 'Name', value: 'workingGroupsCollection' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'items' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'sys' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'id' },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'title' },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'interestGroupsCollection' },
                   selectionSet: {
                     kind: 'SelectionSet',
                     selections: [
