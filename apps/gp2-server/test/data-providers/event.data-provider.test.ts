@@ -556,6 +556,9 @@ describe('Events Contentful Data Provider', () => {
         id: 'ig-1',
         title: 'Genetics IG',
       });
+      expect(result?.calendar.interestGroups).toEqual([
+        { id: 'ig-1', title: 'Genetics IG' },
+      ]);
     });
 
     describe('Event speakers', () => {

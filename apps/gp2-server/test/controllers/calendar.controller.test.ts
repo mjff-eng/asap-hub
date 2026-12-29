@@ -54,12 +54,15 @@ describe('Calendars Controller', () => {
         const calendar1 = getCalendarDataObject();
         calendar1.projects = [];
         calendar1.workingGroups = [];
+        calendar1.interestGroups = [];
         const calendar2 = getCalendarDataObject();
         calendar2.projects = [];
         calendar2.workingGroups = [];
+        calendar2.interestGroups = [];
         const calendar3 = getCalendarDataObject();
         calendar3.projects = [];
         calendar3.workingGroups = [];
+        calendar3.interestGroups = [];
 
         calendar1.name = 'c';
         calendar2.name = 'a';
@@ -82,12 +85,15 @@ describe('Calendars Controller', () => {
         const calendar1 = getCalendarDataObject();
         calendar1.projects = [{ id: '42', title: 'a', status: 'Active' }];
         calendar1.workingGroups = [];
+        calendar1.interestGroups = [];
         const calendar2 = getCalendarDataObject();
         calendar2.projects = [{ id: '42', title: 'a', status: 'Active' }];
         calendar2.workingGroups = [];
+        calendar2.interestGroups = [];
         const calendar3 = getCalendarDataObject();
         calendar3.projects = [];
         calendar3.workingGroups = [{ id: '42', title: 'a' }];
+        calendar3.interestGroups = [];
 
         calendar1.name = 'c';
         calendar2.name = 'a';
@@ -114,12 +120,15 @@ describe('Calendars Controller', () => {
         calendar1.name = 'b';
         calendar1.projects = [{ id: '42', title: 'a', status: 'Active' }];
         calendar1.workingGroups = [];
+        calendar1.interestGroups = [];
         calendar2.name = 'c';
         calendar2.projects = [];
         calendar2.workingGroups = [];
+        calendar2.interestGroups = [];
         calendar3.name = 'a';
         calendar3.projects = [];
         calendar3.workingGroups = [{ id: '42', title: 'a' }];
+        calendar3.interestGroups = [];
 
         calendarDataProviderMock.fetch.mockResolvedValue({
           total: 3,
@@ -133,6 +142,32 @@ describe('Calendars Controller', () => {
             parseCalendarDataObjectToResponse(calendar1),
           ],
           total: 3,
+        });
+      });
+      test('calendars with an interest group are sorted with the related calendars', async () => {
+        const calendar1 = getCalendarDataObject();
+        const calendar2 = getCalendarDataObject();
+
+        calendar1.name = 'a';
+        calendar1.projects = [];
+        calendar1.workingGroups = [];
+        calendar1.interestGroups = [{ id: '42', title: 'a' }];
+        calendar2.name = 'b';
+        calendar2.projects = [];
+        calendar2.workingGroups = [];
+        calendar2.interestGroups = [];
+
+        calendarDataProviderMock.fetch.mockResolvedValue({
+          total: 2,
+          items: [calendar1, calendar2],
+        });
+        const result = await calendarsController.fetch();
+        expect(result).toEqual({
+          items: [
+            parseCalendarDataObjectToResponse(calendar2),
+            parseCalendarDataObjectToResponse(calendar1),
+          ],
+          total: 2,
         });
       });
     });
