@@ -535,6 +535,29 @@ describe('Events Contentful Data Provider', () => {
       expect(result?.startMonth).toEqual('2010-01');
     });
 
+    test('Should return the interest group linked to the calendar', async () => {
+      const contentfulGraphQLResponse = getContentfulGraphqlEvent();
+      const { calendar } = contentfulGraphQLResponse;
+      contentfulGraphQLResponse.calendar = calendar && {
+        ...calendar,
+        linkedFrom: {
+          ...calendar.linkedFrom,
+          interestGroupsCollection: {
+            items: [{ sys: { id: 'ig-1' }, title: 'Genetics IG' }],
+          },
+        },
+      };
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce({
+        events: contentfulGraphQLResponse,
+      });
+
+      const result = await eventDataProvider.fetchById(eventId);
+      expect(result?.interestGroup).toEqual({
+        id: 'ig-1',
+        title: 'Genetics IG',
+      });
+    });
+
     describe('Event speakers', () => {
       test('Should return external user speaker', async () => {
         const contentfulGraphQLResponse = getContentfulGraphqlEvent();

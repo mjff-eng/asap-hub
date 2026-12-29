@@ -6,6 +6,7 @@ const processEvent = (event: gp2.EventDataObject) => ({
   eventTypes: [
     ...(event.workingGroup ? [gp2.eventWorkingGroups] : []),
     ...(event.project ? [gp2.eventProjects] : []),
+    ...(event.interestGroup ? [gp2.eventInterestGroups] : []),
     ...(event.calendar.name === gp2.gp2CalendarName ? [gp2.eventGP2Hub] : []),
   ],
 });

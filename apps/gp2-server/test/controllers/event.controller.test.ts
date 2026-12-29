@@ -78,6 +78,30 @@ describe('Event controller', () => {
         ),
       });
     });
+    test('if there is an interest group, it should set the interest group eventType', async () => {
+      const interestGroup = { id: 'ig-1', title: 'Genetics IG' };
+      const listEventDataObject = getListEventDataObject();
+      eventDataProviderMock.fetch.mockResolvedValue({
+        ...listEventDataObject,
+        items: listEventDataObject.items.map((eventDataObject) => ({
+          ...eventDataObject,
+          interestGroup,
+        })),
+      });
+      const result = await eventController.fetch({});
+
+      const listEventResponse = getListEventResponse();
+      expect(result).toEqual({
+        ...listEventResponse,
+        items: listEventResponse.items.map(
+          ({ eventTypes, ...eventResponse }) => ({
+            ...eventResponse,
+            interestGroup,
+            eventTypes: [...eventTypes, gp2Model.eventInterestGroups],
+          }),
+        ),
+      });
+    });
     test('if the calender is GP2 Hub, it should set the gp2 hub eventType', async () => {
       const listEventDataObject = getListEventDataObject();
       eventDataProviderMock.fetch.mockResolvedValue({

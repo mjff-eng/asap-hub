@@ -313,6 +313,15 @@ export const parseGraphQLSpeakers = (
     ];
   }, []);
 
+const parseInterestGroup = (
+  interestGroup?: gp2.Maybe<
+    Pick<gp2.InterestGroups, 'title'> & { sys: Pick<gp2.Sys, 'id'> }
+  >,
+): gp2Model.EventDataObject['interestGroup'] =>
+  interestGroup
+    ? { id: interestGroup.sys.id, title: interestGroup.title ?? '' }
+    : undefined;
+
 export const parseGraphQLEvent = (
   item: EventItem,
 ): gp2Model.EventDataObject | null => {
@@ -410,6 +419,9 @@ export const parseGraphQLEvent = (
     speakers: parseGraphQLSpeakers(speakersItems),
     workingGroup: calendar.workingGroups?.[0],
     project: calendar.projects?.[0],
+    interestGroup: parseInterestGroup(
+      item.calendar.linkedFrom?.interestGroupsCollection?.items[0],
+    ),
     relatedOutputs,
   };
 };

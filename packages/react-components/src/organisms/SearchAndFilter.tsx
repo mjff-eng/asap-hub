@@ -2,7 +2,9 @@ import React, { ComponentProps, useState } from 'react';
 import { css } from '@emotion/react';
 
 import { SearchField } from '../molecules';
+import { colour } from '../colors';
 import { rem } from '../pixels';
+import { captionRegularStyles } from '../text';
 import { noop } from '../utils';
 import { CheckboxGroup, Filter } from '.';
 import { Option } from '../select';
@@ -19,6 +21,25 @@ const styles = css({
   gridTemplateColumns: 'auto min-content',
   gridColumnGap: rem(18),
   alignItems: 'center',
+});
+
+const checkboxGroupStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: rem(8),
+  p: {
+    margin: 0,
+  },
+  // The group title, the only paragraph that is a direct child
+  '> p': {
+    ...captionRegularStyles,
+    fontWeight: 700,
+    color: colour.foreground.primary,
+  },
+  'input[type="checkbox"]': {
+    marginTop: 0,
+    marginBottom: 0,
+  },
 });
 
 type SearchFieldProps = ComponentProps<typeof SearchField>;
@@ -69,11 +90,13 @@ function MonthAndCheckboxFilter<V extends string>({
       buttonText={buttonText}
       count={monthFilter.selection.size + filters.size}
     >
-      <CheckboxGroup<V>
-        onChange={onChangeFilter}
-        options={filterOptions}
-        values={filters}
-      />
+      <div css={checkboxGroupStyles}>
+        <CheckboxGroup<V>
+          onChange={onChangeFilter}
+          options={filterOptions}
+          values={filters}
+        />
+      </div>
     </EventMonthFilter>
   );
 }

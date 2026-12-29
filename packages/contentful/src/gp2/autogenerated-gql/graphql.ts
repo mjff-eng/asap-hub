@@ -13817,6 +13817,11 @@ export type EventsContentDataFragment = Pick<
             Maybe<Pick<Projects, 'title' | 'status'> & { sys: Pick<Sys, 'id'> }>
           >;
         }>;
+        interestGroupsCollection?: Maybe<{
+          items: Array<
+            Maybe<Pick<InterestGroups, 'title'> & { sys: Pick<Sys, 'id'> }>
+          >;
+        }>;
       }>;
     }
   >;
@@ -14123,6 +14128,11 @@ export type FetchEventByIdQuery = {
                 Maybe<
                   Pick<Projects, 'title' | 'status'> & { sys: Pick<Sys, 'id'> }
                 >
+              >;
+            }>;
+            interestGroupsCollection?: Maybe<{
+              items: Array<
+                Maybe<Pick<InterestGroups, 'title'> & { sys: Pick<Sys, 'id'> }>
               >;
             }>;
           }>;
@@ -14532,6 +14542,13 @@ export type FetchEventsQuery = {
                         Pick<Projects, 'title' | 'status'> & {
                           sys: Pick<Sys, 'id'>;
                         }
+                      >
+                    >;
+                  }>;
+                  interestGroupsCollection?: Maybe<{
+                    items: Array<
+                      Maybe<
+                        Pick<InterestGroups, 'title'> & { sys: Pick<Sys, 'id'> }
                       >
                     >;
                   }>;
@@ -15003,6 +15020,15 @@ export type FetchEventsByUserIdQuery = {
                                 items: Array<
                                   Maybe<
                                     Pick<Projects, 'title' | 'status'> & {
+                                      sys: Pick<Sys, 'id'>;
+                                    }
+                                  >
+                                >;
+                              }>;
+                              interestGroupsCollection?: Maybe<{
+                                items: Array<
+                                  Maybe<
+                                    Pick<InterestGroups, 'title'> & {
                                       sys: Pick<Sys, 'id'>;
                                     }
                                   >
@@ -15486,6 +15512,15 @@ export type FetchEventsByExternalUserIdQuery = {
                                 items: Array<
                                   Maybe<
                                     Pick<Projects, 'title' | 'status'> & {
+                                      sys: Pick<Sys, 'id'>;
+                                    }
+                                  >
+                                >;
+                              }>;
+                              interestGroupsCollection?: Maybe<{
+                                items: Array<
+                                  Maybe<
+                                    Pick<InterestGroups, 'title'> & {
                                       sys: Pick<Sys, 'id'>;
                                     }
                                   >
@@ -21024,6 +21059,51 @@ export const EventsContentDataFragmentDoc = {
                                   {
                                     kind: 'Field',
                                     name: { kind: 'Name', value: 'status' },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: 'Field',
+                        name: {
+                          kind: 'Name',
+                          value: 'interestGroupsCollection',
+                        },
+                        arguments: [
+                          {
+                            kind: 'Argument',
+                            name: { kind: 'Name', value: 'limit' },
+                            value: { kind: 'IntValue', value: '1' },
+                          },
+                        ],
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'items' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'sys' },
+                                    selectionSet: {
+                                      kind: 'SelectionSet',
+                                      selections: [
+                                        {
+                                          kind: 'Field',
+                                          name: { kind: 'Name', value: 'id' },
+                                        },
+                                      ],
+                                    },
+                                  },
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'title' },
                                   },
                                 ],
                               },
