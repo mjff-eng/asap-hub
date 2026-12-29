@@ -45,6 +45,7 @@ export type EventConstraint = {
   userId?: string;
   workingGroupId?: string;
   projectId?: string;
+  interestGroupId?: string;
 };
 
 export type EventCreateDataObject = Pick<
