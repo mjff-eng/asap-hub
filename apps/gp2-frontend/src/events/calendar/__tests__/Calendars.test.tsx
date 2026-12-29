@@ -1,3 +1,4 @@
+import { disable, enable } from '@asap-hub/flags';
 import { gp2 } from '@asap-hub/fixtures';
 import { createTestQueryClient } from '@asap-hub/frontend-utils';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -120,6 +121,58 @@ describe('Calendars', () => {
     expect(
       screen.getByText(/No Working Groups are scheduled to present yet/i),
     ).toBeVisible();
+  });
+
+  it('lists interest group calendars linked to the interest group upcoming events', async () => {
+    enable('GP2_INTEREST_GROUPS');
+    mockGetCalendars.mockResolvedValue({
+      total: 2,
+      items: [
+        gp2.createCalendarResponse(0, {
+          id: 'ig@group.calendar.google.com',
+          name: 'Interest group calendar',
+          interestGroups: [{ id: 'ig-1', title: 'Interest Group 1' }],
+        }),
+        gp2.createCalendarResponse(1, { name: 'Unlinked calendar' }),
+      ],
+    });
+    await renderCalendars();
+
+    const interestGroupSection = getSection('Interest Groups');
+    expect(
+      within(interestGroupSection).getByRole('link', {
+        name: 'Interest group calendar',
+      }),
+    ).toHaveAttribute('href', '/interest-groups/ig-1/upcoming');
+    expect(
+      within(interestGroupSection).queryByText('Unlinked calendar'),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      within(interestGroupSection).getByRole('button', { name: /subscribe/i }),
+    );
+    expect(
+      within(interestGroupSection).getByRole('link', {
+        name: /Add to Google Calendar/i,
+      }),
+    ).toHaveAttribute(
+      'href',
+      'https://calendar.google.com/calendar/r?cid=ig%40group.calendar.google.com',
+    );
+  });
+
+  it('does not show the interest groups section when interest groups are disabled', async () => {
+    disable('GP2_INTEREST_GROUPS');
+    mockGetCalendars.mockResolvedValue(
+      gp2.createListCalendarResponse(1, {
+        interestGroups: [{ id: 'ig-1', title: 'Interest Group 1' }],
+      }),
+    );
+    await renderCalendars();
+
+    expect(
+      screen.queryByRole('heading', { name: 'Interest Groups' }),
+    ).not.toBeInTheDocument();
   });
 
   it('does not show the projects section or the embedded calendar', async () => {
