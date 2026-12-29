@@ -194,6 +194,41 @@ describe('the NEW_EVENT_PAGE flag', () => {
     ).toHaveAttribute('href', expect.stringMatching(/wg-1$/));
   });
 
+  it('links the calendar subscription to the interest group', async () => {
+    mockGetEvent.mockResolvedValue({
+      ...gp2.createEventResponse(),
+      id,
+      title: 'Kool Event',
+      interestGroup: { id: 'ig-1', title: 'My Interest Group' },
+    });
+    await renderEvent();
+
+    const heading = await screen.findByRole('heading', {
+      name: 'Subscribe to this group’s calendar',
+    });
+    const card = heading.parentElement!.parentElement!;
+    expect(
+      within(card).getByRole('link', { name: 'My Interest Group' }),
+    ).toHaveAttribute('href', expect.stringMatching(/interest-groups\/ig-1$/));
+  });
+
+  it('shows the calendar subscription when the project is completed but the event belongs to an interest group', async () => {
+    mockGetEvent.mockResolvedValue({
+      ...gp2.createEventResponse(),
+      id,
+      title: 'Kool Event',
+      project: { id: 'project-1', title: 'A Project', status: 'Completed' },
+      interestGroup: { id: 'ig-1', title: 'An Interest Group' },
+    });
+    await renderEvent();
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Subscribe to this group’s calendar',
+      }),
+    ).toBeInTheDocument();
+  });
+
   it('hides the calendar subscription when the project is completed', async () => {
     mockGetEvent.mockResolvedValue({
       ...gp2.createEventResponse(),
