@@ -73,6 +73,7 @@ import {
   OpensearchRequest,
 } from '@asap-hub/server-common';
 import { haveSameIds, getCleanProjectTools } from '../../utils/project';
+import { parseIsAsapTeam } from '../../utils/team';
 import logger from '../../utils/logger';
 import OpensearchProvider from '../opensearch.data-provider';
 
@@ -464,6 +465,7 @@ export const parseContentfulProjectDetail = (
         const fundedTeam: FundedTeam = {
           id: teamMember.sys?.id,
           displayName: teamMember.displayName || '',
+          isAsapTeam: parseIsAsapTeam(teamMember),
           teamType: 'Discovery Team',
           researchTheme: teamMember.researchTheme?.name || undefined,
           teamDescription: teamMember.teamDescription || undefined,
@@ -504,6 +506,7 @@ export const parseContentfulProjectDetail = (
         const fundedTeam: FundedTeam | undefined = {
           id: teamMember.sys?.id,
           displayName: teamMember.displayName || '',
+          isAsapTeam: parseIsAsapTeam(teamMember),
           teamType: 'Resource Team',
           researchTheme: teamMember.researchTheme?.name || undefined,
           teamDescription: teamMember.teamDescription || undefined,

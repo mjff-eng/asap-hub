@@ -12,7 +12,7 @@ export type InterestGroupTools = {
 
 export type InterestGroupTeam = Omit<
   TeamListItemResponse,
-  'memberCount' | 'labCount' | 'teamType' | 'teamStatus'
+  'memberCount' | 'labCount' | 'teamType' | 'teamStatus' | 'isAsapTeam'
 > & {
   startDate?: string;
   endDate?: string;

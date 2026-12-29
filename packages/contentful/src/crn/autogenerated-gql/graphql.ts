@@ -37102,6 +37102,9 @@ export type ProjectsContentDataFragment = Pick<
                           >;
                         }
                       >;
+                      discoverCollection?: Maybe<
+                        Pick<DiscoverCollection, 'total'>
+                      >;
                     }>;
                   })
               | ({ __typename: 'Users' } & Pick<
@@ -37411,6 +37414,9 @@ export type FetchProjectByIdQuery = {
                                 >
                               >;
                             }
+                          >;
+                          discoverCollection?: Maybe<
+                            Pick<DiscoverCollection, 'total'>
                           >;
                         }>;
                       })
@@ -39922,6 +39928,12 @@ export type FetchResourceTypesQuery = {
   >;
 };
 
+export type IsAsapTeamFragment = {
+  linkedFrom?: Maybe<{
+    discoverCollection?: Maybe<Pick<DiscoverCollection, 'total'>>;
+  }>;
+};
+
 export type FetchTeamByIdQueryVariables = Exact<{
   id: Scalars['String'];
 }>;
@@ -40015,6 +40027,7 @@ export type FetchTeamByIdQuery = {
             >
           >;
         }>;
+        discoverCollection?: Maybe<Pick<DiscoverCollection, 'total'>>;
       }>;
     }
   >;
@@ -40099,6 +40112,7 @@ export type FetchTeamsQuery = {
                   }>
                 >;
               }>;
+              discoverCollection?: Maybe<Pick<DiscoverCollection, 'total'>>;
             }>;
           }
         >
@@ -40250,6 +40264,7 @@ export type FetchPublicTeamByIdQuery = {
             }>
           >;
         }>;
+        discoverCollection?: Maybe<Pick<DiscoverCollection, 'total'>>;
       }>;
     }
   >;
@@ -41031,6 +41046,7 @@ export type UsersContentFragment = Pick<
                     }>
                   >;
                 }>;
+                discoverCollection?: Maybe<Pick<DiscoverCollection, 'total'>>;
               }>;
             }
           >;
@@ -41474,6 +41490,9 @@ export type FetchUserByIdQuery = {
                         }>
                       >;
                     }>;
+                    discoverCollection?: Maybe<
+                      Pick<DiscoverCollection, 'total'>
+                    >;
                   }>;
                 }
               >;
@@ -48586,6 +48605,50 @@ export const PageContentFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<PageContentFragment, unknown>;
+export const IsAsapTeamFragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'IsAsapTeam' },
+      typeCondition: {
+        kind: 'NamedType',
+        name: { kind: 'Name', value: 'Teams' },
+      },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'linkedFrom' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'discoverCollection' },
+                  arguments: [
+                    {
+                      kind: 'Argument',
+                      name: { kind: 'Name', value: 'limit' },
+                      value: { kind: 'IntValue', value: '1' },
+                    },
+                  ],
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'total' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<IsAsapTeamFragment, unknown>;
 export const ProjectsContentDataFragmentDoc = {
   kind: 'Document',
   definitions: [
@@ -49156,6 +49219,10 @@ export const ProjectsContentDataFragmentDoc = {
                                     },
                                   },
                                   {
+                                    kind: 'FragmentSpread',
+                                    name: { kind: 'Name', value: 'IsAsapTeam' },
+                                  },
+                                  {
                                     kind: 'Field',
                                     name: {
                                       kind: 'Name',
@@ -49390,6 +49457,7 @@ export const ProjectsContentDataFragmentDoc = {
         ],
       },
     },
+    ...IsAsapTeamFragmentDoc.definitions,
   ],
 } as unknown as DocumentNode<ProjectsContentDataFragment, unknown>;
 export const ProjectsMinimalContentDataFragmentDoc = {
@@ -52804,6 +52872,10 @@ export const UsersContentFragmentDoc = {
                               name: { kind: 'Name', value: 'displayName' },
                             },
                             {
+                              kind: 'FragmentSpread',
+                              name: { kind: 'Name', value: 'IsAsapTeam' },
+                            },
+                            {
                               kind: 'Field',
                               name: { kind: 'Name', value: 'inactiveSince' },
                             },
@@ -54004,6 +54076,7 @@ export const UsersContentFragmentDoc = {
         ],
       },
     },
+    ...IsAsapTeamFragmentDoc.definitions,
   ],
 } as unknown as DocumentNode<UsersContentFragment, unknown>;
 export const AboutMemberIdsFragmentDoc = {
@@ -77114,6 +77187,10 @@ export const FetchTeamByIdDocument = {
                   },
                 },
                 { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                {
+                  kind: 'FragmentSpread',
+                  name: { kind: 'Name', value: 'IsAsapTeam' },
+                },
                 { kind: 'Field', name: { kind: 'Name', value: 'teamType' } },
                 {
                   kind: 'Field',
@@ -77671,6 +77748,7 @@ export const FetchTeamByIdDocument = {
         ],
       },
     },
+    ...IsAsapTeamFragmentDoc.definitions,
   ],
 } as unknown as DocumentNode<FetchTeamByIdQuery, FetchTeamByIdQueryVariables>;
 export const FetchTeamsDocument = {
@@ -77786,6 +77864,10 @@ export const FetchTeamsDocument = {
                       {
                         kind: 'Field',
                         name: { kind: 'Name', value: 'displayName' },
+                      },
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'IsAsapTeam' },
                       },
                       {
                         kind: 'Field',
@@ -78288,6 +78370,7 @@ export const FetchTeamsDocument = {
         ],
       },
     },
+    ...IsAsapTeamFragmentDoc.definitions,
   ],
 } as unknown as DocumentNode<FetchTeamsQuery, FetchTeamsQueryVariables>;
 export const FetchPublicTeamsDocument = {
@@ -78867,6 +78950,10 @@ export const FetchPublicTeamByIdDocument = {
                 },
                 { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
                 {
+                  kind: 'FragmentSpread',
+                  name: { kind: 'Name', value: 'IsAsapTeam' },
+                },
+                {
                   kind: 'Field',
                   name: { kind: 'Name', value: 'inactiveSince' },
                 },
@@ -79211,6 +79298,7 @@ export const FetchPublicTeamByIdDocument = {
         ],
       },
     },
+    ...IsAsapTeamFragmentDoc.definitions,
   ],
 } as unknown as DocumentNode<
   FetchPublicTeamByIdQuery,

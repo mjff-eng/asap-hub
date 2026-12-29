@@ -16,7 +16,6 @@ import type {
   ResourceProjectDetail as ResourceProjectDetailType,
   TraineeProjectDetail as TraineeProjectDetailType,
 } from '@asap-hub/model';
-import { ASAP_TEAM_NAME } from '@asap-hub/model';
 import { Auth0Provider, WhenReady } from '../../auth/test-utils';
 import DiscoveryProjectDetail from '../DiscoveryProjectDetail';
 import ResourceProjectDetail from '../ResourceProjectDetail';
@@ -116,6 +115,7 @@ const mockDiscoveryProject: DiscoveryProjectDetailType = {
   fundedTeam: {
     id: 'team-1',
     displayName: 'Discovery Team',
+    isAsapTeam: false,
     teamType: 'Discovery Team',
     researchTheme: 'Theme One',
     teamDescription: 'Team description',
@@ -173,6 +173,7 @@ const mockResourceProject: ResourceProjectDetailType = {
   fundedTeam: {
     id: 'team-1',
     displayName: 'Resource Team',
+    isAsapTeam: false,
     teamType: 'Resource Team',
     researchTheme: 'Theme One',
     teamDescription: 'Team description',
@@ -212,10 +213,11 @@ const mockResourceProjectWithSupplement: ResourceProjectDetailType = {
 const mockResourceProjectAsapFunded: ResourceProjectDetailType = {
   ...mockResourceProject,
   id: 'resource-asap',
-  teamName: ASAP_TEAM_NAME,
+  teamName: 'ASAP',
   fundedTeam: {
     id: 'team-1',
-    displayName: ASAP_TEAM_NAME,
+    displayName: 'ASAP',
+    isAsapTeam: true,
     teamType: 'Resource Team',
     researchTheme: 'Theme One',
     teamDescription: 'Team description',
@@ -227,10 +229,11 @@ const mockResourceProjectAsapFunded: ResourceProjectDetailType = {
 const mockDiscoveryProjectAsapFunded: DiscoveryProjectDetailType = {
   ...mockDiscoveryProject,
   id: 'discovery-asap',
-  teamName: ASAP_TEAM_NAME,
+  teamName: 'ASAP',
   fundedTeam: {
     id: 'team-1',
-    displayName: ASAP_TEAM_NAME,
+    displayName: 'ASAP',
+    isAsapTeam: true,
     teamType: 'Discovery Team',
     researchTheme: 'Theme One',
     teamDescription: 'Team description',

@@ -160,6 +160,7 @@ describe('Team ASAP member', () => {
   const asapTeam: UserTeam = {
     id: 'team-asap',
     displayName: 'ASAP',
+    isAsapTeam: true,
     role: 'Key Personnel',
     asapAreas: [
       { id: 'area-1', name: 'Data Science', objective: 'Area objective' },

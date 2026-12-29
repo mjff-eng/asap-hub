@@ -2,11 +2,7 @@ import { FC, lazy, ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router';
 import { expandUserTeamRoles } from '@asap-hub/auth';
 import { Frame, SearchFrame } from '@asap-hub/frontend-utils';
-import {
-  ASAP_TEAM_NAME,
-  isProjectLead,
-  isProjectMember,
-} from '@asap-hub/model';
+import { isProjectLead, isProjectMember } from '@asap-hub/model';
 import {
   ProjectDetailPage,
   ProjectDetailAbout,
@@ -224,17 +220,17 @@ const ProjectDetail: FC<Props> = ({ config }) => {
 
   // The project-type check is what scopes compliance to the ASAP resource
   // project: DiscoveryProject also declares teamName and fundedTeam, so a
-  // name-only match would show the tab on a discovery project funded by ASAP.
+  // team-only match would show the tab on a discovery project funded by ASAP.
   const showCompliance =
     projectDetail.projectType === 'Resource Project' &&
-    projectDetail.fundedTeam?.displayName === ASAP_TEAM_NAME &&
+    !!projectDetail.fundedTeam?.isAsapTeam &&
     (isMember || isOpenScienceMember);
 
   const complianceHref = showCompliance ? route.compliance({}).$ : undefined;
   const isTeamAsapProject =
     isEnabled('ABOUT_ASAP_TABS') &&
     projectDetail.projectType === 'Resource Project' &&
-    projectDetail.fundedTeam?.displayName === ASAP_TEAM_NAME;
+    projectDetail.fundedTeam?.isAsapTeam;
   const milestonesHref = isTeamAsapProject ? undefined : route.milestones({}).$;
   const isTeamBased = config.getIsTeamBased(projectDetail);
 

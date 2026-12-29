@@ -12,6 +12,7 @@ const boilerplateProps: ComponentProps<typeof TeamProfileHeader> = {
   grantId: '000123',
   teamType: 'Discovery Team',
   displayName: 'John, D',
+  isAsapTeam: false,
   projectTitle: 'Unknown',
   members: [],
   tags: [],

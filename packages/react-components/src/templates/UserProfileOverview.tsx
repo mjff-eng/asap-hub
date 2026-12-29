@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { isEnabled } from '@asap-hub/flags';
-import { ASAP_TEAM_NAME, getUserAwards, UserResponse } from '@asap-hub/model';
+import { getUserAwards, UserResponse } from '@asap-hub/model';
 import { useUserProfileContext } from '@asap-hub/react-context';
 
 import {
@@ -32,10 +32,7 @@ type Props = UserResponse & {
 const UserProfileOverview: React.FC<Props> = ({ editHrefs, ...props }) => {
   const { isOwnProfile } = useUserProfileContext();
   const teamAsapMembership = isEnabled('ABOUT_ASAP_TABS')
-    ? props.teams.find(
-        (team) =>
-          team.displayName === ASAP_TEAM_NAME && !team.inactiveSinceDate,
-      )
+    ? props.teams.find((team) => team.isAsapTeam && !team.inactiveSinceDate)
     : undefined;
 
   return (

@@ -2063,11 +2063,25 @@ describe('parseContentfulProjectDetail', () => {
       fundedTeam: {
         id: 'resource-team-main',
         displayName: 'Resource Team',
+        isAsapTeam: false,
         teamType: 'Resource Team',
         researchTheme: 'Resource Theme',
         teamDescription: 'Resource team description',
       },
     });
+  });
+
+  it('flags the funded team when About ASAP links it as its members team', () => {
+    const resourceItem = getResourceTeamProjectDetailGraphqlItem();
+    const teamMembership = resourceItem.membersCollection!.items[0]!;
+    teamMembership.projectMember = {
+      ...teamMembership.projectMember,
+      linkedFrom: { discoverCollection: { total: 1 } },
+    } as typeof teamMembership.projectMember;
+
+    const result = parseContentfulProjectDetail(resourceItem);
+
+    expect(result).toMatchObject({ fundedTeam: { isAsapTeam: true } });
   });
 
   it('parses Resource Project detail (non-team-based) with user members', () => {

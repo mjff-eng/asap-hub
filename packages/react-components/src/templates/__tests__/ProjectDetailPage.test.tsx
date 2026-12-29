@@ -25,6 +25,7 @@ const mockProject: ProjectDetail = {
   fundedTeam: {
     id: 'team-1',
     displayName: 'Test Team',
+    isAsapTeam: false,
     teamType: 'Discovery Team',
     researchTheme: 'Genetics',
   },

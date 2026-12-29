@@ -68,6 +68,23 @@ describe('Teams data provider', () => {
       expect(result.items[0]).toMatchObject(getTeamListItemDataObject());
     });
 
+    test('Should flag the team About ASAP links as its members team', async () => {
+      const contentfulGraphQLResponse = getContentfulTeamsGraphqlResponse();
+      const team = contentfulGraphQLResponse.teamsCollection!.items[0]!;
+      team.linkedFrom = {
+        ...team.linkedFrom,
+        discoverCollection: { total: 1 },
+      };
+
+      contentfulGraphqlClientMock.request.mockResolvedValueOnce(
+        contentfulGraphQLResponse,
+      );
+
+      const result = await teamDataProvider.fetch({});
+
+      expect(result.items[0]!.isAsapTeam).toBe(true);
+    });
+
     test('Should return an empty result when no teams exist', async () => {
       const contentfulGraphQLResponse = getContentfulTeamsGraphqlResponse();
       contentfulGraphQLResponse.teamsCollection!.total = 0;
@@ -2087,6 +2104,21 @@ describe('Teams data provider', () => {
       const result = await teamByIdDataProviderMock.fetchById(teamId);
 
       expect(result).toMatchObject(expectedResult);
+    });
+
+    test('Should flag the team About ASAP links as its members team', async () => {
+      const team = getContentfulGraphqlTeamById();
+      mockFetchByIdGraphqlResponses({
+        ...team,
+        linkedFrom: {
+          ...team.linkedFrom,
+          discoverCollection: { total: 1 },
+        },
+      });
+
+      const result = await teamDataProvider.fetchById('team-id-0');
+
+      expect(result?.isAsapTeam).toBe(true);
     });
 
     test('Should return null when the team is not found', async () => {

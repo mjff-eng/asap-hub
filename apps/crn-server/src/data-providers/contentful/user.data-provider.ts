@@ -71,6 +71,7 @@ import {
 import { UserDataProvider } from '../types';
 import { parseResearchTags } from './research-tag.data-provider';
 import logger from '../../utils/logger';
+import { parseIsAsapTeam } from '../../utils/team';
 import {
   getCurrentAndFormerLabs,
   getCurrentLabs,
@@ -1165,6 +1166,7 @@ export const parseTeamsCollection = (
           proposal: project?.proposal ? project.proposal.sys.id : undefined,
           ...(awards.length ? { awards } : {}),
           ...(asapAreas.length ? { asapAreas } : {}),
+          ...(parseIsAsapTeam(team.team) ? { isAsapTeam: true } : {}),
         },
       ];
     },

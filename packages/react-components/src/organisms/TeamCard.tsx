@@ -40,6 +40,7 @@ type TeamCardProps = Omit<TeamListItemResponse, 'teamStatus'>;
 const TeamCard: React.FC<TeamCardProps> = ({
   id,
   displayName,
+  isAsapTeam,
   inactiveSince,
   projectTitle,
   tags,
@@ -52,7 +53,6 @@ const TeamCard: React.FC<TeamCardProps> = ({
   projectType,
 }) => {
   const href = network({}).teams({}).team({ teamId: id }).$;
-  const isAsapTeam = displayName === 'ASAP';
   const projectLink =
     linkedProjectId && projectType
       ? getProjectRoute({

@@ -6,6 +6,7 @@ import NetworkTeams from '../NetworkTeams';
 const team: ComponentProps<typeof NetworkTeams>['teams'][0] = {
   id: '42',
   displayName: 'Unknown',
+  isAsapTeam: false,
   projectTitle: 'Unknown Project Title',
   teamType: 'Discovery Team',
   memberCount: 2,

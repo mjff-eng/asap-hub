@@ -224,6 +224,7 @@ describe('The compliance tab', () => {
       {
         ...createTeamResponse(),
         displayName: 'ASAP',
+        isAsapTeam: true,
       },
       {},
       {
@@ -240,7 +241,11 @@ describe('The compliance tab', () => {
   it('does not render the compliance dashboard on the team compliance path', async () => {
     const manuscriptTeamName =
       algoliaManuscriptsResponse.items[0]!.team.displayName;
-    const teamResponse = { ...createTeamResponse(), displayName: 'ASAP' };
+    const teamResponse = {
+      ...createTeamResponse(),
+      displayName: 'ASAP',
+      isAsapTeam: true,
+    };
 
     await renderPage(
       teamResponse,
@@ -269,6 +274,7 @@ describe('The lab count', () => {
     await renderPage({
       ...createTeamResponse(),
       displayName: 'ASAP',
+      isAsapTeam: true,
       labCount: 5,
     });
 

@@ -17,6 +17,7 @@ const teamsProps = (): ComponentProps<typeof NetworkTeams> => {
       tags: [{ id: '1', name: 'Neurological Diseases' }],
       id: `t${i}`,
       displayName: `Barnes, A. ${i + 1}`,
+      isAsapTeam: false,
       projectTitle:
         'Caczis lu ugez fotsilaz ijmomi uliruti lerohe ji godmiw suuzu imatorok vuk nubozo eveoluf hec sacme sevce wizlec.',
       teamType: 'Discovery Team' as TeamType,

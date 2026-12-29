@@ -2,7 +2,6 @@ import { FC, lazy, useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { v4 as uuid } from 'uuid';
 
-import { ASAP_TEAM_NAME } from '@asap-hub/model';
 import { NotFoundPage, TeamProfilePage } from '@asap-hub/react-components';
 import { useCurrentUserCRN } from '@asap-hub/react-context';
 import { network, useRouteParams } from '@asap-hub/routing';
@@ -40,7 +39,6 @@ const TeamProfile: FC<TeamProfileProps> = ({ currentTime }) => {
   );
 
   const isStaff = user?.role === 'Staff';
-  const isAsapTeam = team?.displayName === ASAP_TEAM_NAME;
   const isTeamMember = !!user?.teams.some(({ id }) => id === teamId);
   const canViewMetrics = isStaff || isTeamMember;
 
@@ -77,7 +75,6 @@ const TeamProfile: FC<TeamProfileProps> = ({ currentTime }) => {
               <TeamProfilePage
                 {...team}
                 isStaff={isStaff}
-                isAsapTeam={isAsapTeam}
                 showMetricsTab={canViewMetrics}
                 teamListElementId={teamListElementId}
                 upcomingEventsCount={upcomingEvents?.total || 0}
@@ -87,11 +84,7 @@ const TeamProfile: FC<TeamProfileProps> = ({ currentTime }) => {
               >
                 <ProfileSwitch
                   About={() => (
-                    <About
-                      teamListElementId={teamListElementId}
-                      team={team}
-                      isAsapTeam={isAsapTeam}
-                    />
+                    <About teamListElementId={teamListElementId} team={team} />
                   )}
                   Metrics={
                     canViewMetrics ? <TeamMetrics teamId={teamId} /> : undefined

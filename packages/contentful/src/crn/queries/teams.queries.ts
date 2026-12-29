@@ -2,6 +2,17 @@
 
 import { gql } from 'graphql-tag';
 
+// About ASAP's only Teams field is membersTeam.
+export const isAsapTeamQueryFragment = gql`
+  fragment IsAsapTeam on Teams {
+    linkedFrom {
+      discoverCollection(limit: 1) {
+        total
+      }
+    }
+  }
+`;
+
 export const FETCH_TEAM_BY_ID = gql`
   query FetchTeamById($id: String!) {
     teams(id: $id) {
@@ -10,6 +21,7 @@ export const FETCH_TEAM_BY_ID = gql`
         publishedAt
       }
       displayName
+      ...IsAsapTeam
       teamType
       teamDescription
       inactiveSince
@@ -91,6 +103,7 @@ export const FETCH_TEAM_BY_ID = gql`
       }
     }
   }
+  ${isAsapTeamQueryFragment}
 `;
 
 export const FETCH_TEAMS = gql`
@@ -107,6 +120,7 @@ export const FETCH_TEAMS = gql`
           id
         }
         displayName
+        ...IsAsapTeam
         inactiveSince
         teamType
         researchTheme {
@@ -176,6 +190,7 @@ export const FETCH_TEAMS = gql`
       }
     }
   }
+  ${isAsapTeamQueryFragment}
 `;
 
 export const FETCH_PUBLIC_TEAMS = gql`
@@ -261,6 +276,7 @@ export const FETCH_PUBLIC_TEAM_BY_ID = gql`
         publishedAt
       }
       displayName
+      ...IsAsapTeam
       inactiveSince
       researchTheme {
         name
@@ -312,6 +328,7 @@ export const FETCH_PUBLIC_TEAM_BY_ID = gql`
       }
     }
   }
+  ${isAsapTeamQueryFragment}
 `;
 
 export const FETCH_PROJECT_BY_TEAM_ID = gql`

@@ -18,6 +18,7 @@ const props = (): Omit<ComponentProps<typeof TeamProfilePage>, 'children'> => ({
   teamId: 'TI1',
   grantId: '000123',
   displayName: 'Ramirez, T',
+  isAsapTeam: false,
   projectTitle:
     'Molecular actions of PD-associated pathological proteins using in vitro human pluripotent steam cell brain organoids.',
   projectSummary:

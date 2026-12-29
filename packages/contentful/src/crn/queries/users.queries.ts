@@ -1,6 +1,7 @@
 /* istanbul ignore file */
 
 import { gql } from 'graphql-tag';
+import { isAsapTeamQueryFragment } from './teams.queries';
 
 export const usersContentQueryFragment = gql`
   fragment UsersContent on Users {
@@ -74,6 +75,7 @@ export const usersContentQueryFragment = gql`
             id
           }
           displayName
+          ...IsAsapTeam
           inactiveSince
           researchTheme {
             name
@@ -262,6 +264,7 @@ export const usersContentQueryFragment = gql`
       }
     }
   }
+  ${isAsapTeamQueryFragment}
 `;
 
 export const FETCH_PUBLIC_USERS = gql`

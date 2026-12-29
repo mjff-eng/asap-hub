@@ -1,5 +1,5 @@
 import { isEnabled } from '@asap-hub/flags';
-import { ArticleItem, ASAP_TEAM_NAME, ProjectDetail } from '@asap-hub/model';
+import { ArticleItem, ProjectDetail } from '@asap-hub/model';
 import { css } from '@emotion/react';
 import {
   AboutAsapCard,
@@ -30,7 +30,7 @@ const ProjectDetailAbout: React.FC<ProjectDetailAboutProps> = (project) => {
   const isTeamAsapProject =
     isEnabled('ABOUT_ASAP_TABS') &&
     project.projectType === 'Resource Project' &&
-    project.fundedTeam?.displayName === ASAP_TEAM_NAME;
+    project.fundedTeam?.isAsapTeam;
 
   return (
     <div css={styles}>

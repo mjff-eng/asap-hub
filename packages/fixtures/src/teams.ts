@@ -25,6 +25,7 @@ const teamTool = (id: number): TeamTool => ({
 
 const listTeamResponseItem = {
   displayName: 'Abu-Remaileh, M',
+  isAsapTeam: false,
   teamId: 'AR1',
   grantId: '000123',
   teamType: 'Discovery Team' as const,
@@ -78,6 +79,7 @@ export const createTeamListItemResponse = (
 ): TeamListItemResponse => ({
   id: `t${itemIndex}`,
   displayName: `${listTeamResponseItem.displayName} ${itemIndex + 1}`,
+  isAsapTeam: listTeamResponseItem.isAsapTeam,
   teamStatus: listTeamResponseItem.teamStatus,
   projectTitle: listTeamResponseItem.projectTitle,
   teamType: listTeamResponseItem.teamType,

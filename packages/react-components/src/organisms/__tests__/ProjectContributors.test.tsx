@@ -23,6 +23,7 @@ const makeCollaboratingTeams = (count: number): CollaboratingTeam[] =>
 const mockFundedTeam: FundedTeam = {
   id: 'team-1',
   displayName: 'Test Team',
+  isAsapTeam: false,
   teamType: 'Discovery Team',
   researchTheme: 'Neurodegeneration',
   teamDescription:
