@@ -13,12 +13,20 @@ export default {
 };
 
 export const Active = () => (
-  <InterestGroupDetailPage {...activeInterestGroup}>
+  <InterestGroupDetailPage
+    {...activeInterestGroup}
+    upcomingTotal={3}
+    pastTotal={12}
+  >
     <InterestGroupOverview {...activeInterestGroup} />
   </InterestGroupDetailPage>
 );
 export const Inactive = () => (
-  <InterestGroupDetailPage {...inactiveInterestGroup}>
+  <InterestGroupDetailPage
+    {...inactiveInterestGroup}
+    upcomingTotal={0}
+    pastTotal={4}
+  >
     <InterestGroupOverview {...inactiveInterestGroup} />
   </InterestGroupDetailPage>
 );
