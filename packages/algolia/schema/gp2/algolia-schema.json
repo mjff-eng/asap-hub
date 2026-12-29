@@ -50,6 +50,7 @@
     "projectIds",
     "region",
     "speakers.user.id",
+    "startMonth",
     "status",
     "type",
     "tagIds",

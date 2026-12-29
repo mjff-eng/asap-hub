@@ -11,7 +11,7 @@ import { Suspense } from 'react';
 import { MemoryRouter, Route, Routes as RouterRoutes } from 'react-router';
 import { Auth0Provider, WhenReady } from '../../auth/test-utils';
 import { createEventListAlgoliaResponse } from '../../__fixtures__/algolia';
-import { getEvent, getEvents } from '../api';
+import { getEvent, getEventMonthCounts, getEvents } from '../api';
 import { getCalendars } from '../calendar/api';
 import Routes from '../Routes';
 
@@ -96,6 +96,7 @@ describe('Routes', () => {
 
   it('renders the empty state for the upcoming and the past events', async () => {
     mockGetEvents.mockResolvedValue(createEventListAlgoliaResponse(0));
+    (getEventMonthCounts as jest.Mock).mockResolvedValue({});
     await renderRoutes();
 
     const upcomingEventsLink = await screen.findByRole('link', {

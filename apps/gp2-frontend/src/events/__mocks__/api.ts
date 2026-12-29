@@ -14,4 +14,8 @@ export const getEvents = jest.fn(
   }),
 );
 
+export const getEventMonthCounts = jest.fn(
+  async (): Promise<Record<string, number>> => ({}),
+);
+
 export const getAlgoliaEvents = jest.fn();

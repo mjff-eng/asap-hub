@@ -94,6 +94,22 @@ describe('count badge', () => {
     });
     expect(screen.getByTestId('filter-count')).toHaveTextContent('3');
   });
+
+  it('shows the given count instead of the selection size', () => {
+    renderEventMonthFilter({ selection: new Set(['2026-01']), count: 2 });
+    expect(screen.getByTestId('filter-count')).toHaveTextContent('2');
+  });
+});
+
+describe('extra filters', () => {
+  it('are shown below the months and below the year list', async () => {
+    renderEventMonthFilter({ children: 'TYPE OF EVENT' });
+    await clickOnTheFilter();
+    expect(screen.getByText('TYPE OF EVENT')).toBeVisible();
+
+    await userEvent.click(screen.getByRole('button', { name: /select year/i }));
+    expect(screen.getByText('TYPE OF EVENT')).toBeVisible();
+  });
 });
 
 describe('month grid', () => {

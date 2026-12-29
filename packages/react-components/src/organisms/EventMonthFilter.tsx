@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { useCallback, useState } from 'react';
+import { ReactNode, useCallback, useState } from 'react';
 
 import { Button } from '../atoms';
 import { colour } from '../colors';
@@ -192,6 +192,10 @@ const footerStyles = css({
   borderTop: `1px solid ${colour.border.tertiary}`,
 });
 
+const childrenStyles = css(footerStyles, {
+  marginTop: rem(16),
+});
+
 const rowStyles = css(resetButtonStyles, selectableStyles, {
   display: 'flex',
   alignItems: 'center',
@@ -248,6 +252,8 @@ type EventMonthFilterProps = {
   readonly onChangeSelection: (selection: EventMonthFilterSelection) => void;
   readonly currentDate?: Date;
   readonly buttonText?: string;
+  readonly count?: number;
+  readonly children?: ReactNode;
 };
 
 const EventMonthFilter: React.FC<EventMonthFilterProps> = ({
@@ -259,6 +265,8 @@ const EventMonthFilter: React.FC<EventMonthFilterProps> = ({
   onChangeSelection,
   currentDate = new Date(),
   buttonText = 'Filter',
+  count: badgeCount = selection.size,
+  children,
 }) => {
   const [menuShown, setMenuShown] = useState(false);
   const [view, setView] = useState<'months' | 'years'>('months');
@@ -283,7 +291,7 @@ const EventMonthFilter: React.FC<EventMonthFilterProps> = ({
       onToggle={() => (menuShown ? closeMenu() : setMenuShown(true))}
       onClose={closeMenu}
       buttonText={buttonText}
-      count={selection.size}
+      count={badgeCount}
       overrideDropdownStyles={panelStyles}
     >
       <div css={navStyles}>
@@ -410,6 +418,7 @@ const EventMonthFilter: React.FC<EventMonthFilterProps> = ({
           </div>
         </>
       )}
+      {children && <div css={childrenStyles}>{children}</div>}
     </FilterDropdown>
   );
 };

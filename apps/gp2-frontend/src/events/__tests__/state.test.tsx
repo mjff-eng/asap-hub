@@ -5,8 +5,8 @@ import { ReactNode, Suspense } from 'react';
 
 import { Auth0Provider, WhenReady } from '../../auth/test-utils';
 import { useAlgolia } from '../../hooks/algolia';
-import { getEvents } from '../api';
-import { useEvents } from '../state';
+import { getEventMonthCounts, getEvents } from '../api';
+import { useEventMonthCounts, useEvents } from '../state';
 
 jest.mock('../api');
 jest.mock('../../hooks/algolia', () => ({
@@ -50,5 +50,26 @@ describe('useEvents', () => {
     await waitFor(() =>
       expect(result.current).toEqual({ total: 0, items: [] }),
     );
+  });
+});
+
+describe('useEventMonthCounts', () => {
+  it('returns the counts once loaded', async () => {
+    (getEventMonthCounts as jest.Mock).mockResolvedValue({ '2021-12': 3 });
+
+    const { result } = renderStateHook(() =>
+      useEventMonthCounts({ options, enabled: true }),
+    );
+
+    await waitFor(() => expect(result.current).toEqual({ '2021-12': 3 }));
+  });
+
+  it('does not fetch when disabled', async () => {
+    const { result } = renderStateHook(() =>
+      useEventMonthCounts({ options, enabled: false }),
+    );
+
+    await waitFor(() => expect(result.current).toEqual({}));
+    expect(getEventMonthCounts).not.toHaveBeenCalled();
   });
 });
