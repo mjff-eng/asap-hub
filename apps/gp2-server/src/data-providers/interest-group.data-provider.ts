@@ -8,7 +8,7 @@ import {
 import { gp2 as gp2Model } from '@asap-hub/model';
 import { cleanArray, parseUserDisplayName } from '@asap-hub/server-common';
 import { parseTag, TagItem } from './tag.data-provider';
-import { countMembers } from './transformers';
+import { countMembers, parseCalendar } from './transformers';
 import { InterestGroupDataProvider } from './types';
 
 export class InterestGroupContentfulDataProvider
@@ -256,12 +256,7 @@ export const parseInterestGroupToDataObject = (
   description: interestGroup.description
     ? parseRichText(interestGroup.description as RichTextFromQuery)
     : '',
-  calendar: interestGroup.calendar
-    ? {
-        id: interestGroup.calendar.sys.id,
-        name: interestGroup.calendar.name ?? '',
-      }
-    : undefined,
+  calendar: parseCalendar(interestGroup.calendar),
   leaders: parseLeaders(interestGroup.leadersCollection),
   contactEmail: interestGroup.contactEmail ?? '',
   googleDrive: interestGroup.googleDrive ?? undefined,

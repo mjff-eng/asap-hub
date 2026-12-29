@@ -100,7 +100,7 @@ const ProjectOverview: React.FC<ProjectOverviewProps> = ({
           <Card>
             <Headline3 styleAsHeading={5}>Events</Headline3>
             <Events
-              calendarId={calendar.id}
+              calendarId={calendar.googleCalendarId}
               paragraph={
                 'Subscribe this project calendar to stay always updated with the latest events.'
               }

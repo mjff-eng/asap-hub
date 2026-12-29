@@ -54,6 +54,7 @@ export const getContentfulGraphqlInterestGroup = (
       id: 'calendar-1',
     },
     name: 'Interest group calendar',
+    googleCalendarId: 'interest-group@group.calendar.google.com',
   },
   leadersCollection: {
     items: [
@@ -164,6 +165,7 @@ export const getInterestGroupDataObject =
     calendar: {
       id: 'calendar-1',
       name: 'Interest group calendar',
+      googleCalendarId: 'interest-group@group.calendar.google.com',
     },
     leaders: [
       {
@@ -234,10 +236,12 @@ export const getListInterestGroupResponse =
 
 export const getPublicInterestGroupResponse =
   (): gp2Model.PublicInterestGroupResponse => {
-    const { googleDrive, ...interestGroup } = getInterestGroupResponse();
+    const { googleDrive, calendar, ...interestGroup } =
+      getInterestGroupResponse();
 
     return {
       ...interestGroup,
+      calendar: calendar && { id: calendar.id, name: calendar.name },
       projects: interestGroup.projects.map(({ id, title }) => ({ id, title })),
       lastModifiedDate: interestGroup.publishDate,
     };

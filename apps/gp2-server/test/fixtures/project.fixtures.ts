@@ -48,7 +48,11 @@ export const getProjectDataObject = (
   opportunitiesLinkName: 'Read more',
   opportunitiesShortText: 'There are opportunities available',
   opportunitiesLink: 'http://opportunities',
-  calendar: { id: '42', name: 'project calendar' },
+  calendar: {
+    id: '42',
+    name: 'project calendar',
+    googleCalendarId: 'project@group.calendar.google.com',
+  },
   ...overrides,
 });
 export const getProjectUpdateDataObject =
@@ -186,6 +190,7 @@ export const getContentfulGraphqlProject = (
       id: '42',
     },
     name: 'project calendar',
+    googleCalendarId: 'project@group.calendar.google.com',
   },
   ...props,
 });

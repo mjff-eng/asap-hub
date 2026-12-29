@@ -76,6 +76,7 @@ export const workingGroupsContentQueryFragment = gql`
         id
       }
       name
+      googleCalendarId
     }
     tagsCollection(limit: 10) {
       total
