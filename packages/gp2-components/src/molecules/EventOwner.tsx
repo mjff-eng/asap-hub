@@ -1,16 +1,26 @@
 import { gp2 as gp2Model } from '@asap-hub/model';
-import { Link, Paragraph } from '@asap-hub/react-components';
+import {
+  InterestGroupsIcon,
+  Link,
+  Paragraph,
+} from '@asap-hub/react-components';
 import { gp2 as gp2Routing } from '@asap-hub/routing';
 import { ComponentProps } from 'react';
 import { projectIcon, usersIcon, workingGroupIcon } from '../icons';
 import IconWithLabel from './IconWithLabel';
 
-const { projects, workingGroups } = gp2Routing;
+const { interestGroups, projects, workingGroups } = gp2Routing;
 
-type EventOwnerProps = Pick<gp2Model.EventResponse, 'project' | 'workingGroup'>;
+const interestGroupIcon = <InterestGroupsIcon />;
+
+type EventOwnerProps = Pick<
+  gp2Model.EventResponse,
+  'project' | 'workingGroup' | 'interestGroup'
+>;
 const getProperties = ({
   project,
   workingGroup,
+  interestGroup,
 }: EventOwnerProps): {
   title: string;
 } & Partial<Pick<ComponentProps<typeof Link>, 'href'>> &
@@ -22,6 +32,15 @@ const getProperties = ({
         workingGroupId: workingGroup.id,
       }).$,
       icon: workingGroupIcon,
+    };
+  }
+  if (interestGroup) {
+    return {
+      ...interestGroup,
+      href: interestGroups({}).interestGroup({
+        interestGroupId: interestGroup.id,
+      }).$,
+      icon: interestGroupIcon,
     };
   }
   return project
@@ -47,10 +66,20 @@ export const getCalendarOwner = ({
 export const isCalendarOwnerActive = ({
   project,
   workingGroup,
-}: EventOwnerProps) => !!workingGroup || project?.status !== 'Completed';
+  interestGroup,
+}: EventOwnerProps) =>
+  !!workingGroup || !!interestGroup || project?.status !== 'Completed';
 
-const EventOwner: React.FC<EventOwnerProps> = ({ project, workingGroup }) => {
-  const { title, href, icon } = getProperties({ project, workingGroup });
+const EventOwner: React.FC<EventOwnerProps> = ({
+  project,
+  workingGroup,
+  interestGroup,
+}) => {
+  const { title, href, icon } = getProperties({
+    project,
+    workingGroup,
+    interestGroup,
+  });
 
   return (
     <IconWithLabel noMargin icon={icon}>

@@ -30,6 +30,7 @@ export const eventMapper = ({
   speakers,
   project,
   workingGroup,
+  interestGroup,
   ...event
 }: gp2.EventResponse) => ({
   ...event,
@@ -41,7 +42,13 @@ export const eventMapper = ({
       </Paragraph>
     </IconWithLabel>
   ),
-  eventOwner: <EventOwner project={project} workingGroup={workingGroup} />,
+  eventOwner: (
+    <EventOwner
+      project={project}
+      workingGroup={workingGroup}
+      interestGroup={interestGroup}
+    />
+  ),
 });
 
 const eventEmptyStateText = {

@@ -4,7 +4,11 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { Suspense } from 'react';
 import { MemoryRouter } from 'react-router';
 import { Auth0Provider, WhenReady } from '../../auth/test-utils';
-import { createEventListAlgoliaResponse } from '../../__fixtures__/algolia';
+import {
+  createAlgoliaResponse,
+  createEventAlgoliaRecord,
+  createEventListAlgoliaResponse,
+} from '../../__fixtures__/algolia';
 import { getEvents } from '../api';
 import EventsList, { EventListProps } from '../EventsList';
 
@@ -39,6 +43,21 @@ describe('EventsList', () => {
     mockGetEvents.mockResolvedValue(createEventListAlgoliaResponse(1));
     await renderList({ currentTime: new Date() });
     expect(screen.getByRole('link', { name: 'Event 0' })).toBeInTheDocument();
+  });
+
+  it('shows the interest group that runs the event', async () => {
+    mockGetEvents.mockResolvedValue(
+      createAlgoliaResponse<'event'>([
+        {
+          ...createEventAlgoliaRecord(),
+          interestGroup: { id: 'ig-1', title: 'My Interest Group' },
+        },
+      ]),
+    );
+    await renderList({ currentTime: new Date() });
+    expect(
+      screen.getByRole('link', { name: 'My Interest Group' }),
+    ).toHaveAttribute('href', expect.stringMatching(/interest-groups\/ig-1$/));
   });
 
   it('renders past events', async () => {

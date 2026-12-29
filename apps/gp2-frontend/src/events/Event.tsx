@@ -39,6 +39,7 @@ const Event: React.FC = () => {
         speakers,
         project,
         workingGroup,
+        interestGroup,
         tags,
         relatedOutputs,
         ...eventProps
@@ -48,14 +49,23 @@ const Event: React.FC = () => {
         ...eventProps,
         tags: tags.map(({ name }) => name),
         eventOwner: (
-          <EventOwner project={project} workingGroup={workingGroup} />
+          <EventOwner
+            project={project}
+            workingGroup={workingGroup}
+            interestGroup={interestGroup}
+          />
         ),
         alwaysShowDateBlock: true,
         hasFinished,
-        displayCalendar: isCalendarOwnerActive({ project, workingGroup }),
+        displayCalendar: isCalendarOwnerActive({
+          project,
+          workingGroup,
+          interestGroup,
+        }),
         calendarOwner: getCalendarOwner({
           project,
           workingGroup,
+          interestGroup,
           calendar: event.calendar,
         }),
         hideBreadcrumbs: true,
@@ -115,6 +125,7 @@ const Event: React.FC = () => {
             <EventOwner
               project={event.project}
               workingGroup={event.workingGroup}
+              interestGroup={event.interestGroup}
             />
           }
         >
