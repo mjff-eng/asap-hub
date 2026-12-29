@@ -58,7 +58,12 @@ const InterestGroupDetail: FC<InterestGroupDetailProps> = ({ currentTime }) => {
           path="upcoming"
           element={
             <Frame title="Upcoming Events">
-              <EventsList constraint={constraint} currentTime={currentTime} />
+              <EventsList
+                constraint={constraint}
+                currentTime={currentTime}
+                showOnlineEventsNotice
+                subscribeCalendarId={interestGroup.calendar?.googleCalendarId}
+              />
             </Frame>
           }
         />
