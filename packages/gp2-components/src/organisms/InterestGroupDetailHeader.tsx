@@ -27,7 +27,10 @@ const { createMailTo } = mail;
 type InterestGroupDetailHeaderProps = Pick<
   gp2Model.InterestGroupResponse,
   'id' | 'title' | 'active' | 'contactEmail' | 'googleDrive'
->;
+> & {
+  upcomingTotal: number;
+  pastTotal: number;
+};
 
 const imageBannerStyles = css({
   height: rem(72),
@@ -99,6 +102,8 @@ const InterestGroupDetailHeader: React.FC<InterestGroupDetailHeaderProps> = ({
   active,
   contactEmail,
   googleDrive,
+  upcomingTotal,
+  pastTotal,
 }) => {
   const route = gp2Routing
     .interestGroups({})
@@ -168,6 +173,10 @@ const InterestGroupDetailHeader: React.FC<InterestGroupDetailHeaderProps> = ({
           </div>
           <TabNav>
             <TabLink href={route.overview({}).$}>Overview</TabLink>
+            <TabLink href={route.upcoming({}).$}>
+              Upcoming Events ({upcomingTotal})
+            </TabLink>
+            <TabLink href={route.past({}).$}>Past Events ({pastTotal})</TabLink>
           </TabNav>
         </div>
       </div>
