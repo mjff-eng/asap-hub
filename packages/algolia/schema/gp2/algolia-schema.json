@@ -44,6 +44,7 @@
     "documentType",
     "eventTypes",
     "id",
+    "interestGroup.id",
     "membershipStatus",
     "project.id",
     "projects.id",
