@@ -8,6 +8,7 @@ import {
 } from '@asap-hub/gp2-components';
 import { gp2 } from '@asap-hub/model';
 import {
+  CalendarLink,
   EventsList as EventsListTemplate,
   Paragraph,
   utils,
@@ -24,6 +25,8 @@ export type EventListProps = {
   eventType?: gp2.EventType[];
   searchQuery?: string;
   filters?: Set<string>;
+  showOnlineEventsNotice?: boolean;
+  subscribeCalendarId?: string;
 };
 
 export const eventMapper = ({
@@ -101,6 +104,8 @@ const EventList: React.FC<EventListProps> = ({
   paddingTop = 48,
   eventType,
   filters,
+  showOnlineEventsNotice,
+  subscribeCalendarId,
 }) => {
   const { currentPage, pageSize } = usePaginationParams();
 
@@ -134,6 +139,14 @@ const EventList: React.FC<EventListProps> = ({
           renderPageHref={renderPageHref}
           numberOfPages={numberOfPages}
           events={items.map(eventMapper)}
+          showOnlineEventsNotice={showOnlineEventsNotice}
+          noticeAction={
+            subscribeCalendarId && (
+              <CalendarLink id={subscribeCalendarId} primary noMargin>
+                Subscribe calendar
+              </CalendarLink>
+            )
+          }
         />
       ) : (
         <EmptyState

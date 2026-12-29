@@ -105,6 +105,7 @@ const EventDirectory: React.FC<EventDirectoryProps> = ({
           paddingTop={paddingTop}
           eventType={eventType}
           filters={past ? monthFilter : undefined}
+          showOnlineEventsNotice={!past}
         />
       </SearchFrame>
     </>

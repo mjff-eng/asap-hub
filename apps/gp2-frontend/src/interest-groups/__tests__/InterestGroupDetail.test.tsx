@@ -181,3 +181,85 @@ it('shows the empty state when the interest group has no upcoming events', async
     await screen.findByText('No upcoming events available.'),
   ).toBeVisible();
 });
+
+describe('upcoming events calendar subscription', () => {
+  const calendar = {
+    id: 'calendar-1',
+    name: 'IG calendar',
+    googleCalendarId: 'ig@group.calendar.google.com',
+  };
+
+  it.each`
+    status        | active
+    ${'active'}   | ${true}
+    ${'inactive'} | ${false}
+  `(
+    'subscribes to the google calendar of an $status interest group',
+    async ({ active }) => {
+      mockGetInterestGroup.mockResolvedValueOnce(
+        gp2Fixtures.createInterestGroupResponse({
+          id: 'ig-1',
+          active,
+          calendar,
+        }),
+      );
+
+      await renderInterestGroupDetail('ig-1', '/interest-groups/ig-1/upcoming');
+      expect(
+        await screen.findByText(/Events are online by default/),
+      ).toBeVisible();
+      await userEvent.click(
+        screen.getByRole('button', { name: /Subscribe calendar/i }),
+      );
+
+      expect(
+        screen.getByRole('link', { name: /Add to Google Calendar/i }),
+      ).toHaveAttribute(
+        'href',
+        'https://calendar.google.com/calendar/r?cid=ig%40group.calendar.google.com',
+      );
+    },
+  );
+
+  it('does not offer the subscription when there are no upcoming events', async () => {
+    mockGetInterestGroup.mockResolvedValueOnce(
+      gp2Fixtures.createInterestGroupResponse({ id: 'ig-1', calendar }),
+    );
+    mockGetEvents.mockResolvedValue(createEventListAlgoliaResponse(0));
+
+    await renderInterestGroupDetail('ig-1', '/interest-groups/ig-1/upcoming');
+
+    expect(
+      await screen.findByText('No upcoming events available.'),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: /Subscribe calendar/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Events are online by default/),
+    ).not.toBeInTheDocument();
+  });
+
+  it('does not offer the subscription or the notice on past events', async () => {
+    mockGetInterestGroup.mockResolvedValueOnce(
+      gp2Fixtures.createInterestGroupResponse({ id: 'ig-1', calendar }),
+    );
+    mockGetEvents.mockResolvedValue(
+      createAlgoliaResponse<'event'>([
+        { ...createEventAlgoliaRecord(), id: 'event-1', title: 'IG Meeting' },
+      ]),
+    );
+
+    await renderInterestGroupDetail('ig-1', '/interest-groups/ig-1/past');
+
+    expect(
+      await screen.findByRole('link', { name: 'IG Meeting' }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: /Subscribe calendar/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Events are online by default/),
+    ).not.toBeInTheDocument();
+  });
+});
