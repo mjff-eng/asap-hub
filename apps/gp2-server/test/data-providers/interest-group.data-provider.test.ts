@@ -388,12 +388,16 @@ describe('Interest Group Data Provider', () => {
       });
     });
 
-    test('Should default calendar name, project title and user names to empty strings and the project member count to zero', async () => {
+    test('Should default calendar name and google id, project title and user names to empty strings and the project member count to zero', async () => {
       const interestGroup = getContentfulGraphqlInterestGroup();
       mockFetchById(
         {
           ...interestGroup,
-          calendar: { sys: { id: 'calendar-1' }, name: null },
+          calendar: {
+            sys: { id: 'calendar-1' },
+            name: null,
+            googleCalendarId: null,
+          },
           projectsCollection: {
             items: [
               {
@@ -425,7 +429,11 @@ describe('Interest Group Data Provider', () => {
 
       const result = await interestGroupDataProvider.fetchById('id');
 
-      expect(result?.calendar).toEqual({ id: 'calendar-1', name: '' });
+      expect(result?.calendar).toEqual({
+        id: 'calendar-1',
+        name: '',
+        googleCalendarId: '',
+      });
       expect(result?.projects).toEqual([
         { id: 'project-1', title: '', status: 'Paused', membersCount: 0 },
       ]);

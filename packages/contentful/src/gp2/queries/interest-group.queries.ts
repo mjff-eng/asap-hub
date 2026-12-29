@@ -46,6 +46,7 @@ export const interestGroupsContentQueryFragment = gql`
         id
       }
       name
+      googleCalendarId
     }
     leadersCollection(limit: 20) {
       items {

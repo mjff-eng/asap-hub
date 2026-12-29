@@ -246,11 +246,31 @@ describe('WorkingGroupOverview', () => {
     render(
       <WorkingGroupOverview
         {...defaultProps}
-        calendar={{ id: '42', name: 'test' }}
+        calendar={{ id: '42', name: 'test', googleCalendarId: 'wg@group' }}
       />,
     );
 
     expect(screen.getByRole('heading', { name: 'Events' })).toBeVisible();
+  });
+
+  it('subscribes to the google calendar of the working group', () => {
+    render(
+      <WorkingGroupOverview
+        {...defaultProps}
+        calendar={{ id: '42', name: 'test', googleCalendarId: 'wg@group' }}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Subscribe to Calendar/i }),
+    );
+
+    expect(
+      screen.getByRole('link', { name: /Add to Google Calendar/i }),
+    ).toHaveAttribute(
+      'href',
+      'https://calendar.google.com/calendar/r?cid=wg%40group',
+    );
   });
 
   it('does not renders the events if there is no calendar', () => {

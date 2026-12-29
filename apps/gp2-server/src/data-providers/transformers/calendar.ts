@@ -1,7 +1,5 @@
 import { gp2, gp2 as gp2Contentful } from '@asap-hub/contentful';
 import { gp2 as gp2Model, isGoogleLegacyCalendarColor } from '@asap-hub/model';
-import { GraphQLProject } from '../project.data-provider';
-import { GraphQLWorkingGroup } from '../working-group.data-provider';
 
 export const parseContentfulGraphqlCalendarPartialToDataObject = (
   graphqlCalendar: Pick<
@@ -24,13 +22,21 @@ export const parseContentfulGraphqlCalendarPartialToDataObject = (
   name: graphqlCalendar.name ?? '',
 });
 
+type GraphQLLinkedCalendar = Pick<
+  gp2Contentful.Calendars,
+  'name' | 'googleCalendarId'
+> & {
+  sys: Pick<gp2Contentful.Sys, 'id'>;
+};
+
 export const parseCalendar = (
-  calendar: GraphQLWorkingGroup['calendar'] | GraphQLProject['calendar'],
-) =>
+  calendar?: gp2Contentful.Maybe<GraphQLLinkedCalendar>,
+): gp2Model.Calendar | undefined =>
   calendar
     ? {
         id: calendar.sys.id,
         name: calendar.name ?? '',
+        googleCalendarId: calendar.googleCalendarId ?? '',
       }
     : undefined;
 

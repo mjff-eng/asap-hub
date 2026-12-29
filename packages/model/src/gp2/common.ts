@@ -22,6 +22,7 @@ export const isResourceLink = (resource: Resource): resource is ResourceLink =>
 export interface Calendar {
   id: string;
   name: string;
+  googleCalendarId: string;
 }
 
 export const milestoneStatus = ['Active', 'Not Started', 'Completed'] as const;

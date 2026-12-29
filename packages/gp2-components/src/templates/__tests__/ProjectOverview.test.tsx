@@ -462,18 +462,37 @@ describe('ProjectOverview', () => {
     render(
       <ProjectOverview
         {...defaultProps}
-        calendar={{ id: '42', name: 'test' }}
+        calendar={{ id: '42', name: 'test', googleCalendarId: 'project@group' }}
       />,
     );
 
     expect(screen.getByRole('heading', { name: 'Events' })).toBeVisible();
+  });
+  it('subscribes to the google calendar of the project', () => {
+    render(
+      <ProjectOverview
+        {...defaultProps}
+        calendar={{ id: '42', name: 'test', googleCalendarId: 'project@group' }}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Subscribe to Calendar/i }),
+    );
+
+    expect(
+      screen.getByRole('link', { name: /Add to Google Calendar/i }),
+    ).toHaveAttribute(
+      'href',
+      'https://calendar.google.com/calendar/r?cid=project%40group',
+    );
   });
   it('does not render the events card if status is completed', () => {
     render(
       <ProjectOverview
         {...defaultProps}
         status="Completed"
-        calendar={{ id: '42', name: 'test' }}
+        calendar={{ id: '42', name: 'test', googleCalendarId: 'project@group' }}
       />,
     );
 

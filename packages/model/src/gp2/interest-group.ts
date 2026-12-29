@@ -68,7 +68,6 @@ export type PublicInterestGroupResponse = Pick<
   | 'shortDescription'
   | 'active'
   | 'description'
-  | 'calendar'
   | 'leaders'
   | 'contactEmail'
   | 'tags'
@@ -76,6 +75,7 @@ export type PublicInterestGroupResponse = Pick<
   | 'publishDate'
   | 'systemPublishedVersion'
 > & {
+  calendar?: Pick<Calendar, 'id' | 'name'>;
   projects: Pick<InterestGroupProject, 'id' | 'title'>[];
   lastModifiedDate: string;
 };
