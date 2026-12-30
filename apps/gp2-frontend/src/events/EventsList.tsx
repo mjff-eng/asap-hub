@@ -8,6 +8,8 @@ import {
 } from '@asap-hub/gp2-components';
 import { gp2 } from '@asap-hub/model';
 import {
+  calendarAddIcon,
+  CalendarLink,
   EventsList as EventsListTemplate,
   Paragraph,
   utils,
@@ -24,12 +26,15 @@ export type EventListProps = {
   eventType?: gp2.EventType[];
   searchQuery?: string;
   filters?: Set<string>;
+  showOnlineEventsNotice?: boolean;
+  subscribeCalendarId?: string;
 };
 
 export const eventMapper = ({
   speakers,
   project,
   workingGroup,
+  interestGroup,
   ...event
 }: gp2.EventResponse) => ({
   ...event,
@@ -41,7 +46,13 @@ export const eventMapper = ({
       </Paragraph>
     </IconWithLabel>
   ),
-  eventOwner: <EventOwner project={project} workingGroup={workingGroup} />,
+  eventOwner: (
+    <EventOwner
+      project={project}
+      workingGroup={workingGroup}
+      interestGroup={interestGroup}
+    />
+  ),
 });
 
 const eventEmptyStateText = {
@@ -67,6 +78,16 @@ const eventEmptyStateText = {
       description: 'It looks like this user will not speak at any events.',
     },
   },
+  interestGroupPage: {
+    past: {
+      title: 'No past events',
+      description: "Past events will appear here once they've taken place.",
+    },
+    upcoming: {
+      title: 'No upcoming events',
+      description: "Upcoming events will appear here once they're scheduled.",
+    },
+  },
   projectAndWorkingGroupPage: {
     past: {
       title: 'No past events available.',
@@ -83,6 +104,9 @@ const setStateInformation = (constraint: gp2.EventConstraint) => {
   if ('userId' in constraint) {
     return eventEmptyStateText.userPage;
   }
+  if ('interestGroupId' in constraint) {
+    return eventEmptyStateText.interestGroupPage;
+  }
   return eventEmptyStateText.projectAndWorkingGroupPage;
 };
 
@@ -94,6 +118,8 @@ const EventList: React.FC<EventListProps> = ({
   paddingTop = 48,
   eventType,
   filters,
+  showOnlineEventsNotice,
+  subscribeCalendarId,
 }) => {
   const { currentPage, pageSize } = usePaginationParams();
 
@@ -127,6 +153,19 @@ const EventList: React.FC<EventListProps> = ({
           renderPageHref={renderPageHref}
           numberOfPages={numberOfPages}
           events={items.map(eventMapper)}
+          showOnlineEventsNotice={showOnlineEventsNotice}
+          noticeAction={
+            subscribeCalendarId && (
+              <CalendarLink
+                id={subscribeCalendarId}
+                icon={calendarAddIcon}
+                primary
+                noMargin
+              >
+                Subscribe calendar
+              </CalendarLink>
+            )
+          }
         />
       ) : (
         <EmptyState

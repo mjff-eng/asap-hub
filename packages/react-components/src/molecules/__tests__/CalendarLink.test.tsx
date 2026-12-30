@@ -30,6 +30,23 @@ it('renders a subscribe button with custom text', () => {
   expect(link.textContent).toContain('Text');
 });
 
+it('renders the given icon before the button text', () => {
+  const { getByRole } = render(
+    <CalendarLink
+      id="123"
+      icon={
+        <svg>
+          <title>Calendar Add</title>
+        </svg>
+      }
+    >
+      Text
+    </CalendarLink>,
+  );
+
+  expect(getByRole('button')).toHaveAccessibleName(/^Calendar Add Text/);
+});
+
 it('renders Outlook links on Windows', () => {
   setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64)');
 

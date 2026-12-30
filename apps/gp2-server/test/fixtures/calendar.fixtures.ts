@@ -10,6 +10,7 @@ export const getContentfulGraphql = () => ({
   Calendars: () => getContentfulGraphqlCalendar(),
   ProjectsCollection: () => getContentfulProjectsCollection(),
   WorkingGroupsCollection: () => getContentfulWorkingGroupsCollection(),
+  InterestGroupsCollection: () => getContentfulInterestGroupsCollection(),
 });
 
 export const getContentfulGraphqlCalendar = (): NonNullable<
@@ -39,6 +40,9 @@ export const getContentfulGraphqlCalendar = (): NonNullable<
     workingGroupsCollection: {
       items: getContentfulWorkingGroupsCollection().items,
     },
+    interestGroupsCollection: {
+      items: getContentfulInterestGroupsCollection().items,
+    },
   },
 });
 
@@ -63,6 +67,16 @@ export const getContentfulWorkingGroupsCollection = () => ({
   ],
 });
 
+export const getContentfulInterestGroupsCollection = () => ({
+  total: 1,
+  items: [
+    {
+      sys: { id: '13' },
+      title: 'an interest group title',
+    },
+  ],
+});
+
 export const getContentfulCalendarsGraphqlResponse =
   (): gp2Contentful.FetchCalendarsQuery => ({
     calendarsCollection: {
@@ -82,6 +96,7 @@ export const getCalendarDataObject = (): gp2.CalendarDataObject => ({
   version: 42,
   projects: [{ id: '7', title: 'a project title', status: 'Active' }],
   workingGroups: [{ id: '11', title: 'a working group title' }],
+  interestGroups: [{ id: '13', title: 'an interest group title' }],
   gp2Calendar: false,
 });
 
@@ -91,6 +106,7 @@ export const getCalendarCreateDataObject = (): CalendarCreateDataObject => {
     version: __,
     projects: ___,
     workingGroups: ____,
+    interestGroups: ______,
     gp2Calendar: _____,
     ...data
   } = getCalendarDataObject();
@@ -108,6 +124,7 @@ export const getCalendarResponse = (): gp2.CalendarResponse => ({
   name: 'Tech 4a - iPSCs - 3D & Co-cultures',
   projects: [{ id: '7', title: 'a project title', status: 'Active' }],
   workingGroups: [{ id: '11', title: 'a working group title' }],
+  interestGroups: [{ id: '13', title: 'an interest group title' }],
   gp2Calendar: false,
 });
 

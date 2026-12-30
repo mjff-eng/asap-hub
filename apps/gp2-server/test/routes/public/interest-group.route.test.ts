@@ -62,6 +62,21 @@ describe('/interest-groups/ route', () => {
       expect(response.body.items[0]).not.toHaveProperty('googleDrive');
     });
 
+    test('Should not expose the google calendar id', async () => {
+      interestGroupControllerMock.fetch.mockResolvedValueOnce(
+        getListInterestGroupResponse(),
+      );
+
+      const response = await supertest(publicApp).get(
+        '/public/interest-groups',
+      );
+
+      expect(response.body.items[0].calendar).toEqual({
+        id: 'calendar-1',
+        name: 'Interest group calendar',
+      });
+    });
+
     test('Should call the controller with the pagination parameters', async () => {
       interestGroupControllerMock.fetch.mockResolvedValueOnce({
         items: [],

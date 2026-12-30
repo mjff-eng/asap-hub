@@ -13424,6 +13424,11 @@ export type CalendarsContentDataFragment = Pick<
         Maybe<Pick<WorkingGroups, 'title'> & { sys: Pick<Sys, 'id'> }>
       >;
     }>;
+    interestGroupsCollection?: Maybe<{
+      items: Array<
+        Maybe<Pick<InterestGroups, 'title'> & { sys: Pick<Sys, 'id'> }>
+      >;
+    }>;
   }>;
 };
 
@@ -13454,6 +13459,11 @@ export type FetchCalendarByIdQuery = {
         workingGroupsCollection?: Maybe<{
           items: Array<
             Maybe<Pick<WorkingGroups, 'title'> & { sys: Pick<Sys, 'id'> }>
+          >;
+        }>;
+        interestGroupsCollection?: Maybe<{
+          items: Array<
+            Maybe<Pick<InterestGroups, 'title'> & { sys: Pick<Sys, 'id'> }>
           >;
         }>;
       }>;
@@ -13500,6 +13510,13 @@ export type FetchCalendarsQuery = {
               workingGroupsCollection?: Maybe<{
                 items: Array<
                   Maybe<Pick<WorkingGroups, 'title'> & { sys: Pick<Sys, 'id'> }>
+                >;
+              }>;
+              interestGroupsCollection?: Maybe<{
+                items: Array<
+                  Maybe<
+                    Pick<InterestGroups, 'title'> & { sys: Pick<Sys, 'id'> }
+                  >
                 >;
               }>;
             }>;
@@ -15735,7 +15752,9 @@ export type InterestGroupsContentDataFragment = Pick<
       };
     }
   >;
-  calendar?: Maybe<Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }>;
+  calendar?: Maybe<
+    Pick<Calendars, 'name' | 'googleCalendarId'> & { sys: Pick<Sys, 'id'> }
+  >;
   leadersCollection?: Maybe<{
     items: Array<
       Maybe<
@@ -15883,7 +15902,9 @@ export type FetchInterestGroupsQuery = {
               }
             >;
             calendar?: Maybe<
-              Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }
+              Pick<Calendars, 'name' | 'googleCalendarId'> & {
+                sys: Pick<Sys, 'id'>;
+              }
             >;
             leadersCollection?: Maybe<{
               items: Array<
@@ -16001,7 +16022,9 @@ export type FetchInterestGroupByIdQuery = {
           };
         }
       >;
-      calendar?: Maybe<Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }>;
+      calendar?: Maybe<
+        Pick<Calendars, 'name' | 'googleCalendarId'> & { sys: Pick<Sys, 'id'> }
+      >;
       leadersCollection?: Maybe<{
         items: Array<
           Maybe<
@@ -16174,7 +16197,9 @@ export type FetchInterestGroupsByProjectQuery = {
               }
             >;
             calendar?: Maybe<
-              Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }
+              Pick<Calendars, 'name' | 'googleCalendarId'> & {
+                sys: Pick<Sys, 'id'>;
+              }
             >;
             leadersCollection?: Maybe<{
               items: Array<
@@ -16328,7 +16353,9 @@ export type FetchInterestGroupsByIdsQuery = {
               }
             >;
             calendar?: Maybe<
-              Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }
+              Pick<Calendars, 'name' | 'googleCalendarId'> & {
+                sys: Pick<Sys, 'id'>;
+              }
             >;
             leadersCollection?: Maybe<{
               items: Array<
@@ -18315,7 +18342,9 @@ export type ProjectsContentFieldsFragment = Pick<
       >;
     }
   >;
-  calendar?: Maybe<Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }>;
+  calendar?: Maybe<
+    Pick<Calendars, 'name' | 'googleCalendarId'> & { sys: Pick<Sys, 'id'> }
+  >;
 };
 
 export type FetchProjectByIdQueryVariables = Exact<{
@@ -18397,7 +18426,9 @@ export type FetchProjectByIdQuery = {
           >;
         }
       >;
-      calendar?: Maybe<Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }>;
+      calendar?: Maybe<
+        Pick<Calendars, 'name' | 'googleCalendarId'> & { sys: Pick<Sys, 'id'> }
+      >;
     }
   >;
 };
@@ -18489,7 +18520,9 @@ export type FetchProjectsQuery = {
               }
             >;
             calendar?: Maybe<
-              Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }
+              Pick<Calendars, 'name' | 'googleCalendarId'> & {
+                sys: Pick<Sys, 'id'>;
+              }
             >;
           }
         >
@@ -18602,7 +18635,9 @@ export type FetchProjectsByUserQuery = {
                         }
                       >;
                       calendar?: Maybe<
-                        Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }
+                        Pick<Calendars, 'name' | 'googleCalendarId'> & {
+                          sys: Pick<Sys, 'id'>;
+                        }
                       >;
                     }
                   >
@@ -19234,7 +19269,10 @@ export type FetchUsersQuery = {
               workingGroupMembershipCollection?: Maybe<{
                 items: Array<
                   Maybe<
-                    Pick<WorkingGroupMembership, 'role' | 'inactiveSinceDate'> & {
+                    Pick<
+                      WorkingGroupMembership,
+                      'role' | 'inactiveSinceDate'
+                    > & {
                       user?: Maybe<{ sys: Pick<Sys, 'id'> }>;
                       linkedFrom?: Maybe<{
                         workingGroupsCollection?: Maybe<{
@@ -19450,7 +19488,9 @@ export type WorkingGroupNetworkContentDataFragment = {
               }
             >;
             calendar?: Maybe<
-              Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }
+              Pick<Calendars, 'name' | 'googleCalendarId'> & {
+                sys: Pick<Sys, 'id'>;
+              }
             >;
             tagsCollection?: Maybe<
               Pick<WorkingGroupsTagsCollection, 'total'> & {
@@ -19533,7 +19573,9 @@ export type WorkingGroupNetworkContentDataFragment = {
               }
             >;
             calendar?: Maybe<
-              Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }
+              Pick<Calendars, 'name' | 'googleCalendarId'> & {
+                sys: Pick<Sys, 'id'>;
+              }
             >;
             tagsCollection?: Maybe<
               Pick<WorkingGroupsTagsCollection, 'total'> & {
@@ -19616,7 +19658,9 @@ export type WorkingGroupNetworkContentDataFragment = {
               }
             >;
             calendar?: Maybe<
-              Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }
+              Pick<Calendars, 'name' | 'googleCalendarId'> & {
+                sys: Pick<Sys, 'id'>;
+              }
             >;
             tagsCollection?: Maybe<
               Pick<WorkingGroupsTagsCollection, 'total'> & {
@@ -19699,7 +19743,9 @@ export type WorkingGroupNetworkContentDataFragment = {
               }
             >;
             calendar?: Maybe<
-              Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }
+              Pick<Calendars, 'name' | 'googleCalendarId'> & {
+                sys: Pick<Sys, 'id'>;
+              }
             >;
             tagsCollection?: Maybe<
               Pick<WorkingGroupsTagsCollection, 'total'> & {
@@ -19799,7 +19845,9 @@ export type FetchWorkingGroupNetworkQuery = {
                       }
                     >;
                     calendar?: Maybe<
-                      Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }
+                      Pick<Calendars, 'name' | 'googleCalendarId'> & {
+                        sys: Pick<Sys, 'id'>;
+                      }
                     >;
                     tagsCollection?: Maybe<
                       Pick<WorkingGroupsTagsCollection, 'total'> & {
@@ -19888,7 +19936,9 @@ export type FetchWorkingGroupNetworkQuery = {
                       }
                     >;
                     calendar?: Maybe<
-                      Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }
+                      Pick<Calendars, 'name' | 'googleCalendarId'> & {
+                        sys: Pick<Sys, 'id'>;
+                      }
                     >;
                     tagsCollection?: Maybe<
                       Pick<WorkingGroupsTagsCollection, 'total'> & {
@@ -19977,7 +20027,9 @@ export type FetchWorkingGroupNetworkQuery = {
                       }
                     >;
                     calendar?: Maybe<
-                      Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }
+                      Pick<Calendars, 'name' | 'googleCalendarId'> & {
+                        sys: Pick<Sys, 'id'>;
+                      }
                     >;
                     tagsCollection?: Maybe<
                       Pick<WorkingGroupsTagsCollection, 'total'> & {
@@ -20066,7 +20118,9 @@ export type FetchWorkingGroupNetworkQuery = {
                       }
                     >;
                     calendar?: Maybe<
-                      Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }
+                      Pick<Calendars, 'name' | 'googleCalendarId'> & {
+                        sys: Pick<Sys, 'id'>;
+                      }
                     >;
                     tagsCollection?: Maybe<
                       Pick<WorkingGroupsTagsCollection, 'total'> & {
@@ -20156,7 +20210,9 @@ export type WorkingGroupsContentDataFragment = Pick<
       >;
     }
   >;
-  calendar?: Maybe<Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }>;
+  calendar?: Maybe<
+    Pick<Calendars, 'name' | 'googleCalendarId'> & { sys: Pick<Sys, 'id'> }
+  >;
   tagsCollection?: Maybe<
     Pick<WorkingGroupsTagsCollection, 'total'> & {
       items: Array<Maybe<Pick<Tags, 'name'> & { sys: Pick<Sys, 'id'> }>>;
@@ -20231,7 +20287,9 @@ export type FetchWorkingGroupByIdQuery = {
           >;
         }
       >;
-      calendar?: Maybe<Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }>;
+      calendar?: Maybe<
+        Pick<Calendars, 'name' | 'googleCalendarId'> & { sys: Pick<Sys, 'id'> }
+      >;
       tagsCollection?: Maybe<
         Pick<WorkingGroupsTagsCollection, 'total'> & {
           items: Array<Maybe<Pick<Tags, 'name'> & { sys: Pick<Sys, 'id'> }>>;
@@ -20313,7 +20371,9 @@ export type FetchWorkingGroupsQuery = {
               }
             >;
             calendar?: Maybe<
-              Pick<Calendars, 'name'> & { sys: Pick<Sys, 'id'> }
+              Pick<Calendars, 'name' | 'googleCalendarId'> & {
+                sys: Pick<Sys, 'id'>;
+              }
             >;
             tagsCollection?: Maybe<
               Pick<WorkingGroupsTagsCollection, 'total'> & {
@@ -20477,6 +20537,41 @@ export const CalendarsContentDataFragmentDoc = {
                 {
                   kind: 'Field',
                   name: { kind: 'Name', value: 'workingGroupsCollection' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'items' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'sys' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'Field',
+                                    name: { kind: 'Name', value: 'id' },
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'title' },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'interestGroupsCollection' },
                   selectionSet: {
                     kind: 'SelectionSet',
                     selections: [
@@ -21721,6 +21816,10 @@ export const InterestGroupsContentDataFragmentDoc = {
                   },
                 },
                 { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'googleCalendarId' },
+                },
               ],
             },
           },
@@ -23006,6 +23105,10 @@ export const ProjectsContentFieldsFragmentDoc = {
                   },
                 },
                 { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'googleCalendarId' },
+                },
               ],
             },
           },
@@ -23522,7 +23625,10 @@ export const UsersContentDataFragmentDoc = {
                             },
                             {
                               kind: 'Field',
-                              name: { kind: 'Name', value: 'inactiveSinceDate' },
+                              name: {
+                                kind: 'Name',
+                                value: 'inactiveSinceDate',
+                              },
                             },
                             {
                               kind: 'Field',
@@ -24126,6 +24232,10 @@ export const WorkingGroupsContentDataFragmentDoc = {
                   },
                 },
                 { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'googleCalendarId' },
+                },
               ],
             },
           },

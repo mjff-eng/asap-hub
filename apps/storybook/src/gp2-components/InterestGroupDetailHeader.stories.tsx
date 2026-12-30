@@ -11,11 +11,23 @@ export default {
 };
 
 export const Active = () => (
-  <InterestGroupDetailHeader {...activeInterestGroup} />
+  <InterestGroupDetailHeader
+    {...activeInterestGroup}
+    upcomingTotal={3}
+    pastTotal={12}
+  />
 );
 export const Inactive = () => (
-  <InterestGroupDetailHeader {...inactiveInterestGroup} />
+  <InterestGroupDetailHeader
+    {...inactiveInterestGroup}
+    upcomingTotal={0}
+    pastTotal={4}
+  />
 );
 export const WithoutDrive = () => (
-  <InterestGroupDetailHeader {...emptyInterestGroup} />
+  <InterestGroupDetailHeader
+    {...emptyInterestGroup}
+    upcomingTotal={0}
+    pastTotal={0}
+  />
 );

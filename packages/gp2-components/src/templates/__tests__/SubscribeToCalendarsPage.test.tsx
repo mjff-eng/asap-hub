@@ -59,6 +59,52 @@ describe('SubscribeToCalendarsPage', () => {
     ).toBeVisible();
   });
 
+  describe('interest groups', () => {
+    const interestGroupCalendars = [
+      {
+        id: 'ig@gp2.org',
+        name: 'IG Calendar',
+        color: '#711616' as const,
+        href: '/interest-groups/ig-1/upcoming',
+      },
+    ];
+    const getInterestGroupsSection = () =>
+      screen.getByRole('heading', { name: 'Interest Groups' }).parentElement!
+        .parentElement!;
+
+    it('links the interest group calendar to its upcoming events', () => {
+      render(
+        <SubscribeToCalendarsPage
+          {...props}
+          interestGroupCalendars={interestGroupCalendars}
+        />,
+      );
+      expect(
+        within(getInterestGroupsSection()).getByRole('link', {
+          name: 'IG Calendar',
+        }),
+      ).toHaveAttribute('href', '/interest-groups/ig-1/upcoming');
+    });
+
+    it('renders the empty message when there are no interest group calendars', () => {
+      render(
+        <SubscribeToCalendarsPage {...props} interestGroupCalendars={[]} />,
+      );
+      expect(
+        screen.getByText(
+          'No Interest Groups are scheduled to present yet. Once one is, you can subscribe to it here.',
+        ),
+      ).toBeVisible();
+    });
+
+    it('does not render the interest groups section without interest group calendars', () => {
+      render(<SubscribeToCalendarsPage {...props} />);
+      expect(
+        screen.queryByRole('heading', { name: 'Interest Groups' }),
+      ).not.toBeInTheDocument();
+    });
+  });
+
   it('renders the tech support call to action with the GP2 email', () => {
     render(<SubscribeToCalendarsPage {...props} />);
     expect(

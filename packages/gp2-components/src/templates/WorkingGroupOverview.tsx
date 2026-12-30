@@ -98,7 +98,7 @@ const WorkingGroupOverview: React.FC<WorkingGroupOverviewProps> = ({
           <Card>
             <Headline3 styleAsHeading={5}>Events</Headline3>
             <Events
-              calendarId={calendar.id}
+              calendarId={calendar.googleCalendarId}
               paragraph={
                 'Subscribe this working group calendar to stay always updated with the latest events.'
               }

@@ -13,6 +13,7 @@ import {
 } from '@asap-hub/model';
 import {
   parseContentfulGraphqlCalendarPartialToDataObject,
+  parseContentfulCalendarInterestGroups,
   parseContentfulWorkingGroupsProjects,
 } from './transformers';
 
@@ -158,4 +159,5 @@ export const parseGraphQlCalendarToDataObject = (
   gp2Calendar: Boolean(item.gp2Calendar),
   ...parseContentfulGraphqlCalendarPartialToDataObject(item),
   ...parseContentfulWorkingGroupsProjects(item),
+  ...parseContentfulCalendarInterestGroups(item),
 });

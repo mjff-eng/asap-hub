@@ -11,6 +11,7 @@ export const getContentfulGraphql = () => ({
   ProjectsCollection: () => getContentfulProjectsCollection(),
   WorkingGroupsCollection: () => getContentfulWorkingGroupsCollection(),
   OutputsCollection: () => getContentfulOutputsCollection(),
+  InterestGroupsCollection: () => ({ total: 0, items: [] }),
 });
 
 export const getContentfulGraphqlEvent = (): NonNullable<
@@ -401,6 +402,7 @@ export const getEventDataObject = (): gp2Model.EventDataObject => ({
     name: 'Tech 1 - Sequencing/omics',
     projects: [],
     workingGroups: [],
+    interestGroups: [],
     gp2Calendar: false,
   },
   speakers: [getEventSpeaker()],

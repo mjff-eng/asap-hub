@@ -1,4 +1,7 @@
-import { parseContentfulWorkingGroupsProjects } from '../../../src/data-providers/transformers';
+import {
+  parseContentfulCalendarInterestGroups,
+  parseContentfulWorkingGroupsProjects,
+} from '../../../src/data-providers/transformers';
 
 describe('parseContentfulWorkingGroupsProjects', () => {
   test('should parse working groups and projects', () => {
@@ -43,6 +46,34 @@ describe('parseContentfulWorkingGroupsProjects', () => {
     expect(parseContentfulWorkingGroupsProjects()).toEqual({
       workingGroups: [],
       projects: [],
+    });
+  });
+});
+
+describe('parseContentfulCalendarInterestGroups', () => {
+  test('should parse the interest groups', () => {
+    const calendar = {
+      linkedFrom: {
+        interestGroupsCollection: {
+          items: [
+            { sys: { id: 'interest-group-id' }, title: 'interest group title' },
+            { sys: { id: 'untitled-interest-group-id' }, title: null },
+          ],
+        },
+      },
+    };
+
+    expect(parseContentfulCalendarInterestGroups(calendar)).toEqual({
+      interestGroups: [
+        { id: 'interest-group-id', title: 'interest group title' },
+        { id: 'untitled-interest-group-id', title: '' },
+      ],
+    });
+  });
+
+  test('should return no interest groups if calendar is undefined', () => {
+    expect(parseContentfulCalendarInterestGroups()).toEqual({
+      interestGroups: [],
     });
   });
 });

@@ -10,6 +10,7 @@
     "authors.id",
     "documentType",
     "eventTypes",
+    "interestGroup.id",
     "membershipStatus",
     "project.id",
     "projects.id",

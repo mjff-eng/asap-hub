@@ -136,6 +136,23 @@ describe('getAlgoliaEvents', () => {
     );
   });
 
+  it('builds an interest group filter query', async () => {
+    await getEvents(mockAlgoliaSearchClient, {
+      ...options,
+      constraint: { interestGroupId: 'interest-group-id' },
+    });
+
+    expect(mockAlgoliaSearchClient.search).toHaveBeenLastCalledWith(
+      ['event'],
+      '',
+      expect.objectContaining({
+        filters:
+          '(endDateTimestamp < 1577836800) AND (interestGroup.id: "interest-group-id")',
+      }),
+      true,
+    );
+  });
+
   it('builds a month filter query with the event types', async () => {
     await getEvents(mockAlgoliaSearchClient, {
       ...options,

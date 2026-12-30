@@ -10,6 +10,7 @@ export const createCalendarResponse = (
   name: `Calendar ${itemIndex}`,
   projects: [],
   workingGroups: [],
+  interestGroups: [],
   gp2Calendar: false,
   ...overrides,
 });
