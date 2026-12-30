@@ -75,9 +75,11 @@ describe('EventsList', () => {
       subscribeCalendarId: 'ig@group',
     });
 
-    await userEvent.click(
-      screen.getByRole('button', { name: /Subscribe calendar/i }),
-    );
+    const subscribeButton = screen.getByRole('button', {
+      name: /Subscribe calendar/i,
+    });
+    expect(subscribeButton).toHaveAccessibleName(/^Calendar Add/);
+    await userEvent.click(subscribeButton);
 
     expect(
       screen.getByRole('link', { name: /Add to Google Calendar/i }),

@@ -1,4 +1,5 @@
 import { css } from '@emotion/react';
+import { ReactNode } from 'react';
 
 import { colour } from '../colors';
 import {
@@ -25,6 +26,7 @@ type CalendarLinkProps = {
   readonly id: string;
   readonly primary?: boolean;
   readonly noMargin?: boolean;
+  readonly icon?: ReactNode;
 };
 
 const CalendarLink: React.FC<CalendarLinkProps> = ({
@@ -32,6 +34,7 @@ const CalendarLink: React.FC<CalendarLinkProps> = ({
   children = 'Subscribe',
   primary,
   noMargin,
+  icon,
 }) => {
   const url = new URL('https://calendar.google.com/calendar/r');
   url.searchParams.set('cid', id);
@@ -88,6 +91,7 @@ const CalendarLink: React.FC<CalendarLinkProps> = ({
       children={items}
       buttonChildren={(menuShown) => (
         <>
+          {icon}
           <span>{children}</span>
           {menuShown ? chevronUpIcon : chevronDownIcon}
         </>

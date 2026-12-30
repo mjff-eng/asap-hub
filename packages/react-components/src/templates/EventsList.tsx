@@ -20,6 +20,7 @@ const noticeRowStyles = css({
   gap: rem(24),
   [mediaBelow.tablet]: {
     flexDirection: 'column',
+    alignItems: 'stretch',
   },
 });
 

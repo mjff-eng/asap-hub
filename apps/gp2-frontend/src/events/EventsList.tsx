@@ -8,6 +8,7 @@ import {
 } from '@asap-hub/gp2-components';
 import { gp2 } from '@asap-hub/model';
 import {
+  calendarAddIcon,
   CalendarLink,
   EventsList as EventsListTemplate,
   Paragraph,
@@ -155,7 +156,12 @@ const EventList: React.FC<EventListProps> = ({
           showOnlineEventsNotice={showOnlineEventsNotice}
           noticeAction={
             subscribeCalendarId && (
-              <CalendarLink id={subscribeCalendarId} primary noMargin>
+              <CalendarLink
+                id={subscribeCalendarId}
+                icon={calendarAddIcon}
+                primary
+                noMargin
+              >
                 Subscribe calendar
               </CalendarLink>
             )
