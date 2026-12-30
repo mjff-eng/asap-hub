@@ -43,6 +43,7 @@ export const getWorkingGroupDataObject =
     calendar: {
       id: '42',
       name: 'working group calendar',
+      googleCalendarId: 'working-group@group.calendar.google.com',
     },
     tags: [{ id: '42', name: 'tag-1' }],
     publishDate: '2023-05-17T13:39:03.250Z',
@@ -224,6 +225,7 @@ export const getContentfulGraphqlWorkingGroup = (
       id: '42',
     },
     name: 'working group calendar',
+    googleCalendarId: 'working-group@group.calendar.google.com',
   },
   ...props,
 });

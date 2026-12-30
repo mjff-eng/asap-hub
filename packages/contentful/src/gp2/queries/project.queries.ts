@@ -90,6 +90,7 @@ export const projectsContentQueryFragment = gql`
         id
       }
       name
+      googleCalendarId
     }
   }
   ${projectMemberQueryFragment}

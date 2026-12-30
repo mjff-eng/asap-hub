@@ -45,7 +45,10 @@ const mapInterestGroupToPublicInterestGroup = (
   shortDescription: interestGroup.shortDescription,
   active: interestGroup.active,
   description: interestGroup.description,
-  calendar: interestGroup.calendar,
+  calendar: interestGroup.calendar && {
+    id: interestGroup.calendar.id,
+    name: interestGroup.calendar.name,
+  },
   leaders: interestGroup.leaders,
   contactEmail: interestGroup.contactEmail,
   projects: interestGroup.projects.map(({ id, title }) => ({ id, title })),
