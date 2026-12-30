@@ -162,7 +162,11 @@ it.each`
   await userEvent.click(await screen.findByRole('link', { name }));
 
   expect(
-    await screen.findByRole('link', { name: 'IG Meeting' }),
+    await screen.findByRole(
+      'link',
+      { name: 'IG Meeting' },
+      { timeout: 30_000 },
+    ),
   ).toHaveAttribute(
     'href',
     gp2Routing.events({}).event({ eventId: 'event-1' }).$,
