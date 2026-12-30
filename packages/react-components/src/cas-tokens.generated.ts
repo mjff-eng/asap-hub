@@ -358,9 +358,9 @@ export const casTheme = {
       alias: 'colour/general/orange/600',
     },
     'colour/foreground/color-brand': {
-      hex: '#356A25',
+      hex: '#2C865C',
       alpha: 1,
-      alias: 'colour/brand/aria/2/900',
+      alias: 'colour/brand/crn/700',
     },
     'colour/foreground/color-green': {
       hex: '#3E677E',
@@ -835,9 +835,9 @@ export const casTheme = {
       alias: 'colour/general/orange/600',
     },
     'colour/foreground/color-brand': {
-      hex: '#356A25',
+      hex: '#0375A2',
       alpha: 1,
-      alias: 'colour/brand/aria/2/900',
+      alias: 'colour/brand/gp2/700',
     },
     'colour/foreground/color-green': {
       hex: '#3E677E',
