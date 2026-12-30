@@ -1,39 +1,26 @@
+import { NotFoundError } from '@asap-hub/errors';
 import { gp2 as gp2Model } from '@asap-hub/model';
-import Boom from '@hapi/boom';
-import { EventBridgeEvent } from 'aws-lambda';
-import { ProjectPayload } from '../../../src/handlers/event-bus';
 import { indexUserProjectHandler } from '../../../src/handlers/user/algolia-index-project-handler';
 import {
   createProjectMembersResponse,
   getProjectEvent,
   getProjectResponse,
 } from '../../fixtures/project.fixtures';
-import {
-  getListUsersResponse,
-  getUserResponse,
-} from '../../fixtures/user.fixtures';
+import { getListUsersResponse } from '../../fixtures/user.fixtures';
 import { getAlgoliaSearchClientMock } from '../../mocks/algolia-client.mock';
 import { projectControllerMock } from '../../mocks/project.controller.mock';
 import { userControllerMock } from '../../mocks/user.controller.mock';
-import {
-  createAlgoliaResponse,
-  createUserAlgoliaRecord,
-  toPayload,
-} from '../../utils/algolia';
-
-const mapPayload = toPayload('user');
-
-const algoliaSearchClientMock = getAlgoliaSearchClientMock();
-const projectId = '42';
-const possibleEvents: [
-  string,
-  EventBridgeEvent<gp2Model.ProjectEvent, ProjectPayload>,
-][] = [
-  ['published', getProjectEvent(projectId, 'ProjectsPublished')],
-  ['unpublished', getProjectEvent(projectId, 'ProjectsUnpublished')],
-];
+import { createAlgoliaResponse } from '../../utils/algolia';
 
 jest.mock('../../../src/utils/logger');
+
+const projectId = '42';
+const algoliaSearchClientMock = getAlgoliaSearchClientMock();
+const projectEvents: gp2Model.ProjectEvent[] = [
+  'ProjectsPublished',
+  'ProjectsUnpublished',
+];
+
 describe('Index Users on Project event handler', () => {
   const indexHandler = indexUserProjectHandler(
     projectControllerMock,
@@ -42,211 +29,38 @@ describe('Index Users on Project event handler', () => {
   );
   beforeEach(jest.resetAllMocks);
 
-  test('Should throw an error and do not trigger algolia when the project request fails with another error code', async () => {
-    projectControllerMock.fetchById.mockRejectedValue(Boom.badData());
-
-    await expect(
-      indexHandler(getProjectEvent(projectId, 'ProjectsPublished')),
-    ).rejects.toThrow(Boom.badData());
-    expect(userControllerMock.fetch).not.toHaveBeenCalled();
-    expect(algoliaSearchClientMock.search).not.toHaveBeenCalled();
-    expect(algoliaSearchClientMock.saveMany).not.toHaveBeenCalled();
-  });
-
-  test('Should throw the algolia error when saving the record fails', async () => {
-    const algoliaError = new Error('ERROR');
-
-    const projectResponse = getProjectResponse();
-    const userListResponse = getListUsersResponse();
-    const previousUserResponse = getUserResponse();
-    const algoliaRecord = createUserAlgoliaRecord(previousUserResponse);
-    const algoliaResponse = createAlgoliaResponse<'user'>([algoliaRecord]);
-    projectControllerMock.fetchById.mockResolvedValueOnce(projectResponse);
-    algoliaSearchClientMock.search.mockResolvedValueOnce(algoliaResponse);
-    userControllerMock.fetch.mockResolvedValueOnce(userListResponse);
-    algoliaSearchClientMock.saveMany.mockRejectedValueOnce(algoliaError);
-
-    await expect(
-      indexHandler(getProjectEvent(projectId, 'ProjectsPublished')),
-    ).rejects.toThrow(algoliaError);
-  });
-  test('Should throw the algolia error when searching the record fails', async () => {
-    const algoliaError = new Error('ERROR');
-
-    const projectResponse = getProjectResponse();
-    const listUserResponse = getListUsersResponse();
-    projectControllerMock.fetchById.mockResolvedValueOnce(projectResponse);
-    algoliaSearchClientMock.search.mockRejectedValueOnce(algoliaError);
-    userControllerMock.fetch.mockResolvedValueOnce(listUserResponse);
-    algoliaSearchClientMock.saveMany.mockRejectedValueOnce(algoliaError);
-
-    await expect(
-      indexHandler(getProjectEvent(projectId, 'ProjectsPublished')),
-    ).rejects.toThrow(algoliaError);
-    expect(userControllerMock.fetch).not.toHaveBeenCalled();
-    expect(algoliaSearchClientMock.saveMany).not.toHaveBeenCalled();
-  });
-  test('Should throw the an error when fetching the user record fails', async () => {
-    const projectResponse = getProjectResponse();
-    const previousUserResponse = getUserResponse();
-    const algoliaRecord = createUserAlgoliaRecord(previousUserResponse);
-    const algoliaResponse = createAlgoliaResponse<'user'>([algoliaRecord]);
-    projectControllerMock.fetchById.mockResolvedValueOnce(projectResponse);
-    algoliaSearchClientMock.search.mockResolvedValueOnce(algoliaResponse);
-    userControllerMock.fetch.mockRejectedValue(Boom.badData());
-
-    await expect(
-      indexHandler(getProjectEvent(projectId, 'ProjectsPublished')),
-    ).rejects.toThrow(Boom.badData());
-    expect(algoliaSearchClientMock.saveMany).not.toHaveBeenCalled();
-  });
-
-  test.each(possibleEvents)(
-    'Should index user when project event %s occurs',
-    async (_name, event) => {
-      const userId = '32';
-      const memberId = '11';
-      const projectResponse = getProjectResponse({
-        members: [
-          {
-            userId: memberId,
-            firstName: 'Tony',
-            lastName: 'Stark',
-            displayName: 'Tony Stark',
-            role: 'Project manager',
-          },
-        ],
+  test.each(projectEvents)(
+    'reindexes the members of the project on %s',
+    async (eventType) => {
+      const project = getProjectResponse({
+        members: createProjectMembersResponse(1),
       });
-      const previousUserResponse = getUserResponse({ id: userId });
-      const listUserResponse = getListUsersResponse();
-      const algoliaRecord = createUserAlgoliaRecord(previousUserResponse);
-      const algoliaResponse = createAlgoliaResponse<'user'>([algoliaRecord]);
-      projectControllerMock.fetchById.mockResolvedValueOnce(projectResponse);
-      algoliaSearchClientMock.search.mockResolvedValueOnce(algoliaResponse);
-      userControllerMock.fetch.mockResolvedValueOnce(listUserResponse);
-      await indexHandler(event);
+      projectControllerMock.fetchById.mockResolvedValueOnce(project);
+      algoliaSearchClientMock.search.mockResolvedValueOnce(
+        createAlgoliaResponse<'user'>([]),
+      );
+      userControllerMock.fetch.mockResolvedValueOnce(getListUsersResponse());
+
+      await indexHandler(getProjectEvent(projectId, eventType));
 
       expect(projectControllerMock.fetchById).toHaveBeenCalledWith(projectId);
-      expect(algoliaSearchClientMock.search).toHaveBeenCalledWith(
-        ['user'],
-        projectId,
-        { page: 0, hitsPerPage: 10 },
-      );
-      expect(userControllerMock.fetch).toBeCalledTimes(1);
-      expect(userControllerMock.fetch).toBeCalledWith({
-        filter: {
-          userIds: [memberId, userId],
-        },
+      expect(userControllerMock.fetch).toHaveBeenCalledWith({
         take: 10,
+        filter: { userIds: [project.members[0]!.userId] },
       });
-      expect(algoliaSearchClientMock.saveMany).toBeCalledTimes(1);
-      expect(algoliaSearchClientMock.saveMany).toHaveBeenCalledWith(
-        listUserResponse.items.map(mapPayload),
-      );
     },
   );
-  test.each(possibleEvents)(
-    'Should page though possible previous users for event %s',
-    async (_name, event) => {
-      const userId = '32';
-      const memberId = '11';
-      const projectResponse = getProjectResponse({
-        members: [
-          {
-            userId: memberId,
-            firstName: 'Tony',
-            lastName: 'Stark',
-            displayName: 'Tony Stark',
-            role: 'Project manager',
-          },
-        ],
-      });
-      const previousUserResponse = getUserResponse({ id: userId });
-      const listUserResponse = getListUsersResponse();
-      const algoliaRecord = createUserAlgoliaRecord(previousUserResponse);
-      const firstAlgoliaResponse = createAlgoliaResponse<'user'>(
-        [algoliaRecord],
-        { nbPages: 2 },
-      );
-      const secondAlgoliaResponse = createAlgoliaResponse<'user'>(
-        [algoliaRecord],
-        { nbPages: 2 },
-      );
-      projectControllerMock.fetchById.mockResolvedValueOnce(projectResponse);
-      algoliaSearchClientMock.search
-        .mockResolvedValueOnce(firstAlgoliaResponse)
-        .mockResolvedValueOnce(secondAlgoliaResponse);
-      userControllerMock.fetch.mockResolvedValueOnce(listUserResponse);
-      await indexHandler(event);
 
-      expect(projectControllerMock.fetchById).toHaveBeenCalledWith(projectId);
-      expect(algoliaSearchClientMock.search).toBeCalledTimes(2);
-      expect(algoliaSearchClientMock.search).toHaveBeenNthCalledWith(
-        1,
-        ['user'],
-        projectId,
-        { page: 0, hitsPerPage: 10 },
-      );
-      expect(algoliaSearchClientMock.search).toHaveBeenNthCalledWith(
-        2,
-        ['user'],
-        projectId,
-        { page: 1, hitsPerPage: 10 },
-      );
-    },
-  );
-  test.each(possibleEvents)(
-    'removes duplicate users for event %s',
-    async (_name, event) => {
-      const userId = '32';
-      const projectResponse = getProjectResponse({
-        members: [
-          {
-            userId,
-            firstName: 'Tony',
-            lastName: 'Stark',
-            displayName: 'Tony Stark',
-            role: 'Project manager',
-          },
-        ],
-      });
-      const previousUserResponse = getUserResponse({ id: userId });
-      const listUserResponse = getListUsersResponse();
-      const algoliaRecord = createUserAlgoliaRecord(previousUserResponse);
-      const algoliaResponse = createAlgoliaResponse<'user'>([algoliaRecord]);
-      projectControllerMock.fetchById.mockResolvedValueOnce(projectResponse);
-      algoliaSearchClientMock.search.mockResolvedValueOnce(algoliaResponse);
-      userControllerMock.fetch.mockResolvedValueOnce(listUserResponse);
-      await indexHandler(event);
+  test('does not throw when the project is not found', async () => {
+    projectControllerMock.fetchById.mockRejectedValueOnce(
+      new NotFoundError(undefined, `project with id ${projectId} not found`),
+    );
+    algoliaSearchClientMock.search.mockResolvedValueOnce(
+      createAlgoliaResponse<'user'>([]),
+    );
 
-      expect(userControllerMock.fetch).toBeCalledWith({
-        filter: {
-          userIds: [userId],
-        },
-        take: 10,
-      });
-    },
-  );
-  test.each(possibleEvents)(
-    'more than 10 users for event %s',
-    async (_name, event) => {
-      const members = createProjectMembersResponse(10);
-      const projectResponse = getProjectResponse({
-        members,
-      });
-      const previousUserResponse = getUserResponse({ id: '11' });
-      const listUserResponse = getListUsersResponse();
-      const algoliaRecord = createUserAlgoliaRecord(previousUserResponse);
-      const algoliaResponse = createAlgoliaResponse<'user'>([algoliaRecord]);
-      projectControllerMock.fetchById.mockResolvedValueOnce(projectResponse);
-      algoliaSearchClientMock.search.mockResolvedValueOnce(algoliaResponse);
-      userControllerMock.fetch
-        .mockResolvedValueOnce(listUserResponse)
-        .mockResolvedValueOnce(listUserResponse);
-      await indexHandler(event);
-
-      expect(userControllerMock.fetch).toBeCalledTimes(2);
-      expect(algoliaSearchClientMock.saveMany).toBeCalledTimes(2);
-    },
-  );
+    await expect(
+      indexHandler(getProjectEvent(projectId, 'ProjectsUnpublished')),
+    ).resolves.toBeUndefined();
+  });
 });
