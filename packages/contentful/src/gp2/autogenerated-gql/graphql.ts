@@ -16450,6 +16450,37 @@ export type RelatedOutputDataFragment = Pick<
   }>;
 };
 
+export type OutputAuthorsDataFragment = Pick<
+  OutputsAuthorsCollection,
+  'total'
+> & {
+  items: Array<
+    Maybe<
+      | ({ __typename: 'ExternalUsers' } & Pick<ExternalUsers, 'name'> & {
+            sys: Pick<Sys, 'id'>;
+          })
+      | ({ __typename: 'Users' } & Pick<
+          Users,
+          | 'firstName'
+          | 'nickname'
+          | 'lastName'
+          | 'email'
+          | 'onboarded'
+          | 'alumniSinceDate'
+        > & { sys: Pick<Sys, 'id'>; avatar?: Maybe<Pick<Asset, 'url'>> })
+    >
+  >;
+};
+
+export type OutputRelatedEventsDataFragment = Pick<
+  OutputsRelatedEventsCollection,
+  'total'
+> & {
+  items: Array<
+    Maybe<Pick<Events, 'title' | 'endDate'> & { sys: Pick<Sys, 'id'> }>
+  >;
+};
+
 export type OutputsContentDataFragment = Pick<
   Outputs,
   | 'title'
@@ -16497,31 +16528,8 @@ export type OutputsContentDataFragment = Pick<
       items: Array<Maybe<Pick<Tags, 'name'> & { sys: Pick<Sys, 'id'> }>>;
     }
   >;
-  relatedOutputsCollection?: Maybe<{
-    items: Array<
-      Maybe<
-        Pick<Outputs, 'title' | 'documentType' | 'type'> & {
-          sys: Pick<Sys, 'id'>;
-          relatedEntitiesCollection?: Maybe<{
-            items: Array<
-              Maybe<
-                | { __typename: 'InterestGroups' }
-                | ({ __typename: 'Projects' } & Pick<Projects, 'title'> & {
-                      sys: Pick<Sys, 'id'>;
-                    })
-                | ({ __typename: 'WorkingGroups' } & Pick<
-                    WorkingGroups,
-                    'title'
-                  > & { sys: Pick<Sys, 'id'> })
-              >
-            >;
-          }>;
-        }
-      >
-    >;
-  }>;
-  linkedFrom?: Maybe<{
-    outputsCollection?: Maybe<{
+  relatedOutputsCollection?: Maybe<
+    Pick<OutputsRelatedOutputsCollection, 'total'> & {
       items: Array<
         Maybe<
           Pick<Outputs, 'title' | 'documentType' | 'type'> & {
@@ -16543,7 +16551,34 @@ export type OutputsContentDataFragment = Pick<
           }
         >
       >;
-    }>;
+    }
+  >;
+  linkedFrom?: Maybe<{
+    outputsCollection?: Maybe<
+      Pick<OutputsCollection, 'total'> & {
+        items: Array<
+          Maybe<
+            Pick<Outputs, 'title' | 'documentType' | 'type'> & {
+              sys: Pick<Sys, 'id'>;
+              relatedEntitiesCollection?: Maybe<{
+                items: Array<
+                  Maybe<
+                    | { __typename: 'InterestGroups' }
+                    | ({ __typename: 'Projects' } & Pick<Projects, 'title'> & {
+                          sys: Pick<Sys, 'id'>;
+                        })
+                    | ({ __typename: 'WorkingGroups' } & Pick<
+                        WorkingGroups,
+                        'title'
+                      > & { sys: Pick<Sys, 'id'> })
+                  >
+                >;
+              }>;
+            }
+          >
+        >;
+      }
+    >;
   }>;
   relatedEventsCollection?: Maybe<
     Pick<OutputsRelatedEventsCollection, 'total'> & {
@@ -16656,31 +16691,8 @@ export type FetchOutputByIdQuery = {
           items: Array<Maybe<Pick<Tags, 'name'> & { sys: Pick<Sys, 'id'> }>>;
         }
       >;
-      relatedOutputsCollection?: Maybe<{
-        items: Array<
-          Maybe<
-            Pick<Outputs, 'title' | 'documentType' | 'type'> & {
-              sys: Pick<Sys, 'id'>;
-              relatedEntitiesCollection?: Maybe<{
-                items: Array<
-                  Maybe<
-                    | { __typename: 'InterestGroups' }
-                    | ({ __typename: 'Projects' } & Pick<Projects, 'title'> & {
-                          sys: Pick<Sys, 'id'>;
-                        })
-                    | ({ __typename: 'WorkingGroups' } & Pick<
-                        WorkingGroups,
-                        'title'
-                      > & { sys: Pick<Sys, 'id'> })
-                  >
-                >;
-              }>;
-            }
-          >
-        >;
-      }>;
-      linkedFrom?: Maybe<{
-        outputsCollection?: Maybe<{
+      relatedOutputsCollection?: Maybe<
+        Pick<OutputsRelatedOutputsCollection, 'total'> & {
           items: Array<
             Maybe<
               Pick<Outputs, 'title' | 'documentType' | 'type'> & {
@@ -16703,7 +16715,35 @@ export type FetchOutputByIdQuery = {
               }
             >
           >;
-        }>;
+        }
+      >;
+      linkedFrom?: Maybe<{
+        outputsCollection?: Maybe<
+          Pick<OutputsCollection, 'total'> & {
+            items: Array<
+              Maybe<
+                Pick<Outputs, 'title' | 'documentType' | 'type'> & {
+                  sys: Pick<Sys, 'id'>;
+                  relatedEntitiesCollection?: Maybe<{
+                    items: Array<
+                      Maybe<
+                        | { __typename: 'InterestGroups' }
+                        | ({ __typename: 'Projects' } & Pick<
+                            Projects,
+                            'title'
+                          > & { sys: Pick<Sys, 'id'> })
+                        | ({ __typename: 'WorkingGroups' } & Pick<
+                            WorkingGroups,
+                            'title'
+                          > & { sys: Pick<Sys, 'id'> })
+                      >
+                    >;
+                  }>;
+                }
+              >
+            >;
+          }
+        >;
       }>;
       relatedEventsCollection?: Maybe<
         Pick<OutputsRelatedEventsCollection, 'total'> & {
@@ -16830,32 +16870,8 @@ export type FetchOutputsQuery = {
                 >;
               }
             >;
-            relatedOutputsCollection?: Maybe<{
-              items: Array<
-                Maybe<
-                  Pick<Outputs, 'title' | 'documentType' | 'type'> & {
-                    sys: Pick<Sys, 'id'>;
-                    relatedEntitiesCollection?: Maybe<{
-                      items: Array<
-                        Maybe<
-                          | { __typename: 'InterestGroups' }
-                          | ({ __typename: 'Projects' } & Pick<
-                              Projects,
-                              'title'
-                            > & { sys: Pick<Sys, 'id'> })
-                          | ({ __typename: 'WorkingGroups' } & Pick<
-                              WorkingGroups,
-                              'title'
-                            > & { sys: Pick<Sys, 'id'> })
-                        >
-                      >;
-                    }>;
-                  }
-                >
-              >;
-            }>;
-            linkedFrom?: Maybe<{
-              outputsCollection?: Maybe<{
+            relatedOutputsCollection?: Maybe<
+              Pick<OutputsRelatedOutputsCollection, 'total'> & {
                 items: Array<
                   Maybe<
                     Pick<Outputs, 'title' | 'documentType' | 'type'> & {
@@ -16878,7 +16894,35 @@ export type FetchOutputsQuery = {
                     }
                   >
                 >;
-              }>;
+              }
+            >;
+            linkedFrom?: Maybe<{
+              outputsCollection?: Maybe<
+                Pick<OutputsCollection, 'total'> & {
+                  items: Array<
+                    Maybe<
+                      Pick<Outputs, 'title' | 'documentType' | 'type'> & {
+                        sys: Pick<Sys, 'id'>;
+                        relatedEntitiesCollection?: Maybe<{
+                          items: Array<
+                            Maybe<
+                              | { __typename: 'InterestGroups' }
+                              | ({ __typename: 'Projects' } & Pick<
+                                  Projects,
+                                  'title'
+                                > & { sys: Pick<Sys, 'id'> })
+                              | ({ __typename: 'WorkingGroups' } & Pick<
+                                  WorkingGroups,
+                                  'title'
+                                > & { sys: Pick<Sys, 'id'> })
+                            >
+                          >;
+                        }>;
+                      }
+                    >
+                  >;
+                }
+              >;
             }>;
             relatedEventsCollection?: Maybe<
               Pick<OutputsRelatedEventsCollection, 'total'> & {
@@ -17009,32 +17053,8 @@ export type FetchOutputsByWorkingGroupIdQuery = {
                     >;
                   }
                 >;
-                relatedOutputsCollection?: Maybe<{
-                  items: Array<
-                    Maybe<
-                      Pick<Outputs, 'title' | 'documentType' | 'type'> & {
-                        sys: Pick<Sys, 'id'>;
-                        relatedEntitiesCollection?: Maybe<{
-                          items: Array<
-                            Maybe<
-                              | { __typename: 'InterestGroups' }
-                              | ({ __typename: 'Projects' } & Pick<
-                                  Projects,
-                                  'title'
-                                > & { sys: Pick<Sys, 'id'> })
-                              | ({ __typename: 'WorkingGroups' } & Pick<
-                                  WorkingGroups,
-                                  'title'
-                                > & { sys: Pick<Sys, 'id'> })
-                            >
-                          >;
-                        }>;
-                      }
-                    >
-                  >;
-                }>;
-                linkedFrom?: Maybe<{
-                  outputsCollection?: Maybe<{
+                relatedOutputsCollection?: Maybe<
+                  Pick<OutputsRelatedOutputsCollection, 'total'> & {
                     items: Array<
                       Maybe<
                         Pick<Outputs, 'title' | 'documentType' | 'type'> & {
@@ -17057,7 +17077,35 @@ export type FetchOutputsByWorkingGroupIdQuery = {
                         }
                       >
                     >;
-                  }>;
+                  }
+                >;
+                linkedFrom?: Maybe<{
+                  outputsCollection?: Maybe<
+                    Pick<OutputsCollection, 'total'> & {
+                      items: Array<
+                        Maybe<
+                          Pick<Outputs, 'title' | 'documentType' | 'type'> & {
+                            sys: Pick<Sys, 'id'>;
+                            relatedEntitiesCollection?: Maybe<{
+                              items: Array<
+                                Maybe<
+                                  | { __typename: 'InterestGroups' }
+                                  | ({ __typename: 'Projects' } & Pick<
+                                      Projects,
+                                      'title'
+                                    > & { sys: Pick<Sys, 'id'> })
+                                  | ({ __typename: 'WorkingGroups' } & Pick<
+                                      WorkingGroups,
+                                      'title'
+                                    > & { sys: Pick<Sys, 'id'> })
+                                >
+                              >;
+                            }>;
+                          }
+                        >
+                      >;
+                    }
+                  >;
                 }>;
                 relatedEventsCollection?: Maybe<
                   Pick<OutputsRelatedEventsCollection, 'total'> & {
@@ -17193,32 +17241,8 @@ export type FetchOutputsByUserIdQuery = {
                     >;
                   }
                 >;
-                relatedOutputsCollection?: Maybe<{
-                  items: Array<
-                    Maybe<
-                      Pick<Outputs, 'title' | 'documentType' | 'type'> & {
-                        sys: Pick<Sys, 'id'>;
-                        relatedEntitiesCollection?: Maybe<{
-                          items: Array<
-                            Maybe<
-                              | { __typename: 'InterestGroups' }
-                              | ({ __typename: 'Projects' } & Pick<
-                                  Projects,
-                                  'title'
-                                > & { sys: Pick<Sys, 'id'> })
-                              | ({ __typename: 'WorkingGroups' } & Pick<
-                                  WorkingGroups,
-                                  'title'
-                                > & { sys: Pick<Sys, 'id'> })
-                            >
-                          >;
-                        }>;
-                      }
-                    >
-                  >;
-                }>;
-                linkedFrom?: Maybe<{
-                  outputsCollection?: Maybe<{
+                relatedOutputsCollection?: Maybe<
+                  Pick<OutputsRelatedOutputsCollection, 'total'> & {
                     items: Array<
                       Maybe<
                         Pick<Outputs, 'title' | 'documentType' | 'type'> & {
@@ -17241,7 +17265,35 @@ export type FetchOutputsByUserIdQuery = {
                         }
                       >
                     >;
-                  }>;
+                  }
+                >;
+                linkedFrom?: Maybe<{
+                  outputsCollection?: Maybe<
+                    Pick<OutputsCollection, 'total'> & {
+                      items: Array<
+                        Maybe<
+                          Pick<Outputs, 'title' | 'documentType' | 'type'> & {
+                            sys: Pick<Sys, 'id'>;
+                            relatedEntitiesCollection?: Maybe<{
+                              items: Array<
+                                Maybe<
+                                  | { __typename: 'InterestGroups' }
+                                  | ({ __typename: 'Projects' } & Pick<
+                                      Projects,
+                                      'title'
+                                    > & { sys: Pick<Sys, 'id'> })
+                                  | ({ __typename: 'WorkingGroups' } & Pick<
+                                      WorkingGroups,
+                                      'title'
+                                    > & { sys: Pick<Sys, 'id'> })
+                                >
+                              >;
+                            }>;
+                          }
+                        >
+                      >;
+                    }
+                  >;
                 }>;
                 relatedEventsCollection?: Maybe<
                   Pick<OutputsRelatedEventsCollection, 'total'> & {
@@ -17377,32 +17429,8 @@ export type FetchOutputsByExternalUserIdQuery = {
                     >;
                   }
                 >;
-                relatedOutputsCollection?: Maybe<{
-                  items: Array<
-                    Maybe<
-                      Pick<Outputs, 'title' | 'documentType' | 'type'> & {
-                        sys: Pick<Sys, 'id'>;
-                        relatedEntitiesCollection?: Maybe<{
-                          items: Array<
-                            Maybe<
-                              | { __typename: 'InterestGroups' }
-                              | ({ __typename: 'Projects' } & Pick<
-                                  Projects,
-                                  'title'
-                                > & { sys: Pick<Sys, 'id'> })
-                              | ({ __typename: 'WorkingGroups' } & Pick<
-                                  WorkingGroups,
-                                  'title'
-                                > & { sys: Pick<Sys, 'id'> })
-                            >
-                          >;
-                        }>;
-                      }
-                    >
-                  >;
-                }>;
-                linkedFrom?: Maybe<{
-                  outputsCollection?: Maybe<{
+                relatedOutputsCollection?: Maybe<
+                  Pick<OutputsRelatedOutputsCollection, 'total'> & {
                     items: Array<
                       Maybe<
                         Pick<Outputs, 'title' | 'documentType' | 'type'> & {
@@ -17425,7 +17453,35 @@ export type FetchOutputsByExternalUserIdQuery = {
                         }
                       >
                     >;
-                  }>;
+                  }
+                >;
+                linkedFrom?: Maybe<{
+                  outputsCollection?: Maybe<
+                    Pick<OutputsCollection, 'total'> & {
+                      items: Array<
+                        Maybe<
+                          Pick<Outputs, 'title' | 'documentType' | 'type'> & {
+                            sys: Pick<Sys, 'id'>;
+                            relatedEntitiesCollection?: Maybe<{
+                              items: Array<
+                                Maybe<
+                                  | { __typename: 'InterestGroups' }
+                                  | ({ __typename: 'Projects' } & Pick<
+                                      Projects,
+                                      'title'
+                                    > & { sys: Pick<Sys, 'id'> })
+                                  | ({ __typename: 'WorkingGroups' } & Pick<
+                                      WorkingGroups,
+                                      'title'
+                                    > & { sys: Pick<Sys, 'id'> })
+                                >
+                              >;
+                            }>;
+                          }
+                        >
+                      >;
+                    }
+                  >;
                 }>;
                 relatedEventsCollection?: Maybe<
                   Pick<OutputsRelatedEventsCollection, 'total'> & {
@@ -17561,32 +17617,8 @@ export type FetchOutputsByProjectIdQuery = {
                     >;
                   }
                 >;
-                relatedOutputsCollection?: Maybe<{
-                  items: Array<
-                    Maybe<
-                      Pick<Outputs, 'title' | 'documentType' | 'type'> & {
-                        sys: Pick<Sys, 'id'>;
-                        relatedEntitiesCollection?: Maybe<{
-                          items: Array<
-                            Maybe<
-                              | { __typename: 'InterestGroups' }
-                              | ({ __typename: 'Projects' } & Pick<
-                                  Projects,
-                                  'title'
-                                > & { sys: Pick<Sys, 'id'> })
-                              | ({ __typename: 'WorkingGroups' } & Pick<
-                                  WorkingGroups,
-                                  'title'
-                                > & { sys: Pick<Sys, 'id'> })
-                            >
-                          >;
-                        }>;
-                      }
-                    >
-                  >;
-                }>;
-                linkedFrom?: Maybe<{
-                  outputsCollection?: Maybe<{
+                relatedOutputsCollection?: Maybe<
+                  Pick<OutputsRelatedOutputsCollection, 'total'> & {
                     items: Array<
                       Maybe<
                         Pick<Outputs, 'title' | 'documentType' | 'type'> & {
@@ -17609,7 +17641,35 @@ export type FetchOutputsByProjectIdQuery = {
                         }
                       >
                     >;
-                  }>;
+                  }
+                >;
+                linkedFrom?: Maybe<{
+                  outputsCollection?: Maybe<
+                    Pick<OutputsCollection, 'total'> & {
+                      items: Array<
+                        Maybe<
+                          Pick<Outputs, 'title' | 'documentType' | 'type'> & {
+                            sys: Pick<Sys, 'id'>;
+                            relatedEntitiesCollection?: Maybe<{
+                              items: Array<
+                                Maybe<
+                                  | { __typename: 'InterestGroups' }
+                                  | ({ __typename: 'Projects' } & Pick<
+                                      Projects,
+                                      'title'
+                                    > & { sys: Pick<Sys, 'id'> })
+                                  | ({ __typename: 'WorkingGroups' } & Pick<
+                                      WorkingGroups,
+                                      'title'
+                                    > & { sys: Pick<Sys, 'id'> })
+                                >
+                              >;
+                            }>;
+                          }
+                        >
+                      >;
+                    }
+                  >;
                 }>;
                 relatedEventsCollection?: Maybe<
                   Pick<OutputsRelatedEventsCollection, 'total'> & {
@@ -17745,32 +17805,8 @@ export type FetchOutputsByEventIdQuery = {
                     >;
                   }
                 >;
-                relatedOutputsCollection?: Maybe<{
-                  items: Array<
-                    Maybe<
-                      Pick<Outputs, 'title' | 'documentType' | 'type'> & {
-                        sys: Pick<Sys, 'id'>;
-                        relatedEntitiesCollection?: Maybe<{
-                          items: Array<
-                            Maybe<
-                              | { __typename: 'InterestGroups' }
-                              | ({ __typename: 'Projects' } & Pick<
-                                  Projects,
-                                  'title'
-                                > & { sys: Pick<Sys, 'id'> })
-                              | ({ __typename: 'WorkingGroups' } & Pick<
-                                  WorkingGroups,
-                                  'title'
-                                > & { sys: Pick<Sys, 'id'> })
-                            >
-                          >;
-                        }>;
-                      }
-                    >
-                  >;
-                }>;
-                linkedFrom?: Maybe<{
-                  outputsCollection?: Maybe<{
+                relatedOutputsCollection?: Maybe<
+                  Pick<OutputsRelatedOutputsCollection, 'total'> & {
                     items: Array<
                       Maybe<
                         Pick<Outputs, 'title' | 'documentType' | 'type'> & {
@@ -17793,7 +17829,35 @@ export type FetchOutputsByEventIdQuery = {
                         }
                       >
                     >;
-                  }>;
+                  }
+                >;
+                linkedFrom?: Maybe<{
+                  outputsCollection?: Maybe<
+                    Pick<OutputsCollection, 'total'> & {
+                      items: Array<
+                        Maybe<
+                          Pick<Outputs, 'title' | 'documentType' | 'type'> & {
+                            sys: Pick<Sys, 'id'>;
+                            relatedEntitiesCollection?: Maybe<{
+                              items: Array<
+                                Maybe<
+                                  | { __typename: 'InterestGroups' }
+                                  | ({ __typename: 'Projects' } & Pick<
+                                      Projects,
+                                      'title'
+                                    > & { sys: Pick<Sys, 'id'> })
+                                  | ({ __typename: 'WorkingGroups' } & Pick<
+                                      WorkingGroups,
+                                      'title'
+                                    > & { sys: Pick<Sys, 'id'> })
+                                >
+                              >;
+                            }>;
+                          }
+                        >
+                      >;
+                    }
+                  >;
                 }>;
                 relatedEventsCollection?: Maybe<
                   Pick<OutputsRelatedEventsCollection, 'total'> & {
@@ -17859,6 +17923,130 @@ export type FetchOutputsByEventIdQuery = {
         }
       >;
     }>;
+  }>;
+};
+
+export type FetchOutputAuthorsQueryVariables = Exact<{
+  id: Scalars['String'];
+  limit?: InputMaybe<Scalars['Int']>;
+  skip?: InputMaybe<Scalars['Int']>;
+}>;
+
+export type FetchOutputAuthorsQuery = {
+  outputs?: Maybe<{
+    authorsCollection?: Maybe<
+      Pick<OutputsAuthorsCollection, 'total'> & {
+        items: Array<
+          Maybe<
+            | ({ __typename: 'ExternalUsers' } & Pick<ExternalUsers, 'name'> & {
+                  sys: Pick<Sys, 'id'>;
+                })
+            | ({ __typename: 'Users' } & Pick<
+                Users,
+                | 'firstName'
+                | 'nickname'
+                | 'lastName'
+                | 'email'
+                | 'onboarded'
+                | 'alumniSinceDate'
+              > & { sys: Pick<Sys, 'id'>; avatar?: Maybe<Pick<Asset, 'url'>> })
+          >
+        >;
+      }
+    >;
+  }>;
+};
+
+export type FetchOutputRelatedOutputsQueryVariables = Exact<{
+  id: Scalars['String'];
+  limit?: InputMaybe<Scalars['Int']>;
+  skip?: InputMaybe<Scalars['Int']>;
+}>;
+
+export type FetchOutputRelatedOutputsQuery = {
+  outputs?: Maybe<{
+    relatedOutputsCollection?: Maybe<
+      Pick<OutputsRelatedOutputsCollection, 'total'> & {
+        items: Array<
+          Maybe<
+            Pick<Outputs, 'title' | 'documentType' | 'type'> & {
+              sys: Pick<Sys, 'id'>;
+              relatedEntitiesCollection?: Maybe<{
+                items: Array<
+                  Maybe<
+                    | { __typename: 'InterestGroups' }
+                    | ({ __typename: 'Projects' } & Pick<Projects, 'title'> & {
+                          sys: Pick<Sys, 'id'>;
+                        })
+                    | ({ __typename: 'WorkingGroups' } & Pick<
+                        WorkingGroups,
+                        'title'
+                      > & { sys: Pick<Sys, 'id'> })
+                  >
+                >;
+              }>;
+            }
+          >
+        >;
+      }
+    >;
+  }>;
+};
+
+export type FetchOutputLinkedFromOutputsQueryVariables = Exact<{
+  id: Scalars['String'];
+  limit?: InputMaybe<Scalars['Int']>;
+  skip?: InputMaybe<Scalars['Int']>;
+}>;
+
+export type FetchOutputLinkedFromOutputsQuery = {
+  outputs?: Maybe<{
+    linkedFrom?: Maybe<{
+      outputsCollection?: Maybe<
+        Pick<OutputsCollection, 'total'> & {
+          items: Array<
+            Maybe<
+              Pick<Outputs, 'title' | 'documentType' | 'type'> & {
+                sys: Pick<Sys, 'id'>;
+                relatedEntitiesCollection?: Maybe<{
+                  items: Array<
+                    Maybe<
+                      | { __typename: 'InterestGroups' }
+                      | ({ __typename: 'Projects' } & Pick<
+                          Projects,
+                          'title'
+                        > & { sys: Pick<Sys, 'id'> })
+                      | ({ __typename: 'WorkingGroups' } & Pick<
+                          WorkingGroups,
+                          'title'
+                        > & { sys: Pick<Sys, 'id'> })
+                    >
+                  >;
+                }>;
+              }
+            >
+          >;
+        }
+      >;
+    }>;
+  }>;
+};
+
+export type FetchOutputRelatedEventsQueryVariables = Exact<{
+  id: Scalars['String'];
+  limit?: InputMaybe<Scalars['Int']>;
+  skip?: InputMaybe<Scalars['Int']>;
+}>;
+
+export type FetchOutputRelatedEventsQuery = {
+  outputs?: Maybe<{
+    relatedEventsCollection?: Maybe<
+      Pick<OutputsRelatedEventsCollection, 'total'> & {
+        items: Array<
+          Maybe<Pick<Events, 'title' | 'endDate'> & { sys: Pick<Sys, 'id'> }>
+        >;
+      }
+    >;
   }>;
 };
 
@@ -21803,6 +21991,160 @@ export const NewsContentDataFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<NewsContentDataFragment, unknown>;
+export const OutputAuthorsDataFragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'OutputAuthorsData' },
+      typeCondition: {
+        kind: 'NamedType',
+        name: { kind: 'Name', value: 'OutputsAuthorsCollection' },
+      },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'total' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'items' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: '__typename' } },
+                {
+                  kind: 'InlineFragment',
+                  typeCondition: {
+                    kind: 'NamedType',
+                    name: { kind: 'Name', value: 'Users' },
+                  },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'sys' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'id' },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'firstName' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'nickname' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'lastName' },
+                      },
+                      { kind: 'Field', name: { kind: 'Name', value: 'email' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'avatar' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'url' },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'onboarded' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'alumniSinceDate' },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: 'InlineFragment',
+                  typeCondition: {
+                    kind: 'NamedType',
+                    name: { kind: 'Name', value: 'ExternalUsers' },
+                  },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'sys' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'id' },
+                            },
+                          ],
+                        },
+                      },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<OutputAuthorsDataFragment, unknown>;
+export const OutputRelatedEventsDataFragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'OutputRelatedEventsData' },
+      typeCondition: {
+        kind: 'NamedType',
+        name: { kind: 'Name', value: 'OutputsRelatedEventsCollection' },
+      },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'total' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'items' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'sys' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                    ],
+                  },
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'endDate' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<OutputRelatedEventsDataFragment, unknown>;
 export const OutputsContentDataFragmentDoc = {
   kind: 'Document',
   definitions: [
@@ -21857,116 +22199,15 @@ export const OutputsContentDataFragmentDoc = {
               {
                 kind: 'Argument',
                 name: { kind: 'Name', value: 'limit' },
-                value: { kind: 'IntValue', value: '10' },
+                value: { kind: 'IntValue', value: '50' },
               },
             ],
             selectionSet: {
               kind: 'SelectionSet',
               selections: [
-                { kind: 'Field', name: { kind: 'Name', value: 'total' } },
                 {
-                  kind: 'Field',
-                  name: { kind: 'Name', value: 'items' },
-                  selectionSet: {
-                    kind: 'SelectionSet',
-                    selections: [
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: '__typename' },
-                      },
-                      {
-                        kind: 'InlineFragment',
-                        typeCondition: {
-                          kind: 'NamedType',
-                          name: { kind: 'Name', value: 'Users' },
-                        },
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'sys' },
-                              selectionSet: {
-                                kind: 'SelectionSet',
-                                selections: [
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'id' },
-                                  },
-                                ],
-                              },
-                            },
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'firstName' },
-                            },
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'nickname' },
-                            },
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'lastName' },
-                            },
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'email' },
-                            },
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'avatar' },
-                              selectionSet: {
-                                kind: 'SelectionSet',
-                                selections: [
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'url' },
-                                  },
-                                ],
-                              },
-                            },
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'onboarded' },
-                            },
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'alumniSinceDate' },
-                            },
-                          ],
-                        },
-                      },
-                      {
-                        kind: 'InlineFragment',
-                        typeCondition: {
-                          kind: 'NamedType',
-                          name: { kind: 'Name', value: 'ExternalUsers' },
-                        },
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'sys' },
-                              selectionSet: {
-                                kind: 'SelectionSet',
-                                selections: [
-                                  {
-                                    kind: 'Field',
-                                    name: { kind: 'Name', value: 'id' },
-                                  },
-                                ],
-                              },
-                            },
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'name' },
-                            },
-                          ],
-                        },
-                      },
-                    ],
-                  },
+                  kind: 'FragmentSpread',
+                  name: { kind: 'Name', value: 'OutputAuthorsData' },
                 },
               ],
             },
@@ -22024,6 +22265,7 @@ export const OutputsContentDataFragmentDoc = {
             selectionSet: {
               kind: 'SelectionSet',
               selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'total' } },
                 {
                   kind: 'Field',
                   name: { kind: 'Name', value: 'items' },
@@ -22067,6 +22309,7 @@ export const OutputsContentDataFragmentDoc = {
                   selectionSet: {
                     kind: 'SelectionSet',
                     selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'total' } },
                       {
                         kind: 'Field',
                         name: { kind: 'Name', value: 'items' },
@@ -22102,33 +22345,9 @@ export const OutputsContentDataFragmentDoc = {
             selectionSet: {
               kind: 'SelectionSet',
               selections: [
-                { kind: 'Field', name: { kind: 'Name', value: 'total' } },
                 {
-                  kind: 'Field',
-                  name: { kind: 'Name', value: 'items' },
-                  selectionSet: {
-                    kind: 'SelectionSet',
-                    selections: [
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'sys' },
-                        selectionSet: {
-                          kind: 'SelectionSet',
-                          selections: [
-                            {
-                              kind: 'Field',
-                              name: { kind: 'Name', value: 'id' },
-                            },
-                          ],
-                        },
-                      },
-                      { kind: 'Field', name: { kind: 'Name', value: 'title' } },
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'endDate' },
-                      },
-                    ],
-                  },
+                  kind: 'FragmentSpread',
+                  name: { kind: 'Name', value: 'OutputRelatedEventsData' },
                 },
               ],
             },
@@ -22313,7 +22532,9 @@ export const OutputsContentDataFragmentDoc = {
         ],
       },
     },
+    ...OutputAuthorsDataFragmentDoc.definitions,
     ...RelatedOutputDataFragmentDoc.definitions,
+    ...OutputRelatedEventsDataFragmentDoc.definitions,
   ],
 } as unknown as DocumentNode<OutputsContentDataFragment, unknown>;
 export const PageContentDataFragmentDoc = {
@@ -27086,6 +27307,437 @@ export const FetchOutputsByEventIdDocument = {
 } as unknown as DocumentNode<
   FetchOutputsByEventIdQuery,
   FetchOutputsByEventIdQueryVariables
+>;
+export const FetchOutputAuthorsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'FetchOutputAuthors' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'String' },
+            },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'limit' },
+          },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'skip' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'outputs' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'id' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'id' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'authorsCollection' },
+                  arguments: [
+                    {
+                      kind: 'Argument',
+                      name: { kind: 'Name', value: 'limit' },
+                      value: {
+                        kind: 'Variable',
+                        name: { kind: 'Name', value: 'limit' },
+                      },
+                    },
+                    {
+                      kind: 'Argument',
+                      name: { kind: 'Name', value: 'skip' },
+                      value: {
+                        kind: 'Variable',
+                        name: { kind: 'Name', value: 'skip' },
+                      },
+                    },
+                  ],
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'OutputAuthorsData' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    ...OutputAuthorsDataFragmentDoc.definitions,
+  ],
+} as unknown as DocumentNode<
+  FetchOutputAuthorsQuery,
+  FetchOutputAuthorsQueryVariables
+>;
+export const FetchOutputRelatedOutputsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'FetchOutputRelatedOutputs' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'String' },
+            },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'limit' },
+          },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'skip' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'outputs' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'id' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'id' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'relatedOutputsCollection' },
+                  arguments: [
+                    {
+                      kind: 'Argument',
+                      name: { kind: 'Name', value: 'limit' },
+                      value: {
+                        kind: 'Variable',
+                        name: { kind: 'Name', value: 'limit' },
+                      },
+                    },
+                    {
+                      kind: 'Argument',
+                      name: { kind: 'Name', value: 'skip' },
+                      value: {
+                        kind: 'Variable',
+                        name: { kind: 'Name', value: 'skip' },
+                      },
+                    },
+                  ],
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'total' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'items' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'FragmentSpread',
+                              name: {
+                                kind: 'Name',
+                                value: 'RelatedOutputData',
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    ...RelatedOutputDataFragmentDoc.definitions,
+  ],
+} as unknown as DocumentNode<
+  FetchOutputRelatedOutputsQuery,
+  FetchOutputRelatedOutputsQueryVariables
+>;
+export const FetchOutputLinkedFromOutputsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'FetchOutputLinkedFromOutputs' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'String' },
+            },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'limit' },
+          },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'skip' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'outputs' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'id' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'id' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'linkedFrom' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'outputsCollection' },
+                        arguments: [
+                          {
+                            kind: 'Argument',
+                            name: { kind: 'Name', value: 'limit' },
+                            value: {
+                              kind: 'Variable',
+                              name: { kind: 'Name', value: 'limit' },
+                            },
+                          },
+                          {
+                            kind: 'Argument',
+                            name: { kind: 'Name', value: 'skip' },
+                            value: {
+                              kind: 'Variable',
+                              name: { kind: 'Name', value: 'skip' },
+                            },
+                          },
+                          {
+                            kind: 'Argument',
+                            name: { kind: 'Name', value: 'order' },
+                            value: {
+                              kind: 'ListValue',
+                              values: [
+                                { kind: 'EnumValue', value: 'addedDate_ASC' },
+                              ],
+                            },
+                          },
+                        ],
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'total' },
+                            },
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'items' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'FragmentSpread',
+                                    name: {
+                                      kind: 'Name',
+                                      value: 'RelatedOutputData',
+                                    },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    ...RelatedOutputDataFragmentDoc.definitions,
+  ],
+} as unknown as DocumentNode<
+  FetchOutputLinkedFromOutputsQuery,
+  FetchOutputLinkedFromOutputsQueryVariables
+>;
+export const FetchOutputRelatedEventsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'FetchOutputRelatedEvents' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'String' },
+            },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: {
+            kind: 'Variable',
+            name: { kind: 'Name', value: 'limit' },
+          },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'skip' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'outputs' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'id' },
+                value: {
+                  kind: 'Variable',
+                  name: { kind: 'Name', value: 'id' },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'relatedEventsCollection' },
+                  arguments: [
+                    {
+                      kind: 'Argument',
+                      name: { kind: 'Name', value: 'limit' },
+                      value: {
+                        kind: 'Variable',
+                        name: { kind: 'Name', value: 'limit' },
+                      },
+                    },
+                    {
+                      kind: 'Argument',
+                      name: { kind: 'Name', value: 'skip' },
+                      value: {
+                        kind: 'Variable',
+                        name: { kind: 'Name', value: 'skip' },
+                      },
+                    },
+                  ],
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: {
+                          kind: 'Name',
+                          value: 'OutputRelatedEventsData',
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    ...OutputRelatedEventsDataFragmentDoc.definitions,
+  ],
+} as unknown as DocumentNode<
+  FetchOutputRelatedEventsQuery,
+  FetchOutputRelatedEventsQueryVariables
 >;
 export const FetchPagesDocument = {
   kind: 'Document',

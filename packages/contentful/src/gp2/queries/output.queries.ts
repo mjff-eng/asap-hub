@@ -30,6 +30,48 @@ export const relatedOutputQueryFragment = gql`
   }
 `;
 
+export const outputAuthorsQueryFragment = gql`
+  fragment OutputAuthorsData on OutputsAuthorsCollection {
+    total
+    items {
+      __typename
+      ... on Users {
+        sys {
+          id
+        }
+        firstName
+        nickname
+        lastName
+        email
+        avatar {
+          url
+        }
+        onboarded
+        alumniSinceDate
+      }
+      ... on ExternalUsers {
+        sys {
+          id
+        }
+        name
+      }
+    }
+  }
+`;
+
+export const outputRelatedEventsQueryFragment = gql`
+  fragment OutputRelatedEventsData on OutputsRelatedEventsCollection {
+    total
+    items {
+      sys {
+        id
+      }
+      title
+      endDate
+    }
+  }
+`;
+
 export const outputsContentQueryFragment = gql`
   fragment OutputsContentData on Outputs {
     sys {
@@ -50,31 +92,8 @@ export const outputsContentQueryFragment = gql`
     addedDate
     publishDate
     lastUpdatedPartial
-    authorsCollection(limit: 10) {
-      total
-      items {
-        __typename
-        ... on Users {
-          sys {
-            id
-          }
-          firstName
-          nickname
-          lastName
-          email
-          avatar {
-            url
-          }
-          onboarded
-          alumniSinceDate
-        }
-        ... on ExternalUsers {
-          sys {
-            id
-          }
-          name
-        }
-      }
+    authorsCollection(limit: 50) {
+      ...OutputAuthorsData
     }
     tagsCollection(limit: 10) {
       total
@@ -86,26 +105,21 @@ export const outputsContentQueryFragment = gql`
       }
     }
     relatedOutputsCollection(limit: 10) {
+      total
       items {
         ...RelatedOutputData
       }
     }
     linkedFrom {
       outputsCollection(limit: 50, order: [addedDate_ASC]) {
+        total
         items {
           ...RelatedOutputData
         }
       }
     }
     relatedEventsCollection(limit: 10) {
-      total
-      items {
-        sys {
-          id
-        }
-        title
-        endDate
-      }
+      ...OutputRelatedEventsData
     }
     doi
     rrid
@@ -156,6 +170,8 @@ export const outputsContentQueryFragment = gql`
     }
   }
   ${relatedOutputQueryFragment}
+  ${outputAuthorsQueryFragment}
+  ${outputRelatedEventsQueryFragment}
 `;
 
 export const FETCH_OUTPUT_BY_ID = gql`
@@ -283,4 +299,56 @@ export const FETCH_OUTPUTS_BY_EVENT_ID = gql`
     }
   }
   ${outputsContentQueryFragment}
+`;
+
+export const FETCH_OUTPUT_AUTHORS = gql`
+  query FetchOutputAuthors($id: String!, $limit: Int, $skip: Int) {
+    outputs(id: $id) {
+      authorsCollection(limit: $limit, skip: $skip) {
+        ...OutputAuthorsData
+      }
+    }
+  }
+  ${outputAuthorsQueryFragment}
+`;
+
+export const FETCH_OUTPUT_RELATED_OUTPUTS = gql`
+  query FetchOutputRelatedOutputs($id: String!, $limit: Int, $skip: Int) {
+    outputs(id: $id) {
+      relatedOutputsCollection(limit: $limit, skip: $skip) {
+        total
+        items {
+          ...RelatedOutputData
+        }
+      }
+    }
+  }
+  ${relatedOutputQueryFragment}
+`;
+
+export const FETCH_OUTPUT_LINKED_FROM_OUTPUTS = gql`
+  query FetchOutputLinkedFromOutputs($id: String!, $limit: Int, $skip: Int) {
+    outputs(id: $id) {
+      linkedFrom {
+        outputsCollection(limit: $limit, skip: $skip, order: [addedDate_ASC]) {
+          total
+          items {
+            ...RelatedOutputData
+          }
+        }
+      }
+    }
+  }
+  ${relatedOutputQueryFragment}
+`;
+
+export const FETCH_OUTPUT_RELATED_EVENTS = gql`
+  query FetchOutputRelatedEvents($id: String!, $limit: Int, $skip: Int) {
+    outputs(id: $id) {
+      relatedEventsCollection(limit: $limit, skip: $skip) {
+        ...OutputRelatedEventsData
+      }
+    }
+  }
+  ${outputRelatedEventsQueryFragment}
 `;
