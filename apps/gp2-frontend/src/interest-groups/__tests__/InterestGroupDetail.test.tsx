@@ -173,18 +173,24 @@ it.each`
   );
 });
 
-it('shows the empty state when the interest group has no upcoming events', async () => {
-  mockGetInterestGroup.mockResolvedValueOnce(
-    gp2Fixtures.createInterestGroupResponse({ id: 'ig-1' }),
-  );
-  mockGetEvents.mockResolvedValue(createEventListAlgoliaResponse(0));
+it.each`
+  tab           | title                   | description
+  ${'upcoming'} | ${'No upcoming events'} | ${"Upcoming events will appear here once they're scheduled."}
+  ${'past'}     | ${'No past events'}     | ${"Past events will appear here once they've taken place."}
+`(
+  'shows the empty state when the interest group has no $tab events',
+  async ({ tab, title, description }) => {
+    mockGetInterestGroup.mockResolvedValueOnce(
+      gp2Fixtures.createInterestGroupResponse({ id: 'ig-1' }),
+    );
+    mockGetEvents.mockResolvedValue(createEventListAlgoliaResponse(0));
 
-  await renderInterestGroupDetail('ig-1', '/interest-groups/ig-1/upcoming');
+    await renderInterestGroupDetail('ig-1', `/interest-groups/ig-1/${tab}`);
 
-  expect(
-    await screen.findByText('No upcoming events available.'),
-  ).toBeVisible();
-});
+    expect(await screen.findByText(title)).toBeVisible();
+    expect(screen.getByText(description)).toBeVisible();
+  },
+);
 
 describe('upcoming events calendar subscription', () => {
   const calendar = {
@@ -233,9 +239,7 @@ describe('upcoming events calendar subscription', () => {
 
     await renderInterestGroupDetail('ig-1', '/interest-groups/ig-1/upcoming');
 
-    expect(
-      await screen.findByText('No upcoming events available.'),
-    ).toBeVisible();
+    expect(await screen.findByText('No upcoming events')).toBeVisible();
     expect(
       screen.queryByRole('button', { name: /Subscribe calendar/i }),
     ).not.toBeInTheDocument();

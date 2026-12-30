@@ -77,6 +77,16 @@ const eventEmptyStateText = {
       description: 'It looks like this user will not speak at any events.',
     },
   },
+  interestGroupPage: {
+    past: {
+      title: 'No past events',
+      description: "Past events will appear here once they've taken place.",
+    },
+    upcoming: {
+      title: 'No upcoming events',
+      description: "Upcoming events will appear here once they're scheduled.",
+    },
+  },
   projectAndWorkingGroupPage: {
     past: {
       title: 'No past events available.',
@@ -92,6 +102,9 @@ const eventEmptyStateText = {
 const setStateInformation = (constraint: gp2.EventConstraint) => {
   if ('userId' in constraint) {
     return eventEmptyStateText.userPage;
+  }
+  if ('interestGroupId' in constraint) {
+    return eventEmptyStateText.interestGroupPage;
   }
   return eventEmptyStateText.projectAndWorkingGroupPage;
 };
