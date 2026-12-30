@@ -3,6 +3,7 @@ import {
   CalendarHubUpdates,
   CalendarList,
   EventSupport,
+  InterestGroupsIcon,
   mail,
   pixels,
 } from '@asap-hub/react-components';
@@ -22,11 +23,15 @@ type SubscribeToCalendarsPageProps = {
   workingGroupCalendars: ReadonlyArray<
     BasicCalendarResponse & { href?: string }
   >;
+  interestGroupCalendars?: ReadonlyArray<
+    BasicCalendarResponse & { href?: string }
+  >;
 };
 
 const SubscribeToCalendarsPage: React.FC<SubscribeToCalendarsPageProps> = ({
   hubCalendar,
   workingGroupCalendars,
+  interestGroupCalendars,
 }) => (
   <div css={containerStyles}>
     <CalendarHubUpdates
@@ -43,6 +48,17 @@ const SubscribeToCalendarsPage: React.FC<SubscribeToCalendarsPageProps> = ({
       hideCalendarColour
       hideSupportText
     />
+    {interestGroupCalendars && (
+      <CalendarList
+        title="Interest Groups"
+        emptyMessage="No Interest Groups are scheduled to present yet. Once one is, you can subscribe to it here."
+        description="Below you can find a list of all the Interest Groups that will present in the future. Hitting subscribe will allow you to add them to your own personal calendar."
+        calendars={interestGroupCalendars}
+        icon={<InterestGroupsIcon />}
+        hideCalendarColour
+        hideSupportText
+      />
+    )}
     <EventSupport email={mail.INVITE_SUPPORT_EMAIL} />
   </div>
 );
