@@ -237,19 +237,19 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.2078431397676468, 0.4156862795352936, 0.14509804546833038
+            0.0117647061124444, 0.4588235318660736, 0.6352941393852234
           ],
           "alpha": 1,
-          "hex": "#356A25"
+          "hex": "#0375A2"
         },
         "$extensions": {
           "com.figma.variableId": "VariableID:5995:12441",
           "com.figma.scopes": ["SHAPE_FILL", "TEXT_FILL"],
           "com.figma.aliasData": {
-            "targetVariableId": "VariableID:f6ee3b9894e5585e26dd357592ed5f2a0c5b499f/-1:-1",
-            "targetVariableName": "colour/brand/aria/2/900",
-            "targetVariableSetId": "VariableCollectionId:086004e4aef7d59b2870b6d7882bc35a15a40107/-1:-1",
-            "targetVariableSetName": "primitives"
+            "targetVariableId": "VariableID:b3063efa951ecf6842fc92c0964953fe48c917bf/-1:-1",
+            "targetVariableName": "colour/brand/gp2/700",
+            "targetVariableSetId": "VariableCollectionId:b46a3452b747e14754d4797bdaff7414716f4641/-1:-1",
+            "targetVariableSetName": "mode"
           }
         }
       },

@@ -645,7 +645,6 @@ const HubSwatch = ({ hex, label }: { hex: string; label?: string }) => (
 );
 
 const figmaFixes = [
-  'color-brand, one of the five avatar pairs: its background now uses brand/crn/50 and brand/gp2/50, but its text still points at the ARIA primitive brand/aria/2/900, so avatar initials stay ARIA green.',
   'In the Navigation component, the hover and active fills of the Menu, Close and Account buttons are bound straight to the primitive brand/aria/1/900-A32 instead of a theme token, so they stay ARIA green in the CRN and GP2 modes.',
   'Some layers use raw hex instead of variables: the Checkbox and Radio label (#000000), the event live indicator, Icon Badge and the legacy Top Nav GP2 frame.',
   'The 48px icon-only Warning button hover is bound to the default variable, and the Search input placeholder uses a different token at each size.',
@@ -1057,8 +1056,7 @@ export const DesignQuestions = () => {
         <p style={{ marginTop: 0 }}>
           Production has six colour pairs, including a pink{' '}
           <Colour value="#9A2386" /> and a purple <Colour value="#693B77" />;
-          CAS has five, and the {code('color-brand')} initials still use the
-          ARIA green. Add ASAP pairs, or keep the CAS set?
+          CAS has five. Add ASAP pairs, or keep the CAS set?
         </p>
         <div style={{ ...muted, marginBottom: '6px' }}>Production</div>
         <AvatarRow
