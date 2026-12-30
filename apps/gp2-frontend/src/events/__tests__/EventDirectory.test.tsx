@@ -119,6 +119,30 @@ describe('EventDirectory', () => {
     expect(mockGetEventMonthCounts).not.toHaveBeenCalled();
   });
 
+  it('shows the online events notice for upcoming events', async () => {
+    mockGetEvents.mockResolvedValue(createEventListAlgoliaResponse(1));
+    mockUseSearch.mockImplementation(() => mockSearch());
+
+    await renderList({ currentTime: new Date() });
+
+    expect(
+      await screen.findByText(/Events are online by default/),
+    ).toBeVisible();
+  });
+
+  it('does not show the online events notice for past events', async () => {
+    mockGetEvents.mockResolvedValue(createEventListAlgoliaResponse(1));
+    mockGetEventMonthCounts.mockResolvedValue({});
+    mockUseSearch.mockImplementation(() => mockSearch());
+
+    await renderList({ currentTime: new Date(), past: true });
+
+    expect(await screen.findByRole('link', { name: 'Event 0' })).toBeVisible();
+    expect(
+      screen.queryByText(/Events are online by default/),
+    ).not.toBeInTheDocument();
+  });
+
   describe('past events', () => {
     const year = new Date().getFullYear();
 

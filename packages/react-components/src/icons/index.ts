@@ -21,6 +21,7 @@ export { default as BlueSkyIcon } from './blue-sky';
 export { default as breadcrumbSeparatorIcon } from './breadcrumb-separator';
 export { default as budgetIcon } from './budget';
 export { default as calendarIcon } from './calendar';
+export { default as calendarAddIcon } from './calendar-add';
 export { default as cardViewIcon } from './card-view';
 export { default as CategoryIcon } from './category';
 export { default as chevronCircleDownIcon } from './chevron-circle-down';

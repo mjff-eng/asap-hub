@@ -10,6 +10,7 @@ export const Average = () => components.averageIcon;
 export const BelowAverage = () => components.belowAverageIcon;
 export const Budget = () => components.budgetIcon;
 export const Calendar = () => components.calendarIcon;
+export const CalendarAdd = () => components.calendarAddIcon;
 export const ChevronCircleDown = () => components.chevronCircleDownIcon;
 export const ChevronCircleLeft = () => components.chevronCircleLeftIcon;
 export const ChevronCircleUp = () => components.chevronCircleUpIcon;

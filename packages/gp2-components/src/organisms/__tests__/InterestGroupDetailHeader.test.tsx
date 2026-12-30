@@ -10,6 +10,8 @@ describe('InterestGroupDetailHeader', () => {
     active: true,
     contactEmail: 'ig@example.com',
     googleDrive: 'https://drive.google.com/ig-1',
+    upcomingTotal: 3,
+    pastTotal: 7,
   };
 
   it('renders the title', () => {
@@ -105,5 +107,16 @@ describe('InterestGroupDetailHeader', () => {
       'href',
       '/interest-groups/ig-1/overview',
     );
+  });
+
+  it('renders the upcoming and past events tabs with their totals', () => {
+    render(<InterestGroupDetailHeader {...defaultProps} />);
+
+    expect(
+      screen.getByRole('link', { name: 'Upcoming Events (3)' }),
+    ).toHaveAttribute('href', '/interest-groups/ig-1/upcoming');
+    expect(
+      screen.getByRole('link', { name: 'Past Events (7)' }),
+    ).toHaveAttribute('href', '/interest-groups/ig-1/past');
   });
 });

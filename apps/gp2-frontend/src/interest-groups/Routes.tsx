@@ -1,7 +1,7 @@
 import { InterestGroupsPage } from '@asap-hub/gp2-components';
 import { Loading, NotFoundPage } from '@asap-hub/react-components';
 import { gp2 } from '@asap-hub/routing';
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
 import Frame from '../Frame';
 
@@ -26,6 +26,7 @@ const RoutesComponent: React.FC<Record<string, never>> = () => {
   }, []);
 
   const { pathname, search } = useLocation();
+  const [currentTime] = useState(new Date());
 
   return (
     <Suspense key={pathname} fallback={<Loading />}>
@@ -44,7 +45,7 @@ const RoutesComponent: React.FC<Record<string, never>> = () => {
           path={`${interestGroups({}).interestGroup.template}/*`}
           element={
             <Frame title="Interest Group">
-              <InterestGroupDetail />
+              <InterestGroupDetail currentTime={currentTime} />
             </Frame>
           }
         />

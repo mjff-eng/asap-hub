@@ -8,6 +8,8 @@ describe('InterestGroupDetailPage', () => {
     title: 'Polygenic Risk',
     active: true,
     contactEmail: 'ig@example.com',
+    upcomingTotal: 0,
+    pastTotal: 0,
   };
 
   it('renders the interest group title in the header', () => {

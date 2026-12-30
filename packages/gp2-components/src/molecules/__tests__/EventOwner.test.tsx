@@ -1,4 +1,5 @@
 import { gp2 } from '@asap-hub/fixtures';
+import { InterestGroupsIcon } from '@asap-hub/react-components';
 import { render, screen } from '@testing-library/react';
 
 import { projectIcon, usersIcon, workingGroupIcon } from '../../icons';
@@ -7,7 +8,7 @@ import EventOwner, {
   isCalendarOwnerActive,
 } from '../EventOwner';
 
-it('renders the interest group name linking to the group and icon', () => {
+it('renders the project name linking to the project and icon', () => {
   render(
     <EventOwner
       project={{
@@ -39,6 +40,32 @@ it('renders the working group name linking to the group and icon', () => {
     expect.stringMatching(/grp$/),
   );
   expect(screen.getByTitle('Working Groups')).toBeInTheDocument();
+});
+
+it('renders the interest group name linking to the interest group and icon', () => {
+  render(
+    <EventOwner interestGroup={{ id: 'ig', title: 'My Interest Group' }} />,
+  );
+  expect(screen.getByText('My Interest Group')).toHaveAttribute(
+    'href',
+    expect.stringMatching(/interest-groups\/ig$/),
+  );
+  expect(screen.getByTitle('Interest Group')).toBeInTheDocument();
+});
+
+it('renders the interest group instead of the project when there are both', () => {
+  render(
+    <EventOwner
+      interestGroup={{ id: 'ig', title: 'My Interest Group' }}
+      project={{
+        ...gp2.createProjectResponse(),
+        id: 'p',
+        title: 'My Project',
+      }}
+    />,
+  );
+  expect(screen.getByText('My Interest Group')).toBeInTheDocument();
+  expect(screen.queryByText('My Project')).not.toBeInTheDocument();
 });
 
 it('shows that the event is run by GP2 when there is no project or working group', () => {
@@ -86,6 +113,20 @@ describe('getCalendarOwner', () => {
     });
   });
 
+  it('returns the interest group when there is an interest group', () => {
+    expect(
+      getCalendarOwner({
+        calendar,
+        interestGroup: { id: 'ig', title: 'IG' },
+        project: { id: 'p', title: 'P', status: 'Active' },
+      }),
+    ).toEqual({
+      name: 'IG',
+      href: expect.stringMatching(/interest-groups\/ig$/),
+      icon: <InterestGroupsIcon />,
+    });
+  });
+
   it('returns the project when there is only a project', () => {
     expect(
       getCalendarOwner({
@@ -113,6 +154,15 @@ describe('isCalendarOwnerActive', () => {
     expect(
       isCalendarOwnerActive({
         workingGroup: { id: 'wg', title: 'WG' },
+        project: { id: 'p', title: 'P', status: 'Completed' },
+      }),
+    ).toBe(true);
+  });
+
+  it('returns true when there is an interest group, even if the project is completed', () => {
+    expect(
+      isCalendarOwnerActive({
+        interestGroup: { id: 'ig', title: 'IG' },
         project: { id: 'p', title: 'P', status: 'Completed' },
       }),
     ).toBe(true);
