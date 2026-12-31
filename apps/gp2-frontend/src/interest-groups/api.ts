@@ -21,6 +21,15 @@ export const getInterestGroup = async (
   return resp.json();
 };
 
+// Interest groups are indexed with an `active` boolean instead of a status.
+const getStatusFilter = (filters: Set<string>): string | undefined => {
+  const statusFilters = gp2.interestGroupStatus
+    .filter((status) => filters.has(status))
+    .map((status) => `active:${status === 'Active'}`);
+
+  return statusFilters.length ? `(${statusFilters.join(' OR ')})` : undefined;
+};
+
 export const getInterestGroups = async (
   client: AlgoliaClient<'gp2'>,
   options: GetListOptions,
@@ -29,6 +38,7 @@ export const getInterestGroups = async (
     .search(['interest-group'], options.searchQuery, {
       page: options.currentPage ?? 0,
       hitsPerPage: options.pageSize ?? 10,
+      filters: getStatusFilter(options.filters),
     })
     .catch((error: Error) => {
       throw new Error(`Could not search: ${error.message}`);

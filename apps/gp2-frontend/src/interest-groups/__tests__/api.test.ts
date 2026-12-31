@@ -96,6 +96,42 @@ describe('getInterestGroups', () => {
     );
   });
 
+  it('passes the search query to the request', async () => {
+    await getInterestGroups(mockAlgoliaSearchClient, {
+      ...options,
+      searchQuery: 'polygenic',
+    });
+
+    expect(mockAlgoliaSearchClient.search).toHaveBeenLastCalledWith(
+      ['interest-group'],
+      'polygenic',
+      expect.anything(),
+    );
+  });
+
+  it.each`
+    filters                   | expected
+    ${[]}                     | ${undefined}
+    ${['Active']}             | ${'(active:true)'}
+    ${['Inactive']}           | ${'(active:false)'}
+    ${['Active', 'Inactive']} | ${'(active:true OR active:false)'}
+    ${['Unknown']}            | ${undefined}
+  `(
+    'filters by $expected when the selected statuses are $filters',
+    async ({ filters, expected }) => {
+      await getInterestGroups(mockAlgoliaSearchClient, {
+        ...options,
+        filters: new Set<string>(filters),
+      });
+
+      expect(mockAlgoliaSearchClient.search).toHaveBeenLastCalledWith(
+        ['interest-group'],
+        '',
+        expect.objectContaining({ filters: expected }),
+      );
+    },
+  );
+
   it('returns the search response', async () => {
     const response = createInterestGroupListAlgoliaResponse(2);
     mockAlgoliaSearchClient.search.mockResolvedValueOnce(response);

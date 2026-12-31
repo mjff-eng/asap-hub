@@ -74,4 +74,28 @@ describe('InterestGroupsBody', () => {
     ).toBeVisible();
     expect(screen.queryByText(/results? found/)).not.toBeInTheDocument();
   });
+
+  it('renders the no results message when a search or filter matches nothing', () => {
+    render(
+      <InterestGroupsBody
+        {...props}
+        interestGroups={[]}
+        numberOfItems={0}
+        hasSearchOrFilters
+      />,
+    );
+
+    expect(screen.getByText('0 results found')).toBeVisible();
+    expect(
+      screen.getByRole('heading', { name: 'No results found' }),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        'Please double-check your search for any typos or try a different search term.',
+      ),
+    ).toBeVisible();
+    expect(
+      screen.queryByText('No interest groups available.'),
+    ).not.toBeInTheDocument();
+  });
 });

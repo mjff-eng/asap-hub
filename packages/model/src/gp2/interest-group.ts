@@ -3,6 +3,9 @@ import { Calendar } from './common';
 import { ProjectStatus } from './project';
 import { TagDataObject } from './tag';
 
+export const interestGroupStatus = ['Active', 'Inactive'] as const;
+export type InterestGroupStatus = (typeof interestGroupStatus)[number];
+
 export const interestGroupLeaderRole = ['Chair', 'Project Manager'] as const;
 export type InterestGroupLeaderRole = (typeof interestGroupLeaderRole)[number];
 
