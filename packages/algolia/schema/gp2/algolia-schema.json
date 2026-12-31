@@ -20,6 +20,8 @@
     "speakers.user.displayName",
     "title",
     "_tags",
+    "leaders.displayName",
+    "shortDescription",
     "role",
     "degrees",
     "city",
@@ -40,6 +42,7 @@
   "attributesForFaceting": [
     "searchable(_tags)",
     "__meta.type",
+    "active",
     "authors.id",
     "documentType",
     "eventTypes",

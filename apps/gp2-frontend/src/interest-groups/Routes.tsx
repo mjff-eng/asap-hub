@@ -25,7 +25,7 @@ const RoutesComponent: React.FC<Record<string, never>> = () => {
     loadInterestGroupDirectory().then(loadInterestGroupDetail);
   }, []);
 
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
 
   return (
     <Suspense key={pathname} fallback={<Loading />}>
@@ -34,7 +34,7 @@ const RoutesComponent: React.FC<Record<string, never>> = () => {
           index
           element={
             <InterestGroupsPage>
-              <Frame key={search} title="Interest Groups">
+              <Frame title="Interest Groups">
                 <InterestGroupDirectory />
               </Frame>
             </InterestGroupsPage>

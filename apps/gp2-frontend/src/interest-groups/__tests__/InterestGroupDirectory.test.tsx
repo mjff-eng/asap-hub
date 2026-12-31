@@ -2,6 +2,7 @@ import { createTestQueryClient } from '@asap-hub/frontend-utils';
 import { gp2 as gp2Routing } from '@asap-hub/routing';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Suspense } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { Auth0Provider, WhenReady } from '../../auth/test-utils';
@@ -44,6 +45,9 @@ const renderInterestGroupDirectory = async (search = '') => {
     { timeout: 30_000 },
   );
 };
+
+// The search is debounced, which leaves little of the default 1s on a slow machine.
+const searchTimeout = { timeout: 10_000 };
 
 beforeEach(jest.resetAllMocks);
 
@@ -108,7 +112,7 @@ it('shows the inactive status', async () => {
 
   await renderInterestGroupDirectory();
 
-  expect(screen.getByText('Inactive')).toBeVisible();
+  expect(screen.getByText('Inactive', { ignore: 'label *' })).toBeVisible();
 });
 
 it('requests the current page and renders the pagination', async () => {
@@ -139,4 +143,141 @@ it('renders the empty state when there are no interest groups', async () => {
   expect(
     screen.getByRole('heading', { name: 'No interest groups available.' }),
   ).toBeVisible();
+});
+
+it('searches the interest groups and updates the number of results', async () => {
+  mockGetInterestGroups.mockImplementation(async (_client, { searchQuery }) =>
+    createInterestGroupListAlgoliaResponse(searchQuery ? 1 : 2),
+  );
+  await renderInterestGroupDirectory();
+
+  await userEvent.type(screen.getByRole('searchbox'), 'gen');
+
+  expect(
+    await screen.findByText('1 result found', {}, searchTimeout),
+  ).toBeVisible();
+  expect(mockGetInterestGroups).toHaveBeenLastCalledWith(
+    expect.anything(),
+    expect.objectContaining({ searchQuery: 'gen' }),
+  );
+  expect(screen.getByRole('searchbox')).toHaveValue('gen');
+  expect(screen.getByRole('searchbox')).toHaveFocus();
+});
+
+it('filters the interest groups by status and updates the number of results', async () => {
+  mockGetInterestGroups.mockImplementation(async (_client, { filters }) =>
+    createInterestGroupListAlgoliaResponse(filters.has('Inactive') ? 1 : 2),
+  );
+  await renderInterestGroupDirectory();
+
+  await userEvent.click(screen.getByRole('button', { name: /filter/i }));
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Inactive' }));
+
+  expect(
+    await screen.findByText('1 result found', {}, searchTimeout),
+  ).toBeVisible();
+  expect(mockGetInterestGroups).toHaveBeenLastCalledWith(
+    expect.anything(),
+    expect.objectContaining({ filters: new Set(['Inactive']) }),
+  );
+  expect(screen.getByRole('checkbox', { name: 'Inactive' })).toBeChecked();
+});
+
+it('requests the search and status from the url', async () => {
+  mockGetInterestGroups.mockResolvedValueOnce(
+    createInterestGroupListAlgoliaResponse(1),
+  );
+
+  await renderInterestGroupDirectory('?searchQuery=risk&filter=Active');
+
+  expect(mockGetInterestGroups).toHaveBeenCalledWith(
+    expect.anything(),
+    expect.objectContaining({
+      searchQuery: 'risk',
+      filters: new Set(['Active']),
+    }),
+  );
+});
+
+it.each(['?searchQuery=risk', '?filter=Inactive'])(
+  'renders the no results message and keeps the search bar for %s',
+  async (search) => {
+    mockGetInterestGroups.mockResolvedValueOnce(
+      createInterestGroupListAlgoliaResponse(0),
+    );
+
+    await renderInterestGroupDirectory(search);
+
+    expect(
+      screen.getByRole('heading', { name: 'No results found' }),
+    ).toBeVisible();
+    expect(screen.getByText('0 results found')).toBeVisible();
+    expect(screen.getByRole('searchbox')).toBeVisible();
+  },
+);
+
+it('keeps the search bar on screen while a new search loads', async () => {
+  mockGetInterestGroups.mockImplementation((_client, { searchQuery }) =>
+    searchQuery
+      ? new Promise(jest.fn())
+      : Promise.resolve(createInterestGroupListAlgoliaResponse(1)),
+  );
+  await renderInterestGroupDirectory();
+
+  await userEvent.type(screen.getByRole('searchbox'), 'risk');
+
+  await waitFor(
+    () => expect(screen.queryByText('1 result found')).not.toBeInTheDocument(),
+    searchTimeout,
+  );
+  expect(screen.getByRole('searchbox')).toHaveValue('risk');
+});
+
+describe('after a search fails', () => {
+  beforeEach(() => {
+    jest.spyOn(console, 'error').mockImplementation();
+    mockGetInterestGroups.mockImplementation(
+      async (_client, { searchQuery }) => {
+        if (searchQuery === 'risk') {
+          throw new Error('Could not search');
+        }
+        return createInterestGroupListAlgoliaResponse(1);
+      },
+    );
+  });
+
+  it('runs a new search', async () => {
+    await renderInterestGroupDirectory('?searchQuery=risk');
+    expect(
+      await screen.findByText(/Something went wrong/, {}, searchTimeout),
+    ).toBeVisible();
+
+    await userEvent.type(screen.getByRole('searchbox'), 'y');
+
+    expect(
+      await screen.findByText('1 result found', {}, searchTimeout),
+    ).toBeVisible();
+    expect(screen.queryByText(/Something went wrong/)).not.toBeInTheDocument();
+  });
+
+  it('runs the same search again', async () => {
+    await renderInterestGroupDirectory('?searchQuery=risk');
+    expect(
+      await screen.findByText(/Something went wrong/, {}, searchTimeout),
+    ).toBeVisible();
+
+    await userEvent.type(screen.getByRole('searchbox'), 'y');
+    expect(
+      await screen.findByText('1 result found', {}, searchTimeout),
+    ).toBeVisible();
+
+    mockGetInterestGroups.mockResolvedValue(
+      createInterestGroupListAlgoliaResponse(2),
+    );
+    await userEvent.type(screen.getByRole('searchbox'), '{Backspace}');
+
+    expect(
+      await screen.findByText('2 results found', {}, searchTimeout),
+    ).toBeVisible();
+  });
 });
